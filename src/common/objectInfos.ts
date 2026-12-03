@@ -147,11 +147,6 @@ export const specialAttributeEnumToRegistryKey: Record<string, registryKey> = {
     furniture: 'item',
 };
 
-/** Whether this is the Java class of a boolean. */
-export function isBoolean(value: string | undefined): boolean {
-    return value === 'Boolean' || value === 'PlaceholderBoolean';
-}
-
 export enum DefaultPlugins {
     MythicMobs = 'MythicMobs',
     ModelEngine = 'ModelEngine',

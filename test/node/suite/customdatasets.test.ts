@@ -325,6 +325,42 @@ suite('Custom Datasets', () => {
         });
     }
 
+    for (const [shape, inShape] of [
+        ['old', (data: unknown) => data],
+        ['new', (data: unknown) => ({ version: 2, data })],
+    ] as const) {
+        test(`a Mechanic in the ${shape} shape can be without attributes`, async () => {
+            const { attributes: _, ...without } = mechanics(`${shape}Without`, [])[0];
+            write(`${shape}Without.json`, inShape([without, ...mechanics(`${shape}After`, newAttributes)]));
+            await load({
+                elementType: 'Mechanic',
+                source: 'File',
+                pathOrUrl: pathOrUrl('File', `${shape}Without.json`),
+            });
+            assert.deepStrictEqual(loaded(`${shape}Without`), []);
+            assert.strictEqual(loaded(`${shape}After`)?.length, newAttributes.length);
+            sinon.assert.notCalled(errors);
+        });
+
+        test(`a Mechanic in the ${shape} shape that cannot be read is reported`, async () => {
+            const { name: _, ...unnamed } = mechanics('unnamed', [])[0];
+            write('unnamed.json', inShape([unnamed]));
+            const entry = {
+                elementType: 'Mechanic',
+                source: 'File',
+                pathOrUrl: pathOrUrl('File', 'unnamed.json'),
+            };
+            await load(entry);
+            sinon.assert.calledOnce(errors);
+            assert.match(String(errors.firstCall.args[1]), /unnamed\.json/);
+            // It is not reported again once it is not loaded any more.
+            sinon.restore();
+            errors = sinon.stub(getLogger(), 'error');
+            await load();
+            sinon.assert.notCalled(errors);
+        });
+    }
+
     test('an Enum with an unknown version is reported, and is empty', async () => {
         write('unknownenum.json', { version: 3, data: enumValues([]) });
         await load({

@@ -1,8 +1,28 @@
 import { getLogger } from '../providers/loggerProvider';
-import { Attribute, Range } from './types/Attribute';
+import { Attribute, Range, TypeWord } from './types/Attribute';
+
+/** The Java classes that say clearly what a value is. The same as in MythicChecker. */
+const classesOfTypes: Partial<Record<TypeWord, string[]>> = {
+    boolean: ['Boolean', 'PlaceholderBoolean'],
+    string: ['String', 'PlaceholderString', 'VariableScopedName'],
+    integer: ['Integer', 'Long', 'PlaceholderInteger', 'PlaceholderLong'],
+    float: ['Float', 'Double', 'PlaceholderFloat', 'PlaceholderDouble'],
+    vector: ['PlaceholderVector'],
+    list: ['StringList', 'LocationList'],
+};
+export const typeOfClass = new Map(
+    Object.entries(classesOfTypes).flatMap(([type, classes]) =>
+        classes.map((name) => [name, type as TypeWord])
+    )
+);
 
 /** A range with more values than this is not written out. */
 const MAX_VALUES = 20000;
+
+/** Whether an Attribute is a boolean, by its type or by its Java class. */
+export function isBoolean(attribute: Attribute): boolean {
+    return attribute.type === 'boolean' || typeOfClass.get(attribute.codeType ?? '') === 'boolean';
+}
 
 /** The values that an Attribute lists itself, with each range written out. */
 export function getListedValues(attribute: Attribute): string[] {
@@ -30,7 +50,9 @@ function writeRangeOut(range: Range, isVector: boolean): string[] {
         return [];
     }
     const numbers = Array.from({ length: count }, (_, index) => {
-        const number = range.from + index * range.step;
+        // Rounding can leave a very small number where 0 should be.
+        const sum = range.from + index * range.step;
+        const number = Math.abs(sum) < range.step * 1e-6 ? 0 : sum;
         return range.decimals === undefined
             ? String(Number(number.toPrecision(12)))
             : number.toFixed(range.decimals);

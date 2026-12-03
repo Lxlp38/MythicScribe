@@ -5,6 +5,9 @@ import { Mechanic } from './types/Mechanic';
 
 const VERSION = 2;
 
+/** A Mechanic as users can write it. */
+type WrittenMechanic = Omit<Mechanic, 'attributes'> & Partial<Pick<Mechanic, 'attributes'>>;
+
 /** The Mechanics of a custom dataset's file, whatever its shape. `source` is its path or link. */
 export function parseCustomMechanics(content: unknown, source: string): Mechanic[] {
     return (
@@ -12,7 +15,12 @@ export function parseCustomMechanics(content: unknown, source: string): Mechanic
             if (!Array.isArray(data)) {
                 throw new Error('It is not a list of mechanics');
             }
-            return isLegacy ? readLegacyMechanics(data as LegacyMechanic[]) : (data as Mechanic[]);
+            return isLegacy
+                ? readLegacyMechanics(data as LegacyMechanic[])
+                : (data as WrittenMechanic[]).map((mechanic) => ({
+                      ...mechanic,
+                      attributes: mechanic.attributes ?? [],
+                  }));
         }) ?? []
     );
 }

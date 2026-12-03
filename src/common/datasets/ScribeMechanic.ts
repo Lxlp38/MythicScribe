@@ -4,9 +4,8 @@ import { retriggerCompletionsCommand } from '@common/constants';
 
 import { isPluginEnabled } from '../providers/configProvider';
 import { ScribeCloneableFile } from './ScribeCloneableFile';
-import { getListedValues, getListedValuesKey } from './attributeValues';
+import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
-import { isBoolean } from '../objectInfos';
 import { timeCounter } from '../utils/timeUtils';
 import { getLogger } from '../providers/loggerProvider';
 import { Mechanic } from './types/Mechanic';
@@ -463,7 +462,7 @@ export class MythicAttribute {
         if (attribute.values) {
             return handler.addLambdaEnum(getListedValuesKey(attribute), getListedValues(attribute));
         }
-        if (attribute.type === 'boolean' || isBoolean(attribute.codeType)) {
+        if (isBoolean(attribute)) {
             return handler.getEnum(scriptedEnums.Boolean);
         }
         return undefined;

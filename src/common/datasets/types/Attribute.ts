@@ -1,21 +1,18 @@
 // These types follow `dataset_contract.py` of MythicChecker, which decides the shape.
 
-export const typeWords = [
-    'boolean',
-    'string',
-    'integer',
-    'float',
-    'vector',
-    'rgb',
-    'enum',
-    'list',
-    'section',
-    'map',
-    'tuple',
-] as const;
-
 /** What a value is. */
-export type TypeWord = (typeof typeWords)[number];
+export type TypeWord =
+    | 'boolean'
+    | 'string'
+    | 'integer'
+    | 'float'
+    | 'vector'
+    | 'rgb'
+    | 'enum'
+    | 'list'
+    | 'section'
+    | 'map'
+    | 'tuple';
 
 /**
  * Every number from one to another, written with that many decimals. For a `vector`,
@@ -33,7 +30,10 @@ export interface Attribute {
     type?: TypeWord;
     /** The Enum that an `enum` is a value of. One with no name has `values` instead. */
     enum?: string;
-    /** What each element of a `list` is: a value of this Enum, or a line of this kind. */
+    /**
+     * What each element of a `list` is: a value of this Enum, a line of this Object type,
+     * or a built-in type.
+     */
     of?: string;
     values?: (string | Range)[];
     /** The Java class that the plugin reads it as, such as `PlaceholderInteger`. */

@@ -94,13 +94,16 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 }
 ```
 
+- A mechanic needs `name` and `class`, and each attribute needs `name`.
 - `type` is `boolean`, `string`, `integer`, `float`, `vector`, `rgb`, `enum`, `list`, `section`, `map` or `tuple`.
-- `enum` and `of` hold the name of an enum, in lower case. `values` lists the values instead. It can hold ranges, where `decimals` sets how many decimals each number is written with.
+- `enum` and `of` hold the name of an enum, in lower case. `of` can also be a built-in type, such as `boolean`. `values` lists the values instead. It can hold ranges, where `decimals` sets how many decimals each number is written with.
 - `codeType` is optional: the Java class, which hovers show in place of the type.
 - For an enum, `data` is an object: `{ "VALUE": { "description": "What it is" } }`.
 - A bundle is a list of other datasets. It has no version of its own.
 
 Files without a `version` are read in the old format, so datasets you already have still work.
+
+Earlier versions of MythicScribe cannot read files with a `version`.
 
 
 # Known Issues

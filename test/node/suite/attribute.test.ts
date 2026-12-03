@@ -84,6 +84,27 @@ suite('Attribute', () => {
             );
         });
 
+        test('a range of decimal steps goes through 0', () => {
+            assert.deepStrictEqual(
+                completions({ type: 'float', values: [{ from: -0.3, to: 0.3, step: 0.1 }] }),
+                ['-0.3', '-0.2', '-0.1', '0', '0.1', '0.2', '0.3']
+            );
+            assert.deepStrictEqual(
+                completions({
+                    type: 'float',
+                    values: [{ from: -0.9, to: 0.3, step: 0.15, decimals: 2 }],
+                }),
+                ['-0.90', '-0.75', '-0.60', '-0.45', '-0.30', '-0.15', '0.00', '0.15', '0.30']
+            );
+        });
+
+        test('a range of very small steps is written out', () => {
+            assert.deepStrictEqual(
+                completions({ type: 'float', values: [{ from: 0, to: 2e-7, step: 1e-7 }] }),
+                ['0', '1e-7', '2e-7']
+            );
+        });
+
         test('a range of a vector gives every point in it', () => {
             assert.deepStrictEqual(
                 completions({ type: 'vector', values: [{ from: 0, to: 1, step: 1 }] }),
