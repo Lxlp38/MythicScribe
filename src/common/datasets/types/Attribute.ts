@@ -1,6 +1,6 @@
 // These types follow `dataset_contract.py` of MythicChecker, which decides the shape.
 
-/** What a value is. */
+/** What a value is. An Attribute is never a `csv`: its `list` already has commas. */
 export type TypeWord =
     | 'boolean'
     | 'string'
@@ -10,7 +10,9 @@ export type TypeWord =
     | 'rgb'
     | 'enum'
     | 'list'
+    | 'csv'
     | 'section'
+    | 'sections'
     | 'map'
     | 'tuple';
 

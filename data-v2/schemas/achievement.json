@@ -72,11 +72,11 @@
                 "display": "Criteria",
                 "keys": {
                     "Result": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "Alias for `Item`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
                         "plugin": "MythicAchievements",
-                        "enum": "item"
+                        "of": "item"
                     },
                     "Recipe": {
                         "type": "string",
@@ -121,11 +121,11 @@
                         "plugin": "MythicAchievements"
                     },
                     "Cause": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The Bukkit damage cause to match. Supports comma-separated causes.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/damagedealt",
                         "plugin": "MythicAchievements",
-                        "enum": "damagecause"
+                        "of": "damagecause"
                     },
                     "MinDamage": {
                         "type": "integer",
@@ -140,18 +140,18 @@
                         "plugin": "MythicAchievements"
                     },
                     "DamagerType": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The entity type that damaged the player. Supports comma-separated entity types.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/damagetaken",
                         "plugin": "MythicAchievements",
-                        "enum": "entitytype"
+                        "of": "entitytype"
                     },
                     "Enchantment": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The enchantment to match. Supports comma-separated enchantment keys, such as `sharpness,minecraft:efficiency`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/enchant",
                         "plugin": "MythicAchievements",
-                        "enum": "enchantment"
+                        "of": "enchantment"
                     },
                     "MinLevelCost": {
                         "type": "integer",
@@ -166,42 +166,42 @@
                         "plugin": "MythicAchievements"
                     },
                     "State": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "The Bukkit fishing state to match, such as `CAUGHT_FISH` or `CAUGHT_ENTITY`. Supports comma-separated states.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/fish",
                         "plugin": "MythicAchievements"
                     },
                     "Furniture": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "The Crucible furniture item internal name to match. Supports comma-separated values.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
                         "plugin": "MythicAchievements"
                     },
                     "FurnitureType": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "Alias for `Furniture`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
                         "plugin": "MythicAchievements"
                     },
                     "FurnitureItem": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "Alias for `Furniture`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
                         "plugin": "MythicAchievements"
                     },
                     "BreakerType": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The entity type that broke the furniture. Supports comma-separated entity types.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
                         "plugin": "MythicAchievements",
-                        "enum": "entitytype"
+                        "of": "entitytype"
                     },
                     "BlockFace": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The block face used for placement. Supports comma-separated `BlockFace` values.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furnitureplace",
                         "plugin": "MythicAchievements",
-                        "enum": "blockface"
+                        "of": "blockface"
                     },
                     "IgnorePlayerDrops": {
                         "type": "boolean",
@@ -222,7 +222,7 @@
                         "plugin": "MythicAchievements"
                     },
                     "Action": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "The Bukkit interaction action to match, such as `RIGHT_CLICK_BLOCK`, `LEFT_CLICK_BLOCK`, `RIGHT_CLICK_AIR`, `LEFT_CLICK_AIR`, or `PHYSICAL`. Supports comma-separated actions.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/playerinteract",
                         "plugin": "MythicAchievements",
@@ -235,35 +235,35 @@
                         ]
                     },
                     "Hand": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The equipment slot used, such as `HAND` or `OFF_HAND`. Supports comma-separated slots.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/playerinteract",
                         "plugin": "MythicAchievements",
-                        "enum": "equipmentslot"
+                        "of": "equipmentslot"
                     },
                     "Statistic": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The Bukkit statistic to match. Supports comma-separated statistics.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/playerstatistic",
                         "plugin": "MythicAchievements",
-                        "enum": "statistic"
+                        "of": "statistic"
                     },
                     "Material": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The material attached to the statistic, when the statistic has one. Supports comma-separated materials.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/playerstatistic",
                         "plugin": "MythicAchievements",
-                        "enum": "material"
+                        "of": "material"
                     },
                     "ProjectileType": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The projectile entity type to match. Supports comma-separated entity types.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/projectilehit",
                         "plugin": "MythicAchievements",
-                        "enum": "entitytype"
+                        "of": "entitytype"
                     },
                     "HitType": {
-                        "type": "string",
+                        "type": "csv",
                         "description": "The type of hit to match: `ENTITY`, `BLOCK`, or `OTHER`. Supports comma-separated hit types.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/projectilehit",
                         "plugin": "MythicAchievements",
@@ -274,25 +274,25 @@
                         ]
                     },
                     "HitEntityType": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The hit entity type to match when the projectile hits an entity. Supports comma-separated entity types.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/projectilehit",
                         "plugin": "MythicAchievements",
-                        "enum": "entitytype"
+                        "of": "entitytype"
                     },
                     "HitBlock": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "The hit block material to match when the projectile hits a block. Supports comma-separated materials.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/projectilehit",
                         "plugin": "MythicAchievements",
-                        "enum": "material"
+                        "of": "material"
                     },
                     "Item": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "Item-based criteria use MythicMobs' `BukkitItemMatcher`. These criteria can use a single `Item` value, a comma-separated value, or an `Items` list. They also support the following item matcher options when available.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
                         "plugin": "MythicAchievements",
-                        "enum": "item"
+                        "of": "item"
                     },
                     "Items": {
                         "type": "list",
@@ -385,11 +385,11 @@
                         "plugin": "MythicAchievements"
                     },
                     "Block": {
-                        "type": "enum",
+                        "type": "csv",
                         "description": "Block Criteria: The block to check against",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#criteria",
                         "plugin": "MythicAchievements",
-                        "enum": "material"
+                        "of": "material"
                     },
                     "EntityType": {
                         "type": "enum",

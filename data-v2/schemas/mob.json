@@ -1363,11 +1363,11 @@
         }
     },
     "Template": {
-        "type": "enum",
+        "type": "csv",
         "description": "Templates are a functionality that allows a mob to \"inherit\" the characteristics of one or more other mobs.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Templates",
         "plugin": "MythicMobs",
-        "enum": "mob"
+        "of": "mob"
     },
     "Exclude": {
         "type": "list",

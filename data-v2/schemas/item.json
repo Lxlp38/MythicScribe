@@ -110,11 +110,11 @@
         "enum": "material"
     },
     "Template": {
-        "type": "enum",
+        "type": "csv",
         "description": "Items can use [Templating](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Templates) like mobs, while referencing other items.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#template",
         "plugin": "MythicMobs",
-        "enum": "mythicitem"
+        "of": "mythicitem"
     },
     "Display": {
         "type": "string",

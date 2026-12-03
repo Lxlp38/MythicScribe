@@ -19,10 +19,10 @@
     },
     "Icon": {
         "type": "enum",
-        "description": "The Bukkit name of the item that is shown as the icon of the pack",
+        "description": "The item that is shown as the icon of the pack: the name of a Mythic item or a Bukkit material",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Packs#pack-info",
         "plugin": "MythicMobs",
-        "enum": "material"
+        "enum": "item"
     },
     "URL": {
         "type": "string",

@@ -1,60 +1,60 @@
 {
     "Sources": {
-        "type": "list",
+        "type": "sections",
         "description": "The list of experience source handlers in this group.",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
         "plugin": "MythicRPG",
-        "parts": [
-            {
+        "keys": {
+            "Type": {
                 "type": "enum",
-                "description": "Type: The event or activity that grants experience.",
+                "description": "The event or activity that grants experience.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG",
                 "enum": "experiencesourcetype"
             },
-            {
+            "Values": {
                 "type": "list",
-                "description": "Values: Values paired with experience amounts, such as ZOMBIE 5 or STONE 1.",
+                "description": "Values paired with experience amounts, such as ZOMBIE 5 or STONE 1.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "PlayerPlaced": {
                 "type": "boolean",
-                "description": "PlayerPlaced: Whether player-placed blocks should grant experience when broken.",
+                "description": "Whether player-placed blocks should grant experience when broken.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "Multiplier": {
                 "type": "float",
-                "description": "Multiplier: Multiplier applied to vanilla experience pickup.",
+                "description": "Multiplier applied to vanilla experience pickup.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "Amount": {
                 "type": "string",
-                "description": "Amount: A placeholder expression for the experience granted. Overrides Default.",
+                "description": "A placeholder expression for the experience granted. Overrides Default.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "Default": {
                 "type": "string",
-                "description": "Default: The experience granted when no matching entry is found in Values.",
+                "description": "The experience granted when no matching entry is found in Values.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "Conditions": {
                 "type": "list",
-                "description": "Conditions: Conditions evaluated against the player before experience is granted.",
+                "description": "Conditions evaluated against the player before experience is granted.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },
-            {
+            "TriggerConditions": {
                 "type": "list",
-                "description": "TriggerConditions: Conditions evaluated against the trigger of the experience source.",
+                "description": "Conditions evaluated against the trigger of the experience source.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             }
-        ]
+        }
     },
     "Message": {
         "type": "string",

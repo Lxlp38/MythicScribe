@@ -165,12 +165,12 @@
                                 "plugin": "MythicRPG"
                             },
                             "Components": {
-                                "type": "list",
+                                "type": "sections",
                                 "description": "List of [component](#components) blocks defining what this talent actually does",
                                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
                                 "plugin": "MythicRPG",
-                                "parts": [
-                                    {
+                                "keys": {
+                                    "Type": {
                                         "type": "string",
                                         "description": "The type of talent component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
@@ -181,38 +181,38 @@
                                             "SPELLSTATS"
                                         ]
                                     },
-                                    {
+                                    "Spell": {
                                         "type": "string",
                                         "description": "The spell granted or modified by a SPELL or SPELLSTATS component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG"
                                     },
-                                    {
+                                    "Skill": {
                                         "type": "string",
                                         "description": "Alias of Spell, accepted by a SPELLSTATS component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG"
                                     },
-                                    {
+                                    "Spells": {
                                         "type": "list",
                                         "description": "Multiple spells modified by a SPELLSTATS component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG"
                                     },
-                                    {
+                                    "Skills": {
                                         "type": "list",
                                         "description": "Alias of Spells, accepted by a SPELLSTATS component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG"
                                     },
-                                    {
+                                    "Stats": {
                                         "type": "list",
                                         "description": "Legacy stat modifier lines used by a STATS component.",
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG",
                                         "of": "stat"
                                     }
-                                ]
+                                }
                             },
                             "Modifiers": {
                                 "type": "section",

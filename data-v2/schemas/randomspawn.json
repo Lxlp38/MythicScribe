@@ -6,6 +6,13 @@
         "plugin": "MythicMobs",
         "enum": "randomspawnaction"
     },
+    "Type": {
+        "type": "csv",
+        "description": "-   Defines the type of mob(s) to be spawned. Can be an array/multiple mob types\n-   May also use vanilla mob types.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "plugin": "MythicMobs",
+        "of": "mob"
+    },
     "Types": {
         "type": "list",
         "description": "-   Defines the type of mob(s) to be spawned. Can be an array/multiple mob types\n-   May also use vanilla mob types.",
@@ -68,23 +75,24 @@
         "of": "condition"
     },
     "Worlds": {
-        "type": "string",
+        "type": "csv",
         "description": "-   The names of worlds in which the randomspawns should be applied.\n-   Can be an array / multiple worlds\n-   These names correspond to how your minecraft worlds are named in the gamefiles",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
         "plugin": "MythicMobs"
     },
     "Biomes": {
-        "type": "string",
+        "type": "csv",
         "description": "-   The biomes the specified mobtype(s) can spawn inside of.\n-   Can be an array / multiple biomes",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
-        "plugin": "MythicMobs"
+        "plugin": "MythicMobs",
+        "of": "biome"
     },
     "Reason": {
-        "type": "enum",
+        "type": "csv",
         "description": "-   The reason of minecraft-randomspawn to be matched\n-   Can be an array / multiple reasons\n-   If this option exists, the randomspawn will only work if it matches one of the specified reasons\n-   Can be anything from this list:\n[CreatureSpawnEvent.SpawnReason](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/event/entity/CreatureSpawnEvent.SpawnReason.html)",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
         "plugin": "MythicMobs",
-        "enum": "spawnreason"
+        "of": "spawnreason"
     },
     "PositionType": {
         "type": "enum",
