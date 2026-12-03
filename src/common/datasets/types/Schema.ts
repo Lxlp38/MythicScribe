@@ -29,6 +29,8 @@ export interface SchemaOption {
     keys?: SchemaDataset;
     /** What each line is made of, in order. */
     parts?: SchemaOption[];
+    /** The Trigger types that the lines of a `list` of mechanics run on. */
+    triggers?: string[];
 }
 
 export type SchemaDataset = Record<string, SchemaOption>;

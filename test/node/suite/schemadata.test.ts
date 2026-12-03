@@ -134,4 +134,41 @@ suite('Schemas of the real data', () => {
     test('the hover of an option below a chosen name', async () => {
         assert.match(await hover(MOB, 'a:\n  Trades:\n    first:\n      Max|Uses: 1'), /MaxUses/);
     });
+
+    test('the Triggers of a key of its own type', async () => {
+        const found = await completions(ITEM, 'a:\n  FurnitureSkills:\n  - message ~|');
+        assert.ok(found.includes('onInteract'), found.slice(0, 40).join());
+        assert.ok(!found.includes('onSpawn'));
+    });
+
+    test('a file that is one entry', async () => {
+        const CONFIG = 'config/config-mobs.yml';
+        await expect(CONFIG, 'Configuration:\n  |', 'Mobs');
+        assert.match(await hover(CONFIG, 'Config|uration:\n  Mobs:\n'), /Configuration/);
+    });
+
+    test('a file whose top-level keys are sections of entries', async () => {
+        await expect('worldgen.yml', 'CustomBlocks:\n  ore:\n    |', 'Chance');
+    });
+
+    test('a file of named trees', async () => {
+        await expect('talents.yml', 'tree:\n  |', 'Talents');
+        await expect('talents.yml', 'tree:\n  Talents:\n    first:\n      |', 'Components');
+    });
+
+    test('the cases of a placeholder', async () => {
+        await expect('placeholders.yml', 'a:\n  case:\n    |', 'Conditions', 'Value');
+    });
+
+    test('a file that says its type in its name', async () => {
+        await expect('files/any.mob.yml', 'a:\n  |', 'Health');
+    });
+
+    test('the condition actions, and what one takes', async () => {
+        const SKILL = 'skills/testskill.yml';
+        await expect(SKILL, 'a:\n  Conditions:\n  - day |', 'castinstead', 'true', 'level');
+        const taken = await completions(SKILL, 'a:\n  Conditions:\n  - day power |');
+        assert.ok(taken.includes('&&'), taken.join());
+        assert.ok(!taken.includes('castinstead'));
+    });
 });

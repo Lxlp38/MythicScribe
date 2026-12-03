@@ -1,14 +1,22 @@
 import * as vscode from 'vscode';
 import { HangingObject } from '@common/utils/HangingObject';
 
-import { getKeySchema, keyAliases, Schema } from '../objectInfos';
+import { fileTypes } from '../fileTypes';
+import {
+    getKeySchema,
+    keyAliases,
+    Schema,
+    SchemaElement,
+    SchemaElementSpecialKeys,
+    SchemaElementTypes,
+} from '../objectInfos';
 import { getLogger } from '../providers/loggerProvider';
 import { atlasDataNode } from './AtlasNode';
 import { convertSchema, SchemaSources } from './schemaConversion';
 import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { getScribeEnumHandler } from './ScribeEnum';
 import { AtlasFileNodeImpl } from './types/AtlasNode';
-import { LineObjectType, SchemaDataset } from './types/Schema';
+import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
 
 const SCHEMAS_FOLDER = 'schemas';
 
@@ -17,6 +25,8 @@ export const mobVariables = new HangingObject<() => Schema>();
 
 const schemas = new Map<string, Schema>();
 const lineKeys = new Map<string, string[]>();
+const triggerTypes = new Map<string, Map<string, string[]>>();
+const wholeFileSchemas = new WeakSet<Schema>();
 
 const sources: SchemaSources = {
     getSchema,
@@ -35,6 +45,51 @@ export function getSchema(name: string): Schema {
         schemas.set(name, schema);
     }
     return schema;
+}
+
+/** The Schema of a file type, or undefined if it has none. */
+export function getFileSchema(type: string): Schema | undefined {
+    const { schema: name, sections, wholeFile } = fileTypes[type];
+    if (!name && !sections) {
+        return undefined;
+    }
+    const schema = getSchema(name ?? type);
+    for (const [key, entry] of Object.entries(sections ?? {})) {
+        schema[key] = {
+            type: SchemaElementTypes.KEY,
+            description: '',
+            keys: {
+                [SchemaElementSpecialKeys.WILDKEY]: {
+                    type: SchemaElementTypes.KEY,
+                    display: 'New Entry',
+                    description: '',
+                    keys: getSchema(entry),
+                },
+            },
+        };
+    }
+    if (wholeFile) {
+        wholeFileSchemas.add(schema);
+    }
+    return schema;
+}
+
+/** Whether the Schema is that of a whole file, not of each of its top-level keys. */
+export function isWholeFile(schema: Schema): boolean {
+    return wholeFileSchemas.has(schema);
+}
+
+/**
+ * The keys of a Schema whose lines run on Triggers -> the types of those. It is always
+ * the same object too.
+ */
+export function getTriggerTypes(name: string): Map<string, string[]> {
+    let types = triggerTypes.get(name);
+    if (!types) {
+        types = new Map();
+        triggerTypes.set(name, types);
+    }
+    return types;
 }
 
 /**
@@ -57,22 +112,33 @@ export function setSchema(name: string, data: SchemaDataset): void {
         delete schema[key];
     }
     Object.assign(schema, convertSchema(name, data, sources));
-    for (const lines of ['mechanic', 'condition', 'aigoal', 'aitarget'] as const) {
-        replaceArray(getLineKeys(name, lines), [...findLineKeys(schema, lines)]);
+}
+
+/** Finds the keys of lines in every Schema, some of which hold others. */
+function updateLineKeys(): void {
+    for (const [name, schema] of schemas) {
+        const found = flattenSchema(schema);
+        for (const lines of lineObjectTypes) {
+            const keys = found.filter(([, element]) => element.lines === lines);
+            replaceArray(getLineKeys(name, lines), [...new Set(keys.map(([key]) => key))]);
+        }
+        const types = getTriggerTypes(name);
+        types.clear();
+        for (const [key, { triggers }] of found) {
+            if (triggers) {
+                types.set(key, [...(types.get(key) ?? []), ...triggers]);
+            }
+        }
     }
 }
 
-function findLineKeys(schema: Schema, lines: LineObjectType, found = new Set<string>()) {
-    for (const [key, element] of Object.entries(schema)) {
-        if (element.lines === lines) {
-            found.add(key);
-        }
+function flattenSchema(schema: Schema): [string, SchemaElement][] {
+    return Object.entries(schema).flatMap(([key, element]): [string, SchemaElement][] => {
         // What a section extends is found where it is, and may lead back here.
-        if ('keys' in element && element.keys && typeof element.keys !== 'function') {
-            findLineKeys(getKeySchema(element.keys), lines, found);
-        }
-    }
-    return found;
+        const keys = 'keys' in element && element.keys ? element.keys : {};
+        const inner = typeof keys === 'function' ? [] : flattenSchema(getKeySchema(keys));
+        return [[key, element], ...inner];
+    });
 }
 
 function replaceArray<T>(array: T[], values: T[]): void {
@@ -101,6 +167,7 @@ export async function loadSchemaDatasets(context: vscode.ExtensionContext): Prom
             }
         })
     );
+    updateLineKeys();
     getLogger().debug(`Loaded ${files.length} Schemas`);
 }
 

@@ -158,10 +158,6 @@
 ### Path: `data-v2/mythic/mechanicScoped/velocity_mode.json`
 ### Type: `Static`
 
-# `moboption`
-### Path: `data-v2/mythic/moboption.json`
-### Type: `Static`
-
 # `mythicentity`
 ### Path: `data-v2/mythic/mythicentity.json`
 ### Type: `Static`
@@ -364,6 +360,10 @@
 
 # `paperattribute`
 ### Path: `paperattribute`
+### Type: `Volatile`
+
+# `paperparticle`
+### Path: `paperparticle`
 ### Type: `Volatile`
 
 # `potioneffecttype`

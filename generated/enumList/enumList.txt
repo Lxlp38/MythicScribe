@@ -38,7 +38,6 @@ threat_mode
 time_mode
 togglesitting_mode
 velocity_mode
-moboption
 mythicentity
 paperattributeoperation
 particle
@@ -90,6 +89,7 @@ itemrarity
 itemuseanimation
 material
 paperattribute
+paperparticle
 potioneffecttype
 soundcategory
 spawnreason

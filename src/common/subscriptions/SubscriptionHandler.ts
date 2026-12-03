@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
-import { getLineKeys, getSchema } from '@common/datasets/schemaDatasets';
+import { getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
+import { fileTypes } from '@common/fileTypes';
 import { commentTagsCompletionProvider } from '@common/completions/component/commentTagsCompletionProvider';
 
-import { keyAliases, registryKey, TriggerType } from '../objectInfos';
+import { FileTypeInfoMap } from '../FileTypeInfoMap';
+import { keyAliases, Schema } from '../objectInfos';
 import { triggerfileCompletionProvider } from '../completions/file/triggerfileCompletionProvider';
 import { mechanicCompletionProvider } from '../completions/component/mechanicsCompletionProvider';
 import { ConfigProvider } from '../providers/configProvider';
@@ -110,26 +112,14 @@ export abstract class AbstractScribeSubscription {
     }
 }
 
-/** The keys whose mechanics run on a Trigger, and the Trigger type. */
-const triggerKeys: Partial<Record<registryKey, [TriggerType, string][]>> = {
-    item: [
-        [TriggerType.ITEM, 'Skills'],
-        [TriggerType.FURNITURE, 'FurnitureSkills'],
-        [TriggerType.BLOCK, 'CustomBlockSkills'],
-    ],
-    mob: [[TriggerType.MOB, 'Skills']],
-    archetype: [[TriggerType.ARCHETYPE, 'Skills']],
-    enchantment: [[TriggerType.ENCHANTMENT, 'Skills']],
-};
-
 /** The completions and hovers of a file type, from its Schema. */
 class SchemaSubscriptionHandler extends AbstractScribeSubscription {
-    constructor(type: registryKey, ...others: SubscriptionFunction[]) {
-        const schema = getSchema(type);
+    constructor(type: string, schema: Schema, ...others: SubscriptionFunction[]) {
+        const name = fileTypes[type].schema ?? type;
         const registry = ScribeMechanicHandler.registry;
-        const conditions = getLineKeys(type, 'condition');
-        const aiGoals = getLineKeys(type, 'aigoal');
-        const aiTargets = getLineKeys(type, 'aitarget');
+        const conditions = getLineKeys(name, 'condition');
+        const aiGoals = getLineKeys(name, 'aigoal');
+        const aiTargets = getLineKeys(name, 'aitarget');
         super([
             () => genericFileCompletionProvider(schema),
             () =>
@@ -142,11 +132,7 @@ class SchemaSubscriptionHandler extends AbstractScribeSubscription {
             () => conditionCompletionProvider(conditions),
             () => mechanicCompletionProvider(registry.aigoal, aiGoals),
             () => mechanicCompletionProvider(registry.aitarget, aiTargets),
-            ...(triggerKeys[type] ?? []).map(
-                ([triggerType, key]) =>
-                    () =>
-                        triggerfileCompletionProvider(triggerType, [key])
-            ),
+            () => triggerfileCompletionProvider(getTriggerTypes(name)),
             ...others,
         ]);
     }
@@ -204,40 +190,34 @@ class ShortcutsSubscriptionHandler extends AbstractScribeSubscription {
     }
 }
 
-class PinSubscriptionHandler extends AbstractScribeSubscription {
+function createFileTypeSubscription(type: string): AbstractScribeSubscription {
+    const schema = FileTypeInfoMap[type].schema;
+    if (!schema) {
+        return new EmptySubscriptionHandler();
+    }
+    const others = type === 'metaskill' ? [() => commentTagsCompletionProvider()] : [];
+    return new SchemaSubscriptionHandler(type, schema, ...others);
+}
+
+/** Of a file type that has no Schema. */
+class EmptySubscriptionHandler extends AbstractScribeSubscription {
     constructor() {
         super([], []);
     }
 }
 
 interface ScribeSubscriptionHandler {
-    registry: Record<registryKey | 'global', AbstractScribeSubscription>;
+    /** `global`, and one for each file type. */
+    registry: Record<string, AbstractScribeSubscription>;
     disposeAll(): void;
 }
 
 export const ScribeSubscriptionHandler: ScribeSubscriptionHandler = {
     registry: {
         global: new GlobalSubscriptionHandler(),
-        mob: new SchemaSubscriptionHandler('mob'),
-        metaskill: new SchemaSubscriptionHandler('metaskill', () =>
-            commentTagsCompletionProvider()
+        ...Object.fromEntries(
+            Object.keys(fileTypes).map((type) => [type, createFileTypeSubscription(type)])
         ),
-        item: new SchemaSubscriptionHandler('item'),
-        droptable: new SchemaSubscriptionHandler('droptable'),
-        stat: new SchemaSubscriptionHandler('stat'),
-        pin: new PinSubscriptionHandler(),
-        placeholder: new SchemaSubscriptionHandler('placeholder'),
-        randomspawn: new SchemaSubscriptionHandler('randomspawn'),
-        equipmentset: new SchemaSubscriptionHandler('equipmentset'),
-        archetype: new SchemaSubscriptionHandler('archetype'),
-        talenttree: new SchemaSubscriptionHandler('talenttree'),
-        reagent: new SchemaSubscriptionHandler('reagent'),
-        experiencecurve: new SchemaSubscriptionHandler('experiencecurve'),
-        experiencesource: new SchemaSubscriptionHandler('experiencesource'),
-        point: new SchemaSubscriptionHandler('point'),
-        menu: new SchemaSubscriptionHandler('menu'),
-        achievement: new SchemaSubscriptionHandler('achievement'),
-        enchantment: new SchemaSubscriptionHandler('enchantment'),
     },
 
     disposeAll(): void {

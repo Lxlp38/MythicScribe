@@ -1,4 +1,5 @@
 import { attributeAliasUsedInCompletions, CustomDatasetElementType, CustomDatasetSource, DatasetSource, LogLevel, MinecraftVersions } from './../../src/common/packageData';
+import { fileTypes, getFileRegex } from './../../src/common/fileTypes';
 import plugins from '../../data-v2/meta/plugins.json';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -33,6 +34,18 @@ export function writePackageData(){
 
     packageJson.contributes.configuration.properties['MythicScribe.enabledPlugins'].default =
         Object.fromEntries(plugins.map((plugin) => [plugin, true]));
+
+    const fileRegex = packageJson.contributes.configuration.properties['MythicScribe.fileRegex'];
+    const mythicMobs = [fileRegex.properties.MythicMobs, fileRegex.default.MythicMobs];
+    fileRegex.properties = { MythicMobs: mythicMobs[0] };
+    fileRegex.default = { MythicMobs: mythicMobs[1] };
+    for (const fileType of Object.values(fileTypes)) {
+        fileRegex.properties[fileType.title] = {
+            type: 'string',
+            description: `Regex to identify ${fileType.title} files.`,
+        };
+        fileRegex.default[fileType.title] = getFileRegex(fileType);
+    }
 
     fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
     console.log(`Wrote ${count} properties to package.json.`);

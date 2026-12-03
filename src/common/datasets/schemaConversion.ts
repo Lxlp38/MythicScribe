@@ -66,6 +66,7 @@ function convertOption(
         link: option.link,
         plugin: option.plugin,
         display: option.display,
+        ...(option.triggers ? { triggers: option.triggers } : {}),
         ...(values.length > 0 ? { values } : {}),
     };
     return { ...base, ...typeOf(schema, option, sources) } as SchemaElement;

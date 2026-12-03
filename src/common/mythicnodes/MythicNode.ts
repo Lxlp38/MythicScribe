@@ -4,7 +4,7 @@ import {
     fromPlaceholderNodeIdentifierToRegistryKey,
     parseWrittenPlaceholder,
 } from '@common/datasets/ScribePlaceholder';
-import { ConditionActions } from '@common/schemas/conditionActions';
+import { getMetaskillActions } from '@common/datasets/conditionActions';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
@@ -603,7 +603,7 @@ export class MetaskillMythicNode extends MythicNode {
 
     private matchConditionActions(body: string): string[] {
         const conditionActionRegex = new RegExp(
-            `\\s(?:${ConditionActions.getConditionActions().join('|')})\\s([\\w\\-_]+)`,
+            `\\s(?:${getMetaskillActions().join('|')})\\s([\\w\\-_]+)`,
             'gi'
         );
         const matches = body.matchAll(conditionActionRegex);
@@ -1109,7 +1109,7 @@ export namespace MythicNodeHandler {
 
     type ProcessFileResult = [registryKey, vscode.TextDocument] | null;
     async function processFile(uri: vscode.Uri): Promise<ProcessFileResult> {
-        const type = checkFileType(uri)?.key;
+        const type = checkFileType(uri)?.registry;
         if (!type) {
             return null;
         }

@@ -200,11 +200,6 @@
     "type": "Static"
   },
   {
-    "id": "moboption",
-    "path": "data-v2/mythic/moboption.json",
-    "type": "Static"
-  },
-  {
     "id": "mythicentity",
     "path": "data-v2/mythic/mythicentity.json",
     "type": "Static"
@@ -457,6 +452,11 @@
   {
     "id": "paperattribute",
     "path": "paperattribute",
+    "type": "Volatile"
+  },
+  {
+    "id": "paperparticle",
+    "path": "paperparticle",
     "type": "Volatile"
   },
   {

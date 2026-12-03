@@ -37,6 +37,8 @@ type BaseSchemaElement = {
     possibleKeyValues?: () => Map<string, EnumDatasetValue>;
     /** The Object type that each line of a list is of. */
     lines?: LineObjectType;
+    /** The Trigger types that its lines run on. */
+    triggers?: string[];
 };
 
 export type EntrySchemaElement = {
@@ -112,14 +114,6 @@ export const keyAliases = {
     AIGoalSelectors: [] as string[],
 };
 
-export enum TriggerType {
-    MOB = 'Mob',
-    ITEM = 'Item',
-    ENCHANTMENT = 'Enchantment',
-    ARCHETYPE = 'Archetype',
-    BLOCK = 'Block',
-    FURNITURE = 'Furniture',
-}
 export const registryKey = [
     'metaskill',
     'mob',

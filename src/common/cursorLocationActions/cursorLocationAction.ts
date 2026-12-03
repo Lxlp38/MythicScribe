@@ -12,7 +12,8 @@ import {
     getLastNodeFromPlaceholder,
     removeLastPlaceholderSegment,
 } from '../datasets/ScribePlaceholder';
-import { ConditionActions } from '../schemas/conditionActions';
+import { getMetaskillActions } from '../datasets/conditionActions';
+import { isWholeFile } from '../datasets/schemaDatasets';
 import { KeyDependentMechanicLikeHover } from './providers/types/KeyDependantMechanicLikeHover';
 
 type SchemaCallbacks<T> = {
@@ -46,7 +47,7 @@ export namespace CursorLocationAction {
             });
 
             return callbacks.fileElementFunction(
-                yamlutils.getKeyNameFromYamlKey(keys.slice(1)),
+                yamlutils.getKeyNameFromYamlKey(isWholeFile(schema) ? keys : keys.slice(1)),
                 schema,
                 undefined
             );
@@ -158,7 +159,7 @@ function handleConditionAction<T>(
     }
     const lineText = document.lineAt(position.line).text;
     const beforeWord = lineText.slice(0, wordRange.start.character).trim().toLowerCase();
-    if (ConditionActions.metaskillActions.some((keyword) => beforeWord.endsWith(keyword))) {
+    if (getMetaskillActions().some((keyword) => beforeWord.endsWith(keyword))) {
         const skill = MythicNodeHandler.registry.metaskill.getNode(word);
         if (skill) {
             return callback(skill, wordRange);

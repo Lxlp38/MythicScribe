@@ -17,6 +17,7 @@ import {
 import { MythicNodeHandler } from '../mythicnodes/MythicNode';
 import { edcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
+import { loadConditionActions } from './conditionActions';
 import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
@@ -123,6 +124,7 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
         loadCustomDatasets(),
         loadSchemaDatasets(context),
         loadKeyAliases(context),
+        loadConditionActions(context),
     ]);
     results.forEach((result) => {
         if (result.status === 'rejected') {
