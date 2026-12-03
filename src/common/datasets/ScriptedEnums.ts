@@ -1,19 +1,9 @@
 import { MythicNode, MythicNodeHandler, NodeEntry } from '@common/mythicnodes/MythicNode';
 import { generateNumbersInRange } from '@common/utils/schemautils';
-import { AchievementSchema } from '@common/schemas/achievementSchema';
-import { DroptableSchema } from '@common/schemas/droptableSchema';
-import { EquipmentSetSchema } from '@common/schemas/equipmentsetSchema';
-import { ItemSchema } from '@common/schemas/itemSchema';
-import { MenuSchema } from '@common/schemas/menuSchema';
-import { MetaskillSchema } from '@common/schemas/metaskillSchema';
-import { MobSchema } from '@common/schemas/mobSchema';
-import { PlaceholderSchema } from '@common/schemas/placeholderSchema';
-import { RandomSpawnSchema } from '@common/schemas/randomSpawnSchema';
-import { ReagentSchema } from '@common/schemas/reagentSchema';
-import { StatSchema } from '@common/schemas/statSchema';
 import { Schema } from '@common/objectInfos';
 
 import { EnumDatasetValue } from './types/Enum';
+import { getSchema } from './schemaDatasets';
 import { AbstractScribeMechanicRegistry, ScribeMechanicHandler } from './ScribeMechanic';
 import { ScribeEnumHandlerImpl } from './ScribeEnum';
 import { scriptedEnums } from './enumSources';
@@ -162,27 +152,20 @@ export function addScriptedEnums(
     );
 
     // Schemas
-    enumHandler.addScriptedEnum(scriptedEnums.MobSchema, () => fromSchemaToEnum(MobSchema));
-    enumHandler.addScriptedEnum(scriptedEnums.ItemSchema, () => fromSchemaToEnum(ItemSchema));
-    enumHandler.addScriptedEnum(scriptedEnums.MetaskillSchema, () =>
-        fromSchemaToEnum(MetaskillSchema)
-    );
-    enumHandler.addScriptedEnum(scriptedEnums.DroptableSchema, () =>
-        fromSchemaToEnum(DroptableSchema)
-    );
-    enumHandler.addScriptedEnum(scriptedEnums.StatSchema, () => fromSchemaToEnum(StatSchema));
-    enumHandler.addScriptedEnum(scriptedEnums.RandomSpawnSchema, () =>
-        fromSchemaToEnum(RandomSpawnSchema)
-    );
-    enumHandler.addScriptedEnum(scriptedEnums.PlaceholderSchema, () =>
-        fromSchemaToEnum(PlaceholderSchema)
-    );
-    enumHandler.addScriptedEnum(scriptedEnums.EquipmentSetSchema, () =>
-        fromSchemaToEnum(EquipmentSetSchema)
-    );
-    enumHandler.addScriptedEnum(scriptedEnums.ReagentSchema, () => fromSchemaToEnum(ReagentSchema));
-    enumHandler.addScriptedEnum(scriptedEnums.MenuSchema, () => fromSchemaToEnum(MenuSchema));
-    enumHandler.addScriptedEnum(scriptedEnums.AchievementSchema, () =>
-        fromSchemaToEnum(AchievementSchema)
-    );
+    const schemaEnums: [scriptedEnums, string][] = [
+        [scriptedEnums.MobSchema, 'mob'],
+        [scriptedEnums.ItemSchema, 'item'],
+        [scriptedEnums.MetaskillSchema, 'metaskill'],
+        [scriptedEnums.DroptableSchema, 'droptable'],
+        [scriptedEnums.StatSchema, 'stat'],
+        [scriptedEnums.RandomSpawnSchema, 'randomspawn'],
+        [scriptedEnums.PlaceholderSchema, 'placeholder'],
+        [scriptedEnums.EquipmentSetSchema, 'equipmentset'],
+        [scriptedEnums.ReagentSchema, 'reagent'],
+        [scriptedEnums.MenuSchema, 'menu'],
+        [scriptedEnums.AchievementSchema, 'achievement'],
+    ];
+    schemaEnums.forEach(([identifier, name]) => {
+        enumHandler.addScriptedEnum(identifier, () => fromSchemaToEnum(getSchema(name)));
+    });
 }

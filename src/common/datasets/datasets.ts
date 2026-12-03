@@ -17,6 +17,7 @@ import {
 import { MythicNodeHandler } from '../mythicnodes/MythicNode';
 import { edcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
+import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
 
@@ -120,6 +121,8 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     const results = await Promise.allSettled([
         ScribeMechanicHandler.loadMechanicDatasets(context),
         loadCustomDatasets(),
+        loadSchemaDatasets(context),
+        loadKeyAliases(context),
     ]);
     results.forEach((result) => {
         if (result.status === 'rejected') {

@@ -1,4 +1,5 @@
 import { attributeAliasUsedInCompletions, CustomDatasetElementType, CustomDatasetSource, DatasetSource, LogLevel, MinecraftVersions } from './../../src/common/packageData';
+import plugins from '../../data-v2/meta/plugins.json';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -29,6 +30,9 @@ export function writePackageData(){
         packageJson.contributes.configuration.properties[`MythicScribe.${key}`].default = map[key as keyof typeof map].default ?? map[key as keyof typeof map].values[0];
         console.log(`Wrote property MythicScribe.${key}` + (map[key as keyof typeof map].default ? ` with default ${map[key as keyof typeof map].default}` : ''));
     }
+
+    packageJson.contributes.configuration.properties['MythicScribe.enabledPlugins'].default =
+        Object.fromEntries(plugins.map((plugin) => [plugin, true]));
 
     fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
     console.log(`Wrote ${count} properties to package.json.`);

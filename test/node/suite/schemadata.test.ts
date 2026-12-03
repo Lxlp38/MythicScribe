@@ -1,0 +1,115 @@
+import * as assert from 'assert';
+import * as path from 'path';
+
+import * as vscode from 'vscode';
+
+import { waitForMythicScript } from '..';
+
+// The extension itself runs here, on the data it ships with.
+suite('Schemas of the real data', () => {
+    const root = path.resolve(__dirname, '../../../test/fixtures/mythicmobs');
+
+    async function open(folder: string, text: string): Promise<vscode.TextEditor> {
+        const uri = vscode.Uri.file(path.join(root, folder));
+        const document = await vscode.workspace.openTextDocument(uri);
+        const editor = await vscode.window.showTextDocument(document);
+        await waitForMythicScript(document);
+        await editor.edit((edit) =>
+            edit.replace(new vscode.Range(0, 0, document.lineCount, 0), text)
+        );
+        return editor;
+    }
+
+    /** The completions where `|` is in the text. */
+    async function completions(file: string, text: string): Promise<string[]> {
+        const at = text.indexOf('|');
+        const editor = await open(file, text.replace('|', ''));
+        const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+            'vscode.executeCompletionItemProvider',
+            editor.document.uri,
+            editor.document.positionAt(at)
+        );
+        return list.items.map(({ label }) => (typeof label === 'string' ? label : label.label));
+    }
+
+    async function hover(file: string, text: string): Promise<string> {
+        const at = text.indexOf('|');
+        const editor = await open(file, text.replace('|', ''));
+        const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+            'vscode.executeHoverProvider',
+            editor.document.uri,
+            editor.document.positionAt(at)
+        );
+        return hovers
+            .flatMap(({ contents }) => contents as vscode.MarkdownString[])
+            .map(({ value }) => value)
+            .join('\n');
+    }
+
+    async function expect(file: string, text: string, ...expected: string[]): Promise<void> {
+        const found = await completions(file, text);
+        for (const label of expected) {
+            assert.ok(found.includes(label), `no ${label} in ${found.slice(0, 40).join()}`);
+        }
+    }
+
+    suiteSetup(async function () {
+        this.timeout(60000);
+        await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
+        for (let i = 0; i < 100; i++) {
+            if ((await completions('mobs/testmob.yml', 'a:\n  |')).includes('Health')) {
+                return;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 200));
+        }
+        assert.fail('The Schemas did not load');
+    });
+
+    const MOB = 'mobs/testmob.yml';
+    const ITEM = 'items/testitem.yml';
+
+    test('the options of a file and of a section', async () => {
+        await expect(MOB, 'a:\n  |', 'Type', 'BossBar', 'Skills');
+        await expect(MOB, 'a:\n  BossBar:\n    |', 'Title', 'Color');
+    });
+
+    test('the values of an Enum, and of a range', async () => {
+        await expect(MOB, 'a:\n  BossBar:\n    Color: |', 'PURPLE');
+        await expect('skills/testskill.yml', 'a:\n  Cooldown: |', '10', '100');
+    });
+
+    test('the parts of a line', async () => {
+        await expect(MOB, 'a:\n  DamageModifiers:\n  - |', 'FALL');
+        await expect(MOB, 'a:\n  Equipment:\n  - STONE |', 'HAND');
+    });
+
+    test('values separated by commas', async () => {
+        const found = await completions('randomspawns/testspawn.yml', 'a:\n  Reason: NATURAL,|');
+        assert.ok(found.includes('CHUNK_GEN'), found.slice(0, 40).join());
+        assert.ok(!found.includes('NATURAL'));
+    });
+
+    test('an option that a section takes from another one', async () => {
+        await expect(ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE');
+    });
+
+    test('an option below a name that the user chooses', async () => {
+        await expect(MOB, 'a:\n  Trades:\n    first:\n      |', 'Item1', 'Result');
+    });
+
+    test('the lines of a list of conditions', async () => {
+        await expect(ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude');
+    });
+
+    test('the Triggers of a key', async () => {
+        await expect(MOB, 'a:\n  Skills:\n  - message ~|', 'onSpawn');
+    });
+
+    test('the hover of an option in a section', async () => {
+        assert.match(await hover(MOB, 'a:\n  BossBar:\n    Ti|tle: x'), /title/i);
+    });
+
+    test('the hover of an option below a chosen name', async () => {
+        assert.match(await hover(MOB, 'a:\n  Trades:\n    first:\n      Max|Uses: 1'), /MaxUses/);
+    });
+});

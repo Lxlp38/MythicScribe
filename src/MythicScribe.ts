@@ -9,7 +9,7 @@ import { setEdcsUri } from '@common/datasets/edcsUri';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import { MobSchemaMobVariablesFunction } from '@common/schemas/mobSchema';
+import { mobVariables } from '@common/datasets/schemaDatasets';
 import { getMobVariables } from '@common/schemas/actions/getMobVariables';
 
 import * as SubscriptionHelper from './common/subscriptions/SubscriptionHelper';
@@ -41,7 +41,7 @@ export async function activate(context: vscode.ExtensionContext) {
     nodeDecorations.addContext(context);
     loadNodeEvents(context);
 
-    MobSchemaMobVariablesFunction.value = getMobVariables;
+    mobVariables.value = getMobVariables;
 
     // Run pre-activation callbacks
     globalCallbacks.activation.runCallbacks('pre-activation', context);

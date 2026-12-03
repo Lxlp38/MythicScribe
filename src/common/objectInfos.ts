@@ -1,4 +1,5 @@
 import { EnumDatasetValue } from './datasets/types/Enum';
+import type { LineObjectType } from './datasets/types/Schema';
 
 export enum SchemaElementTypes {
     BOOLEAN = 'boolean',
@@ -17,6 +18,9 @@ export enum SchemaElementTypes {
     ENTRY_LIST = 'entry_list',
 
     ENUM = 'enum',
+
+    /** Several values on one line, separated by commas. */
+    CSV = 'csv',
 }
 
 export enum SchemaElementSpecialKeys {
@@ -31,6 +35,8 @@ type BaseSchemaElement = {
     display?: string;
     plugin?: string;
     possibleKeyValues?: () => Map<string, EnumDatasetValue>;
+    /** The Object type that each line of a list is of. */
+    lines?: LineObjectType;
 };
 
 export type EntrySchemaElement = {
@@ -57,6 +63,10 @@ export type EntryListSchemaElement = BaseSchemaElement &
         type: SchemaElementTypes.ENTRY_LIST;
         entries: Array<SchemaElement>;
     };
+export type CsvSchemaElement = BaseSchemaElement & {
+    type: SchemaElementTypes.CSV;
+    dataset?: string;
+};
 export type OtherSchemaElement = BaseSchemaElement & {
     type: Exclude<
         SchemaElementTypes,
@@ -64,6 +74,7 @@ export type OtherSchemaElement = BaseSchemaElement & {
         | SchemaElementTypes.LIST
         | SchemaElementTypes.KEY
         | SchemaElementTypes.ENTRY_LIST
+        | SchemaElementTypes.CSV
     >;
 };
 
@@ -72,6 +83,7 @@ export type SchemaElement =
     | ListSchemaElement
     | KeySchemaElement
     | EntryListSchemaElement
+    | CsvSchemaElement
     | OtherSchemaElement;
 
 type DefaultSchemaElementMap = Record<string, SchemaElement>;
@@ -92,19 +104,12 @@ type SpecialKeys = {
 
 export type Schema = DefaultSchemaElementMap & Partial<SpecialKeys>;
 
+/** The keys that hold lines of each Object type. Filled from `meta/keyaliases.json`. */
 export const keyAliases = {
-    Skills: [
-        'Skills',
-        'FurnitureSkills',
-        'InitSkills',
-        'QuitSkills',
-        'LevelSkills',
-        'CustomBlockSkills',
-    ],
-    Conditions: ['Conditions', 'TriggerConditions', 'TargetConditions'],
-    DroptableConditions: ['Conditions', 'TriggerConditions'],
-    AITargetSelectors: ['AITargetSelectors'],
-    AIGoalSelectors: ['AIGoalSelectors'],
+    Skills: [] as string[],
+    Conditions: [] as string[],
+    AITargetSelectors: [] as string[],
+    AIGoalSelectors: [] as string[],
 };
 
 export enum TriggerType {
@@ -146,15 +151,6 @@ export const specialAttributeEnumToRegistryKey: Record<string, registryKey> = {
     customblock: 'item',
     furniture: 'item',
 };
-
-export enum DefaultPlugins {
-    MythicMobs = 'MythicMobs',
-    ModelEngine = 'ModelEngine',
-    MythicCrucible = 'MythicCrucible',
-    MythicRPG = 'MythicRPG',
-    MythicAchievements = 'MythicAchievements',
-    MythicEnchants = 'MythicEnchants',
-}
 
 export function getKeySchema(maybeSchema: Schema | (() => Schema)): Schema {
     if (typeof maybeSchema === 'function') {

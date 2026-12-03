@@ -24,8 +24,8 @@ export function isBoolean(attribute: Attribute): boolean {
     return attribute.type === 'boolean' || typeOfClass.get(attribute.codeType ?? '') === 'boolean';
 }
 
-/** The values that an Attribute lists itself, with each range written out. */
-export function getListedValues(attribute: Attribute): string[] {
+/** The values that an Attribute or an option lists itself, with each range written out. */
+export function getListedValues(attribute: Pick<Attribute, 'type' | 'values'>): string[] {
     const isVector = attribute.type === 'vector';
     return (attribute.values ?? []).flatMap((value) =>
         typeof value === 'string' ? [value] : writeRangeOut(value, isVector)

@@ -3,7 +3,6 @@ import { PromiseCallbackProvider } from '@common/providers/callbackProvider';
 import { getMinecraftVersion } from '@common/providers/configProvider';
 import { fetchJsonFromURL, fetchJsonFromLocalFile } from '@common/utils/uriutils';
 import { HangingObject } from '@common/utils/HangingObject';
-import { MinecraftVersions } from '@common/packageData';
 
 import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { parseCustomEnum } from './customDatasetParser';
@@ -178,7 +177,7 @@ class ScriptedEnum extends AbstractScribeEnum {
     }
 }
 
-export function generateVolatileEnumAtlasNodes(version?: MinecraftVersions) {
+export function generateVolatileEnumAtlasNodes(version?: string) {
     const targetVersion = version || getMinecraftVersion();
     return atlasDataNode.getNode('versions')?.getNode(targetVersion)?.getFiles() || [];
 }

@@ -250,6 +250,9 @@ function fileCompletionFindNodesOnLevel(
                 }
                 return [wildcardObject, level];
             }
+            if (!wildcardObject.keys) {
+                return [wildcardObject, level];
+            }
             const result = fileCompletionFindNodesOnLevel(
                 getKeySchema(wildcardObject.keys),
                 keys.slice(1),

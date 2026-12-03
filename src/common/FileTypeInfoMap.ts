@@ -1,26 +1,10 @@
+import { getSchema } from '@common/datasets/schemaDatasets';
 import { Schema, registryKey } from '@common/objectInfos';
 import {
     fileRegexConfigCache,
     checkMythicMobsFile,
     checkFileEnabled,
 } from '@common/providers/configProvider';
-import { AchievementSchema } from '@common/schemas/achievementSchema';
-import { EnchantmentSchema } from '@common/schemas/enchantmentSchema';
-import { ArchetypeSchema } from '@common/schemas/archetypeSchema';
-import { TalentTreeFileSchema } from '@common/schemas/talentTreeSchema';
-import { DroptableSchema } from '@common/schemas/droptableSchema';
-import { EquipmentSetSchema } from '@common/schemas/equipmentsetSchema';
-import { ItemSchema } from '@common/schemas/itemSchema';
-import { MenuSchema } from '@common/schemas/menuSchema';
-import { MetaskillSchema } from '@common/schemas/metaskillSchema';
-import { MobSchema } from '@common/schemas/mobSchema';
-import { PlaceholderSchema } from '@common/schemas/placeholderSchema';
-import { RandomSpawnSchema } from '@common/schemas/randomSpawnSchema';
-import { ReagentSchema } from '@common/schemas/reagentSchema';
-import { ExperienceCurveSchema } from '@common/schemas/experienceCurveSchema';
-import { ExperienceSourceSchema } from '@common/schemas/experienceSourceSchema';
-import { PointSchema } from '@common/schemas/pointSchema';
-import { StatSchema } from '@common/schemas/statSchema';
 import * as vscode from 'vscode';
 
 interface FileTypeInfo {
@@ -32,27 +16,27 @@ export const FileTypeInfoMap: {
     [K in registryKey]: FileTypeInfo;
 } = {
     metaskill: {
-        schema: MetaskillSchema,
+        schema: getSchema('metaskill'),
         key: 'metaskill',
         configKey: 'Metaskill',
     },
     mob: {
-        schema: MobSchema,
+        schema: getSchema('mob'),
         key: 'mob',
         configKey: 'Mob',
     },
     item: {
-        schema: ItemSchema,
+        schema: getSchema('item'),
         key: 'item',
         configKey: 'Item',
     },
     droptable: {
-        schema: DroptableSchema,
+        schema: getSchema('droptable'),
         key: 'droptable',
         configKey: 'Droptable',
     },
     stat: {
-        schema: StatSchema,
+        schema: getSchema('stat'),
         key: 'stat',
         configKey: 'Stat',
     },
@@ -62,62 +46,62 @@ export const FileTypeInfoMap: {
         configKey: 'Pin',
     },
     placeholder: {
-        schema: PlaceholderSchema,
+        schema: getSchema('placeholder'),
         key: 'placeholder',
         configKey: 'Placeholder',
     },
     randomspawn: {
-        schema: RandomSpawnSchema,
+        schema: getSchema('randomspawn'),
         key: 'randomspawn',
         configKey: 'RandomSpawn',
     },
     equipmentset: {
-        schema: EquipmentSetSchema,
+        schema: getSchema('equipmentset'),
         key: 'equipmentset',
         configKey: 'EquipmentSet',
     },
     archetype: {
-        schema: ArchetypeSchema,
+        schema: getSchema('archetype'),
         key: 'archetype',
         configKey: 'Archetype',
     },
     talenttree: {
-        schema: TalentTreeFileSchema,
+        schema: getSchema('talenttree'),
         key: 'talenttree',
         configKey: 'TalentTree',
     },
     reagent: {
-        schema: ReagentSchema,
+        schema: getSchema('reagent'),
         key: 'reagent',
         configKey: 'Reagent',
     },
     experiencecurve: {
-        schema: ExperienceCurveSchema,
+        schema: getSchema('experiencecurve'),
         key: 'experiencecurve',
         configKey: 'ExperienceCurve',
     },
     experiencesource: {
-        schema: ExperienceSourceSchema,
+        schema: getSchema('experiencesource'),
         key: 'experiencesource',
         configKey: 'ExperienceSource',
     },
     point: {
-        schema: PointSchema,
+        schema: getSchema('point'),
         key: 'point',
         configKey: 'Point',
     },
     menu: {
-        schema: MenuSchema,
+        schema: getSchema('menu'),
         key: 'menu',
         configKey: 'Menu',
     },
     achievement: {
-        schema: AchievementSchema,
+        schema: getSchema('achievement'),
         key: 'achievement',
         configKey: 'Achievement',
     },
     enchantment: {
-        schema: EnchantmentSchema,
+        schema: getSchema('enchantment'),
         key: 'enchantment',
         configKey: 'Enchantment',
     },

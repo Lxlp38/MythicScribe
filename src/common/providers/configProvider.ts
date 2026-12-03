@@ -221,7 +221,7 @@ export function checkMythicMobsFile(uri: vscode.Uri): boolean {
     );
 }
 
-export function getMinecraftVersion(): MinecraftVersions {
+export function getMinecraftVersion(): string {
     const config = vscode.workspace.getConfiguration('MythicScribe');
     const value = ConfigProvider.registry.generic.get('minecraftVersion');
 
@@ -230,7 +230,7 @@ export function getMinecraftVersion(): MinecraftVersions {
     }
 
     // Check if the value is invalid
-    if (typeof value !== 'string' || !(MinecraftVersions as readonly string[]).includes(value)) {
+    if (typeof value !== 'string' || !MinecraftVersions.includes(value)) {
         const inspected = config.inspect<string>('minecraftVersion');
         let target: vscode.ConfigurationTarget | undefined;
 
@@ -251,7 +251,7 @@ export function getMinecraftVersion(): MinecraftVersions {
         return MinecraftVersions[0];
     }
 
-    return value as MinecraftVersions;
+    return value;
 }
 
 function getEnabledPlugins(): { [key: string]: boolean } {

@@ -220,6 +220,11 @@
           "type": "string",
           "enum": [
             "latest",
+            "26.3",
+            "26.2",
+            "26.1.2",
+            "26.1.1",
+            "1.21.11",
             "1.21.10",
             "1.21.9",
             "1.21.8",
@@ -227,12 +232,9 @@
             "1.21.6",
             "1.21.5",
             "1.21.4",
-            "1.21.3",
             "1.21.1",
-            "1.20.6",
-            "1.20.5",
             "1.20.4",
-            "1.19.4"
+            "1.20.1"
           ],
           "default": "latest",
           "description": "The version of Minecraft that the extension should use for autocompletions."
@@ -325,9 +327,9 @@
           "default": {
             "MythicMobs": true,
             "ModelEngine": true,
+            "MythicAchievements": true,
             "MythicCrucible": true,
             "MythicRPG": true,
-            "MythicAchievements": true,
             "MythicEnchants": true
           },
           "description": "Enable / Disable specific plugins' datasets",

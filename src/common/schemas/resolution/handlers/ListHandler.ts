@@ -1,5 +1,5 @@
 import { retriggerCompletionsCommand } from '@common/constants';
-import { ListSchemaElement, EntrySchemaElement } from '@common/objectInfos';
+import { ListSchemaElement, EntrySchemaElement, getKeySchema } from '@common/objectInfos';
 import * as vscode from 'vscode';
 
 import { SchemaTypeHandler } from '../types/SchemaTypeHandler';
@@ -9,11 +9,11 @@ import { CompletionSchemaContext } from '../types/CompletionSchemaContext';
 function provideObjectEntryCompletions(
     element: ListSchemaElement
 ): vscode.CompletionItem[] | undefined {
-    if (!element.keys || typeof element.keys === 'function') {
+    if (!element.keys) {
         return undefined;
     }
 
-    return Object.entries(element.keys)
+    return Object.entries(getKeySchema(element.keys))
         .filter(([key]) => !key.startsWith('*'))
         .map(([key, child]) => {
             const completion = new vscode.CompletionItem(key, vscode.CompletionItemKind.Property);
