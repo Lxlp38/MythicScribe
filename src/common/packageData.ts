@@ -18,6 +18,7 @@ export const CustomDatasetElementType = [
     'Targeter',
     'AIGoal',
     'AITarget',
+    'ConsumeEffect',
 ] as const;
 export type CustomDatasetElementType = (typeof CustomDatasetElementType)[number];
 

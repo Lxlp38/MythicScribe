@@ -295,7 +295,8 @@
                   "Trigger",
                   "Targeter",
                   "AIGoal",
-                  "AITarget"
+                  "AITarget",
+                  "ConsumeEffect"
                 ],
                 "description": "The type of element to associate."
               },

@@ -36,5 +36,11 @@ export interface SchemaOption {
 export type SchemaDataset = Record<string, SchemaOption>;
 
 /** The Object types that the lines of a list can be of. */
-export const lineObjectTypes = ['mechanic', 'condition', 'aigoal', 'aitarget'] as const;
+export const lineObjectTypes = [
+    'mechanic',
+    'condition',
+    'aigoal',
+    'aitarget',
+    'consumeeffect',
+] as const;
 export type LineObjectType = (typeof lineObjectTypes)[number];

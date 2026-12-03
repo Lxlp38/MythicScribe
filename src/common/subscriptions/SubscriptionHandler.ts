@@ -120,6 +120,7 @@ class SchemaSubscriptionHandler extends AbstractScribeSubscription {
         const conditions = getLineKeys(name, 'condition');
         const aiGoals = getLineKeys(name, 'aigoal');
         const aiTargets = getLineKeys(name, 'aitarget');
+        const consumeEffects = getLineKeys(name, 'consumeeffect');
         super([
             () => genericFileCompletionProvider(schema),
             () =>
@@ -127,11 +128,13 @@ class SchemaSubscriptionHandler extends AbstractScribeSubscription {
                     schema,
                     { keys: conditions, registry: registry.condition },
                     { keys: aiGoals, registry: registry.aigoal },
-                    { keys: aiTargets, registry: registry.aitarget }
+                    { keys: aiTargets, registry: registry.aitarget },
+                    { keys: consumeEffects, registry: registry.consumeeffect }
                 ),
             () => conditionCompletionProvider(conditions),
             () => mechanicCompletionProvider(registry.aigoal, aiGoals),
             () => mechanicCompletionProvider(registry.aitarget, aiTargets),
+            () => mechanicCompletionProvider(registry.consumeeffect, consumeEffects),
             () => triggerfileCompletionProvider(getTriggerTypes(name)),
             ...others,
         ]);

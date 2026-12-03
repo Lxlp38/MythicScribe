@@ -10,6 +10,7 @@ import { timeCounter } from '../utils/timeUtils';
 import { getLogger } from '../providers/loggerProvider';
 import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
+import type { EnumDatasetValue } from './types/Enum';
 import { ObjectType } from './types/ObjectType';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeImpl } from './types/AtlasNode';
@@ -127,6 +128,11 @@ class MechanicMultiContainer {
     }
 }
 
+/** The values of the Enum that gives a mechanic its names. */
+function getNamesOf(mechanic: Mechanic): Map<string, EnumDatasetValue> {
+    return getScribeEnumHandler().getEnum(mechanic.names ?? '')?.getDataset() ?? new Map();
+}
+
 export abstract class AbstractScribeMechanicRegistry {
     readonly regex: RegExp = /null/;
     readonly type: ObjectType = ObjectType.MECHANIC;
@@ -135,9 +141,14 @@ export abstract class AbstractScribeMechanicRegistry {
 
     private mechanics: MechanicContainer = new MechanicContainer();
     private lambdaMechanics: MechanicMultiContainer = new MechanicMultiContainer();
+    /** The mechanics that an Enum gives names to. */
+    private enumNamed: Mechanic[] = [];
+    /** What they are by each of those names, in lower case. */
+    private byEnumName: Map<string, MythicMechanic> = new Map();
 
     get mechanicCompletions() {
         const completions = [...this.mechanics.completionsCache];
+        addMechanicCompletions(this.getMechanicsNamedByEnums(), completions, this.defaultExtend);
         completions.push(...this.lambdaMechanics.getCompletionsFromAllContainers());
         // console.log(
         //     'Lambda Completions are',
@@ -157,6 +168,9 @@ export abstract class AbstractScribeMechanicRegistry {
             }
             const mythicMechanic = new MythicMechanic(m, this);
             this.mechanics.values.push(mythicMechanic);
+            if (m.names) {
+                this.enumNamed.push(m);
+            }
             m.name.forEach((name) => {
                 this.mechanics.nameMap.set(name.toLowerCase(), mythicMechanic);
             });
@@ -195,7 +209,37 @@ export abstract class AbstractScribeMechanicRegistry {
         if (maybeMechanic) {
             return maybeMechanic;
         }
+        return this.getMechanicByEnumName(lowerName);
+    }
+
+    /** The Enum is read each time, as it loads later and changes with the version. */
+    private getMechanicByEnumName(lowerName: string): MythicMechanic | undefined {
+        for (const mechanic of this.enumNamed) {
+            for (const [value, { description }] of getNamesOf(mechanic)) {
+                if (value.toLowerCase() !== lowerName) {
+                    continue;
+                }
+                let named = this.byEnumName.get(lowerName);
+                if (!named) {
+                    const texts = [description, mechanic.description].filter(Boolean);
+                    named = new MythicMechanic(
+                        { ...mechanic, name: [lowerName], description: texts.join('\n\n') },
+                        this
+                    );
+                    this.byEnumName.set(lowerName, named);
+                }
+                return named;
+            }
+        }
         return undefined;
+    }
+
+    private getMechanicsNamedByEnums(): MythicMechanic[] {
+        return this.enumNamed
+            .flatMap((mechanic) => [...getNamesOf(mechanic).keys()])
+            .map((name) => name.toLowerCase())
+            .filter((name) => !this.mechanics.nameMap.has(name))
+            .map((name) => this.getMechanicByEnumName(name)!);
     }
 
     getMechanicByClass(name: string): MythicMechanic | undefined {
@@ -212,6 +256,8 @@ export abstract class AbstractScribeMechanicRegistry {
 
     emptyDatasets() {
         this.mechanics.clear();
+        this.enumNamed = [];
+        this.byEnumName.clear();
         for (const container of this.lambdaMechanics.getContainers()) {
             container.clear();
         }
@@ -306,6 +352,11 @@ class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AIGOAL;
     override readonly folder: string = 'aigoals';
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
+}
+class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
+    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
+    override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
+    override readonly folder: string = 'consumeeffects';
 }
 
 export class MythicMechanic {
@@ -499,6 +550,7 @@ export const ScribeMechanicHandler = {
         trigger: new ScribeTriggerRegistry(),
         aitarget: new ScribeAITargetRegistry(),
         aigoal: new ScribeAIGoalRegistry(),
+        consumeeffect: new ScribeConsumeEffectRegistry(),
 
         auracomponent: new ScribeAuraComponentRegistry(),
     },

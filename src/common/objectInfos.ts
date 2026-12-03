@@ -112,6 +112,7 @@ export const keyAliases = {
     Conditions: [] as string[],
     AITargetSelectors: [] as string[],
     AIGoalSelectors: [] as string[],
+    ConsumeEffects: [] as string[],
 };
 
 export const registryKey = [

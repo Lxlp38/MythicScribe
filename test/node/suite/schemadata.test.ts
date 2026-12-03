@@ -73,6 +73,9 @@ suite('Schemas of the real data', () => {
             [ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude'],
             ['randomspawns/testspawn.yml', 'a:\n  Reason: |', 'CHUNK_GEN'],
             [ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE'],
+            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'potion'],
+            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'speed'],
+            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - sound{sound=|', 'block.anvil.use'],
         ];
         for (const [file, text, label] of loaded) {
             let found: string[] = [];
@@ -162,6 +165,75 @@ suite('Schemas of the real data', () => {
 
     test('a file that says its type in its name', async () => {
         await expect('files/any.mob.yml', 'a:\n  |', 'Health');
+    });
+
+    /** A line of the consume effects of an item. */
+    function effect(line: string, section = 'Consumable'): string {
+        return `a:\n  ${section}:\n    ConsumeEffects:\n    - ${line}`;
+    }
+
+    for (const section of ['Consumable', 'DeathProtection']) {
+        test(`the consume effects of ${section}`, async () => {
+            const names = ['potion', 'removepotion', 'clearalleffects', 'sound', 'randomteleport'];
+            await expect(ITEM, effect('|', section), ...names, 'speed', 'night_vision');
+        });
+
+        test(`the attributes of an effect of ${section}`, async () => {
+            const found = await completions(ITEM, effect('potion{|', section));
+            assert.ok(found.includes('probability, chance, c'), found.slice(0, 40).join());
+            // The mechanic of the same name has this one.
+            assert.ok(!found.some((label) => label.startsWith('force')), found.join());
+        });
+    }
+
+    test('a consume effect is no mechanic', async () => {
+        const found = await completions(ITEM, effect('|'));
+        assert.ok(!found.includes('ignite'), found.slice(0, 40).join());
+        assert.ok(!found.includes('anypotioneffect'));
+    });
+
+    test('the attributes of an effect with the name of a potion effect', async () => {
+        for (const line of ['speed{|', 'SPEED{|', 'speed{duration=60;|']) {
+            const found = await completions(ITEM, effect(line));
+            assert.ok(found.includes('duration, d'), `${line}: ${found.slice(0, 40).join()}`);
+            assert.ok(!found.some((label) => label.startsWith('type')), found.join());
+        }
+    });
+
+    test('the values of the attributes of consume effects', async () => {
+        await expect(ITEM, effect('potion{type=|'), 'SPEED');
+        await expect(ITEM, effect('removePotion{types=SPEED,|'), 'POISON');
+        await expect(ITEM, effect('sound{sound=|'), 'block.anvil.use');
+        await expect(ITEM, effect('speed{hasicon=|'), 'true', 'false');
+    });
+
+    test('the mechanic of the same name keeps its attributes', async () => {
+        const found = await completions(MOB, 'a:\n  Skills:\n  - potion{|');
+        assert.ok(
+            found.some((label) => label.startsWith('force')),
+            found.join()
+        );
+        assert.ok(!found.includes('probability, chance, c'), found.join());
+        const mechanics = await completions(MOB, 'a:\n  Skills:\n  - |');
+        assert.ok(mechanics.includes('potion'), mechanics.slice(0, 40).join());
+        assert.ok(!mechanics.includes('night_vision'));
+    });
+
+    test('the hover of a consume effect and of its attributes', async () => {
+        const potion = await hover(ITEM, effect('pot|ion{type=SPEED}'));
+        assert.match(potion, /Consume Effect/);
+        assert.match(potion, /ConsumeEffects\/Potion\)/);
+        assert.match(await hover(ITEM, effect('potion{cha|nce=1}')), /probability, chance, c/);
+        const speed = await hover(ITEM, effect('spe|ed{duration=60}'));
+        assert.match(speed, /`speed`/);
+        assert.match(speed, /ConsumeEffects\/PotionEffect/);
+        assert.match(await hover(ITEM, effect('speed{dura|tion=60}')), /in ticks/);
+    });
+
+    test('the hover of the mechanic of the same name', async () => {
+        const potion = await hover(MOB, 'a:\n  Skills:\n  - pot|ion{type=SPEED}');
+        assert.match(potion, /Mechanics\/potion/i);
+        assert.doesNotMatch(potion, /Consume Effect/);
     });
 
     test('the condition actions, and what one takes', async () => {

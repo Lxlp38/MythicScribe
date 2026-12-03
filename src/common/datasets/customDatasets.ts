@@ -399,6 +399,7 @@ const CustomDatasetElementTypeAssociationMap: associableCustomDatasetElementType
     Trigger: () => ScribeMechanicHandler.registry.trigger,
     AIGoal: () => ScribeMechanicHandler.registry.aigoal,
     AITarget: () => ScribeMechanicHandler.registry.aitarget,
+    ConsumeEffect: () => ScribeMechanicHandler.registry.consumeeffect,
 };
 async function processMechanicDatasetEntry(
     entry: MechanicDataset,
