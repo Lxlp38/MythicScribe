@@ -656,7 +656,7 @@
         "plugin": "MythicMobs",
         "keys": {
             "ConsumeSeconds": {
-                "type": "integer",
+                "type": "float",
                 "description": "The time in seconds it takes to consume the item",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
                 "plugin": "MythicMobs"
