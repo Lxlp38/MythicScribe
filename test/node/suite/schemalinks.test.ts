@@ -66,6 +66,38 @@ suite('Links from the Schemas', () => {
         assert.deepStrictEqual(found, ['stat HEALTH', 'stat ARMOR', 'metaskill X']);
     });
 
+    test('a list on one line', () => {
+        assert.deepStrictEqual(links('  Stats: [HEALTH, ARMOR 2]'), ['stat HEALTH', 'stat ARMOR']);
+        assert.deepStrictEqual(links('  Stats: []'), []);
+    });
+
+    test('a reagent is no link: some are in no file', () => {
+        const cost: SchemaDataset = { Cost: { type: 'list', of: 'reagent', description } };
+        const other = convertSchema('test', cost, {
+            getSchema: () => ({}),
+            getEnum: () => undefined,
+            getMobVariables: () => ({}),
+        });
+        assert.deepStrictEqual(findSchemaLinks('\n  Cost:\n  - HEALTH 5', other), []);
+    });
+
+    test('a file whose entries have a name in the Schema', () => {
+        const trees: SchemaDataset = {
+            '<name>': {
+                type: 'section',
+                description,
+                keys: { Archetypes: { type: 'list', of: 'archetype', description } },
+            },
+        };
+        const whole = convertSchema('trees', trees, {
+            getSchema: () => ({}),
+            getEnum: () => undefined,
+            getMobVariables: () => ({}),
+        });
+        const [link] = findSchemaLinks('\n  Archetypes:\n  - Mage', whole, true);
+        assert.deepStrictEqual([link.registry, link.name], ['archetype', 'Mage']);
+    });
+
     test('the parts of a line', () => {
         assert.deepStrictEqual(links('  Pairs:', '  - 5 Boss', '  - 3'), ['mob Boss']);
         assert.deepStrictEqual(links('  Pairs:', '  - 5{a=1; b=2} Boss'), ['mob Boss']);

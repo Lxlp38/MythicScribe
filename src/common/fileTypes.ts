@@ -35,9 +35,16 @@ export function getFileRegex({ folder, file, identifiers }: FileType): string {
         places.push(SEPARATOR + path + EXTENSION);
     }
     if (identifiers) {
-        places.push(`${SEPARATOR}[Ff]iles${SEPARATOR}.*\\.(${identifiers.join('|')})${EXTENSION}`);
+        places.push(
+            `${SEPARATOR}[Ff]iles${SEPARATOR}.*\\.(${identifiers.map(ignoreCase).join('|')})${EXTENSION}`
+        );
     }
     return places.join('|');
+}
+
+/** A name in any case. */
+function ignoreCase(name: string): string {
+    return name.replace(/[a-z]/gi, (letter) => `[${letter.toUpperCase()}${letter.toLowerCase()}]`);
 }
 
 /** A name whose words can start with a capital or not, such as `[Dd]rop[Tt]ables`. */

@@ -26,6 +26,7 @@ suite('File types', () => {
 
     test('a file that says its type in its name', () => {
         assert.deepStrictEqual(typesOf('/MythicMobs/Files/boss.mob.yml'), ['mob']);
+        assert.deepStrictEqual(typesOf('/MythicMobs/files/boss.Mob.yml'), ['mob']);
         assert.deepStrictEqual(typesOf('/MythicMobs/Files/boss.yml'), []);
         assert.deepStrictEqual(typesOf('/MythicMobs/boss.mob.yml'), []);
     });

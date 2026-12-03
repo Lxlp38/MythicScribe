@@ -12,8 +12,8 @@ export interface SchemaLink {
     end: number;
 }
 
-/** The Enums that also have Minecraft's own values, or that a line can hold instead. */
-const mixedEnums = ['item', 'enchantment'];
+/** The Enums that also have values which are in no file, such as the reagent `HEALTH`. */
+const mixedEnums = ['item', 'enchantment', 'reagent'];
 
 function getRegistryOfEnum(identifier: string | undefined): registryKey | undefined {
     const name = identifier?.toLowerCase();
@@ -27,13 +27,13 @@ function getRegistryOfEnum(identifier: string | undefined): registryKey | undefi
 }
 
 /** What the options of a node name, by the Enums in its Schema. */
-export function findSchemaLinks(body: string, schema: Schema): SchemaLink[] {
+export function findSchemaLinks(body: string, schema: Schema, wholeFile = false): SchemaLink[] {
     const lines = body.split('\n');
     // The key of the node itself is right before the body.
     const keys = getDocumentKeys('node:' + body);
     const links: SchemaLink[] = [];
     for (const { yamlKey, schemaElement } of flattenYamlKeys(
-        pairYamlKeysWithSchema(keys, schema)
+        pairYamlKeysWithSchema(keys, schema, wholeFile)
     )) {
         if (!schemaElement) {
             continue;
@@ -51,6 +51,14 @@ export function findSchemaLinks(body: string, schema: Schema): SchemaLink[] {
         if (schemaElement.type !== SchemaElementTypes.LIST) {
             const value = lines[line].indexOf(':') + 1;
             findInValue(schemaElement, lines[line], value).forEach(([registry, word]) =>
+                add(registry, word, line)
+            );
+            continue;
+        }
+        const inline = lines[line].match(/^.*?:\s*\[(.*)\]\s*$/);
+        if (inline) {
+            const start = lines[line].indexOf('[') + 1;
+            findInInlineList(schemaElement, lines[line], start).forEach(([registry, word]) =>
                 add(registry, word, line)
             );
             continue;
@@ -105,6 +113,13 @@ function findInListLine(element: SchemaElement, line: string, from: number) {
         return findInParts(element.entries, line, from);
     }
     return pickNames(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
+}
+
+/** `[A, B]`: each element starts after the bracket or a comma. */
+function findInInlineList(element: SchemaElement, line: string, from: number) {
+    return findWords(line, from, /[^,\]]+/g).flatMap(({ text, start }) =>
+        findInListLine(element, line.substring(0, start + text.length), start)
+    );
 }
 
 function findInParts(parts: SchemaElement[], line: string, from: number): [registryKey, Word][] {

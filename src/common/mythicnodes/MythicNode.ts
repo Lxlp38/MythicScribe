@@ -5,6 +5,7 @@ import {
     parseWrittenPlaceholder,
 } from '@common/datasets/ScribePlaceholder';
 import { getMetaskillActions } from '@common/datasets/conditionActions';
+import { isWholeFile } from '@common/datasets/schemaDatasets';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
@@ -229,7 +230,8 @@ export class MythicNode implements DocumentDataNode {
             return;
         }
         const seen = new Set<string>();
-        for (const { registry, name, option, line, start, end } of findSchemaLinks(body, schema)) {
+        const links = findSchemaLinks(body, schema, isWholeFile(schema));
+        for (const { registry, name, option, line, start, end } of links) {
             if (this.templateOptions.includes(option)) {
                 continue;
             }
@@ -602,8 +604,12 @@ export class MetaskillMythicNode extends MythicNode {
     }
 
     private matchConditionActions(body: string): string[] {
+        const metaskillActions = getMetaskillActions();
+        if (metaskillActions.length === 0) {
+            return [];
+        }
         const conditionActionRegex = new RegExp(
-            `\\s(?:${getMetaskillActions().join('|')})\\s([\\w\\-_]+)`,
+            `\\s(?:${metaskillActions.join('|')})\\s([\\w\\-_]+)`,
             'gi'
         );
         const matches = body.matchAll(conditionActionRegex);
@@ -768,7 +774,16 @@ export class MobMythicNode extends TemplatableMythicNode {
     }
 
     get variables(): Set<string> {
+        return this.fetchVariables(new Set());
+    }
+
+    /** `seen` has the mobs on the way here: two can be templates of each other. */
+    private fetchVariables(seen: Set<MobMythicNode>): Set<string> {
         const fetchedVariables = new Set<string>();
+        if (seen.has(this)) {
+            return fetchedVariables;
+        }
+        seen.add(this);
 
         const thisVariables = this.metadata.get('variables') as Set<string> | undefined;
         if (thisVariables) {
@@ -780,7 +795,7 @@ export class MobMythicNode extends TemplatableMythicNode {
         for (const templateNode of this.templates) {
             const template = MythicNodeHandler.registry.mob.getNode(templateNode[0]);
             if (template) {
-                const templateVariables = (template as MobMythicNode).variables;
+                const templateVariables = (template as MobMythicNode).fetchVariables(seen);
                 if (templateVariables) {
                     templateVariables.forEach((variable) => {
                         fetchedVariables.add(variable);
