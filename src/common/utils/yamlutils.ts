@@ -255,10 +255,15 @@ export function pairYamlKeysWithSchema(keys: YamlKey[], schema: Schema): YamlKey
 
 // An interface to represent the pairing between a YAML key and its SchemaElement,
 // including any children that were paired recursively.
-interface YamlKeyPair {
+export interface YamlKeyPair {
     yamlKey: YamlKey;
     schemaElement?: SchemaElement;
     children?: YamlKeyPair[];
+}
+
+/** Each pair, right before the ones below it. */
+export function flattenYamlKeys(pairs: YamlKeyPair[]): YamlKeyPair[] {
+    return pairs.flatMap((pair) => [pair, ...flattenYamlKeys(pair.children ?? [])]);
 }
 
 export class YamlKeyPairList extends ArrayListNode<YamlKeyPair> {
@@ -267,19 +272,7 @@ export class YamlKeyPairList extends ArrayListNode<YamlKeyPair> {
             super([]);
             return;
         }
-        const pairedKeys = pairYamlKeysWithSchema(keys, schema);
-        const allKeys: YamlKeyPair[] = [];
-
-        function pushAll(keys: YamlKeyPair[]): void {
-            for (const key of keys) {
-                allKeys.push(key);
-                if (key.children) {
-                    pushAll(key.children);
-                }
-            }
-        }
-        pushAll(pairedKeys);
-        super(allKeys);
+        super(flattenYamlKeys(pairYamlKeysWithSchema(keys, schema)));
     }
 
     compare(value1: YamlKeyPair, value2: YamlKeyPair | number): boolean {

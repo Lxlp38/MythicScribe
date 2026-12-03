@@ -7,6 +7,8 @@ import { waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with.
 suite('Schemas of the real data', () => {
+    const MOB = 'mobs/testmob.yml';
+    const ITEM = 'items/testitem.yml';
     const root = path.resolve(__dirname, '../../../test/fixtures/mythicmobs');
 
     async function open(folder: string, text: string): Promise<vscode.TextEditor> {
@@ -20,25 +22,29 @@ suite('Schemas of the real data', () => {
         return editor;
     }
 
+    /** Where `|` is. Not an offset: the file may have Windows line ends. */
+    function cursorIn(text: string): vscode.Position {
+        const before = text.substring(0, text.indexOf('|')).split('\n');
+        return new vscode.Position(before.length - 1, before[before.length - 1].length);
+    }
+
     /** The completions where `|` is in the text. */
     async function completions(file: string, text: string): Promise<string[]> {
-        const at = text.indexOf('|');
         const editor = await open(file, text.replace('|', ''));
         const list = await vscode.commands.executeCommand<vscode.CompletionList>(
             'vscode.executeCompletionItemProvider',
             editor.document.uri,
-            editor.document.positionAt(at)
+            cursorIn(text)
         );
         return list.items.map(({ label }) => (typeof label === 'string' ? label : label.label));
     }
 
     async function hover(file: string, text: string): Promise<string> {
-        const at = text.indexOf('|');
         const editor = await open(file, text.replace('|', ''));
         const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
             'vscode.executeHoverProvider',
             editor.document.uri,
-            editor.document.positionAt(at)
+            cursorIn(text)
         );
         return hovers
             .flatMap(({ contents }) => contents as vscode.MarkdownString[])
@@ -56,17 +62,33 @@ suite('Schemas of the real data', () => {
     suiteSetup(async function () {
         this.timeout(60000);
         await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
-        for (let i = 0; i < 100; i++) {
-            if ((await completions('mobs/testmob.yml', 'a:\n  |')).includes('Health')) {
-                return;
+        // Words of the open files are no completions of the extension.
+        await vscode.workspace
+            .getConfiguration('editor')
+            .update('wordBasedSuggestions', 'off', vscode.ConfigurationTarget.Global);
+        // The data loads in the background, each kind on its own.
+        const loaded = [
+            [MOB, 'a:\n  |', 'Health'],
+            [MOB, 'a:\n  Skills:\n  - message ~|', 'onSpawn'],
+            [ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude'],
+            ['randomspawns/testspawn.yml', 'a:\n  Reason: |', 'CHUNK_GEN'],
+            [ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE'],
+        ];
+        for (const [file, text, label] of loaded) {
+            let found: string[] = [];
+            for (let i = 0; i < 100 && !found.includes(label); i++) {
+                found = await completions(file, text);
+                await new Promise((resolve) => setTimeout(resolve, 100));
             }
-            await new Promise((resolve) => setTimeout(resolve, 200));
+            assert.ok(found.includes(label), `${label} did not load: ${found.slice(0, 40)}`);
         }
-        assert.fail('The Schemas did not load');
     });
 
-    const MOB = 'mobs/testmob.yml';
-    const ITEM = 'items/testitem.yml';
+    suiteTeardown(() =>
+        vscode.workspace
+            .getConfiguration('editor')
+            .update('wordBasedSuggestions', undefined, vscode.ConfigurationTarget.Global)
+    );
 
     test('the options of a file and of a section', async () => {
         await expect(MOB, 'a:\n  |', 'Type', 'BossBar', 'Skills');
