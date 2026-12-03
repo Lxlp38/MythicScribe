@@ -145,7 +145,10 @@
         "description": "A list of mob-style skill lines with triggers \u2014 applied passively to anyone holding this archetype. Same syntax as Mythic mob skills.",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes#configuration-options",
         "plugin": "MythicRPG",
-        "of": "mechanic"
+        "of": "mechanic",
+        "triggers": [
+            "Archetype"
+        ]
     },
     "InitSkills": {
         "type": "list",

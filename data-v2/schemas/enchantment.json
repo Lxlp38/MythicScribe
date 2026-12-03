@@ -266,7 +266,11 @@
         "description": "MythicMobs skill lines grouped by MythicEnchants trigger.",
         "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
         "plugin": "MythicEnchants",
-        "of": "mechanic"
+        "of": "mechanic",
+        "triggers": [
+            "Enchantment",
+            "Item"
+        ]
     },
     "Attributes": {
         "type": "section",

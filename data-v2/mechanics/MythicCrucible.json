@@ -156,6 +156,166 @@
     },
     {
         "plugin": "MythicCrucible",
+        "class": "ConsumeHeldDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "IDurabilityMechanic"
+        ],
+        "name": [
+            "consumehelddurability"
+        ],
+        "description": "Consumes durability from the held item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "sound",
+                "codeType": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "entity.item.break"
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ConsumeItemDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "IDurabilityMechanic"
+        ],
+        "name": [
+            "itemDurability",
+            "consumeItemDurability",
+            "consumeDurability"
+        ],
+        "description": "Consume the durability of an item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "sound",
+                "codeType": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "entity.item.break "
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "equipslot",
+                    "slot",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "sound",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "entity.item.break "
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
         "class": "ConsumeItemMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -189,6 +349,80 @@
                 "description": "The amount to remove",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/Consumeitem",
                 "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ConsumeUsedDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "IDurabilityMechanic",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "consumeuseddurability",
+            "dealCustomDurability"
+        ],
+        "description": "Consumes durability from the item that triggered the skilltree",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "sound",
+                "codeType": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "entity.item.break"
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1.0"
             }
         ]
     },

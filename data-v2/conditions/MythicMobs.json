@@ -1587,6 +1587,21 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "HasDialogOpenCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasDialogOpen",
+            "dialogOpen"
+        ],
+        "description": "Checks if the target player has a MythicMobs [dialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs) open. [showDialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/ShowDialog) makes it true until:\n- a button or [clickable text](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#clickable-text) click, with `AfterAction: CLOSE`\n- a click running no skills, with `AfterAction: WAIT_FOR_RESPONSE`\n- an `ExitButton` click\n- [closeDialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CloseDialog) runs\n- the player leaves the server\n\nUnless `CanClose: false`, Escape closes the dialog on screen and [clicks a button](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#closing-with-escape). Escape clicks nothing on a [multi-action dialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#buttons) without an `ExitButton`. If no click from the list above happens, the condition stays true until `closeDialog` runs, the player leaves the server, or a later dialog closes.\n\n> **This is a [Paper-Only](https://papermc.io/downloads/all) condition!**\n\n> **This is a [Premium-Only](Premium-Features) condition!**",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/HasDialogOpen",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "HasEnchantmentCondition",
         "extends": "SkillCondition",
         "implements": [

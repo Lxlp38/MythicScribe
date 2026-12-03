@@ -298,13 +298,13 @@
             "SkinID": {
                 "type": "string",
                 "description": "The ID of the skin. It's the last part of the canonical [skin URL](#skinurl)",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#skinid",
                 "plugin": "MythicMobs"
             },
             "SkinURL": {
                 "type": "string",
                 "description": "The URL to the skin",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#skinurl",
                 "plugin": "MythicMobs"
             },
             "HideTooltip": {
@@ -1937,7 +1937,10 @@
         "description": "Furniture can have skills that run when the furniture is interacted with while its placed, these skills act very similarly to Mob skills. You can use [Furniture Triggers](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers#furniture-triggers) along with most targeters. The caster of the skill is the furniture itself and the trigger is the player",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-skills",
         "plugin": "MythicCrucible",
-        "of": "mechanic"
+        "of": "mechanic",
+        "triggers": [
+            "Furniture"
+        ]
     },
     "Ammo": {
         "type": "section",
@@ -2245,7 +2248,10 @@
         "description": "Sets the [skills](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Skills) of the item",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#skills",
         "plugin": "MythicCrucible",
-        "of": "mechanic"
+        "of": "mechanic",
+        "triggers": [
+            "Item"
+        ]
     },
     "EquipSlot": {
         "type": "enum",
@@ -2427,7 +2433,10 @@
         "description": "Blocks can run their own skills, separate from being a handheld item.  These skills happen on special triggers, usually when being placed or broken:",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-skills",
         "plugin": "MythicCrucible",
-        "of": "mechanic"
+        "of": "mechanic",
+        "triggers": [
+            "Block"
+        ]
     },
     "Data": {
         "type": "integer",

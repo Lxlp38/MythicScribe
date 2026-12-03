@@ -3,25 +3,40 @@
         "name": [
             "true"
         ],
-        "description": "Requires the underlying condition result to be `true`."
+        "description": "The skill will run if this condition is met"
     },
     "cancel": {
         "name": [
             "false"
         ],
-        "description": "Inverts the underlying condition result."
+        "description": "The skill will _not_ run if this condition is met"
     },
     "power": {
-        "description": "Multiplies skill power by a parsed float action variable when the condition passes in `SkillMetadata` evaluation."
+        "description": "Multiplies the skill's power by the value of `multiplier` (e.i. power 2.0 would double the skill's power)",
+        "argument": {
+            "type": "float"
+        }
     },
     "cast": {
-        "description": "Executes another skill named by the action variable when the condition passes, then keeps evaluation flow running."
+        "description": "Casts an additional skill if the condition is met, without having effect on the execution of original skill",
+        "argument": {
+            "type": "enum",
+            "enum": "metaskill"
+        }
     },
     "castinstead": {
-        "description": "Executes another skill named by the action variable when the condition passes, then forces the caller to treat this check as failed."
+        "description": "Casts a different skill instead if the condition is met",
+        "argument": {
+            "type": "enum",
+            "enum": "metaskill"
+        }
     },
     "orelsecast": {
-        "description": "Executes another skill named by the action variable when the condition fails, then forces the caller to treat this check as failed."
+        "description": "Casts a different skill instead if the condition is not met",
+        "argument": {
+            "type": "enum",
+            "enum": "metaskill"
+        }
     },
     "level": {
         "description": "Sets random-spawn level modifier from the action variable during random spawn evaluation."

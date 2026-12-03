@@ -82,7 +82,7 @@
                 "default_value": "#FF0000",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             },
             {
@@ -92,8 +92,8 @@
                 ],
                 "description": "The power of the spell particle",
                 "default_value": "1",
-                "type": "integer",
-                "codeType": "Integer",
+                "type": "float",
+                "codeType": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -112,7 +112,7 @@
                 "default_value": "#FF0000",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             },
             {
@@ -122,8 +122,8 @@
                 ],
                 "description": "The power of the spell particle",
                 "default_value": "1",
-                "type": "integer",
-                "codeType": "Integer",
+                "type": "float",
+                "codeType": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -143,7 +143,7 @@
                 "default_value": "#FF0000",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -217,7 +217,7 @@
                 "default_value": "#FF0000",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             },
             {
@@ -226,8 +226,8 @@
                 ],
                 "description": "The size of the particle",
                 "default_value": "1",
-                "type": "integer",
-                "codeType": "Integer",
+                "type": "float",
+                "codeType": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -261,7 +261,7 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -282,7 +282,7 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -339,7 +339,7 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -387,7 +387,22 @@
             "fallingwater"
         ]
     },
-    "flash": {},
+    "flash": {
+        "attributes": [
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FFFFFF",
+                "type": "enum",
+                "enum": "color",
+                "codeType": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            }
+        ]
+    },
     "landing_lava": {
         "name": [
             "landinglava"
@@ -493,7 +508,7 @@
                 "default_value": "#FF0000",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             },
             {
@@ -507,7 +522,7 @@
                 "default_value": "#0000FF",
                 "type": "enum",
                 "enum": "color",
-                "codeType": "String",
+                "codeType": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             },
             {
@@ -516,8 +531,8 @@
                 ],
                 "description": "The size of the particle",
                 "default_value": "1",
-                "type": "integer",
-                "codeType": "Integer",
+                "type": "float",
+                "codeType": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -562,7 +577,7 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ]
@@ -579,9 +594,9 @@
                 ],
                 "description": "The rotation of the particle",
                 "default_value": "0",
-                "type": "integer",
-                "codeType": "Integer",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge_Pop"
+                "type": "float",
+                "codeType": "Double",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge"
             }
         ]
     },
@@ -595,8 +610,8 @@
                 ],
                 "description": "The rotation of the particle",
                 "default_value": "0",
-                "type": "integer",
-                "codeType": "Integer",
+                "type": "float",
+                "codeType": "Double",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge_Pop"
             }
         ]
@@ -632,7 +647,7 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ]
@@ -652,14 +667,68 @@
                 "default_value": "STONE",
                 "type": "enum",
                 "enum": "material",
-                "codeType": "String",
+                "codeType": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ]
     },
-    "trail": {},
+    "trail": {
+        "attributes": [
+            {
+                "name": [
+                    "target",
+                    "t",
+                    "source",
+                    "src"
+                ],
+                "description": "The targeter whose location the particle flies to",
+                "default_value": "@target",
+                "type": "string",
+                "codeType": "String",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            },
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FF0000",
+                "type": "enum",
+                "enum": "color",
+                "codeType": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            },
+            {
+                "name": [
+                    "duration",
+                    "d"
+                ],
+                "description": "How long the particle takes to get there, in ticks",
+                "default_value": "100",
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            }
+        ]
+    },
     "pale_oak_leaves": {},
-    "tinted_leaves": {},
+    "tinted_leaves": {
+        "attributes": [
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FF0000",
+                "type": "enum",
+                "enum": "color",
+                "codeType": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            }
+        ]
+    },
     "firefly": {},
     "copper_fire_flame": {}
 }

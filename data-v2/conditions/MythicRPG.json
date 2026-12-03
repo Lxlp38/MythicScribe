@@ -97,6 +97,46 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "CanTeleportToWaystoneCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "canTeleportToWaystone"
+        ],
+        "description": "Composite check used by the [`waystoneTeleport`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneTeleport) mechanic and the menu. The player can teleport to the destination if **all** of the following hold:\n\n1. The destination is currently discovered for the player.\n2. If the destination has a `Permission:` set, the player has it.\n3. All of the destination's `TeleportConditions:` pass.\n4. (If `from` is supplied) the source and destination share at least one [network](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#networks).\n\nUseful for showing/hiding menu icons, gating an NPC dialog option, etc., without duplicating the conditions.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/CanTeleportToWaystone",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "destination",
+                    "to"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Id of the destination [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/CanTeleportToWaystone",
+                "default_value": "Falls back to the unkeyed argument"
+            },
+            {
+                "name": [
+                    "from",
+                    "source",
+                    "src"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Id of the source [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) (enables the network share check)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/CanTeleportToWaystone",
+                "default_value": "*(none, no network check)*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "CastProgressCondition",
         "extends": "SkillCondition",
         "implements": [
@@ -120,6 +160,35 @@
                 "description": "A ranged double the cast progress is matched against (e.g. `0.5to1`, `>0.75`, `0.25to0.5`). Supports placeholders.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/SpellCastProgress",
                 "default_value": "(the condition argument)"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "FriendsOnlineCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "friendsOnline",
+            "onlinefriends"
+        ],
+        "description": "Matches the caster's number of currently-online friends against a [ranged value](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/../../../MythicMobs/-/wikis/Skills/Conditions#ranged-values).\n\nThe count only includes the caster's accepted friends who are online, and does not include the caster.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/FriendsOnline",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "count",
+                    "a",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Online-friend count, as a ranged value (e.g. `>0`, `2to5`). Falls back to the unkeyed argument",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/FriendsOnline",
+                "default_value": "`>0`"
             }
         ]
     },
@@ -421,6 +490,59 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "InPartyCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "inParty",
+            "isInParty"
+        ],
+        "description": "Matches if the player is currently in a party.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/InParty",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "InWaystoneNetworkCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "inWaystoneNetwork"
+        ],
+        "description": "Checks whether the given [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#networks) belongs to a named [network](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#networks). This is a static check against the waystone's definition \u2014 it doesn't depend on the player.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/InWaystoneNetwork",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/InWaystoneNetwork",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "network",
+                    "n"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The network name to check for",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/InWaystoneNetwork",
+                "default_value": "Falls back to the unkeyed argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "IsCastInterruptibleCondition",
         "extends": "SkillCondition",
         "implements": [
@@ -465,6 +587,51 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "IsFriendCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityComparisonCondition"
+        ],
+        "name": [
+            "isFriend",
+            "friend"
+        ],
+        "description": "A comparison condition that matches if the target is on the caster's friends list.\n\nThe check is directional: it reads the caster's friends list and tests whether the target is on it.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/IsFriend",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "IsPartyLeaderCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "isPartyLeader",
+            "partyLeader"
+        ],
+        "description": "Matches if the player is the leader of their party.\n\nReturns `false` if the player is not in a party.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/IsPartyLeader",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "IsPartyMemberCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityComparisonCondition"
+        ],
+        "name": [
+            "isPartyMember",
+            "sameParty"
+        ],
+        "description": "A comparison condition that matches if the target shares a party with the caster (both are members of the same party).\n\nReturns `false` if either the caster or the target is not in a party, or if they are in different parties.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/IsPartyMember",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "IsQuickcastingCondition",
         "extends": "SkillCondition",
         "implements": [
@@ -478,6 +645,35 @@
         "description": "Whether the target player is currently using a quickcasting method",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/IsQuickcastingActive",
         "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartySizeCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "partySize",
+            "partymembers"
+        ],
+        "description": "Matches the caster's party size against a [ranged value](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/../../../MythicMobs/-/wikis/Skills/Conditions#ranged-values).\n\nThe size counts every member of the party, including the caster. It is `0` when the caster is not in a party.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/PartySize",
+        "attributes": [
+            {
+                "name": [
+                    "size",
+                    "amount",
+                    "s",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Party member count, as a ranged value (e.g. `>1`, `3to5`). Falls back to the unkeyed argument",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/PartySize",
+                "default_value": "`>0`"
+            }
+        ]
     },
     {
         "plugin": "MythicRPG",
@@ -531,6 +727,72 @@
                 "description": "The spell to check. Falls back to the unkeyed argument if omitted",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/SpellOnCooldown",
                 "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneDiscoveredCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "waystoneDiscovered",
+            "hasWaystone"
+        ],
+        "description": "Checks whether the target player has discovered the given [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) (state is `DISCOVERED` or `ACTIVE`). Returns `false` for players whose state is `UNDISCOVERED` or who have no entry at all.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/WaystoneDiscovered",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/WaystoneDiscovered",
+                "default_value": "Falls back to the unkeyed argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneStateCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "waystoneState"
+        ],
+        "description": "Matches the target player's current state for the given [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints). If the player has no entry at all, the state is treated as `UNDISCOVERED`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/WaystoneState",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/WaystoneState",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "state",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "One of `UNDISCOVERED`, `DISCOVERED`, `ACTIVE`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Conditions/WaystoneState",
+                "default_value": "`DISCOVERED`"
             }
         ]
     }

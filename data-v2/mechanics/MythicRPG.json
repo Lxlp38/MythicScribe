@@ -644,6 +644,238 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "PartyBuffMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyBuff",
+            "partyCast"
+        ],
+        "description": "Casts a named MythicMobs meta-skill on each online member of the caster's party, with that member as both caster and target. Useful for distributing buffs or auras across a party.\n\nIf `skill` is not set the mechanic returns `INVALID_CONFIG`. If the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+        "attributes": [
+            {
+                "name": [
+                    "skill",
+                    "s",
+                    "onMember",
+                    "om"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The meta-skill to cast on each party member",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "power",
+                    "p"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "The skill power passed to each cast",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster is also included among the members",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyGiveExperienceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyGiveExperience",
+            "partyExp",
+            "partyXp"
+        ],
+        "description": "Grants MythicRPG experience to every online member of the caster's party. Mirrors [`giveMythicExperience`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience): the target of the experience is chosen by `source`, `group`, or `archetype`, resolved in that precedence order.\n\nMembers without an active [RPG profile](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Profiles) are skipped. If the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+        "attributes": [
+            {
+                "name": [
+                    "source",
+                    "s",
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [experience source group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources) to grant",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "archetype",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The specific [archetype](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) to grant",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "group",
+                    "g"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [archetype group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) whose currently-active archetype receives the experience",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "amount",
+                    "exp",
+                    "xp"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "The amount of experience given",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster gains experience too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyHealMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyHeal"
+        ],
+        "description": "Heals every online member of the caster's party by the given amount, clamped to each member's maximum health. Dead members are skipped.\n\nIf the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "health",
+                    "h",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Health points to restore per member",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster is healed too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyMessageMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyMessage",
+            "partyMsg"
+        ],
+        "description": "Sends a chat message to every online member of the caster's party. Legacy color codes (`&a`, `&l`, etc.) are translated.\n\nIf the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+        "attributes": [
+            {
+                "name": [
+                    "message",
+                    "msg",
+                    "m"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The message to send",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+                "default_value": "*(empty)*"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster receives the message too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyTeleportMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyTeleport",
+            "partyTp"
+        ],
+        "description": "Teleports every online member of the caster's party to an anchor player. The anchor is either the caster or the party leader; the anchor itself is not teleported.\n\nIf the caster is not in a party, or the anchor is offline, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyTeleport",
+        "attributes": [
+            {
+                "name": [
+                    "to",
+                    "destination",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Anchor to gather members at: `CASTER` or `LEADER`. Unknown values fall back to `CASTER`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyTeleport",
+                "default_value": "CASTER"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "QuickcastingActivateMechanic",
         "extends": "SkillMechanic",
         "implements": [
