@@ -5,6 +5,12 @@
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills#cancelifnotargets",
         "plugin": "MythicMobs"
     },
+    "Hidden": {
+        "type": "boolean",
+        "description": "If the metaskill should be left out of command suggestions, such as the ones for `/mm test cast`. Useful for\ninternal skills that are only ever called by other skills. The skill stays fully usable by its Internal SkillName.\nDefaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills#hidden",
+        "plugin": "MythicMobs"
+    },
     "Conditions": {
         "type": "list",
         "description": "The [Conditions] of the metaskill. Those conditions evaluates the caster of the metaskill.",
@@ -153,6 +159,38 @@
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
         "plugin": "MythicRPG"
     },
+    "Binding": {
+        "type": "integer",
+        "description": "Forces the spell into a specific hotbar slot when bound (slots are 1-indexed)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
+        "plugin": "MythicRPG",
+        "values": [
+            {
+                "from": 1,
+                "to": 9,
+                "step": 1
+            }
+        ]
+    },
+    "ClickCombo": {
+        "type": "string",
+        "description": "A click combo string that triggers this spell (e.g. `LRR`). See [Casting](Spells/Casting)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
+        "plugin": "MythicRPG"
+    },
+    "ClickCombos": {
+        "type": "list",
+        "description": "A list of click combo strings, any of which can trigger this spell",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
+        "plugin": "MythicRPG"
+    },
+    "ChildSpells": {
+        "type": "list",
+        "description": "A list of other spell ids that are auto-learned alongside this one. They share this spell's level",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
+        "plugin": "MythicRPG",
+        "of": "spell"
+    },
     "CastTime": {
         "type": "string",
         "description": "The cast time of the spell (e.g. `2s`, `40t`), alias `Casting.CastTime`. Affected by the player's `CASTING_SPEED` stat. See [Cast Time](Spells/Casting#cast-time)",
@@ -275,6 +313,12 @@
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#aesthetic-options",
         "plugin": "MythicRPG"
     },
+    "DisplayOrder": {
+        "type": "integer",
+        "description": "Sort order in menus. Lower values appear first. Defaults to `0`",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#aesthetic-options",
+        "plugin": "MythicRPG"
+    },
     "Description": {
         "type": "list",
         "description": "A description of what the spell does for GUIs and info commands",
@@ -314,11 +358,19 @@
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#aesthetic-options",
         "plugin": "MythicRPG"
     },
-    "Hidden": {
-        "type": "boolean",
-        "description": "If the metaskill should be left out of command suggestions, such as the ones for `/mm test cast`. Useful for\ninternal skills that are only ever called by other skills. The skill stays fully usable by its Internal SkillName.\nDefaults to `false`.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicMobs"
+    "Modifiers": {
+        "type": "section",
+        "description": "Modifiers are per-level numeric values that you can reference inside `Description:` lines and inside the spell's mechanics via `<spell.modifier.<key>>` placeholders. They come in two forms:",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#modifiers",
+        "plugin": "MythicRPG",
+        "keys": {}
+    },
+    "Stats": {
+        "type": "section",
+        "description": "Stats let a spell directly grant the player stat bonuses for as long as they know the spell \u2014 no need for an aura. Each entry under `Stats:` is keyed by a stat name and configures how it scales with spell level.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#stats",
+        "plugin": "MythicRPG",
+        "keys": {}
     },
     "ExecutionAudience": {
         "type": "string",
@@ -338,12 +390,6 @@
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
         "plugin": "MythicMobs"
     },
-    "DisplayOrder": {
-        "type": "integer",
-        "description": "Sort order in menus. Lower values appear first. Defaults to `0`",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG"
-    },
     "Level": {
         "type": "section",
         "description": "",
@@ -355,43 +401,5 @@
                 "plugin": "MythicRPG"
             }
         }
-    },
-    "ChildSpells": {
-        "type": "list",
-        "description": "A list of other spell ids that are auto-learned alongside this one. They share this spell's level",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG"
-    },
-    "Binding": {
-        "type": "integer",
-        "description": "Forces the spell into a specific hotbar slot when bound (slots are 1-indexed)",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG"
-    },
-    "ClickCombos": {
-        "type": "list",
-        "description": "A list of click combo strings, any of which can trigger this spell",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG"
-    },
-    "ClickCombo": {
-        "type": "string",
-        "description": "A click combo string that triggers this spell (e.g. `LRR`). See [Casting](Spells/Casting)",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG"
-    },
-    "Modifiers": {
-        "type": "section",
-        "description": "Modifiers are per-level numeric values that you can reference inside `Description:` lines and inside the spell's mechanics via `<spell.modifier.<key>>` placeholders. They come in two forms:",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG",
-        "keys": {}
-    },
-    "Stats": {
-        "type": "section",
-        "description": "Stats let a spell directly grant the player stat bonuses for as long as they know the spell \u2014 no need for an aura. Each entry under `Stats:` is keyed by a stat name and configures how it scales with spell level.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills",
-        "plugin": "MythicRPG",
-        "keys": {}
     }
 }

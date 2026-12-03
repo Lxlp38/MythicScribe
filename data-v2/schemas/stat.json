@@ -208,6 +208,12 @@
         "plugin": "MythicMobs",
         "of": "mechanic"
     },
+    "DamageType": {
+        "type": "string",
+        "description": "Specify a custom damage type. Use `ALL` to modify the final total damage of the skill",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats#damage_modifier",
+        "plugin": "MythicMobs"
+    },
     "Conditions": {
         "type": "list",
         "description": "Specify conditions which can affect the Modifier",
@@ -215,16 +221,10 @@
         "plugin": "MythicMobs",
         "of": "condition"
     },
-    "DamageType": {
-        "type": "string",
-        "description": "Specify a custom damage type. Use `ALL` to modify the final total damage of the skill",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats",
-        "plugin": "MythicMobs"
-    },
     "DamageFormula": {
         "type": "string",
         "description": "Define a formula for how the damage is modified. See [HERE](#fire_resistance) for an example of this\nSome additional keys the damage formula can use are:\n- `d` to express the damage's original value\n- `v` to express the stat's value",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats#damage_modifier",
         "plugin": "MythicMobs"
     }
 }
