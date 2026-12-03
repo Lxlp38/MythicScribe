@@ -53,6 +53,60 @@
                 "description": "Conditions evaluated against the trigger of the experience source.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
+            },
+            "PerLevel": {
+                "type": "float",
+                "description": "For CAST_SPELL, the experience added for each spell level above the first. For ENCHANTING, the experience added for each level of the enchanting cost, 1 by default.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "PerEnchant": {
+                "type": "float",
+                "description": "ENCHANTING only. The experience added for each enchantment that the item gets.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "PerDamage": {
+                "type": "float",
+                "description": "DAMAGED and DAMAGING only. The experience added for each point of damage.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "MinimumDamage": {
+                "type": "float",
+                "description": "DAMAGED and DAMAGING only. The lowest damage that grants experience.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "PerAmount": {
+                "type": "float",
+                "description": "USE_RESOURCE only. The experience added for each point of the resource used.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "PerDurability": {
+                "type": "float",
+                "description": "REPAIR_ITEM only. The experience added for each point of durability repaired.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "RequireMature": {
+                "type": "boolean",
+                "description": "FARMING only. Whether the crop must be fully grown to grant experience. True by default.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "Distance": {
+                "type": "float",
+                "description": "MOVING only. How many blocks the player must move for each grant of Amount, 10 by default.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
+            },
+            "MaximumStep": {
+                "type": "float",
+                "description": "MOVING only. The longest single move, in blocks, that counts. Longer ones are ignored. It is never lower than Distance.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
+                "plugin": "MythicRPG"
             }
         }
     },

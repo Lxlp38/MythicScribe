@@ -1591,7 +1591,7 @@
                 "parts": [
                     {
                         "type": "vector",
-                        "description": "The barrier position coordinates, relative to the furniture origin",
+                        "description": "The barrier position coordinates, relative to the furniture origin. A coordinate can also be a range, lowest first, such as the `0..2` in `0..2,0,0`: each block in it gets a barrier. `origin` is the same as `0,0,0`",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
                         "plugin": "MythicCrucible",
                         "values": [
@@ -1612,13 +1612,26 @@
                 "parts": [
                     {
                         "type": "vector",
-                        "description": "The light position coordinates, relative to the furniture origin",
+                        "description": "The light position coordinates, relative to the furniture origin. A coordinate can also be a range, lowest first, such as the `0..2` in `0..2,0,0`: each block in it gets a light. `origin` is the same as `0,0,0`",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
                         "plugin": "MythicCrucible",
                         "values": [
                             {
                                 "from": -1,
                                 "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    {
+                        "type": "integer",
+                        "description": "The light level of the light block, from 0 to 15",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": 0,
+                                "to": 15,
                                 "step": 1
                             }
                         ]
@@ -1632,17 +1645,10 @@
                 "plugin": "MythicCrucible",
                 "parts": [
                     {
-                        "type": "vector",
-                        "description": "The seat position coordinates, relative to the furniture origin",
+                        "type": "csv",
+                        "description": "The seat position coordinates, relative to the furniture origin, then the yaw and the pitch. The yaw is the direction the seat faces, relative to the furniture (180 if left out). The pitch can be left out: it does nothing",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#seats",
-                        "plugin": "MythicCrucible",
-                        "values": [
-                            {
-                                "from": -1,
-                                "to": 1,
-                                "step": 1
-                            }
-                        ]
+                        "plugin": "MythicCrucible"
                     }
                 ]
             },
@@ -1813,7 +1819,7 @@
                                 "parts": [
                                     {
                                         "type": "vector",
-                                        "description": "The barrier position coordinates, relative to the furniture origin",
+                                        "description": "The barrier position coordinates, relative to the furniture origin. A coordinate can also be a range, lowest first, such as the `0..2` in `0..2,0,0`: each block in it gets a barrier. `origin` is the same as `0,0,0`",
                                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
                                         "plugin": "MythicCrucible",
                                         "values": [
@@ -1834,13 +1840,26 @@
                                 "parts": [
                                     {
                                         "type": "vector",
-                                        "description": "The light position coordinates, relative to the furniture origin",
+                                        "description": "The light position coordinates, relative to the furniture origin. A coordinate can also be a range, lowest first, such as the `0..2` in `0..2,0,0`: each block in it gets a light. `origin` is the same as `0,0,0`",
                                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
                                         "plugin": "MythicCrucible",
                                         "values": [
                                             {
                                                 "from": -1,
                                                 "to": 1,
+                                                "step": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "integer",
+                                        "description": "The light level of the light block, from 0 to 15",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                                        "plugin": "MythicCrucible",
+                                        "values": [
+                                            {
+                                                "from": 0,
+                                                "to": 15,
                                                 "step": 1
                                             }
                                         ]

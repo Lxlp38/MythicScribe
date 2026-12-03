@@ -1097,8 +1097,8 @@
                 "enum": "entitytype"
             },
             {
-                "type": "string",
-                "description": "The disguise options",
+                "type": "tuple",
+                "description": "Any number of disguise options, separated by spaces",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#disguise",
                 "plugin": "MythicMobs"
             }
@@ -1269,7 +1269,7 @@
                         "parts": [
                             {
                                 "type": "integer",
-                                "description": "The quantity of the first item in the trade.",
+                                "description": "The quantity of the first item in the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "values": [
@@ -1282,7 +1282,7 @@
                             },
                             {
                                 "type": "enum",
-                                "description": "The type of the first item in the trade.",
+                                "description": "The type of the first item in the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "enum": "item"
@@ -1297,7 +1297,7 @@
                         "parts": [
                             {
                                 "type": "integer",
-                                "description": "The quantity of the second item in the trade.",
+                                "description": "The quantity of the second item in the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "values": [
@@ -1310,7 +1310,7 @@
                             },
                             {
                                 "type": "enum",
-                                "description": "The type of the second item in the trade.",
+                                "description": "The type of the second item in the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "enum": "item"
@@ -1338,7 +1338,7 @@
                         "parts": [
                             {
                                 "type": "integer",
-                                "description": "The quantity of the resulting item of the trade.",
+                                "description": "The quantity of the resulting item of the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "values": [
@@ -1351,7 +1351,7 @@
                             },
                             {
                                 "type": "enum",
-                                "description": "The type of the resulting item of the trade.",
+                                "description": "The type of the resulting item of the trade. If there is only one value, it is the item and the quantity is 1.",
                                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
                                 "plugin": "MythicMobs",
                                 "enum": "item"

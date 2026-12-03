@@ -211,6 +211,18 @@
                                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
                                         "plugin": "MythicRPG",
                                         "of": "stat"
+                                    },
+                                    "Level": {
+                                        "type": "string",
+                                        "description": "The spell level that a SPELL component teaches. Placeholder-supported. Falls back to the invested points. Alias: `SpellLevel`",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#spell-component",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "SpellLevel": {
+                                        "type": "string",
+                                        "description": "The spell level that a SPELL component teaches. Placeholder-supported. Falls back to the invested points. Alias: `SpellLevel`",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#spell-component",
+                                        "plugin": "MythicRPG"
                                     }
                                 }
                             },
