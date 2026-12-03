@@ -685,7 +685,8 @@
                 "type": "list",
                 "description": "Effects to apply when the item is consumed",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
-                "plugin": "MythicMobs"
+                "plugin": "MythicMobs",
+                "of": "consumeeffect"
             }
         }
     },
@@ -697,9 +698,10 @@
         "keys": {
             "ConsumeEffects": {
                 "type": "list",
-                "description": "Effects to apply when the item is consumed",
+                "description": "Effects to apply when the item is consumed. They are the same as [those of Consumable](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumeeffects)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#deathprotection",
-                "plugin": "MythicMobs"
+                "plugin": "MythicMobs",
+                "of": "consumeeffect"
             }
         }
     },
