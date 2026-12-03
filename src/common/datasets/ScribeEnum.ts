@@ -6,6 +6,7 @@ import { HangingObject } from '@common/utils/HangingObject';
 import { MinecraftVersions } from '@common/packageData';
 
 import { ScribeCloneableFile } from './ScribeCloneableFile';
+import { parseCustomEnum } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
 import { insertColor } from '../color/colorprovider';
 import { localEnums, scriptedEnums } from './enumSources';
@@ -63,7 +64,7 @@ export abstract class AbstractScribeEnum {
     getAttributes(): Attribute[] {
         return this.addedAttributes;
     }
-    setDataset(data: Enum[]): void {
+    setDataset(data: Enum | Enum[]): void {
         this.loaded = false;
         this.dataset = new Map(Object.entries(data));
         this.finalizeDataset();
@@ -120,7 +121,9 @@ export abstract class AbstractScribeEnum {
 export class StaticScribeEnum extends AbstractScribeEnum {
     constructor({ identifier, path }: { identifier: string; path: string }) {
         super({ identifier, path });
-        fetchJsonFromLocalFile<Enum>(vscode.Uri.parse(path)).then((data) => this.setDataset(data));
+        fetchJsonFromLocalFile<Enum>(vscode.Uri.parse(path)).then((data) =>
+            this.setDataset(parseCustomEnum(data, path))
+        );
     }
 }
 class FileScribeEnum extends AbstractScribeEnum {
@@ -141,17 +144,15 @@ class FileScribeEnum extends AbstractScribeEnum {
 export class WebScribeEnum extends AbstractScribeEnum {
     constructor({ identifier, path }: { identifier: string; path: string }) {
         super({ identifier, path });
-        fetchJsonFromURL<Enum>(path).then((data) => this.setDataset(data || []));
+        fetchJsonFromURL<Enum>(path).then((data) =>
+            this.setDataset(parseCustomEnum(data ?? {}, path))
+        );
     }
 }
 class LambdaScribeEnum extends AbstractScribeEnum {
     constructor(key: string, values: string[]) {
         super({ identifier: key, path: '' });
-        const val = values.reduce((acc: { [key: string]: EnumDatasetValue }, curr) => {
-            acc[curr] = { description: '' };
-            return acc;
-        }, {});
-        this.dataset = new Map(Object.entries(val));
+        this.dataset = new Map(values.map((value) => [value, { description: '' }]));
         this.updateCommaList();
     }
 }

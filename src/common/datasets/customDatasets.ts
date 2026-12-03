@@ -10,6 +10,7 @@ import {
     ScribeMechanicHandler,
 } from './ScribeMechanic';
 import { getScribeEnumHandler, StaticScribeEnum, WebScribeEnum } from './ScribeEnum';
+import { parseCustomMechanics } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
 import { changeCustomDatasetsSource } from '../migration/migration';
 import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
@@ -370,10 +371,16 @@ async function processCustomDatasetEntry(entry: CustomDataset, stack?: string[])
         const localDataset = await fetchJsonFromLocalFile<Mechanic>(
             vscode.Uri.parse(entry.pathOrUrl)
         );
-        customMechanicCache.push({ data: localDataset || [], type: entry.elementType });
+        customMechanicCache.push({
+            data: parseCustomMechanics(localDataset, entry.pathOrUrl),
+            type: entry.elementType,
+        });
     } else if (isLinkSource(entry.source)) {
         const fileData = await fetchJsonFromURL<Mechanic>(entry.pathOrUrl);
-        customMechanicCache.push({ data: fileData || [], type: entry.elementType });
+        customMechanicCache.push({
+            data: parseCustomMechanics(fileData ?? [], entry.pathOrUrl),
+            type: entry.elementType,
+        });
     }
 }
 

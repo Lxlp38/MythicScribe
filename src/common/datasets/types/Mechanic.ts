@@ -6,7 +6,7 @@ export interface Mechanic {
     extends?: string;
     implements?: string[];
     name: string[];
-    description: string;
+    description: string | null;
     link: string;
     attributes: Attribute[];
     author?: string;

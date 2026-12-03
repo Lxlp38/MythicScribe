@@ -20,6 +20,10 @@ import { addScriptedEnums } from './ScriptedEnums';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
 
+// Not the keys of earlier versions, whose hashes are of the folder `data`.
+const LATEST_COMMIT_HASH = 'latestDataV2CommitHash';
+const SAVED_COMMIT_HASH = 'savedDataV2CommitHash';
+
 const datasetsLoadedEventEmitter = new vscode.EventEmitter<void>();
 export const onDatasetsLoaded = datasetsLoadedEventEmitter.event;
 
@@ -32,8 +36,8 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
 
     if (ConfigProvider.registry.generic.get('datasetSource') === 'GitHub') {
         await initializeExtensionDatasetsClonedStorage();
-        const latestCommitHash = context.globalState.get<string>('latestCommitHash');
-        const savedCommitHash = context.globalState.get<string>('savedCommitHash');
+        const latestCommitHash = context.globalState.get<string>(LATEST_COMMIT_HASH);
+        const savedCommitHash = context.globalState.get<string>(SAVED_COMMIT_HASH);
         if (!savedCommitHash || latestCommitHash !== savedCommitHash) {
             getLogger().debug(
                 'Commit hash mismatch, updating datasets',
@@ -97,7 +101,7 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
                 // If there's an error, assume all files need to be updated
                 filesToUpdateProvider.setDefault('shouldUpdate');
             }
-            context.globalState.update('savedCommitHash', latestCommitHash);
+            context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
         } else {
             filesToUpdateProvider.setDefault('isFineAsIs');
             getLogger().debug('Commit hash matches, no need to update datasets');
@@ -181,7 +185,7 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
     const nextCommitHash = await fetchLatestCommitHash();
     if (nextCommitHash && nextCommitHash !== latestCommitHash) {
         getLogger().debug('Next commit hash:', nextCommitHash);
-        ctx.globalState.update('latestCommitHash', nextCommitHash);
+        ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
         getLogger().options(
             'New dataset update has been found. It will be applied the next time the datasets are loaded',
             {

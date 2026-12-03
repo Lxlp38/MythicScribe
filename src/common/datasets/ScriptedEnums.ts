@@ -25,7 +25,7 @@ function fromMechanicRegistryToEnum(
     const mechanics: Map<string, EnumDatasetValue> = new Map();
     registry.getMechanics().forEach((mechanic) => {
         mechanic.name.forEach((name) => {
-            mechanics.set(nameParser(name), { description: mechanic.description });
+            mechanics.set(nameParser(name), { description: mechanic.description ?? undefined });
         });
     });
     return mechanics;

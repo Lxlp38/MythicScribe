@@ -1,173 +1,261 @@
 # `achievementcriteria`
-### Path: `data/mythic/achievementcriteria.json`
+### Path: `data-v2/mythic/achievementcriteria.json`
 ### Type: `Static`
 
 # `audience`
-### Path: `data/mythic/audience.json`
+### Path: `data-v2/mythic/audience.json`
+### Type: `Static`
+
+# `chargerestoreorder`
+### Path: `data-v2/mythic/chargerestoreorder.json`
+### Type: `Static`
+
+# `clickcombomode`
+### Path: `data-v2/mythic/clickcombomode.json`
+### Type: `Static`
+
+# `comparevalues_operator`
+### Path: `data-v2/mythic/comparevalues_operator.json`
+### Type: `Static`
+
+# `conditionaction`
+### Path: `data-v2/mythic/conditionaction.json`
+### Type: `Static`
+
+# `cooldownmode`
+### Path: `data-v2/mythic/cooldownmode.json`
 ### Type: `Static`
 
 # `culltype`
-### Path: `data/mythic/culltype.json`
+### Path: `data-v2/mythic/culltype.json`
+### Type: `Static`
+
+# `despawnmode`
+### Path: `data-v2/mythic/despawnmode.json`
 ### Type: `Static`
 
 # `dropmethod`
-### Path: `data/mythic/dropmethod.json`
+### Path: `data-v2/mythic/dropmethod.json`
+### Type: `Static`
+
+# `droptype`
+### Path: `data-v2/mythic/droptype.json`
 ### Type: `Static`
 
 # `mythicbukkitattributes`
-### Path: `data/mythic/enums/mythicbukkitattributes.json`
+### Path: `data-v2/mythic/enums/mythicbukkitattributes.json`
 ### Type: `Static`
 
 # `equipslot`
-### Path: `data/mythic/equipslot.json`
+### Path: `data-v2/mythic/equipslot.json`
+### Type: `Static`
+
+# `experiencecurvetype`
+### Path: `data-v2/mythic/experiencecurvetype.json`
+### Type: `Static`
+
+# `experiencesourcetype`
+### Path: `data-v2/mythic/experiencesourcetype.json`
 ### Type: `Static`
 
 # `fluid`
-### Path: `data/mythic/fluid.json`
+### Path: `data-v2/mythic/fluid.json`
 ### Type: `Static`
 
 # `furnitureorientation`
-### Path: `data/mythic/furnitureorientation.json`
+### Path: `data-v2/mythic/furnitureorientation.json`
 ### Type: `Static`
 
 # `furnitureplacement`
-### Path: `data/mythic/furnitureplacement.json`
+### Path: `data-v2/mythic/furnitureplacement.json`
 ### Type: `Static`
 
 # `furnituretype`
-### Path: `data/mythic/furnituretype.json`
+### Path: `data-v2/mythic/furnituretype.json`
 ### Type: `Static`
 
 # `glowcolor`
-### Path: `data/mythic/glowcolor.json`
-### Type: `Static`
-
-# `itemrarity`
-### Path: `data/mythic/itemrarity.json`
+### Path: `data-v2/mythic/glowcolor.json`
 ### Type: `Static`
 
 # `itemtype`
-### Path: `data/mythic/itemtype.json`
+### Path: `data-v2/mythic/itemtype.json`
 ### Type: `Static`
 
 # `addtrade_action`
-### Path: `data/mythic/mechanicScoped/addtrade_action.json`
+### Path: `data-v2/mythic/mechanicScoped/addtrade_action.json`
 ### Type: `Static`
 
 # `displaytransformation_action`
-### Path: `data/mythic/mechanicScoped/displaytransformation_action.json`
+### Path: `data-v2/mythic/mechanicScoped/displaytransformation_action.json`
+### Type: `Static`
+
+# `displaytransformation_type`
+### Path: `data-v2/mythic/mechanicScoped/displaytransformation_type.json`
 ### Type: `Static`
 
 # `modifyprojectile_action`
-### Path: `data/mythic/mechanicScoped/modifyprojectile_action.json`
+### Path: `data-v2/mythic/mechanicScoped/modifyprojectile_action.json`
 ### Type: `Static`
 
 # `modifyprojectile_trait`
-### Path: `data/mythic/mechanicScoped/modifyprojectile_trait.json`
+### Path: `data-v2/mythic/mechanicScoped/modifyprojectile_trait.json`
 ### Type: `Static`
 
 # `projectile_bullettype`
-### Path: `data/mythic/mechanicScoped/projectile_bullettype.json`
+### Path: `data-v2/mythic/mechanicScoped/projectile_bullettype.json`
 ### Type: `Static`
 
 # `projectile_highaccuracymode`
-### Path: `data/mythic/mechanicScoped/projectile_highaccuracymode.json`
+### Path: `data-v2/mythic/mechanicScoped/projectile_highaccuracymode.json`
+### Type: `Static`
+
+# `projectile_surfacemode`
+### Path: `data-v2/mythic/mechanicScoped/projectile_surfacemode.json`
 ### Type: `Static`
 
 # `projectile_type`
-### Path: `data/mythic/mechanicScoped/projectile_type.json`
+### Path: `data-v2/mythic/mechanicScoped/projectile_type.json`
+### Type: `Static`
+
+# `sethealth_action`
+### Path: `data-v2/mythic/mechanicScoped/sethealth_action.json`
+### Type: `Static`
+
+# `setlevel_action`
+### Path: `data-v2/mythic/mechanicScoped/setlevel_action.json`
 ### Type: `Static`
 
 # `setmaxhealth_mode`
-### Path: `data/mythic/mechanicScoped/setmaxhealth_mode.json`
+### Path: `data-v2/mythic/mechanicScoped/setmaxhealth_mode.json`
 ### Type: `Static`
 
-# `shootfireball_type`
-### Path: `data/mythic/mechanicScoped/shootfireball_type.json`
+# `setspeed_type`
+### Path: `data-v2/mythic/mechanicScoped/setspeed_type.json`
 ### Type: `Static`
 
 # `shoot_type`
-### Path: `data/mythic/mechanicScoped/shoot_type.json`
+### Path: `data-v2/mythic/mechanicScoped/shoot_type.json`
+### Type: `Static`
+
+# `shootfireball_type`
+### Path: `data-v2/mythic/mechanicScoped/shootfireball_type.json`
 ### Type: `Static`
 
 # `threat_mode`
-### Path: `data/mythic/mechanicScoped/threat_mode.json`
+### Path: `data-v2/mythic/mechanicScoped/threat_mode.json`
 ### Type: `Static`
 
 # `time_mode`
-### Path: `data/mythic/mechanicScoped/time_mode.json`
+### Path: `data-v2/mythic/mechanicScoped/time_mode.json`
+### Type: `Static`
+
+# `togglesitting_mode`
+### Path: `data-v2/mythic/mechanicScoped/togglesitting_mode.json`
 ### Type: `Static`
 
 # `velocity_mode`
-### Path: `data/mythic/mechanicScoped/velocity_mode.json`
+### Path: `data-v2/mythic/mechanicScoped/velocity_mode.json`
 ### Type: `Static`
 
 # `moboption`
-### Path: `data/mythic/moboption.json`
+### Path: `data-v2/mythic/moboption.json`
 ### Type: `Static`
 
 # `mythicentity`
-### Path: `data/mythic/mythicentity.json`
+### Path: `data-v2/mythic/mythicentity.json`
 ### Type: `Static`
 
 # `paperattributeoperation`
-### Path: `data/mythic/paperattributeoperation.json`
+### Path: `data-v2/mythic/paperattributeoperation.json`
 ### Type: `Static`
 
 # `particle`
-### Path: `data/mythic/particle.json`
+### Path: `data-v2/mythic/particle.json`
 ### Type: `Static`
 
 # `placeholder`
-### Path: `data/mythic/placeholder.json`
+### Path: `data-v2/mythic/placeholder.json`
+### Type: `Static`
+
+# `quickcastactivator`
+### Path: `data-v2/mythic/quickcastactivator.json`
+### Type: `Static`
+
+# `quickcastmethod`
+### Path: `data-v2/mythic/quickcastmethod.json`
 ### Type: `Static`
 
 # `randomspawnaction`
-### Path: `data/mythic/randomspawnaction.json`
+### Path: `data-v2/mythic/randomspawnaction.json`
+### Type: `Static`
+
+# `randomspawngeneratortype`
+### Path: `data-v2/mythic/randomspawngeneratortype.json`
 ### Type: `Static`
 
 # `randomspawnpositiontype`
-### Path: `data/mythic/randomspawnpositiontype.json`
+### Path: `data-v2/mythic/randomspawnpositiontype.json`
 ### Type: `Static`
 
 # `recipetype`
-### Path: `data/mythic/recipetype.json`
+### Path: `data-v2/mythic/recipetype.json`
 ### Type: `Static`
 
 # `scoreaction`
-### Path: `data/mythic/scoreaction.json`
+### Path: `data-v2/mythic/scoreaction.json`
 ### Type: `Static`
 
 # `shape`
-### Path: `data/mythic/shape.json`
+### Path: `data-v2/mythic/shape.json`
 ### Type: `Static`
 
 # `shapeadv`
-### Path: `data/mythic/shapeadv.json`
+### Path: `data-v2/mythic/shapeadv.json`
+### Type: `Static`
+
+# `spellconcurrentpolicy`
+### Path: `data-v2/mythic/spellconcurrentpolicy.json`
+### Type: `Static`
+
+# `spellreagenttiming`
+### Path: `data-v2/mythic/spellreagenttiming.json`
+### Type: `Static`
+
+# `spellusabilitytiming`
+### Path: `data-v2/mythic/spellusabilitytiming.json`
 ### Type: `Static`
 
 # `statexecutionpoint`
-### Path: `data/mythic/statexecutionpoint.json`
+### Path: `data-v2/mythic/statexecutionpoint.json`
 ### Type: `Static`
 
 # `statsmodifier`
-### Path: `data/mythic/statsmodifier.json`
+### Path: `data-v2/mythic/statsmodifier.json`
 ### Type: `Static`
 
 # `stattype`
-### Path: `data/mythic/stattype.json`
+### Path: `data-v2/mythic/stattype.json`
+### Type: `Static`
+
+# `targetfilter`
+### Path: `data-v2/mythic/targetfilter.json`
+### Type: `Static`
+
+# `targetfiltersorter`
+### Path: `data-v2/mythic/targetfiltersorter.json`
 ### Type: `Static`
 
 # `variableplaceholdermetakeyword`
-### Path: `data/mythic/variableplaceholdermetakeyword.json`
+### Path: `data-v2/mythic/variableplaceholdermetakeyword.json`
 ### Type: `Static`
 
 # `variablescope`
-### Path: `data/mythic/variablescope.json`
+### Path: `data-v2/mythic/variablescope.json`
 ### Type: `Static`
 
 # `variabletype`
-### Path: `data/mythic/variabletype.json`
+### Path: `data-v2/mythic/variabletype.json`
 ### Type: `Static`
 
 # `sound`
@@ -194,12 +282,20 @@
 ### Path: `billboard`
 ### Type: `Volatile`
 
+# `biome`
+### Path: `biome`
+### Type: `Volatile`
+
 # `blockface`
 ### Path: `blockface`
 ### Type: `Volatile`
 
 # `damagecause`
 ### Path: `damagecause`
+### Type: `Volatile`
+
+# `damagetype`
+### Path: `damagetype`
 ### Type: `Volatile`
 
 # `dragonbattlerespawnphase`
@@ -226,6 +322,10 @@
 ### Path: `entitytype`
 ### Type: `Volatile`
 
+# `equipmentslot`
+### Path: `equipmentslot`
+### Type: `Volatile`
+
 # `fireworkeffecttype`
 ### Path: `fireworkeffecttype`
 ### Type: `Volatile`
@@ -238,12 +338,20 @@
 ### Path: `gamemode`
 ### Type: `Volatile`
 
+# `gamerule`
+### Path: `gamerule`
+### Type: `Volatile`
+
 # `itemdisplaytransform`
 ### Path: `itemdisplaytransform`
 ### Type: `Volatile`
 
 # `itemflag`
 ### Path: `itemflag`
+### Type: `Volatile`
+
+# `itemrarity`
+### Path: `itemrarity`
 ### Type: `Volatile`
 
 # `itemuseanimation`
@@ -270,8 +378,40 @@
 ### Path: `spawnreason`
 ### Type: `Volatile`
 
+# `statistic`
+### Path: `statistic`
+### Type: `Volatile`
+
+# `structure`
+### Path: `structure`
+### Type: `Volatile`
+
 # `textalignment`
 ### Path: `textalignment`
+### Type: `Volatile`
+
+# `treetype`
+### Path: `treetype`
+### Type: `Volatile`
+
+# `trimmaterial`
+### Path: `trimmaterial`
+### Type: `Volatile`
+
+# `trimpattern`
+### Path: `trimpattern`
+### Type: `Volatile`
+
+# `villagerprofession`
+### Path: `villagerprofession`
+### Type: `Volatile`
+
+# `villagertype`
+### Path: `villagertype`
+### Type: `Volatile`
+
+# `weathertype`
+### Path: `weathertype`
 ### Type: `Volatile`
 
 # `worldenvironment`

@@ -147,7 +147,8 @@ export const specialAttributeEnumToRegistryKey: Record<string, registryKey> = {
     furniture: 'item',
 };
 
-export function isBoolean(value: string): boolean {
+/** Whether this is the Java class of a boolean. */
+export function isBoolean(value: string | undefined): boolean {
     return value === 'Boolean' || value === 'PlaceholderBoolean';
 }
 

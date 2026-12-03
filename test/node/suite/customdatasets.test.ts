@@ -1,0 +1,339 @@
+import * as assert from 'assert';
+import * as fs from 'fs';
+import * as http from 'http';
+import { AddressInfo } from 'net';
+import * as os from 'os';
+import * as path from 'path';
+
+import * as vscode from 'vscode';
+import * as sinon from 'sinon';
+
+import { loadCustomDatasets } from '../../../src/common/datasets/customDatasets';
+import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+import {
+    MythicAttribute,
+    ScribeMechanicHandler,
+} from '../../../src/common/datasets/ScribeMechanic';
+import { getLogger } from '../../../src/common/providers/loggerProvider';
+
+// Two Attributes in both shapes: one of an Enum, one with a Java class only.
+const oldAttributes = [
+    {
+        name: ['block', 'b'],
+        type: 'String',
+        enum: 'MATERIAL',
+        list: true,
+        description: 'the block',
+        link: 'https://example.com',
+        default_value: 'STONE',
+        inheritable: true,
+    },
+    { name: ['mode'], type: 'Enum', enum: 'SET,ADD', description: '', default_value: '' },
+    { name: ['force'], type: 'PlaceholderBoolean', description: '', default_value: 'false' },
+    { name: ['amount'], type: 'PlaceholderInteger', description: '', default_value: null },
+    { name: ['when'], type: 'String', enum: 'Conditions', description: '', default_value: '' },
+];
+const newAttributes = [
+    {
+        name: ['block', 'b'],
+        type: 'list',
+        of: 'material',
+        codeType: 'String',
+        description: 'the block',
+        link: 'https://example.com',
+        default_value: 'STONE',
+        inheritable: true,
+    },
+    {
+        name: ['mode'],
+        type: 'enum',
+        values: ['SET', 'ADD'],
+        codeType: 'Enum',
+        description: '',
+        default_value: '',
+    },
+    {
+        name: ['force'],
+        type: 'boolean',
+        codeType: 'PlaceholderBoolean',
+        description: '',
+        default_value: 'false',
+    },
+    {
+        name: ['amount'],
+        type: 'integer',
+        codeType: 'PlaceholderInteger',
+        description: '',
+        default_value: null,
+    },
+    {
+        name: ['when'],
+        type: 'enum',
+        enum: 'conditions',
+        codeType: 'String',
+        description: '',
+        default_value: '',
+    },
+];
+
+function mechanics(name: string, attributes: unknown[]) {
+    return [
+        {
+            plugin: 'MythicMobs',
+            class: name,
+            name: [name],
+            description: '',
+            link: '',
+            attributes,
+        },
+    ];
+}
+
+function enumValues(attributes: unknown[]) {
+    return { FIRST: { description: 'the first', attributes }, SECOND: { name: ['ALIAS'] } };
+}
+
+function seenBy(attribute: MythicAttribute) {
+    const dataset = attribute.enum?.getDataset();
+    return {
+        name: attribute.name,
+        shown: attribute.displayType,
+        completions: dataset && Array.from(dataset.keys()),
+        special: attribute.specialValue,
+        link: attribute.link,
+        default: attribute.default_value,
+        description: attribute.description,
+    };
+}
+
+const expected = [
+    {
+        name: ['block', 'b'],
+        shown: 'String',
+        completions: ['STONE', 'DIRT'],
+        special: undefined,
+        link: 'https://example.com',
+        default: 'STONE',
+        description: 'the block',
+    },
+    {
+        name: ['mode'],
+        shown: 'Enum',
+        completions: ['SET', 'ADD'],
+        special: undefined,
+        link: '',
+        default: '',
+        description: '',
+    },
+    {
+        name: ['force'],
+        shown: 'PlaceholderBoolean',
+        completions: ['true', 'false'],
+        special: undefined,
+        link: '',
+        default: 'false',
+        description: '',
+    },
+    {
+        name: ['amount'],
+        shown: 'PlaceholderInteger',
+        completions: undefined,
+        special: undefined,
+        link: '',
+        default: null,
+        description: '',
+    },
+    {
+        name: ['when'],
+        shown: 'String',
+        completions: undefined,
+        special: 'conditions',
+        link: '',
+        default: '',
+        description: '',
+    },
+];
+
+suite('Custom Datasets', () => {
+    let folder: string;
+    let server: http.Server;
+    let errors: sinon.SinonStub;
+
+    suiteSetup(async () => {
+        folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
+        server = http.createServer((request, response) => {
+            response.end(fs.readFileSync(path.join(folder, path.basename(request.url!))));
+        });
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    });
+
+    suiteTeardown(() => {
+        server.close();
+        fs.rmSync(folder, { recursive: true });
+    });
+
+    setup(() => {
+        ScribeMechanicHandler.emptyDatasets();
+        const handler = getScribeEnumHandler();
+        handler.context.value = {} as vscode.ExtensionContext;
+        handler.emptyDatasets();
+        handler.initializeScriptedEnums();
+        handler.addLambdaEnum('material', ['STONE', 'DIRT']);
+        errors = sinon.stub(getLogger(), 'error');
+    });
+
+    teardown(() => sinon.restore());
+
+    function write(name: string, content: unknown) {
+        fs.writeFileSync(path.join(folder, name), JSON.stringify(content));
+    }
+
+    function pathOrUrl(source: string, name: string) {
+        return source === 'File'
+            ? vscode.Uri.file(path.join(folder, name)).toString()
+            : `http://127.0.0.1:${(server.address() as AddressInfo).port}/${name}`;
+    }
+
+    async function load(...customDatasets: unknown[]) {
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            get: (key: string) => (key === 'customDatasets' ? customDatasets : undefined),
+            inspect: () => undefined,
+            update: () => Promise.resolve(),
+            has: () => true,
+        } as unknown as vscode.WorkspaceConfiguration);
+        await loadCustomDatasets();
+    }
+
+    function loaded(name: string) {
+        return ScribeMechanicHandler.registry.mechanic
+            .getMechanicByName(name)
+            ?.getMyAttributes()
+            .map(seenBy);
+    }
+
+    for (const source of ['File', 'Link']) {
+        for (const [shape, contentOf] of [
+            ['old', () => mechanics(`old${source}`, oldAttributes)],
+            ['new', () => ({ version: 2, data: mechanics(`new${source}`, newAttributes) })],
+        ] as const) {
+            const name = `${shape}${source}`;
+
+            test(`Mechanics in the ${shape} shape load from a ${source}`, async () => {
+                write(`${name}.json`, contentOf());
+                await load({
+                    elementType: 'Mechanic',
+                    source,
+                    pathOrUrl: pathOrUrl(source, `${name}.json`),
+                });
+                assert.deepStrictEqual(loaded(name), expected);
+                sinon.assert.notCalled(errors);
+            });
+
+            test(`an Enum in the ${shape} shape loads from a ${source}`, async () => {
+                const values = enumValues(shape === 'old' ? oldAttributes : newAttributes);
+                write(`${name}enum.json`, shape === 'old' ? values : { version: 2, data: values });
+                await load({
+                    elementType: 'Enum',
+                    source,
+                    pathOrUrl: pathOrUrl(source, `${name}enum.json`),
+                });
+                const found = getScribeEnumHandler().getEnum(`${name}enum`)!;
+                const dataset = await found.waitForDataset();
+                assert.deepStrictEqual(Array.from(dataset.keys()), ['FIRST', 'SECOND', 'ALIAS']);
+                // The Enum's Attributes have the new shape, whatever the file has.
+                assert.deepStrictEqual(
+                    found.getAttributes().map(({ name, type, of, codeType }) => ({
+                        name,
+                        type,
+                        of,
+                        codeType,
+                    })),
+                    newAttributes.map(({ name, type, of, codeType }) => ({
+                        name,
+                        type,
+                        of,
+                        codeType,
+                    }))
+                );
+                sinon.assert.notCalled(errors);
+            });
+        }
+
+        test(`a bundle from a ${source} holds files of both shapes`, async () => {
+            write(`bundledOld${source}.json`, mechanics(`bundledOld${source}`, oldAttributes));
+            write(`bundledNew${source}.json`, {
+                version: 2,
+                data: mechanics(`bundledNew${source}`, newAttributes),
+            });
+            write(
+                `bundle${source}.json`,
+                ['Old', 'New'].map((shape) => ({
+                    elementType: 'Mechanic',
+                    source,
+                    pathOrUrl: `./bundled${shape}${source}.json`,
+                }))
+            );
+            await load({
+                elementType: 'Bundle',
+                source,
+                pathOrUrl: pathOrUrl(source, `bundle${source}.json`),
+            });
+            assert.deepStrictEqual(loaded(`bundledOld${source}`), expected);
+            assert.deepStrictEqual(loaded(`bundledNew${source}`), expected);
+            sinon.assert.notCalled(errors);
+        });
+    }
+
+    test('an old Enum can have a value called version', async () => {
+        write('versions.json', { version: { description: '' }, data: { description: '' } });
+        await load({
+            elementType: 'Enum',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', 'versions.json'),
+        });
+        const dataset = await getScribeEnumHandler().getEnum('versions')!.waitForDataset();
+        assert.deepStrictEqual(Array.from(dataset.keys()), ['version', 'data']);
+        sinon.assert.notCalled(errors);
+    });
+
+    for (const [title, content] of [
+        ['an unknown version', { version: 3, data: mechanics('reported', newAttributes) }],
+        ['a version that is a text', { version: '2', data: mechanics('reported', newAttributes) }],
+        ['a version without data', { version: 2 }],
+        ['data that is no list of Mechanics', { version: 2, data: { reported: {} } }],
+        ['an old file that is no list of Mechanics', { reported: {} }],
+    ] as const) {
+        test(`${title} is reported, and not guessed`, async () => {
+            write('reported.json', content);
+            write('besideit.json', mechanics('besideit', oldAttributes));
+            await load(
+                {
+                    elementType: 'Mechanic',
+                    source: 'File',
+                    pathOrUrl: pathOrUrl('File', 'reported.json'),
+                },
+                {
+                    elementType: 'Mechanic',
+                    source: 'File',
+                    pathOrUrl: pathOrUrl('File', 'besideit.json'),
+                }
+            );
+            assert.strictEqual(loaded('reported'), undefined);
+            assert.deepStrictEqual(loaded('besideit'), expected);
+            sinon.assert.calledOnce(errors);
+            assert.match(String(errors.firstCall.args[1]), /reported\.json/);
+        });
+    }
+
+    test('an Enum with an unknown version is reported, and is empty', async () => {
+        write('unknownenum.json', { version: 3, data: enumValues([]) });
+        await load({
+            elementType: 'Enum',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', 'unknownenum.json'),
+        });
+        const dataset = await getScribeEnumHandler().getEnum('unknownenum')!.waitForDataset();
+        assert.strictEqual(dataset.size, 0);
+        sinon.assert.calledOnce(errors);
+    });
+});

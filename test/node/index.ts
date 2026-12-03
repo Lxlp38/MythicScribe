@@ -6,7 +6,12 @@ import Mocha from 'mocha';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-export function run(): Promise<void> {
+export async function run(): Promise<void> {
+    // The tests run on the data of this checkout, not on what GitHub has.
+    await vscode.workspace
+        .getConfiguration('MythicScribe')
+        .update('datasetSource', 'Local', vscode.ConfigurationTarget.Global);
+
     // Create the Mocha test runner
     const mocha = new Mocha({
         ui: 'tdd',

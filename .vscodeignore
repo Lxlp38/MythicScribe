@@ -21,3 +21,5 @@ esbuild.js
 qodana.yaml
 scripts/**
 generated/**
+data/**
+.mythicchecker/**

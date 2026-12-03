@@ -4,6 +4,7 @@ import { retriggerCompletionsCommand } from '@common/constants';
 
 import { isPluginEnabled } from '../providers/configProvider';
 import { ScribeCloneableFile } from './ScribeCloneableFile';
+import { getListedValues, getListedValuesKey } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
 import { isBoolean } from '../objectInfos';
 import { timeCounter } from '../utils/timeUtils';
@@ -316,7 +317,7 @@ export class MythicMechanic {
     readonly extends?: string;
     readonly implements?: string[];
     readonly name: string[];
-    readonly description: string;
+    readonly description: string | null;
     readonly link: string;
     readonly author?: string;
 
@@ -421,49 +422,51 @@ export class MythicAttribute {
     static readonly regex = /(?<=[{;])\s*\w+(?=\s*=)/gm;
     readonly mechanic: MythicMechanic;
     readonly name: string[];
-    readonly type: string;
+    /** The type to show: the Java class, or else the type. */
+    readonly displayType?: string;
     readonly enum?: AbstractScribeEnum;
-    readonly list: boolean;
-    readonly description: string;
+    readonly description: string | null;
     readonly link: string;
-    readonly default_value: string;
+    readonly default_value: string | null;
     readonly inheritable: boolean;
     readonly specialValue?: attributeSpecialValues;
 
     constructor(attribute: Attribute, mechanic: MythicMechanic) {
         this.mechanic = mechanic;
         this.name = attribute.name;
-        this.type = attribute.type;
+        this.displayType = attribute.codeType ?? attribute.type;
         this.description = attribute.description;
         this.default_value = attribute.default_value;
 
         this.link = attribute.link ? attribute.link : mechanic.link;
         this.inheritable = attribute.inheritable || true;
-        this.list = attribute.list || false;
 
-        if (!attribute.enum) {
-            if (isBoolean(attribute.type)) {
-                attribute.enum = scriptedEnums.Boolean;
-            } else {
-                return;
-            }
-        }
-
-        if (attribute.enum.toLowerCase() in attributeSpecialValues) {
+        const enumName = (attribute.enum ?? attribute.of)?.toLowerCase();
+        if (enumName && enumName in attributeSpecialValues) {
             this.specialValue =
-                attributeSpecialValues[
-                    attribute.enum.toLowerCase() as keyof typeof attributeSpecialValues
-                ];
+                attributeSpecialValues[enumName as keyof typeof attributeSpecialValues];
             getLogger().trace(
-                `Attribute ${this.name[0]} from mechanic ${this.mechanic.class} has special value ${attribute.enum}`
+                `Attribute ${this.name[0]} from mechanic ${this.mechanic.class} has special value ${enumName}`
             );
             return;
         }
 
-        this.enum = attribute.enum.includes(',')
-            ? getScribeEnumHandler().addLambdaEnum(attribute.enum, attribute.enum.split(','))
-            : getScribeEnumHandler().getEnum(attribute.enum);
+        this.enum = this.findEnum(attribute, enumName);
         this.addEnumAttributesToMechanic(this.enum, mechanic);
+    }
+
+    private findEnum(attribute: Attribute, enumName?: string): AbstractScribeEnum | undefined {
+        const handler = getScribeEnumHandler();
+        if (enumName) {
+            return handler.getEnum(enumName);
+        }
+        if (attribute.values) {
+            return handler.addLambdaEnum(getListedValuesKey(attribute), getListedValues(attribute));
+        }
+        if (attribute.type === 'boolean' || isBoolean(attribute.codeType)) {
+            return handler.getEnum(scriptedEnums.Boolean);
+        }
+        return undefined;
     }
 
     private addEnumAttributesToMechanic(
