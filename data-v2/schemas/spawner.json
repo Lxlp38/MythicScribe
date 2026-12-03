@@ -1,4 +1,18 @@
 {
+    "Conditions": {
+        "type": "list",
+        "description": "the conditions to be met for the spawner to activate.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Spawners#cons-of-spawners",
+        "plugin": "MythicMobs",
+        "of": "condition"
+    },
+    "SpawnConditions": {
+        "type": "list",
+        "description": "the conditions to be met by the position a mob is being attempted to be spawned at",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Spawners#cons-of-spawners",
+        "plugin": "MythicMobs",
+        "of": "condition"
+    },
     "SpawnerGroup": {
         "type": "string",
         "description": "This sets the group name for the spawn. For larger configurations, such as if you are populating a dungeon, you can group all spawners and then change the settings for them all at the same time.",
@@ -170,18 +184,6 @@
     "UseWorldScaling": {
         "type": "boolean",
         "description": "Whether the world scaling level bonus is added to the spawned mob's MobLevel. Only applies when MobLevel is set; mobs spawning at their default level are unaffected.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Spawners",
-        "plugin": "MythicMobs"
-    },
-    "Conditions": {
-        "type": "list",
-        "description": "the conditions to be met for the spawner to activate.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Spawners",
-        "plugin": "MythicMobs"
-    },
-    "SpawnConditions": {
-        "type": "list",
-        "description": "the conditions to be met by the position a mob is being attempted to be spawned at",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Spawners",
         "plugin": "MythicMobs"
     },

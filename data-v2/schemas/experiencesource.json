@@ -46,13 +46,15 @@
                 "type": "list",
                 "description": "Conditions evaluated against the player before experience is granted.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
-                "plugin": "MythicRPG"
+                "plugin": "MythicRPG",
+                "of": "condition"
             },
             "TriggerConditions": {
                 "type": "list",
                 "description": "Conditions evaluated against the trigger of the experience source.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
-                "plugin": "MythicRPG"
+                "plugin": "MythicRPG",
+                "of": "condition"
             },
             "PerLevel": {
                 "type": "float",

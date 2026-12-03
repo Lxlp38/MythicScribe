@@ -256,7 +256,8 @@
                 "type": "list",
                 "description": "MythicMobs or Crucible conditions evaluated against the item in the table.",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
-                "plugin": "MythicEnchants"
+                "plugin": "MythicEnchants",
+                "of": "condition"
             }
         }
     },
@@ -442,7 +443,8 @@
         "type": "list",
         "description": "Legacy top-level alias for Enchanting.ItemConditions.",
         "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
-        "plugin": "MythicEnchants"
+        "plugin": "MythicEnchants",
+        "of": "condition"
     },
     "BookOffer": {
         "type": "boolean",
@@ -467,7 +469,6 @@
                 "description": "A Minecraft enchantment effect component or nested value. Unknown components are allowed for forward compatibility.",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
                 "plugin": "MythicEnchants",
-                "extends": "self",
                 "display": "EnchantData component",
                 "keys": {}
             }

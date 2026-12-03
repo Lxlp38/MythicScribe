@@ -103,7 +103,8 @@
         "type": "list",
         "description": "A list of conditions that must be met to learn the spell.",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells#functional-options",
-        "plugin": "MythicRPG"
+        "plugin": "MythicRPG",
+        "of": "condition"
     },
     "Trigger": {
         "type": "enum",

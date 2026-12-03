@@ -2265,7 +2265,8 @@
         "type": "list",
         "description": "A list of [Conditions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/conditions) to be matched in order for the item, once equipped, to\n- apply its stats\n- run its skills",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equipconditions",
-        "plugin": "MythicCrucible"
+        "plugin": "MythicCrucible",
+        "of": "condition"
     },
     "EquipLevel": {
         "type": "integer",

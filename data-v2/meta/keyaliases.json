@@ -13,6 +13,10 @@
     ],
     "Conditions": [
         "Conditions",
+        "EquipConditions",
+        "ItemConditions",
+        "LearnConditions",
+        "SpawnConditions",
         "TargetConditions",
         "TeleportConditions",
         "TriggerConditions"
