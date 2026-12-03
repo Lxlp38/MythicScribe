@@ -1,0 +1,17 @@
+{
+    "skill": {
+        "description": "On the current skill tree. Always temporary and will vanish when the current queue of skills ends."
+    },
+    "caster": {
+        "description": "On the casting mob."
+    },
+    "target": {
+        "description": "On the target of the mechanic/condition."
+    },
+    "world": {
+        "description": "The current world."
+    },
+    "global": {
+        "description": "The server."
+    }
+}

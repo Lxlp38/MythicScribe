@@ -1,0 +1,29 @@
+{
+    "required": {
+        "name": [
+            "true"
+        ],
+        "description": "Requires the underlying condition result to be `true`."
+    },
+    "cancel": {
+        "name": [
+            "false"
+        ],
+        "description": "Inverts the underlying condition result."
+    },
+    "power": {
+        "description": "Multiplies skill power by a parsed float action variable when the condition passes in `SkillMetadata` evaluation."
+    },
+    "cast": {
+        "description": "Executes another skill named by the action variable when the condition passes, then keeps evaluation flow running."
+    },
+    "castinstead": {
+        "description": "Executes another skill named by the action variable when the condition passes, then forces the caller to treat this check as failed."
+    },
+    "orelsecast": {
+        "description": "Executes another skill named by the action variable when the condition fails, then forces the caller to treat this check as failed."
+    },
+    "level": {
+        "description": "Sets random-spawn level modifier from the action variable during random spawn evaluation."
+    }
+}

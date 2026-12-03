@@ -1,0 +1,170 @@
+{
+    "Configuration": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Spawners": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "DisableCommandSaving": {
+                        "type": "boolean",
+                        "description": "Enable this if you want to create & edit spawner files manually instead of using commands",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "RandomSpawning": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "Generator": {
+                        "type": "string",
+                        "description": "Generator used for ADD method. Can be NONE, CLUSTER, or LEGACY",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "GenerateSpawnPoints": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "SpawnRadiusPerPlayer": {
+                        "type": "integer",
+                        "description": "Area around players where mobs will try to spawn",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "SpawnRadiusPerPlayerMin": {
+                        "type": "integer",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "SpawnRadiusPerPlayerY": {
+                        "type": "integer",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "PlayerClusterDistance": {
+                        "type": "float",
+                        "description": "Distance at which players will be considered a group",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "LimitMultiplier": {
+                        "type": "float",
+                        "description": "Allows Mythic mobs to spawn this far over the vanilla cap",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "LocalGroupMultiplier": {
+                        "type": "float",
+                        "description": "Local mob cap will be multiplied by this much per additional player",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "SpawningLimit": {
+                        "type": "integer",
+                        "description": "Server mob cap. Set to -1 to follow the server limit, or 0 for no limit",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "LocalSpawningLimit": {
+                        "type": "integer",
+                        "description": "Default local mob cap for spawners. Set to -1 to follow the server limit.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "PointsPerSecond": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Land": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                                "plugin": "MythicMobs"
+                            },
+                            "Air": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                                "plugin": "MythicMobs"
+                            },
+                            "Sea": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                                "plugin": "MythicMobs"
+                            },
+                            "Lava": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                                "plugin": "MythicMobs"
+                            },
+                            "Ground": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "DespawnLazyRandomMobs": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "MaxGenerationTime": {
+                        "type": "integer",
+                        "description": "Maximum milliseconds per tick spent on spawning",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "MaxGenerationAttempts": {
+                        "type": "integer",
+                        "description": "Maximum number of times per group per tick a spawn point will be searched for",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "DisableVanillaSpawns": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "ReplaceObeysCap": {
+                        "type": "boolean",
+                        "description": "Whether Action: REPLACE spawners obey the spigot mob cap",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "SharedCooldown": {
+                        "type": "boolean",
+                        "description": "When true, a spawner's Cooldown is shared across all players/groups, so the first successful spawn locks out all other players until the cooldown elapses. When false, each player tracks the spawner's cooldown independently.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "IgnoreVanillaMobs": {
+                        "type": "boolean",
+                        "description": "if true, vanilla mobs will not count towards the limit",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    },
+                    "IgnoreUnnaturalMobs": {
+                        "type": "boolean",
+                        "description": "if true, only mythic mobs spawned via generation will count towards the limit",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-spawning",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            }
+        }
+    }
+}

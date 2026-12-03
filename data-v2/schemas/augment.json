@@ -1,0 +1,68 @@
+{
+    "Enabled": {
+        "type": "boolean",
+        "description": "Whether the Augment Type is enabled",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+        "plugin": "MythicCrucible"
+    },
+    "Display": {
+        "type": "string",
+        "description": "The Display Name of the Augment Type",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+        "plugin": "MythicCrucible"
+    },
+    "Formatting": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Empty": {
+                "type": "string",
+                "description": "The line to show on an item when its Augment Socket is empty",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            },
+            "Filled": {
+                "type": "string",
+                "description": "The line to show on an item when its Augment Socket is full",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            },
+            "ShowInItemLore": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            },
+            "ShowEmptySlot": {
+                "type": "boolean",
+                "description": "If `false`, `{augments-each}` will not list empty slots",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "Icons": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Empty": {
+                "type": "string",
+                "description": "What <augment.icon> will show when an item's Augment Socket is empty",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            },
+            "Filled": {
+                "type": "string",
+                "description": "What <augment.icon> will show when an item's Augment Socket is filled",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            },
+            "Invalid": {
+                "type": "string",
+                "description": "What <augment.icon> will show when an item's Augment Socket is invalid",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments",
+                "plugin": "MythicCrucible"
+            }
+        }
+    }
+}

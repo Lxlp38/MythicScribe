@@ -1,0 +1,30 @@
+{
+    "Skills": [
+        "ActivationSkill",
+        "CustomBlockSkills",
+        "FailedSkill",
+        "FurnitureSkills",
+        "GlobalSkills",
+        "InitSkills",
+        "InputSkill",
+        "LevelSkills",
+        "QuitSkills",
+        "Skills"
+    ],
+    "Conditions": [
+        "Conditions",
+        "TargetConditions",
+        "TeleportConditions",
+        "TriggerConditions"
+    ],
+    "DroptableConditions": [
+        "Conditions",
+        "TriggerConditions"
+    ],
+    "AITargetSelectors": [
+        "AITargetSelectors"
+    ],
+    "AIGoalSelectors": [
+        "AIGoalSelectors"
+    ]
+}

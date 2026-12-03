@@ -1,0 +1,143 @@
+{
+    "ARROW": {
+        "description": ""
+    },
+    "BAD_RESPAWN_POINT": {
+        "description": ""
+    },
+    "CACTUS": {
+        "description": ""
+    },
+    "CAMPFIRE": {
+        "description": ""
+    },
+    "CRAMMING": {
+        "description": ""
+    },
+    "DRAGON_BREATH": {
+        "description": ""
+    },
+    "DROWN": {
+        "description": ""
+    },
+    "DRY_OUT": {
+        "description": ""
+    },
+    "EXPLOSION": {
+        "description": ""
+    },
+    "FALL": {
+        "description": ""
+    },
+    "FALLING_ANVIL": {
+        "description": ""
+    },
+    "FALLING_BLOCK": {
+        "description": ""
+    },
+    "FALLING_STALACTITE": {
+        "description": ""
+    },
+    "FIREBALL": {
+        "description": ""
+    },
+    "FIREWORKS": {
+        "description": ""
+    },
+    "FLY_INTO_WALL": {
+        "description": ""
+    },
+    "FREEZE": {
+        "description": ""
+    },
+    "GENERIC": {
+        "description": ""
+    },
+    "GENERIC_KILL": {
+        "description": ""
+    },
+    "HOT_FLOOR": {
+        "description": ""
+    },
+    "INDIRECT_MAGIC": {
+        "description": ""
+    },
+    "IN_FIRE": {
+        "description": ""
+    },
+    "IN_WALL": {
+        "description": ""
+    },
+    "LAVA": {
+        "description": ""
+    },
+    "LIGHTNING_BOLT": {
+        "description": ""
+    },
+    "MAGIC": {
+        "description": ""
+    },
+    "MOB_ATTACK": {
+        "description": ""
+    },
+    "MOB_ATTACK_NO_AGGRO": {
+        "description": ""
+    },
+    "MOB_PROJECTILE": {
+        "description": ""
+    },
+    "ON_FIRE": {
+        "description": ""
+    },
+    "OUTSIDE_BORDER": {
+        "description": ""
+    },
+    "OUT_OF_WORLD": {
+        "description": ""
+    },
+    "PLAYER_ATTACK": {
+        "description": ""
+    },
+    "PLAYER_EXPLOSION": {
+        "description": ""
+    },
+    "SONIC_BOOM": {
+        "description": ""
+    },
+    "SPIT": {
+        "description": ""
+    },
+    "STALAGMITE": {
+        "description": ""
+    },
+    "STARVE": {
+        "description": ""
+    },
+    "STING": {
+        "description": ""
+    },
+    "SWEET_BERRY_BUSH": {
+        "description": ""
+    },
+    "THORNS": {
+        "description": ""
+    },
+    "THROWN": {
+        "description": ""
+    },
+    "TRIDENT": {
+        "description": ""
+    },
+    "UNATTRIBUTED_FIREBALL": {
+        "description": ""
+    },
+    "WIND_CHARGE": {
+        "description": ""
+    },
+    "WITHER": {
+        "description": ""
+    },
+    "WITHER_SKULL": {
+        "description": ""
+    }
+}

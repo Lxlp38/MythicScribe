@@ -1,0 +1,482 @@
+{
+    "Override": {
+        "type": "boolean",
+        "description": "Whether a vanilla enchantment definition should override the live vanilla enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Display": {
+        "type": "string",
+        "description": "The display name of the enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Description": {
+        "type": "string",
+        "description": "The description shown for the enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Rarity": {
+        "type": "string",
+        "description": "The rarity identifier, including custom rarity groups.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "MinLevel": {
+        "type": "integer",
+        "description": "The minimum obtainable enchantment level.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "MaxLevel": {
+        "type": "integer",
+        "description": "The maximum obtainable enchantment level.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "ValidSlots": {
+        "type": "list",
+        "description": "Equipment slots that may carry the enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "values": [
+            "MAINHAND",
+            "OFFHAND",
+            "HAND",
+            "HEAD",
+            "CHEST",
+            "LEGS",
+            "FEET",
+            "ALL",
+            "ANY",
+            "MAIN",
+            "OFF",
+            "SHIELD",
+            "HELMET",
+            "CHESTPLATE",
+            "LEGGINGS",
+            "BOOTS"
+        ]
+    },
+    "SupportedItems": {
+        "type": "string",
+        "description": "A material, item tag, or Mythic item restriction.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "PrimaryItems": {
+        "type": "list",
+        "description": "Primary item filters. Supports item tags/materials and addon IDs such as mythic:, nexo:, itemsadder:, and craftengine:.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "AnvilCost": {
+        "type": "integer",
+        "description": "The anvil cost of the enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "ConflictingEnchants": {
+        "type": "list",
+        "description": "Enchantment IDs that cannot coexist with this enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Tags": {
+        "type": "list",
+        "description": "Minecraft or MythicEnchants tags assigned to the enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Options": {
+        "type": "section",
+        "description": "Behaviour and availability flags for this enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Whether the enchantment effects and skills are enabled.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Cursed": {
+                "type": "boolean",
+                "description": "Whether the enchantment is treated as a curse.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Treasure": {
+                "type": "boolean",
+                "description": "Whether the enchantment is treasure-only.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "RandomLoot": {
+                "type": "boolean",
+                "description": "Whether the enchantment may appear in random loot.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Tradeable": {
+                "type": "boolean",
+                "description": "Whether villagers may trade the enchantment.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "TradedEquipment": {
+                "type": "boolean",
+                "description": "Whether the enchantment may appear on traded equipment.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "MobSpawnEquipment": {
+                "type": "boolean",
+                "description": "Whether mobs may spawn with the enchantment.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "PVP": {
+                "type": "boolean",
+                "description": "Whether the enchantment affects player-versus-player combat.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "StrictMythicItems": {
+                "type": "boolean",
+                "description": "Whether addon-specific PrimaryItems are enforced at runtime.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "TooltipOrder": {
+                "type": "integer",
+                "description": "The ordering value used in the item tooltip.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            }
+        }
+    },
+    "Enchanting": {
+        "type": "section",
+        "description": "Custom enchanting-table offer settings.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "PrimaryItems": {
+                "type": "list",
+                "description": "Items shown as primary candidates. Supports item tags/materials and addon IDs such as mythic:, nexo:, itemsadder:, and craftengine:.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "BookOffer": {
+                "type": "boolean",
+                "description": "Whether the enchantment may be offered on books.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Weight": {
+                "type": "integer",
+                "description": "The relative enchanting-table offer weight.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "MinCost": {
+                "type": "section",
+                "description": "The minimum enchanting-table cost.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants",
+                "keys": {
+                    "Base": {
+                        "type": "integer",
+                        "description": "Base cost at level one.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    },
+                    "PerLevel": {
+                        "type": "integer",
+                        "description": "Additional cost per level.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    },
+                    "per_level_above_first": {
+                        "type": "integer",
+                        "description": "Legacy lower-case alias for PerLevel.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    }
+                }
+            },
+            "MaxCost": {
+                "type": "section",
+                "description": "The maximum enchanting-table cost; a scalar is also accepted as shorthand.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants",
+                "keys": {
+                    "Base": {
+                        "type": "integer",
+                        "description": "Base cost at level one.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    },
+                    "PerLevel": {
+                        "type": "integer",
+                        "description": "Additional cost per level above the first.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    },
+                    "per_level_above_first": {
+                        "type": "integer",
+                        "description": "Legacy lower-case alias for PerLevel.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                        "plugin": "MythicEnchants"
+                    }
+                }
+            },
+            "Promised": {
+                "type": "boolean",
+                "description": "Whether the enchantment may be shown as a named promise in the table tooltip.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Reagent": {
+                "type": "list",
+                "description": "Accepted reagent IDs. Omit for vanilla lapis, or use ALL for any reagent.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "Conditions": {
+                "type": "list",
+                "description": "MythicMobs conditions evaluated when the enchanting table is opened.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants",
+                "of": "condition"
+            },
+            "ItemConditions": {
+                "type": "list",
+                "description": "MythicMobs or Crucible conditions evaluated against the item in the table.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            }
+        }
+    },
+    "Skills": {
+        "type": "list",
+        "description": "MythicMobs skill lines grouped by MythicEnchants trigger.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "of": "mechanic"
+    },
+    "Attributes": {
+        "type": "section",
+        "description": "Item attribute modifiers keyed by equipment slot.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "<name>": {
+                "type": "section",
+                "description": "Equipment-slot attribute entries such as 'attack_damage 2.0 ADD_NUMBER'.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants",
+                "display": "Equipment slot",
+                "keys": {}
+            }
+        }
+    },
+    "MythicAttributes": {
+        "type": "list",
+        "description": "MythicMobs player-stat modifiers. MythicStats and Stats are accepted aliases.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "MythicStats": {
+        "type": "list",
+        "description": "Alias for MythicAttributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Stats": {
+        "type": "list",
+        "description": "Legacy alias for MythicAttributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Enabled": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.Enabled.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Cursed": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.Cursed.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Curse": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.Cursed.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Treasure": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.Treasure.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "RandomLoot": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.RandomLoot.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Tradeable": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.Tradeable.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "TradedEquipment": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.TradedEquipment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "MobSpawnEquipment": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.MobSpawnEquipment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "PVP": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Options.PVP.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "StrictMythicItems": {
+        "type": "boolean",
+        "description": "Whether addon-specific PrimaryItems are enforced at runtime.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Weight": {
+        "type": "integer",
+        "description": "Legacy top-level alias for Enchanting.Weight.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "MinCost": {
+        "type": "section",
+        "description": "Legacy top-level alias for Enchanting.MinCost; a scalar is also accepted.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "Base": {
+                "type": "integer",
+                "description": "Base cost at level one.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "PerLevel": {
+                "type": "integer",
+                "description": "Additional cost per level above the first.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "per_level_above_first": {
+                "type": "integer",
+                "description": "Legacy lower-case alias for PerLevel.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            }
+        }
+    },
+    "MaxCost": {
+        "type": "section",
+        "description": "Legacy top-level alias for Enchanting.MaxCost; a scalar is also accepted.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "Base": {
+                "type": "integer",
+                "description": "Base cost at level one.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "PerLevel": {
+                "type": "integer",
+                "description": "Additional cost per level above the first.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            },
+            "per_level_above_first": {
+                "type": "integer",
+                "description": "Legacy lower-case alias for PerLevel.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants"
+            }
+        }
+    },
+    "Promised": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Enchanting.Promised.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Reagent": {
+        "type": "list",
+        "description": "Legacy top-level alias for Enchanting.Reagent.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "Conditions": {
+        "type": "list",
+        "description": "Legacy top-level alias for Enchanting.Conditions.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "of": "condition"
+    },
+    "ItemConditions": {
+        "type": "list",
+        "description": "Legacy top-level alias for Enchanting.ItemConditions.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "BookOffer": {
+        "type": "boolean",
+        "description": "Legacy top-level alias for Enchanting.BookOffer.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "ItemType": {
+        "type": "string",
+        "description": "Legacy item-type shorthand used by older MythicEnchants definitions.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants"
+    },
+    "EnchantData": {
+        "type": "section",
+        "description": "Minecraft datapack effect components. Nested component keys are intentionally open-ended for version compatibility.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+        "plugin": "MythicEnchants",
+        "keys": {
+            "<name>": {
+                "type": "section",
+                "description": "A Minecraft enchantment effect component or nested value. Unknown components are allowed for forward compatibility.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Config#option-list",
+                "plugin": "MythicEnchants",
+                "extends": "self",
+                "display": "EnchantData component",
+                "keys": {}
+            }
+        }
+    },
+    "PreSkills": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Enchants/Enchantment-Options",
+        "plugin": "MythicEnchants"
+    }
+}

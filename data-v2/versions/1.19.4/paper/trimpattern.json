@@ -1,0 +1,35 @@
+{
+    "COAST": {
+        "description": "Material.COAST_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "DUNE": {
+        "description": "Material.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "EYE": {
+        "description": "Material.EYE_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "RIB": {
+        "description": "Material.RIB_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "SENTRY": {
+        "description": "Material.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "SNOUT": {
+        "description": "Material.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "SPIRE": {
+        "description": "Material.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "TIDE": {
+        "description": "Material.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "VEX": {
+        "description": "Material.VEX_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "WARD": {
+        "description": "Material.WARD_ARMOR_TRIM_SMITHING_TEMPLATE."
+    },
+    "WILD": {
+        "description": "Material.WILD_ARMOR_TRIM_SMITHING_TEMPLATE."
+    }
+}

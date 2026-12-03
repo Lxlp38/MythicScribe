@@ -1,0 +1,273 @@
+[
+    {
+        "plugin": "MythicCrucible",
+        "class": "BLOCK_ROTATE",
+        "implements": [
+            "Furniture",
+            "Item"
+        ],
+        "name": [
+            "onBlockrotate"
+        ],
+        "description": "Executes the skill when the furniture is rotated",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBlockRotate",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "BLOCK_SIT",
+        "implements": [
+            "Furniture",
+            "Item"
+        ],
+        "name": [
+            "onBlocksit",
+            "onFurnituresit"
+        ],
+        "description": "Executes the skill when a player sits on the furniture",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBlockSit",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "DRAG_DROP",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onDragdrop",
+            "onOndragdrop",
+            "onOn_Drag_Drop",
+            "onOndragdrop",
+            "onItemdragdrop",
+            "onOn_Item_Drag_Drop"
+        ],
+        "description": "When the wielder swaps the item on the cursor with one in an inventory",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FURNITURE_INVENTORY_CLOSE",
+        "implements": [
+            "Furniture",
+            "Item"
+        ],
+        "name": [
+            "onFurnitureinventoryclose",
+            "onClosefurnitureinventory"
+        ],
+        "description": "Triggers when the [Furniture Inventory](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furnitureinventory) is closed",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onFurnitureInventoryClose",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FURNITURE_INVENTORY_OPEN",
+        "implements": [
+            "Furniture",
+            "Item"
+        ],
+        "name": [
+            "onFurnitureinventoryopen",
+            "onOpenfurnitureinventory"
+        ],
+        "description": "Triggers when the [Furniture Inventory](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furnitureinventory) is opened",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onFurnitureInventoryOpen",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FURNITURE_STATE_CHANGE",
+        "implements": [
+            "Furniture",
+            "Item"
+        ],
+        "name": [
+            "onFurniturestatechange",
+            "onFurniturestate"
+        ],
+        "description": "When the state of the furniture changes",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onFurnitureStateChange",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "HELD",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onHeld",
+            "onClasp",
+            "onClasped",
+            "onHold"
+        ],
+        "description": "Executes the skill when the player holds the item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onHold",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ITEM_BREAK",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onBreak",
+            "onItembreak"
+        ],
+        "description": "Executes the skill when the player holding or equipping the item breaks it",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBreak",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "OFFHAND_EQUIP",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onOffhandequip",
+            "onOffhand_Equip",
+            "onEquipoffhand"
+        ],
+        "description": "When the wielder equips the item in the off hand",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "OFFHAND_UNEQUIP",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onOffhandunequip",
+            "onOffhand_Unequip",
+            "onUnequipoffhand"
+        ],
+        "description": "When the wielder unequips the item from the off hand",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "PAINT",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onPaint"
+        ],
+        "description": "When a [Paint Brush](Paint-Brush) paints a furniture",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onPaint",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "PICKUP",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onPickup"
+        ],
+        "description": "Executes the skill when the item is picked up by a player",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onPickup",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "PRESS_F_HAND",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onPressf_Hand",
+            "onPressf_Mainhand"
+        ],
+        "description": "When a player presses F to swap the item, and it ends up in the main hand",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onPressF_HAND",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "PRESS_F_OFFHAND",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onPressf_Offhand"
+        ],
+        "description": "When a player presses F to swap the item, and it ends up in the offhand",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onPressF_OFFHAND",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "START_DESTROY_BLOCK",
+        "implements": [
+            "Item",
+            "Enchantment"
+        ],
+        "name": [
+            "onStartdestroyblock",
+            "onStartdestroyingblock",
+            "onBlockdamage",
+            "onBlockdamaged"
+        ],
+        "description": "Executes the skill when the player holding or equipping the item starts destroying a block",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStartDestroyBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "STOP_DESTROY_BLOCK",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onStopdestroyblock",
+            "onStopdestroyingblock",
+            "onAbortblockdamage",
+            "onBlockdamageabort"
+        ],
+        "description": "Executes the skill when the player holding or equipping the item stops destroying a block",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStopDestroyBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "STOP_USING_ITEM",
+        "implements": [
+            "Item",
+            "Enchantment"
+        ],
+        "name": [
+            "onStopuse",
+            "onCanceluse",
+            "onStopusing",
+            "onCancelusing"
+        ],
+        "description": "Executes the skill when the player stops using the item.\n> The associated [@trigger](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/Targeters/Trigger) is the player itself",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onCancelUse",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "UNHELD",
+        "implements": [
+            "Item"
+        ],
+        "name": [
+            "onUnheld",
+            "onUnclasp",
+            "onUnclasped",
+            "on!Hold"
+        ],
+        "description": "Executes the skill when the player stops holding the item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onUnHeld",
+        "attributes": []
+    }
+]

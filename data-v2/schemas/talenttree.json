@@ -1,0 +1,374 @@
+{
+    "<name>": {
+        "type": "section",
+        "description": "Talent Trees let players spend [Points](Points) on different upgrades and unlocks. They can be attached to an archetype, or defined independently and shared between archetypes.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents",
+        "plugin": "MythicRPG",
+        "display": "Talent Tree",
+        "keys": {
+            "Display": {
+                "type": "string",
+                "description": "The talent tree's display name",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            },
+            "Description": {
+                "type": "list",
+                "description": "The talent tree's description (multi-line list)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            },
+            "Icon": {
+                "type": "section",
+                "description": "Icon options for menus",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Generation": {
+                        "type": "map",
+                        "description": "The `Generation` section holds the settings related to item generation. It can be used on items, furniture, furniture states and icons.",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#basic-item-configuration",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Material": {
+                        "type": "enum",
+                        "description": "The material used for the icon.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG",
+                        "enum": "material"
+                    },
+                    "Model": {
+                        "type": "string",
+                        "description": "The model identifier used for the icon.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            },
+            "PointType": {
+                "type": "string",
+                "description": "The [point type](Points) the tree spends",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            },
+            "Menu": {
+                "type": "string",
+                "description": "Menu opened by the `openTalentMenu` command function",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            },
+            "TalentsForgettable": {
+                "type": "boolean",
+                "description": "Whether players can refund individual talents to recover their points",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            },
+            "AssociatedArchetypes": {
+                "type": "list",
+                "description": "List of archetype ids this tree applies to. Only valid for standalone trees in `talents.yml`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "of": "archetype"
+            },
+            "Talents": {
+                "type": "section",
+                "description": "A map of talents this tree provides",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "<name>": {
+                        "type": "section",
+                        "description": "A named talent definition",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG",
+                        "display": "Talent",
+                        "keys": {
+                            "Display": {
+                                "type": "string",
+                                "description": "The talent's display name",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "DisplayOrder": {
+                                "type": "integer",
+                                "description": "Display order when auto-filling a menu",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Description": {
+                                "type": "list",
+                                "description": "The talent's description (multi-line list)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Icon": {
+                                "type": "section",
+                                "description": "Icon options. Spell-component talents inherit the spell icon by default",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "Generation": {
+                                        "type": "map",
+                                        "description": "The `Generation` section holds the settings related to item generation. It can be used on items, furniture, furniture states and icons.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#basic-item-configuration",
+                                        "plugin": "MythicCrucible"
+                                    },
+                                    "Material": {
+                                        "type": "enum",
+                                        "description": "The material used for the icon.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                        "plugin": "MythicRPG",
+                                        "enum": "material"
+                                    },
+                                    "Model": {
+                                        "type": "string",
+                                        "description": "The model identifier used for the icon.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                        "plugin": "MythicRPG"
+                                    }
+                                }
+                            },
+                            "MaxPoints": {
+                                "type": "integer",
+                                "description": "The maximum number of points that can be invested in this talent",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Cost": {
+                                "type": "string",
+                                "description": "The point cost per rank. A plain number is a fixed cost; a placeholder (e.g. `<caster.level>`) is resolved per player. See [Dynamic cost](#dynamic-cost)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "RequiredPoints": {
+                                "type": "integer",
+                                "description": "This many points must already be invested elsewhere in the tree before this talent can be taken",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Parent": {
+                                "type": "string",
+                                "description": "A single parent talent required for this one. May include a number after the id to require that many points in the parent (`HeavyArmor 2`)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Parents": {
+                                "type": "list",
+                                "description": "List form of `Parent`. Each entry is `<talentId>` or `<talentId> <pointsRequired>`. See [Parent requirements](#parent-requirements)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "ExclusiveWith": {
+                                "type": "list",
+                                "description": "List of other talents mutually exclusive with this one. If any are taken (any rank), this one cannot be taken",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "Components": {
+                                "type": "list",
+                                "description": "List of [component](#components) blocks defining what this talent actually does",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG",
+                                "parts": [
+                                    {
+                                        "type": "string",
+                                        "description": "The type of talent component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG",
+                                        "values": [
+                                            "SPELL",
+                                            "STATS",
+                                            "SPELLSTATS"
+                                        ]
+                                    },
+                                    {
+                                        "type": "string",
+                                        "description": "The spell granted or modified by a SPELL or SPELLSTATS component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    {
+                                        "type": "string",
+                                        "description": "Alias of Spell, accepted by a SPELLSTATS component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    {
+                                        "type": "list",
+                                        "description": "Multiple spells modified by a SPELLSTATS component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    {
+                                        "type": "list",
+                                        "description": "Alias of Spells, accepted by a SPELLSTATS component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    {
+                                        "type": "list",
+                                        "description": "Legacy stat modifier lines used by a STATS component.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#components",
+                                        "plugin": "MythicRPG",
+                                        "of": "stat"
+                                    }
+                                ]
+                            },
+                            "Modifiers": {
+                                "type": "section",
+                                "description": "Named rank-scaling values read by the `<talent.mod...>` placeholder. See [Talent Modifiers](#talent-modifiers)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "<name>": {
+                                        "type": "section",
+                                        "description": "A named talent modifier",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-options",
+                                        "plugin": "MythicRPG",
+                                        "display": "Talent modifier",
+                                        "keys": {
+                                            "Base": {
+                                                "type": "string",
+                                                "description": "Value at rank 1",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-modifiers",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "PerLevel": {
+                                                "type": "string",
+                                                "description": "Amount added per rank above the first",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-modifiers",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "Min": {
+                                                "type": "string",
+                                                "description": "Lower clamp on the result",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-modifiers",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "Max": {
+                                                "type": "string",
+                                                "description": "Upper clamp on the result",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-modifiers",
+                                                "plugin": "MythicRPG"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "DefaultInvestmentButton": {
+                "type": "section",
+                "description": "Icon template (lore/tooltip) applied to this tree's talent buttons in menus. Aliases: `InvestmentButton`, `TalentButton`, `IconTemplate`, `Tooltip`. `Tooltip` may instead be a plain lore list",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Display": {
+                        "type": "string",
+                        "description": "The display name of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Lore": {
+                        "type": "list",
+                        "description": "The lore lines of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Tooltip": {
+                        "type": "list",
+                        "description": "Lore lines used when Lore is not set.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            },
+            "InvestmentButton": {
+                "type": "section",
+                "description": "Icon template (lore/tooltip) applied to this tree's talent buttons in menus. Aliases: `InvestmentButton`, `TalentButton`, `IconTemplate`, `Tooltip`. `Tooltip` may instead be a plain lore list",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Display": {
+                        "type": "string",
+                        "description": "The display name of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Lore": {
+                        "type": "list",
+                        "description": "The lore lines of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Tooltip": {
+                        "type": "list",
+                        "description": "Lore lines used when Lore is not set.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            },
+            "TalentButton": {
+                "type": "section",
+                "description": "Icon template (lore/tooltip) applied to this tree's talent buttons in menus. Aliases: `InvestmentButton`, `TalentButton`, `IconTemplate`, `Tooltip`. `Tooltip` may instead be a plain lore list",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Display": {
+                        "type": "string",
+                        "description": "The display name of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Lore": {
+                        "type": "list",
+                        "description": "The lore lines of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Tooltip": {
+                        "type": "list",
+                        "description": "Lore lines used when Lore is not set.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            },
+            "IconTemplate": {
+                "type": "section",
+                "description": "Icon template (lore/tooltip) applied to this tree's talent buttons in menus. Aliases: `InvestmentButton`, `TalentButton`, `IconTemplate`, `Tooltip`. `Tooltip` may instead be a plain lore list",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Display": {
+                        "type": "string",
+                        "description": "The display name of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Lore": {
+                        "type": "list",
+                        "description": "The lore lines of the talent button.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    },
+                    "Tooltip": {
+                        "type": "list",
+                        "description": "Lore lines used when Lore is not set.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            },
+            "Tooltip": {
+                "type": "list",
+                "description": "Icon template (lore/tooltip) applied to this tree's talent buttons in menus. Aliases: `InvestmentButton`, `TalentButton`, `IconTemplate`, `Tooltip`. `Tooltip` may instead be a plain lore list",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents#talent-tree-options",
+                "plugin": "MythicRPG"
+            }
+        }
+    }
+}

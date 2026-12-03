@@ -1,0 +1,2528 @@
+{
+    "Attributes": {
+        "type": "section",
+        "description": "These are all the available attributes that can be put on the item.\nYou can use general placeholders like `<random.#to#>` or `<random.float.#to#>`.\nMost of the explanations on this page are excerpts from the [Minecraft Wiki](https://minecraft.wiki). You can find out more information about these attributes by looking at [Their page regarding them](https://minecraft.wiki/w/Attribute#Attributes)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#attributes",
+        "plugin": "MythicMobs",
+        "keys": {
+            "All": {
+                "type": "section",
+                "description": "Will apply the given attributes to all slots.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "<name>": {
+                        "type": "tuple",
+                        "description": "An item attribute entry",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#format",
+                        "plugin": "MythicMobs",
+                        "names": "mythicbukkitattributes",
+                        "display": "New Item Attributes",
+                        "parts": [
+                            {
+                                "type": "float",
+                                "description": "The amount to modify the attribute by",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#format",
+                                "plugin": "MythicMobs",
+                                "values": [
+                                    {
+                                        "from": -10,
+                                        "to": 10,
+                                        "step": 0.5,
+                                        "decimals": 2
+                                    }
+                                ],
+                                "display": "Amount"
+                            },
+                            {
+                                "type": "enum",
+                                "description": "The operation to apply to the attribute",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#format",
+                                "plugin": "MythicMobs",
+                                "enum": "paperattributeoperation"
+                            }
+                        ]
+                    }
+                }
+            },
+            "MainHand": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being held in the main hand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            },
+            "OffHand": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being held in the off hand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            },
+            "Head": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being worn on the head slot.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            },
+            "Chest": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being worn on the chest/torso slot.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            },
+            "Legs": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being worn on the legs slot.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            },
+            "Feet": {
+                "type": "section",
+                "description": "Attributes will only apply if item is being worn on the feet slot.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Attributes#slots",
+                "plugin": "MythicMobs",
+                "extends": "item.Attributes.All",
+                "keys": {}
+            }
+        }
+    },
+    "Id": {
+        "type": "enum",
+        "description": "The base material to use for your item, it can be any valid material that's listed [here](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#id",
+        "plugin": "MythicMobs",
+        "enum": "material"
+    },
+    "Material": {
+        "type": "enum",
+        "description": "The base material to use for your item, it can be any valid material that's listed [here](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#id",
+        "plugin": "MythicMobs",
+        "enum": "material"
+    },
+    "Template": {
+        "type": "enum",
+        "description": "Items can use [Templating](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Templates) like mobs, while referencing other items.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#template",
+        "plugin": "MythicMobs",
+        "enum": "mythicitem"
+    },
+    "Display": {
+        "type": "string",
+        "description": "Sets the display name of the item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#display",
+        "plugin": "MythicMobs"
+    },
+    "Lore": {
+        "type": "list",
+        "description": "Sets the lore of the item. You can generate a random number using `{min-max}`, `<random.#to#>`, or `<random.float.#to#>`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#lore",
+        "plugin": "MythicMobs"
+    },
+    "CustomModelData": {
+        "type": "integer",
+        "description": "Sets the CustomModelData component on the item. `Model` is also another alias for `CustomModelData`.  As of 1.21.4+, Model Data expects a namespaced string, rather than legacy integer predicates.  Mythic supports modern and legacy syntax.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#custommodeldata",
+        "plugin": "MythicMobs"
+    },
+    "Model": {
+        "type": "integer",
+        "description": "Sets the CustomModelData component on the item. `Model` is also another alias for `CustomModelData`.  As of 1.21.4+, Model Data expects a namespaced string, rather than legacy integer predicates.  Mythic supports modern and legacy syntax.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#custommodeldata",
+        "plugin": "MythicMobs"
+    },
+    "MaxDurability": {
+        "type": "integer",
+        "description": "Changes the maximum number of uses an item has. Note: Must be an unstackable item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#maxdurability",
+        "plugin": "MythicMobs"
+    },
+    "Durability": {
+        "type": "integer",
+        "description": "Sets the amount of durability to take off the item. The below example sets a Diamond Sword to have 1461 durability since by default it has 1561.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#durability",
+        "plugin": "MythicMobs"
+    },
+    "Amount": {
+        "type": "integer",
+        "description": "Sets the default amount of items to give when this item is being called by the plugin.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#amount",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 1,
+                "to": 12,
+                "step": 1
+            }
+        ]
+    },
+    "Options": {
+        "type": "section",
+        "description": "A special field that comes with numerous sub-options. See [Item Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#options",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Repairable": {
+                "type": "boolean",
+                "description": "Sets whether the item can be repaired.\nWhen set to `false`, the repair cost of the item is set to maximum, and the RepairCost option is overridden.\nIn an anvil this blocks repairing the item with materials, combining it with another of the same item, and\napplying enchanted books to it. Renaming is unaffected, and a grindstone resets the cost.\nDefaults to `true`.\nNot to be confused with the [Repairable](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#repairable) item component, which instead sets which\nitems can repair this one. Setting this to `false` also blocks that component, since the anvil rejects the\noperation on cost before it checks the repair materials.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#repairable",
+                "plugin": "MythicMobs"
+            },
+            "RepairCost": {
+                "type": "integer",
+                "description": "Sets the repair cost of the item.\nIf left at `-1`, the vanilla one will be used. Any other value is applied as-is, including other negative numbers.\nDefaults to `-1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#repaircost",
+                "plugin": "MythicMobs"
+            },
+            "Unbreakable": {
+                "type": "boolean",
+                "description": "Sets the unbreakable tag on the item.\nItems with this set to true will not lose durability.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#unbreakable",
+                "plugin": "MythicMobs"
+            },
+            "Glint": {
+                "type": "boolean",
+                "description": "Adds the enchantment glint visual effect to an item\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#glint",
+                "plugin": "MythicMobs"
+            },
+            "HideFlags": {
+                "type": "boolean",
+                "description": "**Note: this feature does not exist >=1.20.5!** [Use this instead](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#hide)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#hideflags",
+                "plugin": "MythicMobs"
+            },
+            "PreventStacking": {
+                "type": "boolean",
+                "description": "Prevents the item from stacking to similar items.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#preventstacking",
+                "plugin": "MythicMobs"
+            },
+            "StackSize": {
+                "type": "integer",
+                "description": "Sets the maximum stack size of the item in the inventory. Does not work when used alongside attributes.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#stacksize",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 64,
+                        "step": 1
+                    }
+                ]
+            },
+            "GenerateUUID": {
+                "type": "boolean",
+                "description": "Applies a random UUID to the item upon generation. Useful to easily detect duped items. Enabling this option automatically prevents similar items from stacking, as they share different UUIDs.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#generateuuid",
+                "plugin": "MythicMobs"
+            },
+            "GenerateTimestamp": {
+                "type": "boolean",
+                "description": "Applies the current unix time to the item on generation. Useful to backtrack the exact time an item was created. Enabling this option will prevent items from stacking if they were generated at different times.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#generatetimestamp",
+                "plugin": "MythicMobs"
+            },
+            "ItemModel": {
+                "type": "string",
+                "description": "The model that should be applied to the item, which [works like this item component](https://minecraft.wiki/w/Data_component_format#item_model)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#itemmodel",
+                "plugin": "MythicMobs"
+            },
+            "FireResistant": {
+                "type": "boolean",
+                "description": "Whether the item is resistant to fire, as netherite is.\nDefaults to `false`.\nTo resist other damage types, use [DamageResistant](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#damageresistant) instead of this option.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#fireresistant",
+                "plugin": "MythicMobs"
+            },
+            "DamageType": {
+                "type": "string",
+                "description": "Changes the [damage type](https://minecraft.wiki/w/Damage_type) the item deals.\nUsed to handle the [damage_type item component](https://minecraft.wiki/w/Data_component_format#damage_type). (1.21.11+)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#damagetype",
+                "plugin": "MythicMobs"
+            },
+            "Player": {
+                "type": "string",
+                "description": "Sets the texture of the player head.\nThe value must be the IGN of the target player.\nPlayer heads must use data value 3 for this to work.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#player",
+                "plugin": "MythicMobs"
+            },
+            "SkinTexture": {
+                "type": "string",
+                "description": "Also sets the texture of the player head, but instead uses a SkinURL.\n> - Type into browser: https://sessionserver.mojang.com/session/minecraft/profile/trimmeduuidofplayerhere.\n> - Use http://mcuuid.net/ to find the trimmed uuid of the player.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#skintexture",
+                "plugin": "MythicMobs"
+            },
+            "Color": {
+                "type": "enum",
+                "description": "Dyes the armor piece to a color according to RGB settings. 0-255.\nAlternately can use a predefined color. Found [here](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/DyeColor.html).\nCan pick colors using the Paint program on Windows. Open it up then choose \"Edit Colors\" to get your RGB value.\nOnly usable on leather armor type, banners, shields and such.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#color",
+                "plugin": "MythicMobs",
+                "enum": "rgbcolor"
+            },
+            "Enchantability": {
+                "type": "integer",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "KineticWeapon": {
+                "type": "section",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs",
+                "keys": {}
+            },
+            "UseEffects": {
+                "type": "section",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs",
+                "keys": {}
+            },
+            "MinimumAttackCharge": {
+                "type": "float",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "SkinID": {
+                "type": "string",
+                "description": "The ID of the skin. It's the last part of the canonical [skin URL](#skinurl)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "SkinURL": {
+                "type": "string",
+                "description": "The URL to the skin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "HideTooltip": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "AppendType": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "MaxEnchants": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "PreventEnchanting": {
+                "type": "boolean",
+                "description": "Prevents the item from being enchanted.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "PreventCrafting": {
+                "type": "boolean",
+                "description": "Prevents the item from being used to craft other items. Defaults to `true` for items with CustomModelData.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "PreventAnvil": {
+                "type": "boolean",
+                "description": "Prevents the item from being used in an anvil.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "PreventSmithing": {
+                "type": "boolean",
+                "description": "Prevents the item from being used in a smithing table. Defaults to `true` for items with CustomModelData.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "DropGlowColor": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "DropBeamColor": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "CancelDamage": {
+                "type": "boolean",
+                "description": "Prevents the item from doing physical damage on melee hit.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "PreventDropping": {
+                "type": "boolean",
+                "description": "Prevents the item from being dropped. Defaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "PreventRenaming": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Destroy": {
+                "type": "boolean",
+                "description": "If true, the item will be removed from every player. Used to remove a matching item from the server.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "DestroyOnDrop": {
+                "type": "boolean",
+                "description": "Destroys the item if the player drops it.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "KeepOnDeath": {
+                "type": "boolean",
+                "description": "Players won't drop the item on death.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Placeable": {
+                "type": "boolean",
+                "description": "Allows the item to be placed in the world",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "InfiniteQuiver": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "PreventBlockInteraction": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Permission": {
+                "type": "string",
+                "description": "Required perm node to have this item. If the player doesn't have the permission, it will be removed from their inventory when they attempt to use it (use permission conditions in skills if you just want to prevent skill usage).",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "SkillType": {
+                "type": "string",
+                "description": "What MYTHIC_TYPE nbt should be set on the item. Conditions that checks against the items will evaluate this item as the specified one, and all skills of the selected item are applied, while those of the original item are ignored.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "ImplicitGeneration": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "Enchantments": {
+        "type": "list",
+        "description": "Any items can have any enchantments(s). A list of available enchantments can be found [here](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/enchantments/Enchantment.html). See also [enchantments](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/items/Enchantments) page on how to configure item enchantments.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#enchantments",
+        "plugin": "MythicMobs",
+        "of": "enchantment",
+        "values": [
+            {
+                "from": 1,
+                "to": 5,
+                "step": 1
+            }
+        ]
+    },
+    "Hide": {
+        "type": "list",
+        "description": "Special field that allows to hide specific things from the item tooltip. All possible flags can be found:",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#hide",
+        "plugin": "MythicMobs",
+        "of": "itemflag"
+    },
+    "PotionEffects": {
+        "type": "list",
+        "description": "Sets the potion effects of the item. These effects won't do anything if the [base item](#id) is not a `potion`, `splash_potion`, `lingering_potion`, or `tipped_arrow`. See [Potions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Potions).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potioneffects",
+        "plugin": "MythicMobs",
+        "of": "potioneffecttype",
+        "values": [
+            {
+                "from": 20,
+                "to": 200,
+                "step": 20
+            }
+        ]
+    },
+    "BannerLayers": {
+        "type": "list",
+        "description": "Sets the banner layers of a banner or a shield. See [Banner Layers](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Banner-Layers).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#bannerlayers",
+        "plugin": "MythicMobs",
+        "of": "dye"
+    },
+    "CanPlaceOn": {
+        "type": "list",
+        "description": "Sets what blocks this item can be placed on, if the player is in adventure mode.\\\nEntries can be block ids, with or without the `minecraft:` namespace, or block tags prefixed with `#`, which add every block in the tag. Quote tags, since `#` starts a comment in YAML.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#canplaceon",
+        "plugin": "MythicMobs",
+        "of": "material"
+    },
+    "CanBreak": {
+        "type": "list",
+        "description": "Sets what blocks this item can break, if the player is in adventure mode. Accepts the same entries as [CanPlaceOn](#canplaceon).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#canbreak",
+        "plugin": "MythicMobs",
+        "of": "material"
+    },
+    "BlockStates": {
+        "type": "list",
+        "description": "Allows you to specify the block states of items",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blockstates",
+        "plugin": "MythicMobs"
+    },
+    "Glider": {
+        "type": "boolean",
+        "description": "Allows item to be used as an elytra.\\\nUsed to handle the [glider component](https://minecraft.wiki/w/Data_component_format/glider) of an item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#glider",
+        "plugin": "MythicMobs"
+    },
+    "Group": {
+        "type": "string",
+        "description": "Sets the group the item is in for `/mm items browse`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#group",
+        "plugin": "MythicMobs"
+    },
+    "ItemType": {
+        "type": "string",
+        "description": "Sets the group the item is in for `/mm items browse`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#group",
+        "plugin": "MythicMobs"
+    },
+    "NBT": {
+        "type": "map",
+        "description": "Sets what NBT tags to put on your items. This allows cross-over with a lot of other plugins, or just for storing custom information.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#nbt",
+        "plugin": "MythicMobs"
+    },
+    "Trim": {
+        "type": "section",
+        "description": "Sets the trim of the item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#trim",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Material": {
+                "type": "enum",
+                "description": "The material used for the armor trim",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#trim",
+                "plugin": "MythicMobs",
+                "enum": "material"
+            },
+            "Pattern": {
+                "type": "string",
+                "description": "The pattern applied to the armor trim",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#trim",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Firework": {
+        "type": "section",
+        "description": "Sets several firework or firework_charge items. See [firework](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework) for a break-down for each of its options.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#firework",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Colors": {
+                "type": "list",
+                "description": "A list of primary colors to be added to the firework effect. The colors must be using RGB(red,green,blue) format.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework#colors",
+                "plugin": "MythicMobs"
+            },
+            "FadeColors": {
+                "type": "list",
+                "description": "Similar to the [colors](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework#Colors) option but adds the colors to the fade effect instead.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework#fadecolors",
+                "plugin": "MythicMobs"
+            },
+            "Flicker": {
+                "type": "boolean",
+                "description": "Whether the firework effect flickers",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework#flicker",
+                "plugin": "MythicMobs"
+            },
+            "Trail": {
+                "type": "boolean",
+                "description": "Whether the firework effect has a trail",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Firework#trail",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Title": {
+        "type": "string",
+        "description": "The title of the book",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#book",
+        "plugin": "MythicMobs"
+    },
+    "Author": {
+        "type": "string",
+        "description": "The author of the book",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#book",
+        "plugin": "MythicMobs"
+    },
+    "Pages": {
+        "type": "list",
+        "description": "The pages of the book",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#book",
+        "plugin": "MythicMobs"
+    },
+    "AttackRange": {
+        "type": "section",
+        "description": "Changes the item's attack range. Used to handle the [attack_range component](https://minecraft.wiki/w/Data_component_format/attack_range) of an item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Min": {
+                "type": "float",
+                "description": "The minimum attack range",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            },
+            "Max": {
+                "type": "float",
+                "description": "The maximum attack range",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            },
+            "MinCreative": {
+                "type": "float",
+                "description": "The minimum attack range in creative mode",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            },
+            "MaxCreative": {
+                "type": "float",
+                "description": "The maximum attack range in creative mode",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            },
+            "HitboxMargin": {
+                "type": "float",
+                "description": "The margin applied to the target bounding box when checking for valid hitbox collision",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            },
+            "MobFactor": {
+                "type": "float",
+                "description": "The multiplier applied to min_range and max_range when checking for valid distance if item is used by a mob",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#attackrange",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Consumable": {
+        "type": "section",
+        "description": "Allows item to be eaten. Includes customizable animations and sounds.\\\nUsed to handle the [consumable component](https://minecraft.wiki/w/Data_component_format/consumable) of an item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ConsumeSeconds": {
+                "type": "integer",
+                "description": "The time in seconds it takes to consume the item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+                "plugin": "MythicMobs"
+            },
+            "HasParticles": {
+                "type": "boolean",
+                "description": "Whether to show particles when the item is consumed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+                "plugin": "MythicMobs"
+            },
+            "Animation": {
+                "type": "enum",
+                "description": "The animation to play when the item is consumed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+                "plugin": "MythicMobs",
+                "enum": "itemuseanimation"
+            },
+            "Sound": {
+                "type": "enum",
+                "description": "The sound to play when the item is consumed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "ConsumeEffects": {
+                "type": "list",
+                "description": "Effects to apply when the item is consumed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "DeathProtection": {
+        "type": "section",
+        "description": "If present, this item protects the holder from dying by restoring a single health point, like a Totem of Undying does.\\\nUsed to handle the [death_protection component](https://minecraft.wiki/w/Data_component_format/death_protection) of an item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#deathprotection",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ConsumeEffects": {
+                "type": "list",
+                "description": "Effects to apply when the item is consumed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#deathprotection",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Food": {
+        "type": "section",
+        "description": "Used to handle the [food component](https://minecraft.wiki/w/Data_component_format/food) of an item.\\\nRequired [Consumable](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#consumable) to be set in order to actually consume a non-consumable item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#food",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Nutrition": {
+                "type": "float",
+                "description": "The amount of hunger points restored by the food item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#food",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 20,
+                        "step": 1
+                    }
+                ]
+            },
+            "Saturation": {
+                "type": "float",
+                "description": "The amount of saturation restored by the food item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#food",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 20,
+                        "step": 1
+                    }
+                ]
+            },
+            "CanAlwaysEat": {
+                "type": "boolean",
+                "description": "Whether the food can be eaten even when the player is not hungry",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#food",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Equippable": {
+        "type": "section",
+        "description": "Used to handle the [equippable item component](https://minecraft.wiki/w/Data_component_format/equippable) of an item",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Model": {
+                "type": "string",
+                "description": "The resource location of the equipment model to use when equipped. If a namespace is not used, it will default to `minecraft:`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "Slot": {
+                "type": "enum",
+                "description": "The [slot](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/EquipSlot) to put the item on. If not specified, the plugin will try to \"guess\" it based on whether the base material contains any of the following strings: `_HELMET`, `_CHESTPLATE`, `_LEGGINGS`, `_BOOTS` or `SHIELD`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs",
+                "enum": "equipslot"
+            },
+            "CameraOverlay": {
+                "type": "string",
+                "description": "The resource location of the overlay texture to use when equipped. If a namespace is not used, it will default to `minecraft:`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "Dispensable": {
+                "type": "boolean",
+                "description": "Whether the item can be dispensed by using a dispenser",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "Swappable": {
+                "type": "boolean",
+                "description": "Whether the item can be equipped into the relevant slot by right-clicking",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "DamageOnHurt": {
+                "type": "boolean",
+                "description": "Whether this item is damaged when the wearing entity is damaged",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "EquipSound": {
+                "type": "enum",
+                "description": "The sound to play when the item is equipped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "EntityTypes": {
+                "type": "list",
+                "description": "A list of Entity Types that can equip this item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs",
+                "of": "entitytype"
+            },
+            "EquipOnInteract": {
+                "type": "boolean",
+                "description": "Whether using the item on a mob equips it onto that mob (1.21.5+)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "CanBeSheared": {
+                "type": "boolean",
+                "description": "Whether shears can remove the item from a mob wearing it (1.21.6+)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs"
+            },
+            "ShearSound": {
+                "type": "enum",
+                "description": "The sound to play when the item is sheared off (1.21.6+)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#equippable",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            }
+        }
+    },
+    "UseCooldown": {
+        "type": "section",
+        "description": "Used to handle the [use_cooldown item component](https://minecraft.wiki/w/Data_component_format/use_cooldown) of an item",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#usecooldown",
+        "plugin": "MythicMobs",
+        "keys": {
+            "CooldownGroup": {
+                "type": "string",
+                "description": "The unique resource location to identify this cooldown group. If present, the item is included in a cooldown group and no longer shares cooldowns with its base item type, but instead with any other items that are part of the same cooldown group. If a namespace is not used, it will default to `minecraft:`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#usecooldown",
+                "plugin": "MythicMobs"
+            },
+            "CooldownSeconds": {
+                "type": "integer",
+                "description": "The cooldown duration in seconds. Must be an integer, so the cooldown cannot be defined up to the tick",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#usecooldown",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Tool": {
+        "type": "section",
+        "description": "Used to handle the [tool item component](https://minecraft.wiki/w/Data_component_format/tool) of an item",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tool",
+        "plugin": "MythicMobs",
+        "keys": {
+            "DamagePerBlock": {
+                "type": "integer",
+                "description": "The amount of durability to remove each time a block is broken with this tool. Must be a non-negative integer",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tool",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 10,
+                        "step": 1
+                    }
+                ]
+            },
+            "DefaultMiningSpeed": {
+                "type": "float",
+                "description": "The default mining speed of this tool, used if no rule overrides it",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tool",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 10,
+                        "step": 0.5,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Rules": {
+                "type": "list",
+                "description": "A list of rules for the tool",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tool",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "TooltipStyle": {
+        "type": "string",
+        "description": "Used to handle the [tooltip style](https://minecraft.wiki/w/Data_component_format/tooltip_style) of an item.\\\nThe resource location of the custom sprites for the tooltip background and frame which references textures `/assets/<namespace>/textures/gui/sprites/tooltip/<id>_background` and `/assets/<namespace>/textures/gui/sprites/tooltip/<id>_frame`, which can be used with a TooltipStyle's value of :",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tooltipstyle",
+        "plugin": "MythicMobs"
+    },
+    "Spawner": {
+        "type": "section",
+        "description": "Configure the options for a SPAWNER item",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Delay": {
+                "type": "integer",
+                "description": "Initial delay before the spawner activates",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "MinSpawnDelay": {
+                "type": "integer",
+                "description": "Minimum delay between spawns",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "MaxSpawnDelay": {
+                "type": "integer",
+                "description": "Maximum delay between spawns",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "RequiredPlayerRange": {
+                "type": "integer",
+                "description": "Range within which players must be present to activate the spawner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "SpawnCount": {
+                "type": "integer",
+                "description": "Number of entities to spawn each activation",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "SpawnRange": {
+                "type": "integer",
+                "description": "Radius around the spawner where entities can spawn",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "MaxNearbyEntities": {
+                "type": "integer",
+                "description": "Maximum number of nearby entities allowed before spawning halts",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs"
+            },
+            "Mobs": {
+                "type": "list",
+                "description": "List of mobs that can be spawned by the spawner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "Type": {
+                        "type": "string",
+                        "description": "The type of mob to spawn",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "Weight": {
+                        "type": "integer",
+                        "description": "The weight for random selection of this mob",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinBlockLight": {
+                        "type": "integer",
+                        "description": "Minimum block light level required for spawning",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MaxBlockLight": {
+                        "type": "integer",
+                        "description": "Maximum block light level required for spawning",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinSkyLight": {
+                        "type": "integer",
+                        "description": "Minimum sky light level required for spawning",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MaxSkyLight": {
+                        "type": "integer",
+                        "description": "Maximum sky light level required for spawning",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            }
+        }
+    },
+    "DropOptions": {
+        "type": "section",
+        "description": "Allows the item to be inherently dropped with specific [FancyDrops Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#drop-attributes)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+        "plugin": "MythicMobs",
+        "keys": {
+            "DropGlowColor": {
+                "type": "enum",
+                "description": "The color of the glow effect when the item is dropped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs",
+                "enum": "color"
+            },
+            "DropBeamColor": {
+                "type": "enum",
+                "description": "The color of the beam effect when the item is dropped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs",
+                "enum": "color"
+            },
+            "DropLootsplosion": {
+                "type": "boolean",
+                "description": "Whether to create a loot explosion effect when the item is dropped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropHologram": {
+                "type": "boolean",
+                "description": "Whether to display a hologram above the dropped item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropVFX": {
+                "type": "boolean",
+                "description": "Whether to display visual effects when the item is dropped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropVFXMaterial": {
+                "type": "string",
+                "description": "The material used for the drop visual effects",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropVFXData": {
+                "type": "integer",
+                "description": "The data value for the drop visual effects",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropVFXColor": {
+                "type": "enum",
+                "description": "The color of the drop visual effects",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs",
+                "enum": "color"
+            },
+            "DropBillboarding": {
+                "type": "string",
+                "description": "The billboarding style for the drop visual effects",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropBrightness": {
+                "type": "integer",
+                "description": "The brightness level for the drop visual effects",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            },
+            "DropClientSide": {
+                "type": "boolean",
+                "description": "Whether the drop effects are only visible to the client",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#dropoptions",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Repairable": {
+        "type": "list",
+        "description": "Sets which items can repair this one in an anvil. Also repairs equipped items in the body slot of a tamed wolf.\nUsed to handle the [repairable component](https://minecraft.wiki/w/Data_component_format/repairable) of an item.\nAccepts a list of item ids, a single item id, or an item tag prefixed with `#`. Entries without a namespace are\nassumed to be `minecraft:`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#repairable",
+        "plugin": "MythicMobs",
+        "of": "material"
+    },
+    "Rarity": {
+        "type": "enum",
+        "description": "Sets the rarity of the item.\\\nCan be COMMON, UNCOMMON, RARE and EPIC",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#rarity",
+        "plugin": "MythicMobs",
+        "enum": "itemrarity"
+    },
+    "PiercingWeapon": {
+        "type": "section",
+        "description": "Available on Minecraft 1.21.11 and newer. Allows an item's melee attack to pierce targets. `Knockback` controls whether targets are knocked back, while `Dismounts` controls whether hit targets are dismounted.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#piercingweapon",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Knockback": {
+                "type": "boolean",
+                "description": "Available on Minecraft 1.21.11 and newer. Allows an item's melee attack to pierce targets. `Knockback` controls whether targets are knocked back, while `Dismounts` controls whether hit targets are dismounted.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#piercingweapon",
+                "plugin": "MythicMobs"
+            },
+            "Dismounts": {
+                "type": "boolean",
+                "description": "Available on Minecraft 1.21.11 and newer. Allows an item's melee attack to pierce targets. `Knockback` controls whether targets are knocked back, while `Dismounts` controls whether hit targets are dismounted.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#piercingweapon",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "KineticWeapon": {
+        "type": "section",
+        "description": "Available on Minecraft 1.21.11 and newer. Allows the item to perform a kinetic charge attack. Its condition groups control when the attack can damage, knock back, or dismount a target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ContactCooldownTicks": {
+                "type": "integer",
+                "description": "The cooldown, in ticks, before the weapon can make contact with a target again",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs"
+            },
+            "DelayTicks": {
+                "type": "integer",
+                "description": "The delay, in ticks, before the kinetic attack begins",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs"
+            },
+            "ForwardMovement": {
+                "type": "float",
+                "description": "The amount of forward movement applied during the attack",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs"
+            },
+            "DamageMultiplier": {
+                "type": "float",
+                "description": "The multiplier applied to the attack's damage",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs"
+            },
+            "Sound": {
+                "type": "enum",
+                "description": "The sound played when the kinetic attack is used",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "HitSound": {
+                "type": "enum",
+                "description": "The sound played when the kinetic attack hits a target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "DamageConditions": {
+                "type": "section",
+                "description": "Conditions under which the attack can damage a target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "MaxDurationTicks": {
+                        "type": "integer",
+                        "description": "The maximum attack duration, in ticks, during which the condition can apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinRelativeSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed relative to the target required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "KnockbackConditions": {
+                "type": "section",
+                "description": "Conditions under which the attack can knock back a target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "MaxDurationTicks": {
+                        "type": "integer",
+                        "description": "The maximum attack duration, in ticks, during which the condition can apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinRelativeSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed relative to the target required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "DismountConditions": {
+                "type": "section",
+                "description": "Conditions under which the attack can dismount a target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "MaxDurationTicks": {
+                        "type": "integer",
+                        "description": "The maximum attack duration, in ticks, during which the condition can apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinRelativeSpeed": {
+                        "type": "float",
+                        "description": "The minimum speed relative to the target required for the condition to apply",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#kineticweapon",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            }
+        }
+    },
+    "OminousBottleAmplifier": {
+        "type": "integer",
+        "description": "Sets the amplifier of the Bad Omen effect granted by an ominous bottle.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#ominousbottleamplifier",
+        "plugin": "MythicMobs"
+    },
+    "PotDecorations": {
+        "type": "section",
+        "description": "Sets the items displayed on each face of a decorated pot. This also supports dropping custom sherds.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potdecorations",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Back": {
+                "type": "string",
+                "description": "Sets the items displayed on each face of a decorated pot. This also supports dropping custom sherds.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potdecorations",
+                "plugin": "MythicMobs"
+            },
+            "Left": {
+                "type": "string",
+                "description": "Sets the items displayed on each face of a decorated pot. This also supports dropping custom sherds.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potdecorations",
+                "plugin": "MythicMobs"
+            },
+            "Right": {
+                "type": "string",
+                "description": "Sets the items displayed on each face of a decorated pot. This also supports dropping custom sherds.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potdecorations",
+                "plugin": "MythicMobs"
+            },
+            "Front": {
+                "type": "string",
+                "description": "Sets the items displayed on each face of a decorated pot. This also supports dropping custom sherds.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#potdecorations",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "UseRemainder": {
+        "type": "enum",
+        "description": "Sets the item that remains after this item is used. Only works with Vanilla Items.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#useremainder",
+        "plugin": "MythicMobs",
+        "enum": "material"
+    },
+    "Weapon": {
+        "type": "section",
+        "description": "Makes the item act as a weapon. `ItemDamagePerAttack` is the durability lost per attack, and `DisableBlockingForSeconds` is how long a blocking item is disabled when attacked.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#weapon",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ItemDamagePerAttack": {
+                "type": "integer",
+                "description": "Makes the item act as a weapon. `ItemDamagePerAttack` is the durability lost per attack, and `DisableBlockingForSeconds` is how long a blocking item is disabled when attacked.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#weapon",
+                "plugin": "MythicMobs"
+            },
+            "DisableBlockingForSeconds": {
+                "type": "float",
+                "description": "Makes the item act as a weapon. `ItemDamagePerAttack` is the durability lost per attack, and `DisableBlockingForSeconds` is how long a blocking item is disabled when attacked.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#weapon",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Enchantability": {
+        "type": "integer",
+        "description": "Sets the item's enchantability value for the enchanting table.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#enchantability",
+        "plugin": "MythicMobs"
+    },
+    "BreakSound": {
+        "type": "enum",
+        "description": "Sets the sound played when the item runs out of durability and breaks.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#breaksound",
+        "plugin": "MythicMobs",
+        "enum": "sound"
+    },
+    "JukeboxPlayable": {
+        "type": "string",
+        "description": "Sets the song played when the item is inserted into a jukebox.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#jukeboxplayable",
+        "plugin": "MythicMobs"
+    },
+    "NoteBlockSound": {
+        "type": "enum",
+        "description": "Sets the sound played by a note block when this item is in a player head placed above it.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#noteblocksound",
+        "plugin": "MythicMobs",
+        "enum": "sound"
+    },
+    "BlocksAttacks": {
+        "type": "section",
+        "description": "Allows the item to block attacks. Damage reduction entries select affected [damage types](https://minecraft.wiki/w/Damage_type) and control the blocked amount and angle. `ItemDamage` controls durability damage taken while blocking.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+        "plugin": "MythicMobs",
+        "keys": {
+            "BlockDelaySeconds": {
+                "type": "float",
+                "description": "The delay, in seconds, before blocking becomes active",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs"
+            },
+            "DisableCooldownScale": {
+                "type": "float",
+                "description": "Scales the cooldown applied when the item is disabled by an attack. If set to 0, this item can never be disabled by attacks.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs"
+            },
+            "DamageReductions": {
+                "type": "list",
+                "description": "A list of rules that control which damage is blocked and by how much",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs"
+            },
+            "ItemDamage": {
+                "type": "section",
+                "description": "Controls the durability damage dealt to the blocking item",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "Threshold": {
+                        "type": "float",
+                        "description": "The incoming damage threshold used when calculating durability damage",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                        "plugin": "MythicMobs"
+                    },
+                    "Base": {
+                        "type": "float",
+                        "description": "A fixed amount used when calculating durability damage",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                        "plugin": "MythicMobs"
+                    },
+                    "Factor": {
+                        "type": "float",
+                        "description": "A multiplier used when calculating durability damage",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "HitBlockSound": {
+                "type": "enum",
+                "description": "The sound played when an attack is successfully blocked",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "DisabledSound": {
+                "type": "enum",
+                "description": "The sound played when blocking is disabled",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs",
+                "enum": "sound"
+            },
+            "BypassedBy": {
+                "type": "string",
+                "description": "A damage type or damage-type tag that bypasses this component",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#blocksattacks",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "UseEffects": {
+        "type": "section",
+        "description": "Controls what happens while a player is holding right-click to use the item. (1.21.11+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#useeffects",
+        "plugin": "MythicMobs",
+        "keys": {}
+    },
+    "SwingAnimation": {
+        "type": "section",
+        "description": "Controls the item's attack swing animation. (1.21.11+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#swinganimation",
+        "plugin": "MythicMobs",
+        "keys": {}
+    },
+    "MinimumAttackCharge": {
+        "type": "float",
+        "description": "A single value from `0.0` to `1.0`. The item cannot attack until the attack cooldown has rechaged to at least this fraction. Vanilla spears use `1.0`, so they only attack at full charge. (1.21.11+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#minimumattackcharge",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 0,
+                "to": 1,
+                "step": 0.05,
+                "decimals": 2
+            }
+        ]
+    },
+    "DamageResistant": {
+        "type": "string",
+        "description": "Makes the item resistant to every damage type in a damage type tag, the way netherite resists fire: a dropped item is not destroyed by that damage. The `#` is optional. Also accepted as `Options.DamageResistant`. (1.21.2+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#damageresistant",
+        "plugin": "MythicMobs"
+    },
+    "PaintingVariant": {
+        "type": "string",
+        "description": "Sets which [painting](https://minecraft.wiki/w/Painting) a `painting` item places instead of a random one. The `minecraft:` namespace is optional. Also accepted as `Options.PaintingVariant`. (1.21.5+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#paintingvariant",
+        "plugin": "MythicMobs"
+    },
+    "Compostable": {
+        "type": "section",
+        "description": "Lets the item be put into a composter. `Layers` is how many levels each item adds, or the id of a vanilla compost chance like `minecraft:compostable/medium`. It can be left out when the base item is already compostable, keeping its vanilla value. (26.3+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#compostable",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Layers": {
+                "type": "string",
+                "description": "Lets the item be put into a composter. `Layers` is how many levels each item adds, or the id of a vanilla compost chance like `minecraft:compostable/medium`. It can be left out when the base item is already compostable, keeping its vanilla value. (26.3+)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#compostable",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "CookingFuel": {
+        "type": "section",
+        "description": "Lets the item be burned as fuel in a furnace, smoker or blast furnace. (26.3+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#cookingfuel",
+        "plugin": "MythicMobs",
+        "keys": {
+            "BurnTime": {
+                "type": "string",
+                "description": "The burn time in ticks, or a vanilla burn time id like `minecraft:cooking/time_coal`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#cookingfuel",
+                "plugin": "MythicMobs"
+            },
+            "SpeedMultiplier": {
+                "type": "string",
+                "description": "How fast items cook while it burns, or a vanilla id",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#cookingfuel",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "BrewingFuel": {
+        "type": "section",
+        "description": "Lets the item fuel a brewing stand. (26.3+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#brewingfuel",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Uses": {
+                "type": "string",
+                "description": "How many brews one item powers, or a vanilla id like `minecraft:brewing/uses_default`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#brewingfuel",
+                "plugin": "MythicMobs"
+            },
+            "SpeedMultiplier": {
+                "type": "string",
+                "description": "How fast potions brew, or a vanilla id",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#brewingfuel",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "ChargedProjectiles": {
+        "type": "list",
+        "description": "Loads projectiles into a crossbow, so the item is created already charged and players hold it raised like a loaded crossbow. Takes one item or a list. Entries are vanilla item ids or MythicMobs item names. Only works on crossbows.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#chargedprojectiles",
+        "plugin": "MythicMobs",
+        "of": "item"
+    },
+    "Furniture": {
+        "type": "section",
+        "description": "All options are placed under a `Furniture` section on an item, like so:",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-options",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Type": {
+                "type": "enum",
+                "description": "The type of the entity that will be used to display the Furniture's `Material`. Defaults to `DISPLAY` on 1.19.4+, or `ITEM_FRAME` on lower versions\nCan be:\n- `ITEM_FRAME`, `ITEMFRAME`, `FRAME`\n- `ARMOR_STAND`, `ARMORSTAND`, `STAND`\n- `MODEL_ENGINE`, `ME`, `MEG`, `MODEL`, `MODELENGINE`\n- The \"Model\" field will be interpreted as a modelengine's model name",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#type",
+                "plugin": "MythicCrucible",
+                "enum": "furnituretype"
+            },
+            "Material": {
+                "type": "enum",
+                "description": "The base material of the Furniture. If used on its own, the Furniture will only display this item as if it was placed in an Item Frame, but with the `Model` Option and an accompanying ResourcePack, custom models can be displayed",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#material",
+                "plugin": "MythicCrucible",
+                "enum": "material"
+            },
+            "Model": {
+                "type": "string",
+                "description": "The Model value of the Furniture's `Material`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#model",
+                "plugin": "MythicCrucible"
+            },
+            "CustomModelData": {
+                "type": "integer",
+                "description": "The CustomModelData value of the Furniture's `Material`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#custommodeldata",
+                "plugin": "MythicCrucible"
+            },
+            "Health": {
+                "type": "integer",
+                "description": "The amount of times a piece of Furniture can be hit within a short timespan before breaking\n\nDefaults to `1`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#health",
+                "plugin": "MythicCrucible"
+            },
+            "Hitbox": {
+                "type": "section",
+                "description": "The dimension of the Interaction Entity that will make up the hitbox of the Furniture. The hitbox will not be solid or repel entities, but can be interacted with.\n\nDefaults to `1`x`1` if not barriers are present, or `0`x`0` if they are",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                "plugin": "MythicCrucible",
+                "keys": {
+                    "Height": {
+                        "type": "integer",
+                        "description": "The height of the hitbox",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Width": {
+                        "type": "integer",
+                        "description": "The width of the hitbox",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                        "plugin": "MythicCrucible"
+                    }
+                }
+            },
+            "CanRotate": {
+                "type": "boolean",
+                "description": "If the Furniture can be rotated if right clicked while sneaking\n\nDefaults to `true`\n> To rotate a furniture, a player must have the `mythiccrucible.furniture.rotate` permission",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#canrotate",
+                "plugin": "MythicCrucible"
+            },
+            "GlowingItem": {
+                "type": "boolean",
+                "description": "If the Furniture should be glowing\n\nDefaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#glowingitem",
+                "plugin": "MythicCrucible"
+            },
+            "CanPlaceUnderwater": {
+                "type": "boolean",
+                "description": "Whether the Furniture can be placed underwater\n\nDefaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#canplaceunderwater",
+                "plugin": "MythicCrucible"
+            },
+            "DropSelf": {
+                "type": "boolean",
+                "description": "If the Furniture should drop itself once broken\n\nDefaults to `true` in most cases and to `false` if some [`Drops`](#drops) have been specified",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#dropself",
+                "plugin": "MythicCrucible"
+            },
+            "Color": {
+                "type": "enum",
+                "description": "The RGB color for the furniture to use. Only works on colorable items",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#color",
+                "plugin": "MythicCrucible",
+                "enum": "rgbcolor"
+            },
+            "Colorable": {
+                "type": "boolean",
+                "description": "If a furniture can be colored by a [Paint Brush](Paint-Brush). Only works on colorable items",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#colorable",
+                "plugin": "MythicCrucible"
+            },
+            "Placement": {
+                "type": "enum",
+                "description": "Where the Furniture is meant to be placed:\n- `FLOOR` - The item is to be placed like a block, on the ground or off the side face of a block\n- `HANGING` - The item is to be placed like an item frame or painting, against a wall\n- `CEILING` - The item is to be placed like glow berries, from a ceiling\n- `WALL` - Similar to hanging, except the item orientation (the invisible frame) is in the same orientation as FLOOR (on the bottom face of the block, facing up)\n- `ANY` - The item can be placed in any of the aforementioned placements options",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#placement",
+                "plugin": "MythicCrucible",
+                "enum": "furnitureplacement"
+            },
+            "Orientation": {
+                "type": "enum",
+                "description": "The orientation of the furniture. Can be especially useful with the `ANY` placement option.\nPossible values are\n- `ATTACHED`: Default for the HANGING placement\n- `STATIC`: Default for the ANY, FLOOR and WALL placements\n- `FLIPPED`: Default for the CEILING placement",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#orientation",
+                "plugin": "MythicCrucible",
+                "enum": "furnitureorientation"
+            },
+            "Diagonalable": {
+                "type": "boolean",
+                "description": "Whether or not furniture can be rotated at 45 degree angles instead of 90 degree angles. Defaults to false.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#diagonalable",
+                "plugin": "MythicCrucible"
+            },
+            "Barriers": {
+                "type": "list",
+                "description": "A list of relative coordinates where barriers will be placed. Useful to make a solid hitbox for the Furniture. Can be used with the `Hitbox` Option, and if both are present then both the Hitbox and the Barrier will act as the Furniture's Hitbox\n- The `x` is left/right\n- The `y` is up/down\n- The `z` is forward/backward\nThe barriers rotates with the Furniture, and a Furniture cannot be placed or rotated if doing so would overlaps one of its barriers with anything but air blocks.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
+                "plugin": "MythicCrucible",
+                "parts": [
+                    {
+                        "type": "vector",
+                        "description": "The barrier position coordinates, relative to the furniture origin",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": -1,
+                                "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    }
+                ]
+            },
+            "Lights": {
+                "type": "list",
+                "description": "A list of relative coordinates and an integer value that determines where the light sources will be placed and their light level. Useful to make the \"light sources\" of the Furniture\n- The `x` is left/right\n- The `y` is up/down\n- The `z` is forward/backward\n- The `INTEGER` value is for the light level of the light block\nThe light blocks rotates with the Furniture, and a Furniture cannot be placed or rotated if doing so would overlaps one of its light blocks with anything but air blocks.\nA light block and a barrier **cannot be placed** on the same spot.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                "plugin": "MythicCrucible",
+                "parts": [
+                    {
+                        "type": "vector",
+                        "description": "The light position coordinates, relative to the furniture origin",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": -1,
+                                "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    }
+                ]
+            },
+            "Seats": {
+                "type": "list",
+                "description": "A list of relative coordinates where the Seats of the Furniture will be placed. Players can use them by right clicking the Furniture.\n- The `x` is left/right\n- The `y` is up/down\n- The `z` is forward/backward\nA Seat can overlap barriers and light sources of the Furniture and every kind of block present in the world when rotated.\nIf multiple seats are created, when a player right clicks on a furniture the closest free spot, if any, will be selected as the seat",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#seats",
+                "plugin": "MythicCrucible",
+                "parts": [
+                    {
+                        "type": "vector",
+                        "description": "The seat position coordinates, relative to the furniture origin",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#seats",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": -1,
+                                "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    }
+                ]
+            },
+            "Drops": {
+                "type": "list",
+                "description": "Furniture drops are defined under the furniture `Drops` section. This uses the standard MythicMobs drop table format.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#drops",
+                "plugin": "MythicCrucible",
+                "parts": [
+                    {
+                        "type": "enum",
+                        "description": "The item to drop.",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#drops",
+                        "plugin": "MythicCrucible",
+                        "enum": "item"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "The amount of items to drop.",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#drops",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": 1,
+                                "to": 64,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    {
+                        "type": "float",
+                        "description": "The chance of the item to drop.",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#drops",
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            {
+                                "from": 0,
+                                "to": 0.95,
+                                "step": 0.05,
+                                "decimals": 2
+                            }
+                        ]
+                    }
+                ]
+            },
+            "KillMessages": {
+                "type": "list",
+                "description": "A list of messages that will pop up in chat when the furniture kills a player (for example, via the use of a damage mechanic and the likes).",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#killmessages",
+                "plugin": "MythicCrucible"
+            },
+            "Tracked": {
+                "type": "boolean",
+                "description": "Whether the furniture should be actively tracked by the plugin. Only relevant if you want the furniture to be able to hold [Variables](#furniture-variables).\nDefaults to `true` if either there are `Furniture.Variables` or `Furniture.KeepVariablesOnDrop` is set to true, and `false` otherwise",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#tracked",
+                "plugin": "MythicCrucible"
+            },
+            "KeepVariablesOnDrop": {
+                "type": "boolean",
+                "description": "Whether the [furniture's variables](#furniture-variables) should be keep once the furniture drops when `DropSelf` is `true`. This happens by writing the variables onto the dropped item, and reading them from it once the furniture is placed again.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#keepvariablesondrop",
+                "plugin": "MythicCrucible"
+            },
+            "Variables": {
+                "type": "map",
+                "description": "The furniture's default variables. They work exactly as [MythicMob's Mob Default Variables](), with the exact same syntax and all",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#variables",
+                "plugin": "MythicCrucible"
+            },
+            "Height": {
+                "type": "integer",
+                "description": "The height of the display entity used for rendering. Defaults to 1.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "Width": {
+                "type": "integer",
+                "description": "The width of the display entity used for rendering. Defaults to 1.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "Billboard": {
+                "type": "string",
+                "description": "The billboard type of the display entity: `FIXED`, `CENTER`, `HORIZONTAL`, `VERTICAL`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "Brightness": {
+                "type": "integer",
+                "description": "How bright the object is. Defaults to max.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "InterpolationDelay": {
+                "type": "integer",
+                "description": "The interpolation delay when the model changes.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "InterpolationDuration": {
+                "type": "integer",
+                "description": "The duration over which the model changes (useful for state changes)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "Transform": {
+                "type": "string",
+                "description": "How the item is rendered. Defaults to `FIXED` which matches item frame rendering. Can also be any of these [enum values](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/ItemDisplay.ItemDisplayTransform.html)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible"
+            },
+            "Scale": {
+                "type": "vector",
+                "description": "Changes the scaling sizes of the displayed item. Defaults to `.5,.5,.5` which matches item frame rendering.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
+                "plugin": "MythicCrucible",
+                "values": [
+                    {
+                        "from": 0.1,
+                        "to": 1.9,
+                        "step": 0.1,
+                        "decimals": 1
+                    }
+                ]
+            },
+            "GlowingFrame": {
+                "type": "boolean",
+                "description": "Whether the frame should be a glowing frame which renders the furniture at 100% brightness at all times. Defaults to false.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#item_frame",
+                "plugin": "MythicCrucible"
+            },
+            "States": {
+                "type": "section",
+                "description": "Furniture States are other states that furniture can be swapped into using the [`SetFurnitureState`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate) mechanic.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-states",
+                "plugin": "MythicCrucible",
+                "keys": {
+                    "<name>": {
+                        "type": "section",
+                        "description": "Furniture States are other states that furniture can be swapped into using the [`SetFurnitureState`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate) mechanic.",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-states",
+                        "plugin": "MythicCrucible",
+                        "display": "Set the Internal Name for the State",
+                        "keys": {
+                            "Model": {
+                                "type": "string",
+                                "description": "The Model value of the Furniture's `Material`",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#model",
+                                "plugin": "MythicCrucible"
+                            },
+                            "CustomModelData": {
+                                "type": "integer",
+                                "description": "The CustomModelData value of the Furniture's `Material`",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#custommodeldata",
+                                "plugin": "MythicCrucible"
+                            },
+                            "CanPlaceUnderwater": {
+                                "type": "boolean",
+                                "description": "Whether the Furniture can be placed underwater\n\nDefaults to `false`",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#canplaceunderwater",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Barriers": {
+                                "type": "list",
+                                "description": "A list of relative coordinates where barriers will be placed. Useful to make a solid hitbox for the Furniture. Can be used with the `Hitbox` Option, and if both are present then both the Hitbox and the Barrier will act as the Furniture's Hitbox\n- The `x` is left/right\n- The `y` is up/down\n- The `z` is forward/backward\nThe barriers rotates with the Furniture, and a Furniture cannot be placed or rotated if doing so would overlaps one of its barriers with anything but air blocks.",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
+                                "plugin": "MythicCrucible",
+                                "parts": [
+                                    {
+                                        "type": "vector",
+                                        "description": "The barrier position coordinates, relative to the furniture origin",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#barriers",
+                                        "plugin": "MythicCrucible",
+                                        "values": [
+                                            {
+                                                "from": -1,
+                                                "to": 1,
+                                                "step": 1
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "Lights": {
+                                "type": "list",
+                                "description": "A list of relative coordinates and an integer value that determines where the light sources will be placed and their light level. Useful to make the \"light sources\" of the Furniture\n- The `x` is left/right\n- The `y` is up/down\n- The `z` is forward/backward\n- The `INTEGER` value is for the light level of the light block\nThe light blocks rotates with the Furniture, and a Furniture cannot be placed or rotated if doing so would overlaps one of its light blocks with anything but air blocks.\nA light block and a barrier **cannot be placed** on the same spot.",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                                "plugin": "MythicCrucible",
+                                "parts": [
+                                    {
+                                        "type": "vector",
+                                        "description": "The light position coordinates, relative to the furniture origin",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#lights",
+                                        "plugin": "MythicCrucible",
+                                        "values": [
+                                            {
+                                                "from": -1,
+                                                "to": 1,
+                                                "step": 1
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "GlowingFrame": {
+                                "type": "boolean",
+                                "description": "Whether the frame should be a glowing frame which renders the furniture at 100% brightness at all times. Defaults to false.",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#item_frame",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Generation": {
+                                "type": "map",
+                                "description": "The `Generation` section holds the settings related to item generation. It can be used on items, furniture, furniture states and icons.",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#basic-item-configuration",
+                                "plugin": "MythicCrucible"
+                            }
+                        }
+                    }
+                }
+            },
+            "DefaultState": {
+                "type": "string",
+                "description": "The `DefaultState` (defaults to \"DEFAULT\") allows you to set the name of the base version of the furniture for referencing in mechanics.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-states",
+                "plugin": "MythicCrucible"
+            },
+            "Generation": {
+                "type": "map",
+                "description": "The `Generation` section holds the settings related to item generation. It can be used on items, furniture, furniture states and icons.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#basic-item-configuration",
+                "plugin": "MythicCrucible"
+            },
+            "Replaceable": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "SnapToBlock": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Cullable": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "CanPlaceOnSlabs": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Inventory": {
+                "type": "list",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "IsSolid": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "FurnitureSkills": {
+        "type": "list",
+        "description": "Furniture can have skills that run when the furniture is interacted with while its placed, these skills act very similarly to Mob skills. You can use [Furniture Triggers](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers#furniture-triggers) along with most targeters. The caster of the skill is the furniture itself and the trigger is the player",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#furniture-skills",
+        "plugin": "MythicCrucible",
+        "of": "mechanic"
+    },
+    "Ammo": {
+        "type": "section",
+        "description": "The ammo system has its own configuration block on an item:",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Set true to enable ammo usage on the item",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible"
+            },
+            "Bullet": {
+                "type": "enum",
+                "description": "The name of the item to use as a \"bullet\" when reloading",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible",
+                "enum": "mythicitem"
+            },
+            "ClipSize": {
+                "type": "integer",
+                "description": "The maximum amount of ammo the item can hold at once",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible"
+            },
+            "AmmoPerItem": {
+                "type": "integer",
+                "description": "How much ammo each bullet will add when consumed",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible"
+            },
+            "ConsumeOnUse": {
+                "type": "boolean",
+                "description": "Whether or not the `~onUse` trigger will automatically require and consume ammo, instead of using the `consumeAmmo` mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "AugmentationSlots": {
+        "type": "map",
+        "description": "You can add Augments Slots with `AugmentationSlots`, via either of the following syntaxes",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments#adding-augments-slots-to-items",
+        "plugin": "MythicCrucible"
+    },
+    "Inventory": {
+        "type": "section",
+        "description": "All of these options go under the `Inventory` section of the item.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Title": {
+                "type": "string",
+                "description": "The title for the backpack inventory. Defaults to the item's display name, or `BAG` otherwise",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+                "plugin": "MythicCrucible"
+            },
+            "Size": {
+                "type": "integer",
+                "description": "The amount of slots the backpack has. Must be a multiple of 9",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+                "plugin": "MythicCrucible",
+                "values": [
+                    {
+                        "from": 9,
+                        "to": 54,
+                        "step": 9
+                    }
+                ]
+            },
+            "Sounds": {
+                "type": "section",
+                "description": "Options relative to the sounds the backpack makes",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+                "plugin": "MythicCrucible",
+                "keys": {
+                    "Open": {
+                        "type": "string",
+                        "description": "The open sound",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Close": {
+                        "type": "string",
+                        "description": "The close sound",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Pickup": {
+                        "type": "string",
+                        "description": "The pickup sound",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Volume": {
+                        "type": "float",
+                        "description": "The volume of the sounds",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Pitch": {
+                        "type": "float",
+                        "description": "The pitch of the sounds",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    }
+                }
+            },
+            "AutoPickup": {
+                "type": "section",
+                "description": "Options relative to the autopickup feature of the backpack",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+                "plugin": "MythicCrucible",
+                "keys": {
+                    "Particles": {
+                        "type": "section",
+                        "description": "Particle related options for the autopickup feature",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#autopickup",
+                        "plugin": "MythicCrucible",
+                        "keys": {
+                            "Enabled": {
+                                "type": "boolean",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Type": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Count": {
+                                "type": "integer",
+                                "description": "The amount of particles",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                                "plugin": "MythicCrucible"
+                            }
+                        }
+                    },
+                    "Enabled": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Radius": {
+                        "type": "float",
+                        "description": "The radius within which items will be picked up",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "OnlyWhenFull": {
+                        "type": "boolean",
+                        "description": "Whether items should only be picked up when the bag is full",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "CollectWhenHeld": {
+                        "type": "boolean",
+                        "description": "Whether items should be picked up only when the bag is held",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "BlacklistedItems": {
+                        "type": "list",
+                        "description": "List of items that should not be picked up",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "WhitelistedItems": {
+                        "type": "list",
+                        "description": "List of items that should be picked up",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "AddToBagStacks": {
+                        "type": "boolean",
+                        "description": "Whether items should be added to existing stacks in the bag",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "CheckInterval": {
+                        "type": "integer",
+                        "description": "Interval in ticks for checking nearby items",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    },
+                    "UseTimer": {
+                        "type": "boolean",
+                        "description": "Whether to use a timer for auto-pickup",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                        "plugin": "MythicCrucible"
+                    }
+                }
+            },
+            "Notifications": {
+                "type": "section",
+                "description": "Options relative to the notifications the backpack sends",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#bag-options",
+                "plugin": "MythicCrucible",
+                "keys": {
+                    "NearlyFull": {
+                        "type": "section",
+                        "description": "Options for the notifications to send when the backpack is nearly full",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#notifications",
+                        "plugin": "MythicCrucible",
+                        "keys": {
+                            "Threshold": {
+                                "type": "integer",
+                                "description": "How many slots must be left available to determine if the backpack is really nearly full",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags#nearlyfull",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Enabled": {
+                                "type": "boolean",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                                "plugin": "MythicCrucible"
+                            },
+                            "Message": {
+                                "type": "string",
+                                "description": "The message to send",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                                "plugin": "MythicCrucible"
+                            }
+                        }
+                    }
+                }
+            },
+            "Personal": {
+                "type": "boolean",
+                "description": "*Currently unimplemented*",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "SaveOnItemUpdate": {
+                "type": "boolean",
+                "description": "Whether the content of the inventory should be saved once the item updates",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "OpenActions": {
+                "type": "list",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "PreventShulkerNesting": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Whitelist": {
+                "type": "list",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "Blacklist": {
+                "type": "list",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            },
+            "PreventBagNesting": {
+                "type": "boolean",
+                "description": "Whether backpack nesting should be prevented (putting a backpack inside another backpack)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "CustomDurability": {
+        "type": "section",
+        "description": "Sets the custom durability of the item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/CustomDurability#-this-is-a-depreciated-legacy-system",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Durability": {
+                "type": "integer",
+                "description": "The maximum durability of the item",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/CustomDurability#-this-is-a-depreciated-legacy-system",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "Type": {
+        "type": "enum",
+        "description": "The type of the item. Defaults to `ITEM`, behaving as just a typical item with no special properties.  Otherwise, items can be configured to gain new behaviors by setting `Type:`\n- `ITEM`\n- [`HAT`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Hats)\n- [`BAG`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags)\n- [`GEM`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments#creating-augment-items)\n- [`FURNITURE`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture)\n- [`PAINT_BRUSH`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Paint-Brush)\n- [`BLOCK`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks)\n- [`PAINTING`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Paintings)",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#type",
+        "plugin": "MythicCrucible",
+        "enum": "itemtype"
+    },
+    "ArrowDamage": {
+        "type": "float",
+        "description": "Configures the initial damage arrows shot from this item will have - does not affect other projectile types, recommended only for `Material: BOW/CROSSBOW` generally.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#arrowdamage",
+        "plugin": "MythicCrucible"
+    },
+    "Skills": {
+        "type": "list",
+        "description": "Sets the [skills](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Skills) of the item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#skills",
+        "plugin": "MythicCrucible",
+        "of": "mechanic"
+    },
+    "EquipSlot": {
+        "type": "enum",
+        "description": "The [Slot](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/EquipSlot) where the equipment is supposed to be used. If used elsewhere, its [Stats](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats) will not apply",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equipslot",
+        "plugin": "MythicCrucible",
+        "enum": "equipslot"
+    },
+    "EquipSlotSkill": {
+        "type": "enum",
+        "description": "The MetaSkill to be executed once the item is equipped in the correct slot, if any.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equipslotskill",
+        "plugin": "MythicCrucible",
+        "enum": "metaskill"
+    },
+    "EquipConditions": {
+        "type": "list",
+        "description": "A list of [Conditions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/conditions) to be matched in order for the item, once equipped, to\n- apply its stats\n- run its skills",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equipconditions",
+        "plugin": "MythicCrucible"
+    },
+    "EquipLevel": {
+        "type": "integer",
+        "description": "The required level the player must be at in order for the item to apply its stats once equipped. Defaults to `0`.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equiplevel",
+        "plugin": "MythicCrucible"
+    },
+    "EquipLevelSkill": {
+        "type": "enum",
+        "description": "The MetaSkill to be executed once the item is equipped with the correct level",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equiplevelskill",
+        "plugin": "MythicCrucible",
+        "enum": "metaskill"
+    },
+    "EquipLevelKey": {
+        "type": "string",
+        "description": "Selects which level `EquipLevel` is compared against. Without MythicRPG the key is not used and the player's vanilla experience level is checked.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equiplevelkey",
+        "plugin": "MythicCrucible"
+    },
+    "EquipmentSet": {
+        "type": "enum",
+        "description": "Sets the set of the item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#applying-a-set-to-an-item",
+        "plugin": "MythicCrucible",
+        "enum": "equipmentset"
+    },
+    "Recipes": {
+        "type": "section",
+        "description": "An item can have multiple recipes attached to it of any type, allowing items to be crafted in more than 1 way.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "<name>": {
+                "type": "section",
+                "description": "Sets the recipe of the item",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
+                "plugin": "MythicCrucible",
+                "display": "Set the Internal Name for the Recipe",
+                "keys": {
+                    "Type": {
+                        "type": "string",
+                        "description": "The type of the recipe",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Amount": {
+                        "type": "integer",
+                        "description": "The amount of items to craft",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
+                        "plugin": "MythicCrucible"
+                    },
+                    "Ingredients": {
+                        "type": "list",
+                        "description": "The ingredients of the recipe",
+                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
+                        "plugin": "MythicCrucible"
+                    }
+                }
+            }
+        }
+    },
+    "Generation": {
+        "type": "map",
+        "description": "This can be done via the use of the `/mythicmobs items generate` command",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#generation",
+        "plugin": "MythicCrucible"
+    },
+    "CustomBlock": {
+        "type": "section",
+        "description": "All options are placed under a `CustomBlock` section on an item.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Type": {
+                "type": "string",
+                "description": "The type of custom block",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Id": {
+                "type": "integer",
+                "description": "The ID of the custom block",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Parent": {
+                "type": "string",
+                "description": "Parent model that the block should use",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Model": {
+                "type": "string",
+                "description": "The path to the model. Generated automatically",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Texture": {
+                "type": "string",
+                "description": "The path of the texture the block will use, or none if block is non solid. Gets ignored if `Textures` is set",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Textures": {
+                "type": "map",
+                "description": "Paths of the textures that the block will use",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Variants": {
+                "type": "list",
+                "description": "Possible variants of the block (having different rotations)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Drops": {
+                "type": "list",
+                "description": "What the block will drop. Defaults to itself",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Hardness": {
+                "type": "integer",
+                "description": "Works exactly like vanilla hardness, with base breaking speed equal to hardness * 1.5 seconds",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "BlastResistance": {
+                "type": "float",
+                "description": "Works exactly like vanilla BlastResistance, when not defined even windcharges can break blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Tools": {
+                "type": "list",
+                "description": "A list of tools that function on this block, and a speed multiplier for the tool. These tools will also benefit from efficiency, haste, etc when used on the block. Can be a Mythic item",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "RequireToolForDrops": {
+                "type": "boolean",
+                "description": "Whether the block requires a configured tool for it to drop anything. Defaults to true if any tools are defined",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
+                "plugin": "MythicCrucible"
+            },
+            "Sapling": {
+                "type": "section",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicCrucible",
+                "keys": {}
+            }
+        }
+    },
+    "CustomBlockSkills": {
+        "type": "list",
+        "description": "Blocks can run their own skills, separate from being a handheld item.  These skills happen on special triggers, usually when being placed or broken:",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-skills",
+        "plugin": "MythicCrucible",
+        "of": "mechanic"
+    },
+    "Data": {
+        "type": "integer",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "ItemStack": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "ItemName": {
+        "type": "string",
+        "description": "Used to set the [item_name item component](https://minecraft.wiki/w/Data_component_format#item_name).   \nUnlike [Display](Items/Items#display), it is not italic, does not count as a custom name for anvil or predicate checks, and suppports the same color formatting as [Display](Items/Items#display).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "Hidden": {
+        "type": "boolean",
+        "description": "If true the item will be left out of command suggestions, `/mm items list`, and the item browser menu. Useful for\ntemplate items and internal utility items. The item stays fully usable by its internal name. Defaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "TrialSpawner": {
+        "type": "section",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs",
+        "keys": {}
+    },
+    "ItemModel": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "ItemUpdater": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Version": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            },
+            "PreserveStatRatio": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "DropSkills": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "MMOItemsStats": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "PvEDamage": {
+                "type": "float",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "UnsetComponents": {
+        "type": "list",
+        "description": "Removes [data components](https://minecraft.wiki/w/Data_component_format) the base item has by default, like the food of a steak. Entries are component ids, the `minecraft:` namespace is optional. A removed component stays removed even if another MythicMobs option of the item sets it. `custom_data` cannot be removed, since Mythic stores its item data there. (Paper 1.21.3+)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "RepairCost": {
+        "type": "integer",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicMobs"
+    },
+    "ItemData": {
+        "type": "section",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicCrucible",
+        "keys": {}
+    },
+    "NexoId": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicCrucible"
+    },
+    "ArrowPierce": {
+        "type": "integer",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicCrucible"
+    },
+    "EquipModel": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicCrucible"
+    },
+    "Stats": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items",
+        "plugin": "MythicCrucible"
+    }
+}

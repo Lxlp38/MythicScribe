@@ -1,0 +1,14 @@
+{
+    "COMMON": {
+        "description": "White item name."
+    },
+    "EPIC": {
+        "description": "Light purple item name."
+    },
+    "RARE": {
+        "description": "Aqua item name."
+    },
+    "UNCOMMON": {
+        "description": "Yellow item name."
+    }
+}

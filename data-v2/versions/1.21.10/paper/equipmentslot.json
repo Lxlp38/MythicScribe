@@ -1,0 +1,26 @@
+{
+    "BODY": {
+        "description": "Only for certain entities such as horses, happy ghasts and wolves."
+    },
+    "CHEST": {
+        "description": ""
+    },
+    "FEET": {
+        "description": ""
+    },
+    "HAND": {
+        "description": ""
+    },
+    "HEAD": {
+        "description": ""
+    },
+    "LEGS": {
+        "description": ""
+    },
+    "OFF_HAND": {
+        "description": ""
+    },
+    "SADDLE": {
+        "description": "Only for certain entities such as pigs, horses, striders and copper golems."
+    }
+}
