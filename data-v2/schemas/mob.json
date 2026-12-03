@@ -1539,7 +1539,7 @@
             },
             "HasTrades": {
                 "type": "boolean",
-                "description": "Whether the villager can be traded with.\nDefaults to `false`.\n> Check out [Trades](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades)",
+                "description": "Whether the villager can be traded with.\nDefaults to `true`.\n> Check out [Trades](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hastrades",
                 "plugin": "MythicMobs"
             },
