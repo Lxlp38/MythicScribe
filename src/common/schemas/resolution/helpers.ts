@@ -3,6 +3,7 @@ import { ArrayKeySchemaElement, SchemaElement } from '@common/objectInfos';
 import * as vscode from 'vscode';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
+import { keysOfLinesIn } from '@common/mechanicLine';
 
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
 import { isInComment as isInCommentOfRow } from '../../textPlaces';
@@ -119,6 +120,11 @@ export function checkShouldComplete(
         checkShouldKeyCompleteExec(document, position, keylist) &&
         checkShouldPrefixCompleteExec(document, position, context, symbol)
     );
+}
+
+/** Whether the key that holds the position holds mechanic lines in the document's file type. */
+export function isUnderMechanicKey(document: vscode.TextDocument, position: vscode.Position) {
+    return checkShouldKeyCompleteExec(document, position, keysOfLinesIn(document, 'mechanic'));
 }
 
 export function checkShouldKeyComplete(

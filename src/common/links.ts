@@ -8,9 +8,15 @@ import { parseWrittenPlaceholder, PlaceholderNode } from '@common/datasets/Scrib
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import type { FileTypeInfo } from '@common/fileType';
 import { linesOfKeys, LinesOfKey, readMechanicLine } from '@common/mechanicLine';
-import { registryKey, Schema, SchemaElement, SchemaElementTypes } from '@common/objectInfos';
+import {
+    isRegistryKey,
+    registryKey,
+    Schema,
+    SchemaElement,
+    SchemaElementTypes,
+} from '@common/objectInfos';
 import { findKeys } from '@common/schemas/schemaElement';
-import { blankComments, lineStarts, nodeKeys, rowsOf } from '@common/textPlaces';
+import { blankComments, lineStarts, nodeKeys, rowsOf, type Word } from '@common/textPlaces';
 
 /** Where a Link is written. */
 export type LinkKind =
@@ -70,7 +76,7 @@ export function registryOfEnum(identifier: string | undefined): registryKey | un
     if (name in kindOfEnum) {
         return kindOfEnum[name];
     }
-    return (registryKey as readonly string[]).includes(name) ? (name as registryKey) : undefined;
+    return isRegistryKey(name) ? name : undefined;
 }
 
 /** The Enums that list the Built-in names of a kind of Node. */
@@ -162,9 +168,15 @@ export function findLinkAt(text: string, offset: number, fileType: LinkFileType)
 
 const NAME = /^[\w-]+$/;
 
-interface Word {
-    text: string;
-    start: number;
+/** A Link of the kind to the name that starts at `start`. */
+function newLink(
+    kind: LinkKind,
+    registry: registryKey,
+    name: string,
+    start: number,
+    option?: string
+): Link {
+    return { kind, registry, name, start, end: start + name.length, ...(option && { option }) };
 }
 
 // --- Options ---
@@ -175,18 +187,19 @@ function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
     }
     const starts = lineStarts(text);
     const templates = templateOptions[fileType.key] ?? [];
-    return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) => ({
-        kind: templates.includes(option)
-            ? 'template'
-            : option === 'Drops' && registry === 'item'
-              ? 'drop'
-              : 'option',
-        registry,
-        name: word.text,
-        start: starts[line] + word.start,
-        end: starts[line] + word.start + word.text.length,
-        option,
-    }));
+    return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) =>
+        newLink(
+            templates.includes(option)
+                ? 'template'
+                : option === 'Drops' && registry === 'item'
+                  ? 'drop'
+                  : 'option',
+            registry,
+            word.text,
+            starts[line] + word.start,
+            option
+        )
+    );
 }
 
 interface SchemaLink {
@@ -284,14 +297,8 @@ function pickNames(identifier: string | undefined, words: Word[]): [registryKey,
 
 /** Options whose Schema says no Enum, as their values hold more than a name. */
 function findSpecialOptionLinks(text: string, fileType: string): Link[] {
-    const link = (registry: registryKey, option: string, name: string, start: number): Link => ({
-        kind: 'option',
-        registry,
-        name,
-        start,
-        end: start + name.length,
-        option,
-    });
+    const link = (registry: registryKey, option: string, name: string, start: number) =>
+        newLink('option', registry, name, start, option);
     if (fileType === 'reagent') {
         // `MaxValue: stat.Name`
         return [...text.matchAll(/^[ \t]*(MinValue|MaxValue):[ \t]*stat\.([\w-]+)/gm)].map(
@@ -326,13 +333,7 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
         const here = readMechanicLine(text, start, linesOf);
         const registry = registryOfEnum(here?.attribute?.attribute?.enum?.identifier);
         if (here?.on === 'value' && registry) {
-            links.push({
-                kind: 'attribute',
-                registry,
-                name: match[1],
-                start,
-                end: start + match[1].length,
-            });
+            links.push(newLink('attribute', registry, match[1], start));
         }
     }
     return links;
@@ -340,13 +341,9 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
 
 /** `- skill:Name` */
 function findSkillLinks(text: string): Link[] {
-    return [...text.matchAll(/(?<=-\sskill:)[\w-]+/g)].map((match) => ({
-        kind: 'skill',
-        registry: 'metaskill',
-        name: match[0],
-        start: match.index,
-        end: match.index + match[0].length,
-    }));
+    return [...text.matchAll(/(?<=-\sskill:)[\w-]+/g)].map((match) =>
+        newLink('skill', 'metaskill', match[0], match.index)
+    );
 }
 
 /** `- incombat true cast Name`, on the lines of a key of conditions. The action is a whole word. */
@@ -365,13 +362,9 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
             continue;
         }
         const start = match.index + match[0].length - match[2].length;
-        links.push({
-            kind: 'conditionAction',
-            registry: registryOfEnum(getArgumentEnum(match[1]))!,
-            name: match[2],
-            start,
-            end: start + match[2].length,
-        });
+        links.push(
+            newLink('conditionAction', registryOfEnum(getArgumentEnum(match[1]))!, match[2], start)
+        );
     }
     return links;
 }
@@ -388,13 +381,7 @@ function findPlaceholderLinks(text: string): Link[] {
             const registry = registryOfPlaceholder(node);
             const name = segments[index];
             if (registry) {
-                links.push({
-                    kind: 'placeholder',
-                    registry,
-                    name,
-                    start,
-                    end: start + name.length,
-                });
+                links.push(newLink('placeholder', registry, name, start));
             }
             start += name.length + 1;
         });
@@ -418,20 +405,14 @@ function findCommentLinks(text: string): Link[] {
     const links: Link[] = [];
     for (const match of text.matchAll(/^[ \t]*#[ \t]?@(\w+)\s*[\w-]*\s*:(.+)/gm)) {
         const registry = match[1];
-        if (!(registryKey as readonly string[]).includes(registry)) {
+        if (!isRegistryKey(registry)) {
             continue;
         }
         const namesStart = match.index + match[0].length - match[2].length;
         for (const name of match[2].matchAll(/[^,\s][^,]*/g)) {
             const text = name[0].trimEnd();
             const start = namesStart + name.index;
-            links.push({
-                kind: 'comment',
-                registry: registry as registryKey,
-                name: text,
-                start,
-                end: start + text.length,
-            });
+            links.push(newLink('comment', registry, text, start));
         }
     }
     return links;

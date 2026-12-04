@@ -1,4 +1,3 @@
-import { ConfigProvider } from '@common/providers/configProvider';
 import * as vscode from 'vscode';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 
@@ -44,11 +43,9 @@ class NodeDecorations {
 
     /** Draws the marks of the editor's document that the settings turn on, and only those. */
     public draw(editor: vscode.TextEditor) {
-        const marks = nodeStore.marksOf(editor.document.uri);
+        const marks = nodeStore.shownMarksOf(editor.document.uri);
         for (const kind of Object.keys(this.registry) as MarkKind[]) {
-            const shown = ConfigProvider.registry.decorationOptions.get(kind)
-                ? marks.filter((mark) => mark.kind === kind)
-                : [];
+            const shown = marks.filter((mark) => mark.kind === kind);
             if (shown.length === 0 && !this.types.has(kind)) {
                 continue;
             }

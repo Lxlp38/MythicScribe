@@ -146,6 +146,11 @@ export const registryKey = [
 ] as const;
 export type registryKey = (typeof registryKey)[number];
 
+/** Whether a name is a kind of Node. */
+export function isRegistryKey(name: string): name is registryKey {
+    return (registryKey as readonly string[]).includes(name);
+}
+
 export const extendedRegistryKey = [...registryKey, 'furniture', 'block', 'spell'] as const;
 export type extendedRegistryKey = (typeof extendedRegistryKey)[number];
 

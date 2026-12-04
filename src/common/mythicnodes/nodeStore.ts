@@ -39,6 +39,8 @@ export class NodeStore implements NodeLookup {
             diagnostics?: vscode.DiagnosticCollection;
             /** Whether to show the warnings now. */
             warn?: () => boolean;
+            /** Whether the settings turn a kind of mark on. All are on by default. */
+            showMark?: (kind: NodeMark['kind']) => boolean;
         } = {}
     ) {}
 
@@ -129,6 +131,12 @@ export class NodeStore implements NodeLookup {
     /** The marks of a document. */
     marksOf(uri: vscode.Uri): readonly NodeMark[] {
         return this.documents.get(uri.toString())?.marks ?? [];
+    }
+
+    /** The marks of a document that the settings turn on. */
+    shownMarksOf(uri: vscode.Uri): NodeMark[] {
+        const { showMark } = this.options;
+        return this.marksOf(uri).filter(({ kind }) => !showMark || showMark(kind));
     }
 
     /**
@@ -243,4 +251,5 @@ export class NodeStore implements NodeLookup {
 export const nodeStore = new NodeStore({
     diagnostics: NodeDiagnosticCollection,
     warn: () => !!ConfigProvider.registry.diagnosticsPolicy.get('enabled'),
+    showMark: (kind) => !!ConfigProvider.registry.decorationOptions.get(kind),
 });

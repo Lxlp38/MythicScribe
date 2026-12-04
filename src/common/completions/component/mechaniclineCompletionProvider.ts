@@ -3,9 +3,8 @@ import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import { getFileType } from '@common/fileType';
 import { getMechanicLine } from '@common/utils/yamlutils';
-import { keysOfLinesIn } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { getCharBefore, isInComment } from '@common/schemas/resolution/helpers';
+import { getCharBefore, isInComment, isUnderMechanicKey } from '@common/schemas/resolution/helpers';
 
 export function mechaniclineCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
@@ -24,8 +23,7 @@ export function mechaniclineCompletionProvider() {
                     return undefined;
                 }
 
-                const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !keysOfLinesIn(document, 'mechanic').includes(keys[0].key)) {
+                if (!isUnderMechanicKey(document, position)) {
                     return undefined;
                 }
 

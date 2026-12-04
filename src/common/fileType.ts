@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { getFileSchema, getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
 import type { LineObjectType } from '@common/datasets/types/Schema';
 import { fileTypes } from '@common/fileTypes';
-import { Schema, registryKey } from '@common/objectInfos';
+import { isRegistryKey, Schema, registryKey } from '@common/objectInfos';
 import { ConfigProvider } from '@common/providers/configProvider';
 
 export interface FileTypeInfo {
@@ -29,9 +29,7 @@ export const FileTypeInfoMap: Record<string, FileTypeInfo> = Object.fromEntries(
         {
             key,
             schema: getFileSchema(key),
-            registry: (registryKey as readonly string[]).includes(key)
-                ? (key as registryKey)
-                : undefined,
+            registry: isRegistryKey(key) ? key : undefined,
             configKey: title,
             lineKeys: (lines: LineObjectType) => getLineKeys(schema ?? key, lines),
             triggerTypes: getTriggerTypes(schema ?? key),
