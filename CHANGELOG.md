@@ -36,6 +36,7 @@ ExampleMetaskill:
 - Optimized GitHub dataset update: instead of fetching every file once a change in the remote `data` folder was detected (aka: if *any* file was modified, every file would be re-downloaded), now the remote `atlas.json` is checked, and any file with a changed hash is updated
 - The datasets have a new format, and are now read from the `data-v2` folder. The `data` folder stays for earlier versions
 - Custom Datasets have the new format too: `{ "version": 2, "data": ... }`, described in the README. Files without a version are still read in the old format
+- Attributes marked `inheritable: false` in a dataset are no longer inherited by the mechanics that extend theirs. Before, every attribute was inherited. In the MythicMobs dataset this affects 14 attributes, such as Damage's `amount`, Aura's `components` and 10 of Projectile's
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.

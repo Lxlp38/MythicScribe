@@ -493,7 +493,7 @@ export class MythicAttribute {
         this.default_value = attribute.default_value;
 
         this.link = attribute.link ? attribute.link : mechanic.link;
-        this.inheritable = attribute.inheritable || true;
+        this.inheritable = attribute.inheritable ?? true;
 
         const enumName = (attribute.enum ?? attribute.of)?.toLowerCase();
         if (enumName && enumName in attributeSpecialValues) {
