@@ -16,6 +16,14 @@ _Avoid_: entry, object
 A place in a config file that names a **Node**, whether or not a file defines it.
 _Avoid_: edge, reference
 
+**Mechanic line**:
+One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word.
+_Avoid_: skill line
+
+**Object type**:
+What a name on a **Mechanic line** is: a mechanic, targeter (`@`), trigger (`~`), condition, inline condition (`?`), AI goal, AI target, consume effect or aura component.
+_Avoid_: registry, mechanic type
+
 **Built-in name**:
 A name that a plugin or Minecraft already knows, so no **Node** has to define it.
 _Avoid_: vanilla name, hardcoded name
