@@ -220,6 +220,11 @@
           "type": "string",
           "enum": [
             "latest",
+            "26.3",
+            "26.2",
+            "26.1.2",
+            "26.1.1",
+            "1.21.11",
             "1.21.10",
             "1.21.9",
             "1.21.8",
@@ -227,12 +232,9 @@
             "1.21.6",
             "1.21.5",
             "1.21.4",
-            "1.21.3",
             "1.21.1",
-            "1.20.6",
-            "1.20.5",
             "1.20.4",
-            "1.19.4"
+            "1.20.1"
           ],
           "default": "latest",
           "description": "The version of Minecraft that the extension should use for autocompletions."
@@ -293,7 +295,8 @@
                   "Trigger",
                   "Targeter",
                   "AIGoal",
-                  "AITarget"
+                  "AITarget",
+                  "ConsumeEffect"
                 ],
                 "description": "The type of element to associate."
               },
@@ -325,9 +328,9 @@
           "default": {
             "MythicMobs": true,
             "ModelEngine": true,
+            "MythicAchievements": true,
             "MythicCrucible": true,
             "MythicRPG": true,
-            "MythicAchievements": true,
             "MythicEnchants": true
           },
           "description": "Enable / Disable specific plugins' datasets",
@@ -341,6 +344,10 @@
               "type": "string",
               "description": "Regex to identify a generic MythicMobs files."
             },
+            "Metaskill": {
+              "type": "string",
+              "description": "Regex to identify Metaskill files."
+            },
             "Mob": {
               "type": "string",
               "description": "Regex to identify Mob files."
@@ -348,10 +355,6 @@
             "Item": {
               "type": "string",
               "description": "Regex to identify Item files."
-            },
-            "Metaskill": {
-              "type": "string",
-              "description": "Regex to identify Metaskill files."
             },
             "Droptable": {
               "type": "string",
@@ -367,7 +370,7 @@
             },
             "Placeholder": {
               "type": "string",
-              "description": "Regex to identify Custom Placeholders files."
+              "description": "Regex to identify Placeholder files."
             },
             "RandomSpawn": {
               "type": "string",
@@ -375,7 +378,7 @@
             },
             "EquipmentSet": {
               "type": "string",
-              "description": "Regex to identify Equipment Set files."
+              "description": "Regex to identify EquipmentSet files."
             },
             "Archetype": {
               "type": "string",
@@ -383,7 +386,7 @@
             },
             "TalentTree": {
               "type": "string",
-              "description": "Regex to identify MythicRPG standalone talent tree files."
+              "description": "Regex to identify TalentTree files."
             },
             "Reagent": {
               "type": "string",
@@ -391,15 +394,15 @@
             },
             "ExperienceCurve": {
               "type": "string",
-              "description": "Regex to identify MythicRPG experience curve files."
+              "description": "Regex to identify ExperienceCurve files."
             },
             "ExperienceSource": {
               "type": "string",
-              "description": "Regex to identify MythicRPG experience source files."
+              "description": "Regex to identify ExperienceSource files."
             },
             "Point": {
               "type": "string",
-              "description": "Regex to identify MythicRPG point files."
+              "description": "Regex to identify Point files."
             },
             "Menu": {
               "type": "string",
@@ -411,29 +414,114 @@
             },
             "Enchantment": {
               "type": "string",
-              "description": "Regex to identify MythicEnchants enchantment files."
+              "description": "Regex to identify Enchantment files."
+            },
+            "Augment": {
+              "type": "string",
+              "description": "Regex to identify Augment files."
+            },
+            "Dialog": {
+              "type": "string",
+              "description": "Regex to identify Dialog files."
+            },
+            "Font": {
+              "type": "string",
+              "description": "Regex to identify Font files."
+            },
+            "Spawner": {
+              "type": "string",
+              "description": "Regex to identify Spawner files."
+            },
+            "WorldGen": {
+              "type": "string",
+              "description": "Regex to identify WorldGen files."
+            },
+            "Graveyard": {
+              "type": "string",
+              "description": "Regex to identify Graveyard files."
+            },
+            "Waystone": {
+              "type": "string",
+              "description": "Regex to identify Waystone files."
+            },
+            "PackInfo": {
+              "type": "string",
+              "description": "Regex to identify PackInfo files."
+            },
+            "ConfigGeneral": {
+              "type": "string",
+              "description": "Regex to identify ConfigGeneral files."
+            },
+            "ConfigItems": {
+              "type": "string",
+              "description": "Regex to identify ConfigItems files."
+            },
+            "ConfigMobs": {
+              "type": "string",
+              "description": "Regex to identify ConfigMobs files."
+            },
+            "ConfigSkills": {
+              "type": "string",
+              "description": "Regex to identify ConfigSkills files."
+            },
+            "ConfigSpawning": {
+              "type": "string",
+              "description": "Regex to identify ConfigSpawning files."
+            },
+            "ConfigGeneration": {
+              "type": "string",
+              "description": "Regex to identify ConfigGeneration files."
+            },
+            "ConfigRpg": {
+              "type": "string",
+              "description": "Regex to identify ConfigRpg files."
+            },
+            "ConfigArchetypes": {
+              "type": "string",
+              "description": "Regex to identify ConfigArchetypes files."
+            },
+            "ConfigSpells": {
+              "type": "string",
+              "description": "Regex to identify ConfigSpells files."
             }
           },
           "default": {
             "MythicMobs": "[\\\\\\/][Mm]ythic[Mm]obs[\\\\\\/]",
-            "Mob": "[\\\\\\/][Mm]obs[\\\\\\/]",
-            "Item": "[\\\\\\/][Ii]tems[\\\\\\/]",
-            "Metaskill": "[\\\\\\/][Ss]kills[\\\\\\/]",
-            "Droptable": "[\\\\\\/][Dd]rop[Tt]ables[\\\\\\/]",
-            "Stat": "[\\\\\\/]stats.((yaml)|(yml)|(txt))",
-            "Pin": "[\\\\\\/]pins.((yaml)|(yml)|(txt))",
-            "Placeholder": "[\\\\\\/]placeholders.((yaml)|(yml)|(txt))",
-            "RandomSpawn": "[\\\\\\/][Rr]andom[Ss]pawns[\\\\\\/]",
-            "EquipmentSet": "[\\\\\\/]equipment-sets.((yaml)|(yml)|(txt))",
-            "Archetype": "[\\\\\\/][Aa]rchetypes[\\\\\\/]",
-            "TalentTree": "[\\\\\\/]talents.((yaml)|(yml))",
-            "Reagent": "[\\\\\\/]reagents.((yaml)|(yml)|(txt))",
-            "Menu": "[\\\\\\/][Mm]enus[\\\\\\/]",
+            "Metaskill": "[\\\\\\/][Ss]kills[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ss][Kk][Ii][Ll][Ll])\\.(yaml|yml|txt)$",
+            "Mob": "[\\\\\\/][Mm]obs[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Mm][Oo][Bb])\\.(yaml|yml|txt)$",
+            "Item": "[\\\\\\/][Ii]tems[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ii][Tt][Ee][Mm])\\.(yaml|yml|txt)$",
+            "Droptable": "[\\\\\\/][Dd]rop[Tt]ables[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Dd][Rr][Oo][Pp][Tt][Aa][Bb][Ll][Ee]|[Dd][Rr][Oo][Pp])\\.(yaml|yml|txt)$",
+            "Stat": "[\\\\\\/]stats\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ss][Tt][Aa][Tt])\\.(yaml|yml|txt)$",
+            "Pin": "[\\\\\\/]pins\\.(yaml|yml|txt)$",
+            "Placeholder": "[\\\\\\/]placeholders\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr])\\.(yaml|yml|txt)$",
+            "RandomSpawn": "[\\\\\\/][Rr]andom[Ss]pawns[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Rr][Aa][Nn][Dd][Oo][Mm][Ss][Pp][Aa][Ww][Nn]|[Rr][Ss][Pp][Aa][Ww][Nn]|[Ss][Pp][Aa][Ww][Nn])\\.(yaml|yml|txt)$",
+            "EquipmentSet": "[\\\\\\/]equipment-sets\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ee][Qq][Uu][Ii][Pp][Mm][Ee][Nn][Tt][Ss][Ee][Tt]|[Ee][Qq][Uu][Ii][Pp][Mm][Ee][Nn][Tt]-[Ss][Ee][Tt])\\.(yaml|yml|txt)$",
+            "Archetype": "[\\\\\\/][Aa]rchetypes[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Aa][Rr][Cc][Hh][Ee][Tt][Yy][Pp][Ee])\\.(yaml|yml|txt)$",
+            "TalentTree": "[\\\\\\/]talents\\.(yaml|yml|txt)$",
+            "Reagent": "[\\\\\\/]reagents\\.(yaml|yml|txt)$",
+            "ExperienceCurve": "[\\\\\\/]experience-curves\\.(yaml|yml|txt)$",
+            "ExperienceSource": "[\\\\\\/]experience-sources\\.(yaml|yml|txt)$",
+            "Point": "[\\\\\\/]points\\.(yaml|yml|txt)$",
+            "Menu": "[\\\\\\/][Mm]enus[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Mm][Ee][Nn][Uu])\\.(yaml|yml|txt)$",
             "Achievement": "[\\\\\\/][Aa]chievements[\\\\\\/]",
             "Enchantment": "[\\\\\\/][Ee]nchantments[\\\\\\/]",
-            "ExperienceCurve": "[\\\\\\/]experience-curves.((yaml)|(yml)|(txt))",
-            "ExperienceSource": "[\\\\\\/]experience-sources.((yaml)|(yml)|(txt))",
-            "Point": "[\\\\\\/]points.((yaml)|(yml)|(txt))"
+            "Augment": "[\\\\\\/]augments\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Aa][Uu][Gg][Mm][Ee][Nn][Tt])\\.(yaml|yml|txt)$",
+            "Dialog": "[\\\\\\/][Dd]ialogs[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Dd][Ii][Aa][Ll][Oo][Gg])\\.(yaml|yml|txt)$",
+            "Font": "[\\\\\\/]font-images\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ff][Oo][Nn][Tt])\\.(yaml|yml|txt)$",
+            "Spawner": "[\\\\\\/][Ss]pawners[\\\\\\/]|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ss][Pp][Aa][Ww][Nn][Ee][Rr])\\.(yaml|yml|txt)$",
+            "WorldGen": "[\\\\\\/]worldgen\\.(yaml|yml|txt)$|[\\\\\\/][Ff]iles[\\\\\\/].*\\.([Ww][Oo][Rr][Ll][Dd][Gg][Ee][Nn])\\.(yaml|yml|txt)$",
+            "Graveyard": "[\\\\\\/][Gg]raveyards[\\\\\\/]",
+            "Waystone": "[\\\\\\/][Ww]aystones[\\\\\\/]",
+            "PackInfo": "[\\\\\\/]packinfo\\.(yaml|yml|txt)$",
+            "ConfigGeneral": "[\\\\\\/]config[\\\\\\/]config-general\\.(yaml|yml|txt)$",
+            "ConfigItems": "[\\\\\\/]config[\\\\\\/]config-items\\.(yaml|yml|txt)$",
+            "ConfigMobs": "[\\\\\\/]config[\\\\\\/]config-mobs\\.(yaml|yml|txt)$",
+            "ConfigSkills": "[\\\\\\/]config[\\\\\\/]config-skills\\.(yaml|yml|txt)$",
+            "ConfigSpawning": "[\\\\\\/]config[\\\\\\/]config-spawning\\.(yaml|yml|txt)$",
+            "ConfigGeneration": "[\\\\\\/]config[\\\\\\/]config-generation\\.(yaml|yml|txt)$",
+            "ConfigRpg": "[\\\\\\/]config[\\\\\\/]config-rpg\\.(yaml|yml|txt)$",
+            "ConfigArchetypes": "[\\\\\\/]config[\\\\\\/]config-archetypes\\.(yaml|yml|txt)$",
+            "ConfigSpells": "[\\\\\\/]config[\\\\\\/]config-spells\\.(yaml|yml|txt)$"
           },
           "additionalProperties": false,
           "description": "Regexes used against each document's file path: if it matches, the document will be considered as being a specific type of file, enabling specific functionalities.",

@@ -1,0 +1,1911 @@
+[
+    {
+        "plugin": "MythicMobs",
+        "class": "ArrowAttackConditionalGoal",
+        "extends": "ArrowAttackGoal",
+        "name": [
+            "arrowAttackConditional",
+            "rangedAttackConditional",
+            "arrowAttackCond",
+            "rangedAttackCond"
+        ],
+        "description": "Works like [rangedAttack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ArrowAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "arrowAttack",
+            "rangedAttack"
+        ],
+        "description": "A basic ranged attack that ranged entities can use.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Movement speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "attackspeedmax",
+                    "smax"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The maximum interval per shot (in ticks)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
+                "default_value": "60"
+            },
+            {
+                "name": [
+                    "attackspeedmin",
+                    "amin"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The minimum interval per shot (in ticks)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
+                "default_value": "20"
+            },
+            {
+                "name": [
+                    "attackradius",
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The attack radius of this ai goal",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
+                "default_value": "15"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BowAttackConditionalGoal",
+        "extends": "BowAttackGoal",
+        "name": [
+            "bowAttackConditional",
+            "skeletonBowAttackConditional",
+            "bowshootConditional",
+            "bowmasterConditional",
+            "bowAttackCond"
+        ],
+        "description": "Works like [bowattack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BowAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "bowAttack",
+            "skeletonBowAttack",
+            "bowshoot",
+            "bowmaster"
+        ],
+        "description": "An advanced ranged attack that can often cause the shooter to strafe backwards or clockwise.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Movement speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "attackspeedmax",
+                    "smax"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The maximum attack speed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack",
+                "default_value": "20"
+            },
+            {
+                "name": [
+                    "attackradius",
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The radius of the attack",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack",
+                "default_value": "15"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BreakDoorGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "breakDoor",
+            "breakDoors"
+        ],
+        "description": "Causes the mob to break down doors it runs into",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/BreakDoor",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BreedGoal",
+        "extends": "Animal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "breed"
+        ],
+        "description": "Causes the mob to be able to breed with other mobs.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/breed",
+        "attributes": [
+            {
+                "name": [
+                    "speedmodifier",
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to move towards the partner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/breed",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ClearGoal",
+        "extends": "WrappedPathfindingGoal",
+        "name": [
+            "clear"
+        ],
+        "description": "Clears all of the mob's AI",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Custom-AI",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CreeperSwellGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "creeperswell",
+            "creeperexplode"
+        ],
+        "description": "Makes a creeper want to explode on its target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/CreeperSwell",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CrossbowAttackConditionalGoal",
+        "extends": "CrossbowAttackGoal",
+        "name": [
+            "crossbowAttackConditional",
+            "crossbowAttackCond"
+        ],
+        "description": "Works like [crossbowAttack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target. Only Piglins and Pillagers can use it.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CrossbowAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "crossbowAttack"
+        ],
+        "description": "Attack with a crossbow. Only Piglins and Pillagers can use crossbowAttack goal as long as they're holding a crossbow.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Movement speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "attackradius",
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance from which the mob starts shooting",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
+                "default_value": "8"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "DoNothingGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "doNothing",
+            "nothing"
+        ],
+        "description": "\\*\\***This is a Premium only feature**\\*\\*<br>\nCauses the mob to stop doing anything based on provided conditions.\n\n**It seems conditions are reversed when using this, for example `day true` will make the mob doNothing if it is night time, and `day false` will make the mob doNothing if its day time.**",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/doNothing",
+        "attributes": [
+            {
+                "name": [
+                    "fleeconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The conditions to use",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/doNothing",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EatGrassGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "eatGrass"
+        ],
+        "description": "Makes the mob, occasionally, eat grass.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/EatGrass",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeConditionalGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeConditional",
+            "fleeIf"
+        ],
+        "description": "\\*\\***This is a Premium only feature**\\*\\*<br>\nCauses the mob to flee based on provided conditions.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for mobs to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "targetconditions",
+                    "fleeconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The conditions an entity must match for the mob to flee from it",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for it to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeFactionGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeFaction",
+            "runFromFaction"
+        ],
+        "description": "Causes the mob to flee from a specific faction.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeFaction",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for targets to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeFaction",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeFaction",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeFaction",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "faction",
+                    "f"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The faction to flee from",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeFaction",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeGolemsGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeGolems",
+            "runfromGolems"
+        ],
+        "description": "Causes the mob to flee from iron golems.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeGolems",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for targets to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeGolems",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeGolems",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeGolems",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleePlayersGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleePlayers",
+            "runfromPlayers"
+        ],
+        "description": "Causes the mob to flee from players.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleePlayers",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for targets to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleePlayers",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleePlayers",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleePlayers",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeSunGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeSun"
+        ],
+        "description": "Causes the mob to flee from the sun and hide in shade.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeSun",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to move towards shade",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeSun",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeVillagersGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeVillagers",
+            "runfromvillagers"
+        ],
+        "description": "Causes the mob to flee from villagers.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeVillagers",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for villagers to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeVillagers",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeVillagers",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeVillagers",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FleeWolfGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "fleeWolf",
+            "runfromwolves"
+        ],
+        "description": "Causes the mob to flee from wolves.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeWolf",
+        "attributes": [
+            {
+                "name": [
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance for wolves to be from the mob itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeWolf",
+                "default_value": "6"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeWolf",
+                "default_value": "1.2"
+            },
+            {
+                "name": [
+                    "safespeed",
+                    "ss"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to flee once a safe distance (50 blocks) away",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeWolf",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FloatGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "float"
+        ],
+        "description": "Makes the mob swim in water/not",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Float",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FollowPathGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "followRoute",
+            "followPath"
+        ],
+        "description": "Makes the mob follow a specific path, one time only.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/FollowRoute",
+        "attributes": [
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "list",
+                "codeType": "LocationList",
+                "description": "The points of the path, in a x1,y1,z1;x2,y2,z2;x3,y3,z3; syntax",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/FollowRoute",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The speed of the movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/FollowRoute",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "tolerance",
+                    "t"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The minimum distance the mob must be from a point before moving to the next one",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/FollowRoute",
+                "default_value": "3"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "GoToLocationConditionalGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToLocationConditional",
+            "gotoConditional",
+            "goToLocationCond",
+            "gotoCond"
+        ],
+        "description": "Makes the mob go to a location, but only while the location and the mob match the given conditions. The location can use placeholders, such as a location variable, and the mob follows the new location when the value changes. The mob stops when it gets within `minrange` of the location, when a condition stops matching, or when the location can no longer be read.\n\nA location written as `x,y,z` is in the world the mob is currently in. A location written as `world,x,y,z` only applies while the mob is in that world; in any other world the mob does not move toward it. If a location written directly in the config cannot be read, for example because the world does not exist, the console shows a warning.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+        "attributes": [
+            {
+                "name": [
+                    "location",
+                    "loc",
+                    "l"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The location to go to, as `x,y,z` or `world,x,y,z`. Supports placeholders",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "cooldown",
+                    "cd",
+                    "interval",
+                    "i"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "How often, in ticks, the mob recalculates its path while moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "minr",
+                    "mr"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The mob stops moving once it is within this distance of the location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "locationconditions",
+                    "locconditions",
+                    "lconditions",
+                    "lcond",
+                    "lc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the location must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "GoToLocationGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToLocation",
+            "goto"
+        ],
+        "description": "Makes the mob go to the specified location. Notice: Followrange must more than the distance between location and mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "GoToOwnerGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToOwner"
+        ],
+        "description": "Makes the mob move towards its [owner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner) when beyond a certain distance.  \n[Followrange](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#followrange) must be more than the distance between the owner and the mob)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+        "attributes": [
+            {
+                "name": [
+                    "followrange",
+                    "fr",
+                    "r",
+                    "maxrange"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Distance after which the mob will start to follow the owner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "mr"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Distance in which the mob will stop following the owner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "Speed of the movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "droptarget",
+                    "dt"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the current target should be dropped when the mob starts following the owner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "teleportToWorld",
+                    "tow",
+                    "ttw"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the mob will teleport if the owner is in a different world",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToOwner",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "GoToParentGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToParent"
+        ],
+        "description": "Makes the mob move towards its [parent](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Parent) when beyond a certain distance.  \n[Followrange](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#followrange) must be more than the distance between the owner and the mob)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+        "attributes": [
+            {
+                "name": [
+                    "followrange",
+                    "fr",
+                    "r",
+                    "maxrange"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Distance after which the mob will start to follow the parent",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "mr"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Distance in which the mob will stop following the parent",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+                "default_value": "4"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "Speed of the movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "droptarget",
+                    "dt"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the current target should be dropped when the mob starts following the parent",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "teleportToWorld",
+                    "tow",
+                    "ttw"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the mob will teleport if the parent is in a different world",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/GoToParent",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "GoToSpawnLocationGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToSpawnLocation",
+            "goToSpawn"
+        ],
+        "description": "Makes the mob travel to its original spawn location.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/gotospawn",
+        "attributes": [
+            {
+                "name": [
+                    "maxrange",
+                    "max",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The maximum range the mob can be from its spawn location. If the mob is further than this amount from its spawn location, it will activate the goal and walk towards the spawn location until it reaches the minimum range.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/gotospawn",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "min",
+                    "mr"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "How far the mob needs to be from its spawn location to consider itself \"at the location\". The mob will walk towards its spawn location until it is this close to it.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/gotospawn",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "Movement speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/gotospawn",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "droptarget",
+                    "dt"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether or not the mob should drop its current target when this goal activates.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/gotospawn",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "HorrifiedGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "horrified"
+        ],
+        "description": "Run around frantically",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Horrified",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LeapTowardsTargetGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "leapTowardsTarget",
+            "leapAtTarget"
+        ],
+        "description": "Causes the mob to leap towards its target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/leapattarget",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to leap at the target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/leapattarget",
+                "default_value": "1.2"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LookAtPlayersGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "lookAtPlayer",
+            "lookAtPlayers"
+        ],
+        "description": "Causes the mob to look at nearby players",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/lookatplayers",
+        "attributes": [
+            {
+                "name": [
+                    "range",
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The range to look for players",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/lookatplayers",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LookAtTargetGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "lookAtTarget"
+        ],
+        "description": "Causes the mob to look at its target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/LookAtTarget",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed of the motion",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/LookAtTarget",
+                "default_value": "0.9"
+            },
+            {
+                "name": [
+                    "maxrange",
+                    "range",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The maximum range in which the target must be in order for this goal to be effective",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/LookAtTarget",
+                "default_value": "32"
+            },
+            {
+                "name": [
+                    "onlyhorizontal",
+                    "horizontal",
+                    "h"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the mob will not change pitch when looking at the target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/LookAtTarget",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MeleeAttackConditionalGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "meleeAttackConditional",
+            "meleeAttackCond"
+        ],
+        "description": "Causes the mob to move to and melee attack its target, but only while the target matches the given conditions. Pair it with [MoveTowardsTargetConditional](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional) and its `minrange` to make a mob keep its distance until the target comes close.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "speedmodifier",
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed modifier for the mob while this action is being taken",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "followUnseen",
+                    "fu"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Should the target be followed even if it is hidden from view",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target entity must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MeleeAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "meleeAttack"
+        ],
+        "description": "Causes the mob to move to and melee attack its target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeattack",
+        "attributes": [
+            {
+                "name": [
+                    "speedmodifier",
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed modifier for the mob while this action is being taken",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeattack",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "followUnseen",
+                    "fu"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Should the target be followed even if it is hidden from view",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeattack",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveThroughVillageGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveThroughVillage"
+        ],
+        "description": "Causes the mob to find a path through a village.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movethroughvillage",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to move",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movethroughvillage",
+                "default_value": "0.6"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveToBlockGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveToBlock",
+            "gotoblock"
+        ],
+        "description": "Makes the mob move towards the specified block type.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
+        "attributes": [
+            {
+                "name": [
+                    "material",
+                    "mat",
+                    "m"
+                ],
+                "type": "enum",
+                "enum": "block",
+                "codeType": "String",
+                "description": "The block type to target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
+                "default_value": "IRON_ORE"
+            },
+            {
+                "name": [
+                    "searchrange",
+                    "search",
+                    "radius",
+                    "r"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The radius in which to search for the block",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
+                "default_value": "8"
+            },
+            {
+                "name": [
+                    "verticalsearchrange",
+                    "vsearch",
+                    "radiusy",
+                    "ry",
+                    "yradius",
+                    "yr"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The y radius in which to search for the block",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed of movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
+                "default_value": "0.9"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveToLavaGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveToLava",
+            "gotolava"
+        ],
+        "description": "Causes the mob to move towards lava.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetolava",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to move",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetolava",
+                "default_value": "0.9"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveToWaterGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveToWater",
+            "gotowater"
+        ],
+        "description": "Causes the mob to move towards water.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetowater",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed at which to move",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetowater",
+                "default_value": "0.9"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveTowardsConditionalGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveTowardsTargetConditional",
+            "moveTowardsTargetCond"
+        ],
+        "description": "Paths to an entity that checks some conditions",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "minr",
+                    "mr"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The minimum range from the target entity. The mob stops moving once it is within this distance",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "maxrange",
+                    "range",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The maximum range from the target entity",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": "32.0"
+            },
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target entity must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveTowardsRestrictionGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveTowardsRestriction"
+        ],
+        "description": "Make a mob move towards its \"Restriction Point\" for some Entities (for instance, the village of a Villager)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsRestriction",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveTowardsTargetGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveTowardsTarget"
+        ],
+        "description": "Causes the mob to move towards its target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTarget",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed of the movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTarget",
+                "default_value": "0.9"
+            },
+            {
+                "name": [
+                    "maxrange",
+                    "range",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The max range in which to engage this behavior",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTarget",
+                "default_value": "32.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveWithinConditionalGoal",
+        "extends": "MoveWithinGoal",
+        "name": [
+            "moveWithinDistanceOfTargetConditional",
+            "moveWithinConditional",
+            "moveWithinDistanceOfTargetCond",
+            "moveWithinCond"
+        ],
+        "description": "Works like [MoveWithinDistanceOfTarget](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget), but the mob only moves while the target and the mob match the given conditions.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the target must match for the mob to start and keep moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "The conditions the mob itself must match for it to start and keep moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveWithinGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "moveWithinDistanceOfTarget",
+            "moveWithin"
+        ],
+        "description": "Moves towards the target to be within a certain range",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget",
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "minrange",
+                    "range",
+                    "r",
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The minimum range from the target entity",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget",
+                "default_value": "10.0"
+            },
+            {
+                "name": [
+                    "maxrange",
+                    "maxrange",
+                    "maxr"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The maximum range from the target entity",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget",
+                "default_value": "32.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "OpenDoorGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "openDoor",
+            "openDoors"
+        ],
+        "description": "The mob will open doors it runs into and close the door behind it",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/OpenDoor",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PanicGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "panic",
+            "panicWhenOnFire"
+        ],
+        "description": "Run around panicking when on fire and look for water",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Panic",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PatrolGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "patrolRoute",
+            "patrol"
+        ],
+        "description": "Makes the mob follow a specific route, back and forth, multiple times",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Patrol",
+        "attributes": [
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "list",
+                "codeType": "LocationList",
+                "description": "The points of the route, in a x1,y1,z1;x2,y2,z2;x3,y3,z3; syntax",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Patrol",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The speed of the movement",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Patrol",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "tolerance",
+                    "t"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The minimum distance the mob must be from a point before moving to the next one",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/Patrol",
+                "default_value": "3"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomFlyGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "randomFly"
+        ],
+        "description": "Fly around randomly",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/RandomFly",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomLookAroundGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "randomLookAround",
+            "lookAround"
+        ],
+        "description": "The mob will randomly look around",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/RandomLookAround",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomNodGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "randomNod"
+        ],
+        "description": "Makes the mob randomly nod their head",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/RandomNod",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomStrollGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "randomStroll"
+        ],
+        "description": "The mob will randomly walk around",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/RandomStroll",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RestrictSunGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "restrictSun",
+            "avoidSun",
+            "avoidSunlight"
+        ],
+        "description": "Will prevent the mob from entering sunlight",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/RestrictSun",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SpiderAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "spiderAttack"
+        ],
+        "description": "Uses the attack a spider would",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/SpiderAttack",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ZombieAttackGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "zombieAttack"
+        ],
+        "description": "Zombie melee attack",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/ZombieAttack",
+        "attributes": []
+    }
+]

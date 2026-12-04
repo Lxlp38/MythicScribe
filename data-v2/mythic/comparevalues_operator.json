@@ -1,0 +1,52 @@
+{
+    "EQUALS": {
+        "name": [
+            "==",
+            "EQUAL",
+            "EQ",
+            "EQL"
+        ]
+    },
+    "NOT_EQUALS": {
+        "name": [
+            "!=",
+            "NOTEQUALS",
+            "NOTEQUAL",
+            "NE",
+            "NEQ",
+            "NEQL"
+        ]
+    },
+    "GREATER_THAN": {
+        "name": [
+            ">",
+            "GT",
+            "GREATERTHAN",
+            "GTR"
+        ]
+    },
+    "LESS_THAN": {
+        "name": [
+            "<",
+            "LT",
+            "LESSTHAN",
+            "LTR"
+        ]
+    },
+    "GREATER_THAN_OR_EQUALS": {
+        "name": [
+            ">=",
+            "GTE",
+            "GREATERTHANOREQUALS",
+            "GTEO"
+        ]
+    },
+    "LESS_THAN_OR_EQUALS": {
+        "name": [
+            "<=",
+            "LTE",
+            "LESSTHANOREQUALS",
+            "LTEO"
+        ]
+    }
+}

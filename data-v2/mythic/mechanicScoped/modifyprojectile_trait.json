@@ -1,0 +1,18 @@
+{
+    "INERTIA": {
+        "description": "The inertia of the [missile]."
+    },
+    "GRAVITY": {},
+    "POWER": {
+        "description": "The power of the [projectile], [missile], [orbital]"
+    },
+    "VELOCITY": {
+        "description": "The velocity of the [projectile], [missile]"
+    },
+    "RADIUS": {
+        "description": "The radius of the [orbital]"
+    },
+    "YOFFSET": {
+        "description": "The height of the [orbital]"
+    }
+}

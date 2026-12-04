@@ -1,0 +1,1348 @@
+[
+    {
+        "plugin": "MythicRPG",
+        "class": "BindSpellMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "bindSpell",
+            "setQuickcastBinding",
+            "setSpellBinding"
+        ],
+        "description": "Forces a binding for a learned [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) onto a target player's hotbar slot.\n\nThe target must already know the spell (it must appear in their learned skills) \u2014 otherwise the mechanic returns `INVALID_TARGET`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/BindSpell",
+        "attributes": [
+            {
+                "name": [
+                    "spell",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "spell",
+                "codeType": "PlaceholderString",
+                "description": "The [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) to bind",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/BindSpell",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "slot",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The hotbar slot (1-9)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/BindSpell",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "CancelCastMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "cancelCast",
+            "cancelSpellCast"
+        ],
+        "description": "Cancels the target player's active [spell cast](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time). The cast is recorded with the `cancelled` cancel reason, and the [`~onSpellCastCancel`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastCancel) trigger fires.\n\nIf the target is not currently casting, the mechanic returns `CONDITION_FAILED`.\n\nThis is the right mechanic to use to silently stop a cast (e.g. inside a \"channel-break-on-stun\" effect). To explicitly *interrupt* a cast \u2014 which fires the dedicated [`~onSpellCastInterrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastInterrupt) trigger and respects the spell's `Casting.Interruptible` flag \u2014 use [`interrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt) instead.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CancelCast",
+        "attributes": [
+            {
+                "name": [
+                    "force",
+                    "f"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "If `true`, ignores the spell's `Casting.Interruptible` flag and cancels regardless.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CancelCast",
+                "default_value": "`true`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "CastSpellMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "castSpell",
+            "castRPGSpell"
+        ],
+        "description": "Casts a learned [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) on the target player, running it through the full cast pipeline. Cooldowns, learn checks, target conditions, reagent costs, and [cast time](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) are all enforced \u2014 this mechanic does not bypass them.\n\nIf the target hasn't learned the spell, doesn't have enough reagents, has the spell on cooldown, or isn't an online player with an active profile, the mechanic returns `CONDITION_FAILED`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CastSpell",
+        "attributes": [
+            {
+                "name": [
+                    "spell",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The spell to cast. Supports placeholders.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CastSpell",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "instant",
+                    "ignoreCastTime"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "If `true`, skips the cast-time pipeline and runs the spell's skills immediately (cooldown / cost checks still apply).",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CastSpell",
+                "default_value": "`false`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "DivestTalentMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "divestTalent",
+            "talentDivest",
+            "downgradeTalent",
+            "forgetTalent"
+        ],
+        "description": "Removes one or more ranks from a [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents) on the target player, refunding the invested points. Works both targeted (with a targeter) and no-target (on the caster).\n\nUnless `force` is set, the talent's tree must have [`TalentsForgettable`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents) enabled, otherwise the mechanic returns `CONDITION_FAILED`. Ranks are removed one at a time and it stops early when no further rank can be removed. Returns `SUCCESS` if at least one rank was removed.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/DivestTalent",
+        "attributes": [
+            {
+                "name": [
+                    "talenttree",
+                    "tree",
+                    "archetype"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents) tree (the archetype id for inline trees)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/DivestTalent",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "talent",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the talent within the tree",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/DivestTalent",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The number of ranks to remove",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/DivestTalent",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "force",
+                    "f"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Refund a rank even if the tree is not forgettable, bypassing prerequisite checks",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/DivestTalent",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "GiveExperienceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "giveMythicExperience",
+            "giveRPGExperience"
+        ],
+        "description": "Gives a player experience.\n\nThe mechanic accepts three different ways to specify *what* the experience is given to. Exactly one must be set, and they're resolved in this precedence order: `source` \u2192 `group` \u2192 `archetype`. If none of them resolve to anything valid, the mechanic returns `INVALID_CONFIG`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The specific [archetype](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) to grant.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "source",
+                    "s",
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [experience source group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources) to grant. Awards every archetype that subscribes to this source.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "archetype"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The specific [archetype](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) to grant.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "group",
+                    "g"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [archetype group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) to grant. Awards the player's currently-active archetype in that group.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience",
+                "default_value": "*none*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "InterruptCastMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "interruptCast",
+            "interrupt",
+            "interruptSpellCast"
+        ],
+        "description": "Interrupts the target's active spell cast.\n\n- **For players**, this cancels the active [cast-time spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) and fires the [`~onSpellCastInterrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastInterrupt) trigger. By default, only casts whose `Casting.Interruptible` is `true` are affected \u2014 set `force=true` to ignore that.\n- **For Mythic mobs**, this removes the `#casting` aura. This is the same `cast` aura that MythicMobs uses for mob spell casts, so this mechanic gives players a way to interrupt mob channels too.\n\nIf the target is not casting (and has no `#casting` aura), the mechanic returns `CONDITION_FAILED`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt",
+        "attributes": [
+            {
+                "name": [
+                    "reason",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "A short text reason recorded with the cancellation, exposed via the `cast-cancel-reason` variable in the trigger.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt",
+                "default_value": "`interrupted`"
+            },
+            {
+                "name": [
+                    "force",
+                    "f"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "If `true`, interrupts even if the cast is marked as not interruptible (`Casting.Interruptible: false`).",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt",
+                "default_value": "`false`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "InvestTalentMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "investTalent",
+            "talentInvest",
+            "upgradeTalent"
+        ],
+        "description": "Invests one or more ranks into a [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents) on the target player. Works both targeted (with a targeter) and no-target (on the caster).\n\nRanks are applied one at a time and the mechanic stops early when a rank cannot be invested (not enough points, unmet prerequisites, or the talent is already at `MaxPoints`). Returns `SUCCESS` if at least one rank was applied, otherwise `CONDITION_FAILED`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/InvestTalent",
+        "attributes": [
+            {
+                "name": [
+                    "talenttree",
+                    "tree",
+                    "archetype"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents) tree (the archetype id for inline trees)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/InvestTalent",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "talent",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the talent within the tree",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/InvestTalent",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The number of ranks to invest",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/InvestTalent",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "force",
+                    "f"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Bypass point-availability and prerequisite checks (still capped at `MaxPoints`)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/InvestTalent",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "ModifyCastTimeMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "modifyCastTime",
+            "castTime"
+        ],
+        "description": "Modifies the remaining time on the target player's active [cast](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time).\n\nIf the target isn't casting anything, the mechanic returns `CONDITION_FAILED`. Otherwise the remaining cast time is adjusted using one of three modes:\n\n| Mode (`mode=`) | Behavior                                                                                          |\n|----------------|---------------------------------------------------------------------------------------------------|\n| `ADD` (default)| Adds `amount` to the remaining time. Negative values reduce.                                       |\n| `SET`          | Replaces the remaining time with `amount`.                                                         |\n| `MULTIPLY`     | Scales the remaining time by `amount`. `<1.0` reduces, `>1.0` extends.                             |\n\nThe remaining time is clamped so it never goes below zero.\n\nBy default, `amount` is interpreted as **seconds**. Set `ticks=true` to use ticks instead. (When `mode=MULTIPLY`, `ticks` is ignored \u2014 the value is always treated as a unitless factor.)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+        "attributes": [
+            {
+                "name": [
+                    "mode",
+                    "operation",
+                    "op",
+                    "m"
+                ],
+                "type": "enum",
+                "values": [
+                    "ADD",
+                    "SET",
+                    "MULTIPLY"
+                ],
+                "codeType": "String",
+                "description": "`ADD`, `SET`, or `MULTIPLY`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+                "default_value": "`ADD`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "duration",
+                    "time",
+                    "value",
+                    "a",
+                    "d",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Duration / factor used by the chosen mode. Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "multiplier",
+                    "factor",
+                    "amount",
+                    "value",
+                    "m",
+                    "f",
+                    "a",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Duration / factor used by the chosen mode. Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "ticks",
+                    "tick",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "If `true`, `amount` is interpreted as ticks instead of seconds (only meaningful for `ADD` and `SET`).",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "duration",
+                    "time",
+                    "value",
+                    "a",
+                    "d",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Duration / factor used by the chosen mode. Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyCastTime",
+                "default_value": "`0`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "ModifyPointsMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "modifypoints",
+            "points"
+        ],
+        "description": "Modifies the target player's balance for a [point type](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Points). Works both targeted (with a targeter) and no-target (on the caster).\n\nPoint balances are whole numbers and are never negative; the resulting value is rounded and clamped to a minimum of 0. Persistent points added this way are kept even when archetypes are removed.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyPoints",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The amount to add, remove, or set",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyPoints",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "type",
+                    "point",
+                    "pointtype",
+                    "p"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [point type](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Points) key to modify (case-insensitive)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyPoints",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "operation",
+                    "op",
+                    "mode"
+                ],
+                "type": "enum",
+                "values": [
+                    "ADD",
+                    "REMOVE",
+                    "SET"
+                ],
+                "codeType": "String",
+                "description": "How to apply `amount`: `ADD`, `REMOVE`, or `SET`. Unknown values fall back to `ADD`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyPoints",
+                "default_value": "ADD"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "ModifyResourceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "modifyresource",
+            "modifyreagent",
+            "mana"
+        ],
+        "description": "Adds the specified amount to the target player's given reagent. The amount can be either positive or negative. If the new amount would be more/less than the player's maximum/minimum amount, the reagent's amount is clamped to be the maximum/minimum possible",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyResource",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The amount of the change. Use only if `stat` was not used",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyResource",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "stat"
+                ],
+                "type": "enum",
+                "enum": "stat",
+                "codeType": "String",
+                "description": "If the change in value depends solely on the value of a certain stat, you *must* specify which stat it is here",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyResource",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "resource",
+                    "reagent",
+                    "res",
+                    "r"
+                ],
+                "type": "enum",
+                "enum": "reagent",
+                "codeType": "String",
+                "description": "The reagent to modify",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifyResource",
+                "default_value": "Mana"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "ModifySpellCooldownMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "modifySpellCooldown",
+            "spellCooldown"
+        ],
+        "description": "Modifies the cooldown of a learned [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) on the target player. The result is always clamped to `>= 0`.\n\nThree modes are supported via the `mode` attribute:\n\n| Mode (`mode=`) | Behavior                                                                                          |\n|----------------|---------------------------------------------------------------------------------------------------|\n| `SET` (default) | Replaces the current remaining cooldown with the configured value.                               |\n| `ADD`          | Adds the configured value to the current remaining cooldown. Negative values reduce.              |\n| `MULTIPLY`     | Scales the current remaining cooldown by the configured factor. `<1.0` reduces, `>1.0` increases. |\n\nThe `cooldown` attribute is parsed as a [PlaceholderDouble](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Placeholders), so it supports placeholders and math expressions.\n\n> **Use this for one-shot events** \u2014 cooldown resets on kill, procs that bump a single cooldown, boss abilities that double a player's cooldowns, etc. **For stackable passive cooldown reduction**, this is the wrong tool: chained `MULTIPLY` calls compound (`0.8 \u00d7 0.4 = 0.32`, not the additive `1 - 0.8 = 0.2` players expect), and the order in which different sources apply is non-deterministic. The right pattern is to define a `COOLDOWN_REDUCTION` [stat](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/../../../MythicMobs/-/wikis/Stats), let CDR sources stack additively into it, and reference it from the spell's `Cooldown:` math expression.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+        "attributes": [
+            {
+                "name": [
+                    "spell",
+                    "id",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The spell whose cooldown is being modified",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "cooldown",
+                    "amount",
+                    "value",
+                    "seconds",
+                    "time",
+                    "a",
+                    "v",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The value used by the chosen mode (seconds for `SET`/`ADD`, factor for `MULTIPLY`). Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "multiplier",
+                    "factor",
+                    "amount",
+                    "value",
+                    "m",
+                    "f",
+                    "a",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The value used by the chosen mode (seconds for `SET`/`ADD`, factor for `MULTIPLY`). Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "cooldown",
+                    "amount",
+                    "value",
+                    "seconds",
+                    "time",
+                    "a",
+                    "v",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The value used by the chosen mode (seconds for `SET`/`ADD`, factor for `MULTIPLY`). Supports placeholders and math expressions.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "mode",
+                    "operation",
+                    "op",
+                    "m"
+                ],
+                "type": "enum",
+                "values": [
+                    "SET",
+                    "ADD",
+                    "MULTIPLY"
+                ],
+                "codeType": "String",
+                "description": "`SET`, `ADD`, or `MULTIPLY`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ModifySpellCooldown",
+                "default_value": "`SET`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyBuffMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyBuff",
+            "partyCast"
+        ],
+        "description": "Casts a named MythicMobs meta-skill on each online member of the caster's party, with that member as both caster and target. Useful for distributing buffs or auras across a party.\n\nIf `skill` is not set the mechanic returns `INVALID_CONFIG`. If the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+        "attributes": [
+            {
+                "name": [
+                    "skill",
+                    "s",
+                    "onMember",
+                    "om"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The meta-skill to cast on each party member",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "power",
+                    "p"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "The skill power passed to each cast",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster is also included among the members",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyBuff",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyGiveExperienceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyGiveExperience",
+            "partyExp",
+            "partyXp"
+        ],
+        "description": "Grants MythicRPG experience to every online member of the caster's party. Mirrors [`giveMythicExperience`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/GiveMythicExperience): the target of the experience is chosen by `source`, `group`, or `archetype`, resolved in that precedence order.\n\nMembers without an active [RPG profile](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Profiles) are skipped. If the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+        "attributes": [
+            {
+                "name": [
+                    "source",
+                    "s",
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [experience source group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources) to grant",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "archetype",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The specific [archetype](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) to grant",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "group",
+                    "g"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The [archetype group](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) whose currently-active archetype receives the experience",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "*none*"
+            },
+            {
+                "name": [
+                    "amount",
+                    "exp",
+                    "xp"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "The amount of experience given",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster gains experience too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyGiveExperience",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyHealMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyHeal"
+        ],
+        "description": "Heals every online member of the caster's party by the given amount, clamped to each member's maximum health. Dead members are skipped.\n\nIf the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "health",
+                    "h",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Health points to restore per member",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster is healed too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyHeal",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyMessageMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyMessage",
+            "partyMsg"
+        ],
+        "description": "Sends a chat message to every online member of the caster's party. Legacy color codes (`&a`, `&l`, etc.) are translated.\n\nIf the caster has no online party members, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+        "attributes": [
+            {
+                "name": [
+                    "message",
+                    "msg",
+                    "m"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The message to send",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+                "default_value": "*(empty)*"
+            },
+            {
+                "name": [
+                    "includeCaster",
+                    "self"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster receives the message too",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyMessage",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "PartyTeleportMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "partyTeleport",
+            "partyTp"
+        ],
+        "description": "Teleports every online member of the caster's party to an anchor player. The anchor is either the caster or the party leader; the anchor itself is not teleported.\n\nIf the caster is not in a party, or the anchor is offline, nothing happens.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyTeleport",
+        "attributes": [
+            {
+                "name": [
+                    "to",
+                    "destination",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Anchor to gather members at: `CASTER` or `LEADER`. Unknown values fall back to `CASTER`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/PartyTeleport",
+                "default_value": "CASTER"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "QuickcastingActivateMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "quickcastingActivate",
+            "activateQuickcasting"
+        ],
+        "description": "Activates quickcasting for the casting player, if possible",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/QuickcastingActivate",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "QuickcastingDeactivateMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "quickcastingDeactivate",
+            "deactivateQuickcasting"
+        ],
+        "description": "Deactivates quickcasting for the casting player, if possible",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/QuickcastingDeactivate",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SetActiveProfileMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "setActiveRPGProfile"
+        ],
+        "description": "Switches the casting player's active RPG profile to the given slot. Only affects the casting player (`@self`).",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/SetActiveRPGProfile",
+        "attributes": [
+            {
+                "name": [
+                    "profile",
+                    "p",
+                    "slot",
+                    "s"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The profile slot to activate",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/SetActiveRPGProfile",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SetArchetypeMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "setArchetype",
+            "setClass"
+        ],
+        "description": "Sets the target player's archetype",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/SetArchetype",
+        "attributes": [
+            {
+                "name": [
+                    "group",
+                    "g"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The group to set",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/SetArchetype",
+                "default_value": "CLASS"
+            },
+            {
+                "name": [
+                    "archetype",
+                    "type",
+                    "a",
+                    "class",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "archetype",
+                "codeType": "PlaceholderString",
+                "description": "The archetype to set",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/SetArchetype",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SpellForgetMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "forgetRPGSpell",
+            "forgetSpell"
+        ],
+        "description": "Make the target player unlearn a [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ForgetSpell",
+        "attributes": [
+            {
+                "name": [
+                    "spell",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "spell",
+                "codeType": "PlaceholderString",
+                "description": "The [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) to remove",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/ForgetSpell",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SpellTeachMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "teachRPGSpell",
+            "teachSpell"
+        ],
+        "description": "Teaches a player a [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/TeachSpell",
+        "attributes": [
+            {
+                "name": [
+                    "spell",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "spell",
+                "codeType": "PlaceholderString",
+                "description": "The [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) to teach",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/TeachSpell",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "level",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The level of the taught spell",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/TeachSpell",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "UnbindSpellMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "unsetSpellBinding",
+            "unsetBinding",
+            "unsetQuickcastBinding"
+        ],
+        "description": "Clears the [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells) currently bound to the given hotbar slot on the target player. The spell remains learned \u2014 only the slot binding is removed.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/UnsetSpellBinding",
+        "attributes": [
+            {
+                "name": [
+                    "slot",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The hotbar slot (1-9) to clear",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/UnsetSpellBinding",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneClearRespawnMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneClearRespawn",
+            "clearWaystoneRespawn"
+        ],
+        "description": "Unbinds the target player's [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) respawn point. On their next death they'll fall back to the graveyard selector (or vanilla, if no graveyard matches).\n\nIf no waystone was bound, this is a no-op.\n\nThis does **not** touch the player's [waystone state](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#how-it-works) \u2014 if they were viewing the ACTIVE variant because their bind was set, you might want to pair this with [`waystoneSetState{state=DISCOVERED}`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState) to drop them back to the discovered visual.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneClearRespawn",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneDiscoverMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneDiscover",
+            "discoverWaystone"
+        ],
+        "description": "Marks the target player as having discovered a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints). Convenience sugar for [`waystoneSetState{state=DISCOVERED}`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState) that *also* fires the [`~onWaystoneDiscover`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onWaystoneDiscover) trigger when the player is transitioning from UNDISCOVERED.\n\nTriggers the [`MythicWaystoneDiscoverEvent`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/API/Events) (cancellable). If anything cancels it, the discovery doesn't happen.\n\nIf the player is already discovered (or ACTIVE), this is a no-op.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneDiscover",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to discover",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneDiscover",
+                "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneForgetMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneForget",
+            "forgetWaystone"
+        ],
+        "description": "Resets a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) back to UNDISCOVERED for the target player. Convenience sugar for [`waystoneSetState{state=UNDISCOVERED}`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState).\n\nIf the player wasn't discovered, this is a no-op.\n\nIf the player had this waystone bound as their respawn point, the bind isn't automatically cleared. Use [`waystoneClearRespawn`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneClearRespawn) explicitly if you want that, or rely on the respawn-time check to fall through to graveyards (a non-discovered waystone is automatically skipped during respawn target resolution).",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneForget",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to forget",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneForget",
+                "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneHideMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneHide",
+            "hideWaystoneFromPlayer"
+        ],
+        "description": "Forces a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to be hidden from one player regardless of their actual state. The opposite of [`waystoneReveal`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneReveal). Useful for hiding waystones during quest sequences, dungeons, or stealth segments.\n\nThe override is per-player and persists until either [`waystoneReveal`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneReveal) is called with the same waystone, the player's state for that waystone is changed, or the player disconnects.\n\nHide overrides show the player the UNDISCOVERED variant (even if they had discovered it). They can't open the menu and pick the waystone while the override is active \u2014 discovery state still works for everything except the visual.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneHide",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to hide",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneHide",
+                "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneOpenMenuMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneOpenMenu",
+            "openWaystoneMenu"
+        ],
+        "description": "Opens the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) teleport menu for the target player. Behaves identically to running `/waypoints` as that player.\n\nOptionally filter the menu to a single [network](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#networks) so only waystones in that network show up \u2014 useful for \"this teleporter only connects to dungeon-level waystones\" UX.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneOpenMenu",
+        "attributes": [
+            {
+                "name": [
+                    "network",
+                    "n"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "If set, only show waystones whose `Networks:` contains this value",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneOpenMenu",
+                "default_value": "*(none)*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneRevealMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneReveal",
+            "revealWaystoneToPlayer"
+        ],
+        "description": "Forces a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to be visible to one player regardless of their actual state. Useful for cinematics (\"you see the waystone appear in the distance...\") and previews before the player has actually discovered it.\n\nThe override is per-player and persists until either [`waystoneHide`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneHide) is called with the same waystone, the player's state for that waystone is changed via [`waystoneDiscover`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneDiscover) / [`waystoneSetState`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState), or the player disconnects.\n\nReveal overrides show the waystone as the DISCOVERED variant. If you want a specific variant visible, use `waystoneSetState` instead.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneReveal",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to reveal",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneReveal",
+                "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneSetRespawnMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneSetRespawn",
+            "setWaystoneRespawn"
+        ],
+        "description": "Binds the target player's respawn point to a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints). After this, when the player dies and the waystone is still discovered, respawnable, and passes its `TeleportConditions:`, the player respawns at the waystone instead of a [graveyard](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Death-Control#graveyards).\n\nIf the waystone has `Respawnable: false`, this mechanic returns CONDITION_FAILED and the bind isn't applied.\n\nIf you've configured `ACTIVE` as a state on the waystone, consider pairing this with [`waystoneSetState{state=ACTIVE}`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState) so the bound waystone visually rings differently for the player who's bound it.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetRespawn",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to bind",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetRespawn",
+                "default_value": "*required*"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneSetStateMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneSetState"
+        ],
+        "description": "Low-level mechanic that sets the target player's state for a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to any of the three states. Use [`waystoneDiscover`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneDiscover) or [`waystoneForget`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneForget) for the common cases.\n\nFires the [`~onWaystoneStateChange`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onWaystoneStateChange) trigger on transition, plus the state's `OnEnter:` skills.\n\nUnlike `waystoneDiscover`, this does **not** fire `~onWaystoneDiscover` even when transitioning UNDISCOVERED \u2192 DISCOVERED. Use the discover mechanic if you want that.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "state",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "One of `UNDISCOVERED`, `DISCOVERED`, `ACTIVE`",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneSetState",
+                "default_value": "`DISCOVERED`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "WaystoneTeleportMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "waystoneTeleport",
+            "teleportToWaystone"
+        ],
+        "description": "Teleports the target player directly to a [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints), skipping the menu. The teleport is gated the same way the menu gate works: the destination must be discovered, the player must have its permission (if set), and all `TeleportConditions:` on the destination must pass. If a `from` waystone is supplied, both sides must also share a [network](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints#networks).\n\nAfter a successful teleport, fires the [`~onWaystoneTeleport`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onWaystoneTeleport) trigger \u2014 this is where you typically deduct costs and apply cooldowns.\n\nPass `bypass=true` to skip every check (no network, no conditions, no discovery requirement). Useful for admin / cinematic teleports.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneTeleport",
+        "attributes": [
+            {
+                "name": [
+                    "waystone",
+                    "w",
+                    "destination",
+                    "to"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Id of the [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) to teleport to",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneTeleport",
+                "default_value": "*required*"
+            },
+            {
+                "name": [
+                    "from",
+                    "source",
+                    "src"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Id of the originating [waystone](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Waypoints) (enables the network check)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneTeleport",
+                "default_value": "*(none)*"
+            },
+            {
+                "name": [
+                    "bypass",
+                    "force"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Skip all checks (discovery, permission, network, conditions, cancellable event)",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/WaystoneTeleport",
+                "default_value": "`false`"
+            }
+        ]
+    }
+]

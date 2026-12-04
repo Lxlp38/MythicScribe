@@ -1,0 +1,274 @@
+[
+    {
+        "plugin": "MythicMobs",
+        "class": "APPLYSTATUSEFFECT",
+        "name": [
+            "applystatuseffect",
+            "potion"
+        ],
+        "description": "Gives a potion effect to whoever uses the item.\n\nThere is a shorter way: `speed` does the same as `potion{type=speed}`. See [potion effects by name](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+        "attributes": [
+            {
+                "name": [
+                    "type",
+                    "t"
+                ],
+                "type": "enum",
+                "enum": "potioneffecttype",
+                "codeType": "String",
+                "description": "The potion effect to give. If no potion effect has this name, the line does nothing",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "SPEED"
+            },
+            {
+                "name": [
+                    "duration",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "How long the effect lasts, in ticks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "60"
+            },
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The level of the effect. `0` is the first level",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "ambientparticles",
+                    "ambient",
+                    "a"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect is ambient, like that of a beacon: its particles are harder to see",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "hasparticles",
+                    "particles",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect has particles",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "hasicon",
+                    "icon",
+                    "i"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect has an icon on the screen",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "probability",
+                    "chance",
+                    "c"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The chance that the effect is given, from `0` to `1`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Potion",
+                "default_value": "1.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CLEARALLEFFECTS",
+        "name": [
+            "clearalleffects",
+            "clear_all_effects",
+            "clearallpotions"
+        ],
+        "description": "Removes all potion effects from whoever uses the item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/ClearAllEffects",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "DEFAULT",
+        "name": [],
+        "names": "potioneffecttype",
+        "description": "Gives the potion effect with this name to whoever uses the item. The name of any potion effect works, such as `speed` or `night_vision`. If no potion effect has the name, the line does nothing.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+        "attributes": [
+            {
+                "name": [
+                    "duration",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "How long the effect lasts, in ticks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "60"
+            },
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The level of the effect. `0` is the first level",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "ambientparticles",
+                    "ambient",
+                    "a"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect is ambient, like that of a beacon: its particles are harder to see",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "hasparticles",
+                    "particles",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect has particles",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "hasicon",
+                    "icon",
+                    "i"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the effect has an icon on the screen",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "probability",
+                    "chance",
+                    "c"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The chance that the effect is given, from `0` to `1`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/PotionEffect",
+                "default_value": "1.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PLAYSOUND",
+        "name": [
+            "playsound",
+            "sound"
+        ],
+        "description": "Plays a sound when the item is used.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Sound",
+        "attributes": [
+            {
+                "name": [
+                    "sound",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "sound",
+                "codeType": "String",
+                "description": "The sound to play, in lower case. `minecraft:` is added in front if it is missing, so sounds with another namespace do not work",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/Sound",
+                "default_value": "minecraft:entity.ghast.scream"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "REMOVESTATUSEFFECT",
+        "name": [
+            "removestatuseffect",
+            "removepotion",
+            "clearpotion"
+        ],
+        "description": "Removes the given potion effects from whoever uses the item.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/RemovePotion",
+        "attributes": [
+            {
+                "name": [
+                    "types",
+                    "type",
+                    "t"
+                ],
+                "type": "list",
+                "of": "potioneffecttype",
+                "codeType": "StringList",
+                "description": "The potion effects to remove, separated by commas. Names that no potion effect has are skipped",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/RemovePotion",
+                "default_value": "POISON"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TELEPORTRANDOMLY",
+        "name": [
+            "teleportrandomly",
+            "randomteleport"
+        ],
+        "description": "Teleports whoever uses the item to a random place nearby.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/RandomTeleport",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "Half the width of the area to teleport in, in blocks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/RandomTeleport",
+                "default_value": "8.0"
+            },
+            {
+                "name": [
+                    "diameter",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The full width of the area to teleport in. If it is set, `radius` is ignored",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/ConsumeEffects/RandomTeleport",
+                "default_value": "radius * 2.0"
+            }
+        ]
+    }
+]

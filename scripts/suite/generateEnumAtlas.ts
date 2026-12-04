@@ -10,7 +10,8 @@ function buildTree(dirPath: string): AtlasNode {
         children: []
     };
 
-    const entries = fs.readdirSync(dirPath);
+    // Sorted as MythicChecker does, so that both write the same atlas.
+    const entries = fs.readdirSync(dirPath).sort();
 
     for (const entry of entries) {
         const fullPath = path.join(dirPath, entry);
@@ -42,8 +43,9 @@ function run(dir: string): AtlasNode | null {
 }
 
 export function generateEnumAtlas() {
-    const dir = path.join(__dirname, '../../data');
-    const previousJsonPath = path.join(__dirname, '../../data/atlas.json');
+    // Not of `data`, which only versions before data-v2 read: MythicChecker writes that one's atlas.
+    const dir = path.join(__dirname, '../../data-v2');
+    const previousJsonPath = path.join(__dirname, '../../data-v2/atlas.json');
     // Remove previous atlas if it exists
     if (fs.existsSync(previousJsonPath)) {
         fs.unlinkSync(previousJsonPath);
@@ -51,7 +53,7 @@ export function generateEnumAtlas() {
 
     const node = run(dir);
     if (node) {
-        const outputPath = path.join(__dirname, '../../data/atlas.json');
+        const outputPath = path.join(__dirname, '../../data-v2/atlas.json');
         fs.mkdirSync(path.dirname(outputPath), { recursive: true });
         fs.writeFileSync(outputPath, JSON.stringify(node, null, undefined), 'utf8');
         console.log(`Enum atlas generated at ${outputPath}`);

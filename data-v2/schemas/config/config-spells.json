@@ -1,0 +1,590 @@
+{
+    "Configuration": {
+        "type": "section",
+        "description": "The Spellbook is configured in `config-spells.yml`:",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+        "plugin": "MythicRPG",
+        "keys": {
+            "Casting": {
+                "type": "section",
+                "description": "Active (or on-use) spells can be cast in a variety of ways depending on how the server is configured.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "QuickCasting": {
+                        "type": "section",
+                        "description": "Quickcasting lets a player cast their bound spells without typing commands. It's configured server-wide in `config-spells.yml` under `Configuration.Casting.QuickCasting`. Pick one of the methods below by setting `QuickCasting.Method:`.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#quickcasting",
+                        "plugin": "MythicRPG",
+                        "keys": {
+                            "Method": {
+                                "type": "enum",
+                                "description": "Quickcasting lets a player cast their bound spells without typing commands. It's configured server-wide in `config-spells.yml` under `Configuration.Casting.QuickCasting`. Pick one of the methods below by setting `QuickCasting.Method:`.",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#quickcasting",
+                                "plugin": "MythicRPG",
+                                "enum": "quickcastmethod"
+                            },
+                            "Activation": {
+                                "type": "enum",
+                                "description": "The method can be activated by an in-game action set under `QuickCasting.Activation`:",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#quickcasting",
+                                "plugin": "MythicRPG",
+                                "enum": "quickcastactivator"
+                            },
+                            "BindableSlots": {
+                                "type": "integer",
+                                "description": "Number of quickcast slots a player can bind spells to",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "PlayerBindings": {
+                                "type": "boolean",
+                                "description": "Whether players can set their own bindings. When `false`, only server/archetype bindings apply",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                "plugin": "MythicRPG"
+                            },
+                            "ActivationSkill": {
+                                "type": "list",
+                                "description": "Mythic skill list run when quickcasting is activated",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                "plugin": "MythicRPG",
+                                "of": "mechanic"
+                            },
+                            "Display": {
+                                "type": "section",
+                                "description": "Where the overlay renders (same values as `Location` below). Takes precedence over `Location`",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "Type": {
+                                        "type": "string",
+                                        "description": "Where the overlay renders (same values as `Location` below). Takes precedence over `Location`",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG",
+                                        "values": [
+                                            "ACTION_MESSAGE",
+                                            "TITLE",
+                                            "SUBTITLE",
+                                            "ITEM_BAR",
+                                            "MYTHICHUD",
+                                            "NONE"
+                                        ]
+                                    },
+                                    "UpdateIntervalTicks": {
+                                        "type": "string",
+                                        "description": "How often the text overlay re-renders (action/title/subtitle types). Accepts a Mythic duration",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Prefix": {
+                                        "type": "string",
+                                        "description": "Text prepended to the rendered overlay",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Suffix": {
+                                        "type": "string",
+                                        "description": "Text appended to the rendered overlay",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Separator": {
+                                        "type": "string",
+                                        "description": "Separator placed between overlay entries",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG"
+                                    }
+                                }
+                            },
+                            "HUD": {
+                                "type": "section",
+                                "description": "MythicHUD layout enabled while quickcasting is active (used when the render type is `MYTHICHUD`)",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "Layout": {
+                                        "type": "string",
+                                        "description": "MythicHUD layout enabled while quickcasting is active (used when the render type is `MYTHICHUD`)",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#common-options",
+                                        "plugin": "MythicRPG"
+                                    }
+                                }
+                            },
+                            "Location": {
+                                "type": "string",
+                                "description": "`QuickCasting.Location` controls where the bar is rendered:",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                "plugin": "MythicRPG",
+                                "values": [
+                                    "ITEMS",
+                                    "ACTION_MESSAGE",
+                                    "TITLE",
+                                    "SUBTITLE",
+                                    "MYTHICHUD",
+                                    "NONE"
+                                ]
+                            },
+                            "HotBar": {
+                                "type": "section",
+                                "description": "Hotbar-specific options under `Configuration.Casting.QuickCasting.HotBar`:",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "SingleCast": {
+                                        "type": "boolean",
+                                        "description": "Whether the cast bar hides itself after a single cast",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "OffsetKeys": {
+                                        "type": "boolean",
+                                        "description": "Whether slot numbers are offset from the player's currently selected hotbar slot",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Display": {
+                                        "type": "section",
+                                        "description": "Whether to render each bound spell's configured icon instead of its display name",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                        "plugin": "MythicRPG",
+                                        "keys": {
+                                            "UseIcons": {
+                                                "type": "boolean",
+                                                "description": "Whether to render each bound spell's configured icon instead of its display name",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#hotbar--cast-bar",
+                                                "plugin": "MythicRPG"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "ClickCombos": {
+                                "type": "section",
+                                "description": "The player toggles the combo input mode, then enters a short sequence of inputs to cast a spell. There are two modes set under `Configuration.Casting.QuickCasting.ClickCombos.Mode`:",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#click_combo--click--dance-combos",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "Mode": {
+                                        "type": "enum",
+                                        "description": "The player toggles the combo input mode, then enters a short sequence of inputs to cast a spell. There are two modes set under `Configuration.Casting.QuickCasting.ClickCombos.Mode`:",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#click_combo--click--dance-combos",
+                                        "plugin": "MythicRPG",
+                                        "enum": "clickcombomode"
+                                    },
+                                    "UseMovementKeys": {
+                                        "type": "boolean",
+                                        "description": "`UseMovementKeys: true` enables `W`/`A`/`S`/`D`/`J` for \"dance casting\" \u2014 building combos from movement directions instead of (or alongside) clicks.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#available-inputs",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Activator": {
+                                        "type": "enum",
+                                        "description": "Which input starts a combo session (`SWAP_HANDS`, `DROP_ITEM`, or `NONE`). Independent of the top-level `Activation`.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG",
+                                        "enum": "quickcastactivator"
+                                    },
+                                    "ToggleActivatorCancels": {
+                                        "type": "boolean",
+                                        "description": "If `true`, pressing the activator again cancels the current session",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "KeepSessionOpen": {
+                                        "type": "boolean",
+                                        "description": "If `true`, the session/overlay stays active indefinitely (like the hotbar); the buffer still resets on idle/cast/invalid input, and only the activator closes it",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "AllowedInputs": {
+                                        "type": "list",
+                                        "description": "List of tokens accepted as combo inputs",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG",
+                                        "values": [
+                                            "L",
+                                            "R",
+                                            "C",
+                                            "Q",
+                                            "F",
+                                            "W",
+                                            "A",
+                                            "S",
+                                            "D",
+                                            "J"
+                                        ]
+                                    },
+                                    "ComboLength": {
+                                        "type": "integer",
+                                        "description": "Number of inputs in a fixed-length combo",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "VariableLengthCombos": {
+                                        "type": "boolean",
+                                        "description": "Allow combos of varying length to match (e.g. both `LL` and `LLR`)",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "TimeoutMs": {
+                                        "type": "string",
+                                        "description": "How long the player has between inputs before the buffer resets",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "RequireSneakForInputs": {
+                                        "type": "boolean",
+                                        "description": "Require sneaking for `L`/`R` inputs to count",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "CancelVanillaActions": {
+                                        "type": "boolean",
+                                        "description": "Suppress vanilla effects of inputs while the combo overlay is open",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "DisableOnInvalidCombo": {
+                                        "type": "boolean",
+                                        "description": "Close the combo overlay automatically if no matching combo exists",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "AllowInvalidCombos": {
+                                        "type": "boolean",
+                                        "description": "Allow buffers that don't match any combo (paired with `DisableOnInvalidCombo`)",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "AllowSpellCombosWithBindings": {
+                                        "type": "boolean",
+                                        "description": "In `SLOTS` mode, also allow direct spell combos to cast",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "FreezeMovementDuringCombo": {
+                                        "type": "boolean",
+                                        "description": "Stop the player while building a combo",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "InputSkill": {
+                                        "type": "list",
+                                        "description": "Mythic skill list run when an input is accepted",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG",
+                                        "of": "mechanic"
+                                    },
+                                    "FailedSkill": {
+                                        "type": "list",
+                                        "description": "Mythic skill list run when a combo fails to match",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#notable-tuning-options",
+                                        "plugin": "MythicRPG",
+                                        "of": "mechanic"
+                                    },
+                                    "Display": {
+                                        "type": "section",
+                                        "description": "With `ClickCombos.Display.ShowHints: true`, the combo overlay shows the next valid inputs after the buffer. `IconMap:` lets you replace each input token with custom Unicode/font characters for in-world icons.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                        "plugin": "MythicRPG",
+                                        "keys": {
+                                            "ShowHints": {
+                                                "type": "boolean",
+                                                "description": "With `ClickCombos.Display.ShowHints: true`, the combo overlay shows the next valid inputs after the buffer. `IconMap:` lets you replace each input token with custom Unicode/font characters for in-world icons.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "IconMap": {
+                                                "type": "map",
+                                                "description": "With `ClickCombos.Display.ShowHints: true`, the combo overlay shows the next valid inputs after the buffer. `IconMap:` lets you replace each input token with custom Unicode/font characters for in-world icons.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "EmptyText": {
+                                                "type": "string",
+                                                "description": "`EmptyText` sets what is shown between the overlay prefix and suffix while the buffer is empty (default `<dark_gray>...</dark_gray>`). Set it to `\"\"` to show nothing until the first input.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "HintPrefix": {
+                                                "type": "string",
+                                                "description": "Text placed before the hint list",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "HintSeparator": {
+                                                "type": "string",
+                                                "description": "Separator between hinted inputs",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "HintSuffix": {
+                                                "type": "string",
+                                                "description": "Text placed after the hint list",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#display-hints",
+                                                "plugin": "MythicRPG"
+                                            }
+                                        }
+                                    },
+                                    "Slots": {
+                                        "type": "section",
+                                        "description": "Pre-defined combo slots for modes where players can bind spells",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting",
+                                        "plugin": "MythicRPG",
+                                        "keys": {}
+                                    }
+                                }
+                            },
+                            "DisableWhileSneaking": {
+                                "type": "boolean",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting",
+                                "plugin": "MythicRPG"
+                            }
+                        }
+                    },
+                    "GlobalCooldown": {
+                        "type": "string",
+                        "description": "Minimum delay between any two spell casts by the same player. `0` disables it.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#global-cooldown",
+                        "plugin": "MythicRPG"
+                    },
+                    "CastTime": {
+                        "type": "section",
+                        "description": "Every option above can be set globally under `Configuration.Casting.CastTime.Defaults` in `config-spells.yml`. Per-spell `Casting:` blocks override the defaults.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#server-wide-defaults",
+                        "plugin": "MythicRPG",
+                        "keys": {
+                            "Defaults": {
+                                "type": "section",
+                                "description": "Every option above can be set globally under `Configuration.Casting.CastTime.Defaults` in `config-spells.yml`. Per-spell `Casting:` blocks override the defaults.",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#server-wide-defaults",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "CastTime": {
+                                        "type": "string",
+                                        "description": "Base cast time (e.g. `2s`, `40t`). `0` casts the spell instantly.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "InstantCastThreshold": {
+                                        "type": "string",
+                                        "description": "If the cast time after `CASTING_SPEED` is at or below this many ticks, the spell casts instantly. Set to `0` to disable.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "UsabilityCheck": {
+                                        "type": "enum",
+                                        "description": "When the spell's usability is checked (cooldown, conditions, etc.). One of `START`, `FINISH`, `BOTH`, `NONE`.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG",
+                                        "enum": "spellusabilitytiming"
+                                    },
+                                    "ReagentTiming": {
+                                        "type": "enum",
+                                        "description": "When `Cost:` reagents are consumed. `START` consumes immediately; `FINISH` consumes only if the cast completes.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG",
+                                        "enum": "spellreagenttiming"
+                                    },
+                                    "RefundReagentsOnCancel": {
+                                        "type": "boolean",
+                                        "description": "If reagents were consumed at `START`, refund them when the cast is cancelled.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "CancelOnMove": {
+                                        "type": "boolean",
+                                        "description": "Whether the cast cancels when the player moves.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "MovementTolerance": {
+                                        "type": "float",
+                                        "description": "Distance the player can move from the start location before the cast cancels (in blocks). `0` cancels on any movement.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "CancelOnDamage": {
+                                        "type": "boolean",
+                                        "description": "Whether the cast cancels when the player takes damage.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "CancelOnInteraction": {
+                                        "type": "boolean",
+                                        "description": "Whether the cast cancels when the player interacts with a block or entity.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Interruptible": {
+                                        "type": "boolean",
+                                        "description": "Whether the [interrupt](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt) mechanic can cancel this cast (without `force=true`).",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "DamagePushback": {
+                                        "type": "section",
+                                        "description": "If true, damage extends the remaining cast time instead of cancelling it (also requires `CancelOnDamage: false`). Fires `~onSpellCastPushback` per pushback.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG",
+                                        "keys": {
+                                            "Enabled": {
+                                                "type": "boolean",
+                                                "description": "If true, damage extends the remaining cast time instead of cancelling it (also requires `CancelOnDamage: false`). Fires `~onSpellCastPushback` per pushback.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "Amount": {
+                                                "type": "string",
+                                                "description": "Time added to the remaining cast time per damage event. A Mythic duration; a bare number is read as seconds.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                                "plugin": "MythicRPG"
+                                            },
+                                            "Max": {
+                                                "type": "string",
+                                                "description": "Maximum total pushback time applied to a single cast. A Mythic duration; a bare number is read as seconds.",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                                "plugin": "MythicRPG"
+                                            }
+                                        }
+                                    },
+                                    "ReevaluateTargets": {
+                                        "type": "boolean",
+                                        "description": "If true, the spell's targeter is re-evaluated at the moment the cast completes (instead of using targets captured at start).",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "ConcurrentPolicy": {
+                                        "type": "enum",
+                                        "description": "Behavior when the player tries to start a cast while another is active. `REJECT` blocks the new cast; `CANCEL_PREVIOUS` / `REPLACE` cancel the old cast.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG",
+                                        "enum": "spellconcurrentpolicy"
+                                    },
+                                    "StatModifiers": {
+                                        "type": "list",
+                                        "description": "List of temporary [stat](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats) modifiers applied to the caster while the cast is active.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#spell-level-options",
+                                        "plugin": "MythicRPG",
+                                        "of": "stat"
+                                    }
+                                }
+                            },
+                            "Display": {
+                                "type": "section",
+                                "description": "While a cast-time spell is being cast, a configurable cast bar is shown to the player. It is configured globally under `Configuration.Casting.CastTime.Display`:",
+                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                "plugin": "MythicRPG",
+                                "keys": {
+                                    "Type": {
+                                        "type": "string",
+                                        "description": "Where the bar renders. One of `ACTION_MESSAGE`, `TITLE`, `SUBTITLE`, `MYTHICHUD`, or `NONE`. (`ITEM_BAR` is not supported here.)",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG",
+                                        "values": [
+                                            "ACTION_MESSAGE",
+                                            "TITLE",
+                                            "SUBTITLE",
+                                            "MYTHICHUD",
+                                            "NONE"
+                                        ]
+                                    },
+                                    "UpdateIntervalTicks": {
+                                        "type": "string",
+                                        "description": "How often the bar re-renders.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Length": {
+                                        "type": "integer",
+                                        "description": "Number of characters in the rendered bar.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Filled": {
+                                        "type": "string",
+                                        "description": "Character used for the completed portion.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Empty": {
+                                        "type": "string",
+                                        "description": "Character used for the remaining portion.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "Format": {
+                                        "type": "string",
+                                        "description": "The full bar string. Supports MiniMessage tags and the placeholders below.",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG"
+                                    },
+                                    "HUD": {
+                                        "type": "section",
+                                        "description": "The MythicHUD layout to enable while a cast is active (used when `Type: MYTHICHUD`).",
+                                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                        "plugin": "MythicRPG",
+                                        "keys": {
+                                            "Layout": {
+                                                "type": "string",
+                                                "description": "The MythicHUD layout to enable while a cast is active (used when `Type: MYTHICHUD`).",
+                                                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#the-cast-bar",
+                                                "plugin": "MythicRPG"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "GlobalSkills": {
+                "type": "list",
+                "description": "Global Mechanics are defined in `config-spells.yml` under `Configuration.GlobalSkills`. They are written like normal mob skill lines and apply to all online players.",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Learning#global-mechanics",
+                "plugin": "MythicRPG",
+                "of": "mechanic"
+            },
+            "Spellbook": {
+                "type": "section",
+                "description": "The Spellbook is configured in `config-spells.yml`:",
+                "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                "plugin": "MythicRPG",
+                "keys": {
+                    "OpenSound": {
+                        "type": "string",
+                        "description": "Sound played when the Spellbook opens. Standard Mythic sound line (`sound volume pitch source`).",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                        "plugin": "MythicRPG"
+                    },
+                    "AllowCasting": {
+                        "type": "boolean",
+                        "description": "Whether left-clicking an active spell in the menu casts it.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                        "plugin": "MythicRPG"
+                    },
+                    "CloseOnCast": {
+                        "type": "boolean",
+                        "description": "Whether the menu closes after a successful cast.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                        "plugin": "MythicRPG"
+                    },
+                    "ShowPassives": {
+                        "type": "boolean",
+                        "description": "Whether passive spells are listed in the menu. When `false`, only active spells appear.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                        "plugin": "MythicRPG"
+                    },
+                    "OrderPassivesLast": {
+                        "type": "boolean",
+                        "description": "Whether passive spells are sorted after active spells. When `false`, all spells are sorted together.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Spellbook#configuration",
+                        "plugin": "MythicRPG"
+                    }
+                }
+            }
+        }
+    }
+}

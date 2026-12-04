@@ -1,0 +1,8 @@
+{
+    "Display": {
+        "type": "string",
+        "description": "The display name used by menus and placeholders (legacy color codes are supported)",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Points#defining-point-types",
+        "plugin": "MythicRPG"
+    }
+}

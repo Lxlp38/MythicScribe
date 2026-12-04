@@ -2,13 +2,12 @@ import * as vscode from 'vscode';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 
-import { keyAliases, TriggerType } from '../../objectInfos';
 import { MythicMechanic, ScribeMechanicHandler } from '../../datasets/ScribeMechanic';
 import * as yamlutils from '../../utils/yamlutils';
 
 export function triggerfileCompletionProvider(
-    type: TriggerType,
-    parentKey: string[] = keyAliases.Skills
+    /** The keys whose lines run on Triggers -> the types of those. */
+    triggerTypes: Map<string, string[]>
 ) {
     return vscode.languages.registerCompletionItemProvider(
         ['mythicscript', 'yaml'],
@@ -20,7 +19,8 @@ export function triggerfileCompletionProvider(
                 context: vscode.CompletionContext
             ) {
                 const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !parentKey.includes(keys[0].key)) {
+                const types = keys[0] && triggerTypes.get(keys[0].key);
+                if (!types) {
                     return undefined;
                 }
 
@@ -32,13 +32,9 @@ export function triggerfileCompletionProvider(
 
                 ScribeMechanicHandler.registry.trigger
                     .getMechanics()
-                    .filter((item: MythicMechanic) => {
-                        return (
-                            item.implements?.includes(type.toString()) ||
-                            (type === TriggerType.ENCHANTMENT &&
-                                item.implements?.includes(TriggerType.ITEM.toString()))
-                        );
-                    })
+                    .filter((item: MythicMechanic) =>
+                        item.implements?.some((type) => types.includes(type))
+                    )
                     .forEach((item: MythicMechanic) => {
                         item.name.forEach((name: string) => {
                             const completionItem = new vscode.CompletionItem(

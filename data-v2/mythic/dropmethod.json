@@ -1,0 +1,11 @@
+{
+    "VANILLA": {
+        "description": "Uses vanilla-style item entities for drops."
+    },
+    "FANCY": {
+        "description": "Uses Mythic's enhanced/fancy drop presentation."
+    },
+    "CHEST": {
+        "description": "Routes drops into a chest-style delivery flow."
+    }
+}

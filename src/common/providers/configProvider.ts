@@ -7,6 +7,7 @@ import {
     DatasetSource,
     LogLevel,
 } from '../packageData';
+import { fileTypes } from '../fileTypes';
 import { CallbackProvider } from './callbackProvider';
 
 class ConfigCache<
@@ -86,27 +87,12 @@ const genericConfigCache = {
     logLevel: undefined as LogLevel | undefined,
 };
 
-export const fileRegexConfigCache = {
-    MythicMobs: undefined as string | undefined,
-    Metaskill: undefined as string | undefined,
-    Mob: undefined as string | undefined,
-    Item: undefined as string | undefined,
-    Droptable: undefined as string | undefined,
-    Stat: undefined as string | undefined,
-    Pin: undefined as string | undefined,
-    Placeholder: undefined as string | undefined,
-    RandomSpawn: undefined as string | undefined,
-    EquipmentSet: undefined as string | undefined,
-    Archetype: undefined as string | undefined,
-    TalentTree: undefined as string | undefined,
-    Reagent: undefined as string | undefined,
-    ExperienceCurve: undefined as string | undefined,
-    ExperienceSource: undefined as string | undefined,
-    Point: undefined as string | undefined,
-    Menu: undefined as string | undefined,
-    Achievement: undefined as string | undefined,
-    Enchantment: undefined as string | undefined,
-};
+export const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
+    ['MythicMobs', ...Object.values(fileTypes).map(({ title }) => title)].map((key) => [
+        key,
+        undefined,
+    ])
+);
 
 const fileParsingPolicyConfigCache = {
     parseOnStartup: undefined as boolean | undefined,
@@ -209,10 +195,7 @@ function checkFileRegex(uri: vscode.Uri, regex: string | undefined): boolean {
     }
     return false;
 }
-export function checkFileEnabled(
-    uri: vscode.Uri,
-    configKey: keyof typeof fileRegexConfigCache
-): boolean {
+export function checkFileEnabled(uri: vscode.Uri, configKey: string): boolean {
     return checkFileRegex(uri, ConfigProvider.registry.fileRegex.get(configKey));
 }
 export function checkMythicMobsFile(uri: vscode.Uri): boolean {
@@ -221,7 +204,7 @@ export function checkMythicMobsFile(uri: vscode.Uri): boolean {
     );
 }
 
-export function getMinecraftVersion(): MinecraftVersions {
+export function getMinecraftVersion(): string {
     const config = vscode.workspace.getConfiguration('MythicScribe');
     const value = ConfigProvider.registry.generic.get('minecraftVersion');
 
@@ -230,7 +213,7 @@ export function getMinecraftVersion(): MinecraftVersions {
     }
 
     // Check if the value is invalid
-    if (typeof value !== 'string' || !(MinecraftVersions as readonly string[]).includes(value)) {
+    if (typeof value !== 'string' || !MinecraftVersions.includes(value)) {
         const inspected = config.inspect<string>('minecraftVersion');
         let target: vscode.ConfigurationTarget | undefined;
 
@@ -251,7 +234,7 @@ export function getMinecraftVersion(): MinecraftVersions {
         return MinecraftVersions[0];
     }
 
-    return value as MinecraftVersions;
+    return value;
 }
 
 function getEnabledPlugins(): { [key: string]: boolean } {

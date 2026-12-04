@@ -26,3 +26,5 @@ docs/**
 CLAUDE.md
 GLOSSARY.md
 .gitattributes
+data/**
+.mythicchecker/**

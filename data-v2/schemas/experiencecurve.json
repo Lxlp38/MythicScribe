@@ -1,0 +1,21 @@
+{
+    "Type": {
+        "type": "enum",
+        "description": "The type of experience curve to load.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-curves",
+        "plugin": "MythicRPG",
+        "enum": "experiencecurvetype"
+    },
+    "Formula": {
+        "type": "string",
+        "description": "An exp4j formula using x as the current level, for example x * 100.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-curves",
+        "plugin": "MythicRPG"
+    },
+    "Levels": {
+        "type": "map",
+        "description": "A level-to-experience map used by STATIC curves.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-curves",
+        "plugin": "MythicRPG"
+    }
+}

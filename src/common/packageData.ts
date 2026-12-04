@@ -1,19 +1,7 @@
-export const MinecraftVersions = [
-    '1.21.10',
-    '1.21.9',
-    '1.21.8',
-    '1.21.7',
-    '1.21.6',
-    '1.21.5',
-    '1.21.4',
-    '1.21.3',
-    '1.21.1',
-    '1.20.6',
-    '1.20.5',
-    '1.20.4',
-    '1.19.4',
-] as const;
-export type MinecraftVersions = (typeof MinecraftVersions)[number];
+import minecraftVersions from '../../data-v2/meta/minecraftversions.json';
+
+/** The supported versions, newest first. */
+export const MinecraftVersions: readonly string[] = minecraftVersions;
 
 export const DatasetSource = ['Local', 'GitHub'] as const;
 export type DatasetSource = (typeof DatasetSource)[number];
@@ -30,6 +18,7 @@ export const CustomDatasetElementType = [
     'Targeter',
     'AIGoal',
     'AITarget',
+    'ConsumeEffect',
 ] as const;
 export type CustomDatasetElementType = (typeof CustomDatasetElementType)[number];
 

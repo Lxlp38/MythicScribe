@@ -1,0 +1,11 @@
+{
+    "REMOVE": {
+        "description": "Removes the trade at the given slot."
+    },
+    "REPLACE": {
+        "description": "Replaces the trade at the given slot."
+    },
+    "ADD": {
+        "description": "Adds the trade."
+    }
+}

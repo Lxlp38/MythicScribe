@@ -3,6 +3,7 @@ import { EntrySchemaElement, SchemaElementTypes } from '@common/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
 
 import { BooleanHandler } from './handlers/BooleanHandler';
+import { CsvHandler } from './handlers/CsvHandler';
 import { EnumHandler } from './handlers/EnumHandler';
 import { KeyHandler } from './handlers/KeyHandler';
 import { KeyListHandler } from './handlers/KeyListHandler';
@@ -16,6 +17,7 @@ import { CompletionSchemaContext } from './types/CompletionSchemaContext';
 export const schemaElementResolutionMapping: Record<string, SchemaTypeHandler> = {
     [SchemaElementTypes.ENUM]: EnumHandler,
     [SchemaElementTypes.BOOLEAN]: BooleanHandler,
+    [SchemaElementTypes.CSV]: CsvHandler,
     [SchemaElementTypes.LIST]: new ListHandlerImpl({ handleEntryListLogic }),
     [SchemaElementTypes.ENTRY_LIST]: new EntryListHandlerImpl({ handleEntryListLogic }),
     [SchemaElementTypes.KEY]: KeyHandler,

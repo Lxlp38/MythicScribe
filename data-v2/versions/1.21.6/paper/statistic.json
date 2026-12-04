@@ -1,0 +1,254 @@
+{
+    "ANIMALS_BRED": {
+        "description": ""
+    },
+    "ARMOR_CLEANED": {
+        "description": ""
+    },
+    "AVIATE_ONE_CM": {
+        "description": ""
+    },
+    "BANNER_CLEANED": {
+        "description": ""
+    },
+    "BEACON_INTERACTION": {
+        "description": ""
+    },
+    "BELL_RING": {
+        "description": ""
+    },
+    "BOAT_ONE_CM": {
+        "description": ""
+    },
+    "BREAK_ITEM": {
+        "description": ""
+    },
+    "BREWINGSTAND_INTERACTION": {
+        "description": ""
+    },
+    "CAKE_SLICES_EATEN": {
+        "description": ""
+    },
+    "CAULDRON_FILLED": {
+        "description": ""
+    },
+    "CAULDRON_USED": {
+        "description": ""
+    },
+    "CHEST_OPENED": {
+        "description": ""
+    },
+    "CLEAN_SHULKER_BOX": {
+        "description": ""
+    },
+    "CLIMB_ONE_CM": {
+        "description": ""
+    },
+    "CRAFTING_TABLE_INTERACTION": {
+        "description": ""
+    },
+    "CRAFT_ITEM": {
+        "description": ""
+    },
+    "CROUCH_ONE_CM": {
+        "description": ""
+    },
+    "DAMAGE_ABSORBED": {
+        "description": ""
+    },
+    "DAMAGE_BLOCKED_BY_SHIELD": {
+        "description": ""
+    },
+    "DAMAGE_DEALT": {
+        "description": ""
+    },
+    "DAMAGE_DEALT_ABSORBED": {
+        "description": ""
+    },
+    "DAMAGE_DEALT_RESISTED": {
+        "description": ""
+    },
+    "DAMAGE_RESISTED": {
+        "description": ""
+    },
+    "DAMAGE_TAKEN": {
+        "description": ""
+    },
+    "DEATHS": {
+        "description": ""
+    },
+    "DISPENSER_INSPECTED": {
+        "description": ""
+    },
+    "DROP": {
+        "description": ""
+    },
+    "DROPPER_INSPECTED": {
+        "description": ""
+    },
+    "DROP_COUNT": {
+        "description": ""
+    },
+    "ENDERCHEST_OPENED": {
+        "description": ""
+    },
+    "ENTITY_KILLED_BY": {
+        "description": ""
+    },
+    "FALL_ONE_CM": {
+        "description": ""
+    },
+    "FISH_CAUGHT": {
+        "description": ""
+    },
+    "FLOWER_POTTED": {
+        "description": ""
+    },
+    "FLY_ONE_CM": {
+        "description": ""
+    },
+    "FURNACE_INTERACTION": {
+        "description": ""
+    },
+    "HAPPY_GHAST_ONE_CM": {
+        "description": ""
+    },
+    "HOPPER_INSPECTED": {
+        "description": ""
+    },
+    "HORSE_ONE_CM": {
+        "description": ""
+    },
+    "INTERACT_WITH_ANVIL": {
+        "description": ""
+    },
+    "INTERACT_WITH_BLAST_FURNACE": {
+        "description": ""
+    },
+    "INTERACT_WITH_CAMPFIRE": {
+        "description": ""
+    },
+    "INTERACT_WITH_CARTOGRAPHY_TABLE": {
+        "description": ""
+    },
+    "INTERACT_WITH_GRINDSTONE": {
+        "description": ""
+    },
+    "INTERACT_WITH_LECTERN": {
+        "description": ""
+    },
+    "INTERACT_WITH_LOOM": {
+        "description": ""
+    },
+    "INTERACT_WITH_SMITHING_TABLE": {
+        "description": ""
+    },
+    "INTERACT_WITH_SMOKER": {
+        "description": ""
+    },
+    "INTERACT_WITH_STONECUTTER": {
+        "description": ""
+    },
+    "ITEM_ENCHANTED": {
+        "description": ""
+    },
+    "JUMP": {
+        "description": ""
+    },
+    "KILL_ENTITY": {
+        "description": ""
+    },
+    "LEAVE_GAME": {
+        "description": ""
+    },
+    "MINECART_ONE_CM": {
+        "description": ""
+    },
+    "MINE_BLOCK": {
+        "description": ""
+    },
+    "MOB_KILLS": {
+        "description": ""
+    },
+    "NOTEBLOCK_PLAYED": {
+        "description": ""
+    },
+    "NOTEBLOCK_TUNED": {
+        "description": ""
+    },
+    "OPEN_BARREL": {
+        "description": ""
+    },
+    "PICKUP": {
+        "description": ""
+    },
+    "PIG_ONE_CM": {
+        "description": ""
+    },
+    "PLAYER_KILLS": {
+        "description": ""
+    },
+    "PLAY_ONE_MINUTE": {
+        "description": ""
+    },
+    "RAID_TRIGGER": {
+        "description": ""
+    },
+    "RAID_WIN": {
+        "description": ""
+    },
+    "RECORD_PLAYED": {
+        "description": ""
+    },
+    "SHULKER_BOX_OPENED": {
+        "description": ""
+    },
+    "SLEEP_IN_BED": {
+        "description": ""
+    },
+    "SNEAK_TIME": {
+        "description": ""
+    },
+    "SPRINT_ONE_CM": {
+        "description": ""
+    },
+    "STRIDER_ONE_CM": {
+        "description": ""
+    },
+    "SWIM_ONE_CM": {
+        "description": ""
+    },
+    "TALKED_TO_VILLAGER": {
+        "description": ""
+    },
+    "TARGET_HIT": {
+        "description": ""
+    },
+    "TIME_SINCE_DEATH": {
+        "description": ""
+    },
+    "TIME_SINCE_REST": {
+        "description": ""
+    },
+    "TOTAL_WORLD_TIME": {
+        "description": ""
+    },
+    "TRADED_WITH_VILLAGER": {
+        "description": ""
+    },
+    "TRAPPED_CHEST_TRIGGERED": {
+        "description": ""
+    },
+    "USE_ITEM": {
+        "description": ""
+    },
+    "WALK_ONE_CM": {
+        "description": ""
+    },
+    "WALK_ON_WATER_ONE_CM": {
+        "description": ""
+    },
+    "WALK_UNDER_WATER_ONE_CM": {
+        "description": ""
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "ARMORER": {
+        "description": "Armorer profession."
+    },
+    "BUTCHER": {
+        "description": "Butcher profession."
+    },
+    "CARTOGRAPHER": {
+        "description": "Cartographer profession."
+    },
+    "CLERIC": {
+        "description": "Cleric profession."
+    },
+    "FARMER": {
+        "description": "Farmer profession."
+    },
+    "FISHERMAN": {
+        "description": "Fisherman profession."
+    },
+    "FLETCHER": {
+        "description": "Fletcher profession."
+    },
+    "LEATHERWORKER": {
+        "description": "Leatherworker profession."
+    },
+    "LIBRARIAN": {
+        "description": "Librarian profession."
+    },
+    "MASON": {
+        "description": "Mason profession."
+    },
+    "NITWIT": {
+        "description": "Nitwit profession."
+    },
+    "NONE": {
+        "description": ""
+    },
+    "SHEPHERD": {
+        "description": "Shepherd profession."
+    },
+    "TOOLSMITH": {
+        "description": "Toolsmith profession."
+    },
+    "WEAPONSMITH": {
+        "description": "Weaponsmith profession."
+    }
+}

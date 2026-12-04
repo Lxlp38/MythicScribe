@@ -1,0 +1,273 @@
+{
+    "TotalItems": {
+        "type": "integer",
+        "description": "-   Defines exactly how many drops the table will generate\n-   Setting this causes item chances to be calculated as weights",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 1,
+                "to": 16,
+                "step": 1
+            }
+        ]
+    },
+    "MaxItems": {
+        "type": "integer",
+        "description": "-   Defines a maximum number of drops that will generate\n-   If only this is set, drops will run down the list unless the maximum number of items is reached",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 1,
+                "to": 16,
+                "step": 1
+            }
+        ]
+    },
+    "MinItems": {
+        "type": "integer",
+        "description": "-   Defines a minimum number of drops that will generate\n-   If only this is set, drops will run down the list until the minimum items is reached\n-   If you enable **both** ```MinItems``` and ```MaxItems```, the chances for each table entry will become *weights* instead.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 1,
+                "to": 16,
+                "step": 1
+            }
+        ]
+    },
+    "BonusLevelItems": {
+        "type": "float",
+        "description": "-   A modifier on the number of drops generated based on the mob's level\n-   Can be set as a range, i.e. ```0.2to0.5```\n-   Works like:```amount = amount + (mob_level * bonus_level_items)```\n-   Requires that```TotalItems```, ```MinItems```, or ```MaxItems``` are set on the table",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 0,
+                "to": 0.95,
+                "step": 0.05,
+                "decimals": 2
+            }
+        ]
+    },
+    "BonusLuckItems": {
+        "type": "float",
+        "description": "-   A modifier on the number of drops generated based on the killer's luck stat\n-   Can be set as a range, i.e. ```0.15to8```\n-   Works with Luck attribute, Luck-based enchants/curses, and Luck potion effects\n-   Works like: ```amount = amount + (luck * bonus_luck_items)```\n-   Requires that ```TotalItems```, ```MinItems```, or ```MaxItems``` are set on the table",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 0,
+                "to": 0.95,
+                "step": 0.05,
+                "decimals": 2
+            }
+        ]
+    },
+    "Drops": {
+        "type": "list",
+        "description": "A list of items that can drop from the table.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "parts": [
+            {
+                "type": "enum",
+                "description": "The item to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+                "plugin": "MythicMobs",
+                "enum": "item"
+            },
+            {
+                "type": "integer",
+                "description": "The amount of items to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 64,
+                        "step": 1
+                    }
+                ]
+            },
+            {
+                "type": "float",
+                "description": "The chance of the item to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 0.95,
+                        "step": 0.05,
+                        "decimals": 2
+                    }
+                ]
+            }
+        ]
+    },
+    "Conditions": {
+        "type": "list",
+        "description": "A list of conditions that must be met by the dropping entity for the table to drop items. If any condition fails, the table will not drop items.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "of": "condition"
+    },
+    "TriggerConditions": {
+        "type": "list",
+        "description": "A list of conditions that must be met by the entity that triggered the droptable for the table to drop items. If any condition fails, the table will not drop items.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
+        "plugin": "MythicMobs",
+        "of": "condition"
+    },
+    "LootGeneration": {
+        "type": "section",
+        "description": "Allows the DropTable to be used to generate the loot of naturally generated containers.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#lootgeneration",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Action": {
+                "type": "string",
+                "description": "The action to be used in regards to the generation.\nDefaults to `ADD`.\nCan be\n- `ADD`\n- `REPLACE`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#action",
+                "plugin": "MythicCrucible",
+                "values": [
+                    "ADD",
+                    "REPLACE"
+                ]
+            },
+            "Priority": {
+                "type": "integer",
+                "description": "If multiple Loot Generations are triggered at once, the one with higher priority will apply.\nDefaults to `1`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#priority",
+                "plugin": "MythicCrucible"
+            },
+            "Chance": {
+                "type": "float",
+                "description": "The chance of the Loot Generation being triggered, expressed as a float value between 0 and 1.\nDefaults to `1`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#chance",
+                "plugin": "MythicCrucible",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 1,
+                        "step": 0.05,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Worlds": {
+                "type": "list",
+                "description": "A list of Worlds in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#worlds",
+                "plugin": "MythicCrucible"
+            },
+            "Biomes": {
+                "type": "list",
+                "description": "A list of Biomes in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#biomes",
+                "plugin": "MythicCrucible",
+                "of": "biome"
+            },
+            "Structures": {
+                "type": "list",
+                "description": "A list of Structures in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#structures",
+                "plugin": "MythicCrucible",
+                "of": "structure"
+            },
+            "Conditions": {
+                "type": "list",
+                "description": "A list of conditions that must be met in order for the Loot Generation to take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#conditions",
+                "plugin": "MythicCrucible",
+                "of": "condition"
+            }
+        }
+    },
+    "VaultGeneration": {
+        "type": "section",
+        "description": "You can use Vault Generation to add to the items that are dropped by Vaults. It has all the configurations of the Normal [Loot Generation](#loot-generation), and can target normal Vaults or Ominous Vaults:",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#vaultgeneration",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Action": {
+                "type": "string",
+                "description": "The action to be used in regards to the generation.\nDefaults to `ADD`.\nCan be\n- `ADD`\n- `REPLACE`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#action",
+                "plugin": "MythicCrucible",
+                "values": [
+                    "ADD",
+                    "REPLACE"
+                ]
+            },
+            "Priority": {
+                "type": "integer",
+                "description": "If multiple Loot Generations are triggered at once, the one with higher priority will apply.\nDefaults to `1`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#priority",
+                "plugin": "MythicCrucible"
+            },
+            "Chance": {
+                "type": "float",
+                "description": "The chance of the Loot Generation being triggered, expressed as a float value between 0 and 1.\nDefaults to `1`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#chance",
+                "plugin": "MythicCrucible",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 1,
+                        "step": 0.05,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Worlds": {
+                "type": "list",
+                "description": "A list of Worlds in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#worlds",
+                "plugin": "MythicCrucible"
+            },
+            "Biomes": {
+                "type": "list",
+                "description": "A list of Biomes in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#biomes",
+                "plugin": "MythicCrucible",
+                "of": "biome"
+            },
+            "Structures": {
+                "type": "list",
+                "description": "A list of Structures in which the Loot Generation will take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#structures",
+                "plugin": "MythicCrucible",
+                "of": "structure"
+            },
+            "Conditions": {
+                "type": "list",
+                "description": "A list of conditions that must be met in order for the Loot Generation to take effect",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#conditions",
+                "plugin": "MythicCrucible",
+                "of": "condition"
+            },
+            "Ominous": {
+                "type": "boolean",
+                "description": "Whether the loot should influence the Ominous Vaults as opposed to the normal ones. Defaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Loot-Generation#ominous",
+                "plugin": "MythicCrucible"
+            }
+        }
+    },
+    "Display": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables",
+        "plugin": "MythicMobs"
+    },
+    "BiasStat": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables",
+        "plugin": "MythicMobs"
+    }
+}

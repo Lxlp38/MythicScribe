@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { checkFileType } from '@common/FileTypeInfoMap';
+import { isWholeFile } from '@common/datasets/schemaDatasets';
 
 import { SchemaElement, Schema, SchemaElementSpecialKeys, getKeySchema } from '../objectInfos';
 import { ArrayListNode } from './genericDataStructures';
@@ -215,9 +216,17 @@ function buildYamlKeyTree(
  *
  * @param keys - The sorted list of YAML keys (e.g. from your YamlKeyList).
  * @param schema - The Schema used for nested key lookups.
+ * @param wholeFile - Whether the top-level keys are options of the Schema too.
  * @returns A tree of YamlKeyPair with top-level keys and nested pairs.
  */
-export function pairYamlKeysWithSchema(keys: YamlKey[], schema: Schema): YamlKeyPair[] {
+export function pairYamlKeysWithSchema(
+    keys: YamlKey[],
+    schema: Schema,
+    wholeFile = false
+): YamlKeyPair[] {
+    if (wholeFile) {
+        return buildYamlKeyTree(keys, -1, schema);
+    }
     const pairs: YamlKeyPair[] = [];
     let i = 0;
 
@@ -255,31 +264,24 @@ export function pairYamlKeysWithSchema(keys: YamlKey[], schema: Schema): YamlKey
 
 // An interface to represent the pairing between a YAML key and its SchemaElement,
 // including any children that were paired recursively.
-interface YamlKeyPair {
+export interface YamlKeyPair {
     yamlKey: YamlKey;
     schemaElement?: SchemaElement;
     children?: YamlKeyPair[];
 }
 
+/** Each pair, right before the ones below it. */
+export function flattenYamlKeys(pairs: YamlKeyPair[]): YamlKeyPair[] {
+    return pairs.flatMap((pair) => [pair, ...flattenYamlKeys(pair.children ?? [])]);
+}
+
 export class YamlKeyPairList extends ArrayListNode<YamlKeyPair> {
-    constructor(keys: YamlKey[], schema?: Schema) {
+    constructor(keys: YamlKey[], schema?: Schema, wholeFile = false) {
         if (keys.length === 0 || !schema) {
             super([]);
             return;
         }
-        const pairedKeys = pairYamlKeysWithSchema(keys, schema);
-        const allKeys: YamlKeyPair[] = [];
-
-        function pushAll(keys: YamlKeyPair[]): void {
-            for (const key of keys) {
-                allKeys.push(key);
-                if (key.children) {
-                    pushAll(key.children);
-                }
-            }
-        }
-        pushAll(pairedKeys);
-        super(allKeys);
+        super(flattenYamlKeys(pairYamlKeysWithSchema(keys, schema, wholeFile)));
     }
 
     compare(value1: YamlKeyPair, value2: YamlKeyPair | number): boolean {
@@ -292,7 +294,8 @@ export class YamlKeyPairList extends ArrayListNode<YamlKeyPair> {
 
 export function getDocumentSearchList(text: string, document: vscode.TextDocument) {
     const keys = getDocumentKeys(text);
-    return new YamlKeyPairList(keys, checkFileType(document.uri)?.schema);
+    const schema = checkFileType(document.uri)?.schema;
+    return new YamlKeyPairList(keys, schema, schema && isWholeFile(schema));
 }
 
 /**

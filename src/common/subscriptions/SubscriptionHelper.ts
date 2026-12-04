@@ -7,7 +7,7 @@ import { FileTypeInfoMap } from '../FileTypeInfoMap';
 import { ActiveFileTypeInfo } from './ActiveFileTypeInfo';
 
 function resetFileChecks() {
-    for (const key of Object.keys(ActiveFileTypeInfo) as (keyof typeof ActiveFileTypeInfo)[]) {
+    for (const key of Object.keys(ActiveFileTypeInfo)) {
         ActiveFileTypeInfo[key] = false;
     }
 }

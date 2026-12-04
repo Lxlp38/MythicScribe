@@ -35,6 +35,7 @@ It provides hover text with information about the pointed object and offers auto
     - [Go To Definition](#go-to-definition)
     - [Created Skill/Mobs/Items/Stats Autocompletions](#created-skillmobsitemsstats-autocompletions)
   - [Config Visualization](#config-visualization)
+- [Custom Datasets](#custom-datasets)
 - [Known Issues](#known-issues)
 - [Dev Builds](#dev-builds)
 - [Credits and Acknowledgements](#credits-and-acknowledgements)
@@ -65,6 +66,44 @@ It provides hover text with information about the pointed object and offers auto
 ## Config Visualization
 ![Node Graph](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeGraph-demo.gif)
 ![Node Go To Definition](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeDefinition-demo.gif)
+
+
+# Custom Datasets
+
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. Each dataset is a JSON file, on your system or online:
+
+```json
+{
+  "version": 2,
+  "data": [
+    {
+      "plugin": "MyPlugin",
+      "class": "MyMechanic",
+      "name": ["mymechanic", "mm"],
+      "description": "What it does",
+      "link": "https://example.com",
+      "attributes": [
+        { "name": ["amount", "a"], "type": "integer", "description": "How many", "default_value": "1" },
+        { "name": ["block"], "type": "enum", "enum": "material", "description": "", "default_value": "" },
+        { "name": ["mobs"], "type": "list", "of": "mob", "description": "", "default_value": "" },
+        { "name": ["mode"], "type": "enum", "values": ["SET", "ADD"], "description": "", "default_value": "" },
+        { "name": ["level"], "type": "integer", "values": [{ "from": 1, "to": 10, "step": 1 }], "description": "", "default_value": "" }
+      ]
+    }
+  ]
+}
+```
+
+- A mechanic needs `name` and `class`, and each attribute needs `name`.
+- `type` is `boolean`, `string`, `integer`, `float`, `vector`, `rgb`, `enum`, `list`, `section`, `map` or `tuple`.
+- `enum` and `of` hold the name of an enum, in lower case. `of` can also be a built-in type, such as `boolean`. `values` lists the values instead. It can hold ranges, where `decimals` sets how many decimals each number is written with.
+- `codeType` is optional: the Java class, which hovers show in place of the type.
+- For an enum, `data` is an object: `{ "VALUE": { "description": "What it is" } }`.
+- A bundle is a list of other datasets. It has no version of its own.
+
+Files without a `version` are read in the old format, so datasets you already have still work.
+
+Earlier versions of MythicScribe cannot read files with a `version`.
 
 
 # Known Issues

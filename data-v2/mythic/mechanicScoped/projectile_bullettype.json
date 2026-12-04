@@ -1,0 +1,50 @@
+{
+    "ARROW": {
+        "description": "The bullet will be a minecraft projectile"
+    },
+    "RSTAND": {
+        "name": [
+            "RTRACKING",
+            "REALTRACKING",
+            "REAL_ARMOR_STAND",
+            "REALARMORSTAND"
+        ],
+        "description": "As above, but a real armor stand will also be spawned instead of a packet"
+    },
+    "STAND": {
+        "name": [
+            "TRACKING",
+            "ARMOR_STAND",
+            "ARMORSTAND"
+        ],
+        "description": "The bullet will be an item, but its rotation will be adjusted depending on the projectile's direction"
+    },
+    "BLOCK": {
+        "description": "The bullet will be a block"
+    },
+    "DISPLAY": {
+        "description": "The projectile will be a display entity"
+    },
+    "ITEM": {
+        "name": [
+            "MYTHICITEM"
+        ],
+        "description": "The bullet will be an item or MythicItem"
+    },
+    "MOB": {
+        "description": "The bullet will be a mob. If a Mythicmobs, it will retain its skills"
+    },
+    "ME": {
+        "name": [
+            "MEG",
+            "MODELENGINE"
+        ],
+        "description": "The projectile will be a [ModelEngine] model"
+    },
+    "SMALLBLOCK": {
+        "description": "The bullet will be a small block"
+    },
+    "TEXT": {
+        "description": "The projectile will display a line of text"
+    }
+}

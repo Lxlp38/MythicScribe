@@ -10,6 +10,7 @@ import {
     ScribeMechanicHandler,
 } from './ScribeMechanic';
 import { getScribeEnumHandler, StaticScribeEnum, WebScribeEnum } from './ScribeEnum';
+import { parseCustomMechanics } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
 import { changeCustomDatasetsSource } from '../migration/migration';
 import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
@@ -332,6 +333,7 @@ function getCustomDatasetConfiguration(
 
 const customMechanicCache: {
     data: Mechanic[];
+    source: string;
     type: keyof associableCustomDatasetElementType;
 }[] = [];
 export async function loadCustomDatasets() {
@@ -348,9 +350,10 @@ export async function loadCustomDatasets() {
     let promises = customDatasets.map((entry) => processCustomDatasetEntry(entry));
     await Promise.allSettled(promises);
 
-    promises = customMechanicCache.map((entry) =>
-        processMechanicDatasetEntry(entry.data, entry.type)
-    );
+    // Emptied, so that a later load does not add or report these again.
+    promises = customMechanicCache
+        .splice(0)
+        .map((entry) => processMechanicDatasetEntry(entry.data, entry.type, entry.source));
     await Promise.allSettled(promises);
     getLogger().debug('Loaded Custom Datasets in', time.stop());
     return;
@@ -370,10 +373,18 @@ async function processCustomDatasetEntry(entry: CustomDataset, stack?: string[])
         const localDataset = await fetchJsonFromLocalFile<Mechanic>(
             vscode.Uri.parse(entry.pathOrUrl)
         );
-        customMechanicCache.push({ data: localDataset || [], type: entry.elementType });
+        customMechanicCache.push({
+            data: parseCustomMechanics(localDataset, entry.pathOrUrl),
+            source: entry.pathOrUrl,
+            type: entry.elementType,
+        });
     } else if (isLinkSource(entry.source)) {
         const fileData = await fetchJsonFromURL<Mechanic>(entry.pathOrUrl);
-        customMechanicCache.push({ data: fileData || [], type: entry.elementType });
+        customMechanicCache.push({
+            data: parseCustomMechanics(fileData ?? [], entry.pathOrUrl),
+            source: entry.pathOrUrl,
+            type: entry.elementType,
+        });
     }
 }
 
@@ -388,13 +399,17 @@ const CustomDatasetElementTypeAssociationMap: associableCustomDatasetElementType
     Trigger: () => ScribeMechanicHandler.registry.trigger,
     AIGoal: () => ScribeMechanicHandler.registry.aigoal,
     AITarget: () => ScribeMechanicHandler.registry.aitarget,
+    ConsumeEffect: () => ScribeMechanicHandler.registry.consumeeffect,
 };
 async function processMechanicDatasetEntry(
     entry: MechanicDataset,
-    type: keyof associableCustomDatasetElementType
+    type: keyof associableCustomDatasetElementType,
+    source: string
 ) {
-    if (entry) {
-        CustomDatasetElementTypeAssociationMap[type]().addMechanic(...entry);
+    try {
+        await CustomDatasetElementTypeAssociationMap[type]().addMechanic(...entry);
+    } catch (error) {
+        getLogger().error(error, `Couldn't load the custom dataset ${source}`);
     }
 }
 

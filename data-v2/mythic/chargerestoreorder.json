@@ -1,0 +1,8 @@
+{
+    "LATEST": {
+        "description": "Restore the most recently scheduled recharge entries first."
+    },
+    "EARLIEST": {
+        "description": "Restore the soonest scheduled recharge entries first."
+    }
+}

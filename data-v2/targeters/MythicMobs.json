@@ -1,0 +1,3728 @@
+[
+    {
+        "plugin": "MythicMobs",
+        "class": "BlockVeinTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "blockVein",
+            "vein",
+            "bv"
+        ],
+        "description": "Target all adjancent blocks that match the blocktype, starting from the origin of the skill",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlockVein",
+        "attributes": [
+            {
+                "name": [
+                    "blocktypes",
+                    "blocktypes",
+                    "bt",
+                    "t",
+                    "material",
+                    "materials",
+                    "m",
+                    "blocks",
+                    "block",
+                    "b"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Blocks to add to the vein. Can be a list.<br>You can add a `*` at the front of the type to indicate that the one specified is not a block type, but a [block tag](https://minecraft.wiki/w/Tag#Block_tags_2) (example: `blocktype=*sculk_replaceable` )",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlockVein",
+                "default_value": "STONE"
+            },
+            {
+                "name": [
+                    "limit",
+                    "l",
+                    "max",
+                    "m"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Blocks to add to the vein. Can be a list.<br>You can add a `*` at the front of the type to indicate that the one specified is not a block type, but a [block tag](https://minecraft.wiki/w/Tag#Block_tags_2) (example: `blocktype=*sculk_replaceable` )",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlockVein",
+                "default_value": "STONE"
+            },
+            {
+                "name": [
+                    "originMustMatch",
+                    "match"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Should the targeted blocks match the one at the origin of the metaskill",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlockVein",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BlocksInChunkTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "blocksinchunk",
+            "BIC"
+        ],
+        "description": "Targets all blocks in a chunk relative to the inherited target(s)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInChunk",
+        "attributes": [
+            {
+                "name": [
+                    "noair",
+                    "na"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether air should not be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInChunk",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "onlyair",
+                    "oa"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether only air should be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInChunk",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "nearorigin",
+                    "no"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the targeter should also target the origin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInChunk",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BlocksInPinRegionTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "blocksInPinRegion"
+        ],
+        "description": "Targets the blocks in a region delimited by two pins",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInPinRegion",
+        "attributes": [
+            {
+                "name": [
+                    "pin1",
+                    "p1"
+                ],
+                "type": "enum",
+                "enum": "pin",
+                "codeType": "PlaceholderString",
+                "description": "The first [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInPinRegion",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "pin2",
+                    "p2"
+                ],
+                "type": "enum",
+                "enum": "pin",
+                "codeType": "PlaceholderString",
+                "description": "The second [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInPinRegion",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BlocksInRadiusTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "blocksinradius",
+            "BIR"
+        ],
+        "description": "Targets all blocks in a radius of the inherited targets.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "radiusy",
+                    "ry",
+                    "yradius",
+                    "yr"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The y component of the radius",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "radius"
+            },
+            {
+                "name": [
+                    "noise",
+                    "n"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The randomness of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "shape",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "shape",
+                "codeType": "String",
+                "description": "The shape of the selected blocks. Can be `SPHERE`, `CUBE`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "SPHERE"
+            },
+            {
+                "name": [
+                    "noair",
+                    "na"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether air should not be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "onlyair",
+                    "oa"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether only air should be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "nearorigin",
+                    "no"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the targeter should target the origin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BlocksNearOriginTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "blocksnearorigin",
+            "BNO"
+        ],
+        "description": "Targets all blocks in a radius around the origin of the metaskill",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "radiusy",
+                    "ry",
+                    "yradius",
+                    "yr"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The y component of the radius",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "radius"
+            },
+            {
+                "name": [
+                    "noise",
+                    "n"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The randomness of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "shape",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "shape",
+                "codeType": "String",
+                "description": "The shape of the selected blocks. Can be `SPHERE`, `CUBE`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "SPHERE"
+            },
+            {
+                "name": [
+                    "noair",
+                    "na"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether air should not be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "onlyair",
+                    "oa"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether only air should be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BoundTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "bound",
+            "bounds"
+        ],
+        "description": "Targets the living entities inside a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. It takes the same options as the [inBounds](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/inBounds) condition, and location targeters inside it are resolved with the caster of the skill. Every living entity in the caster's world is checked.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Bound",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BuildPlaceTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "buildPlace",
+            "build",
+            "place"
+        ],
+        "description": "Targets the block position where the casting player would place a block. If the block they are looking at can be built into, such as short grass or a single layer of snow, that block is targeted. Otherwise the block next to the face they are looking at is targeted.\n\nNothing is targeted if the caster is not a player, if there is no block within `maxdistance`, if the position is taken by a block that cannot be built into, or if the position is outside the world's height limits. Use [fallback](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#all-targeters) to target something else in those cases.\n\nThe face the player is looking at is stored in the `<skill.var.blockface>` skill variable as `UP`, `DOWN`, `NORTH`, `SOUTH`, `EAST` or `WEST`. It is `UNDEFINED` when nothing is targeted.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+        "attributes": [
+            {
+                "name": [
+                    "maxdistance",
+                    "max",
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The maximum distance to look for a block",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "fluids",
+                    "fluid",
+                    "f"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Which fluids stop the search: `NEVER` looks through fluids, `ALWAYS` stops at any fluid, `SOURCE_ONLY` stops only at fluid source blocks, like an empty bucket",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": "NEVER"
+            },
+            {
+                "name": [
+                    "fallback",
+                    "fb"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "What to target when nothing is found: `CASTER` for the caster's location, `EYES` for their eye location, `MAX` for the point `maxdistance` blocks along their view, or any targeter, such as `@selfLocation`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CasterSpawnLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "casterSpawnLocation",
+            "casterSpawn"
+        ],
+        "description": "Targets the caster's spawn location, if a MythicMob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/CasterSpawnLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ChildrenTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "children",
+            "child",
+            "summons"
+        ],
+        "description": "Targets any child entities summoned by the caster.  \nWorks for player casters, if the [summon](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/summon) mechanic was used and the `summonerIsOwner` attribute was set to `true`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Children",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ChunksInWERegionTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "chunksInWERegion",
+            "chunksInWGRegion"
+        ],
+        "description": "Targets the 0,0 chunk corners of the chunks in a specified WorldGuard region",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ChunksInWERegion",
+        "attributes": [
+            {
+                "name": [
+                    "region",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The name of the region",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ChunksInWERegion",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ConeTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "cone"
+        ],
+        "description": "Targets random points in a cone in front of the caster.  \nNote: Cone is fixed on the y-axis, and cannot be rotated up or down",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+        "attributes": [
+            {
+                "name": [
+                    "angle",
+                    "a"
+                ],
+                "codeType": "PlaceholderAngle",
+                "description": "The angle of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "90"
+            },
+            {
+                "name": [
+                    "range",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The length of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The number of points that will be targeted inside the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "angle\\*range\\*0.1"
+            },
+            {
+                "name": [
+                    "minpoints",
+                    "mp"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The minimum number of points to be generated for each slice",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "slices",
+                    "s"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "This defines how many layers or subdivisions (slices) the cone is divided into along its length (range).<br>More slices result in a finer resolution",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "floor(`range`)"
+            },
+            {
+                "name": [
+                    "rotation",
+                    "rot"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The rotation of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "yo",
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The y offset of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "exact",
+                    "e"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to use a precise method to distribute points uniformly across the cone's surface instead of randomly generating them",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Cone",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ConsoleTargeter",
+        "extends": "SkillTargeter",
+        "name": [
+            "Console",
+            "None"
+        ],
+        "description": "Provides no target.  \nUseful for mechanics with no target input",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/None",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EntitiesInConeTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "livingInCone",
+            "entitiesInCone",
+            "livingEntitiesInCone",
+            "LEIC",
+            "EIC"
+        ],
+        "description": "Targets all living entities in cone with a specified angle, length and rotation relative to facing direction",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+        "attributes": [
+            {
+                "name": [
+                    "angle",
+                    "a"
+                ],
+                "codeType": "PlaceholderAngle",
+                "description": "The angle of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "90"
+            },
+            {
+                "name": [
+                    "range",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The length of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "yo"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The y offset to be added to the generated cone's location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotation",
+                    "rot"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the cone",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "usepitch",
+                    "pitch",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to generate the cone also depending on the caster's pitch",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "livingonly",
+                    "lo"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target only living entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInCone",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EntitiesInRingNearOriginTargeter",
+        "extends": "EntitiesInRingTargeter",
+        "name": [
+            "entitiesInRingNearOrigin",
+            "ERNO"
+        ],
+        "description": "Targets all the entities in a ring near the [origin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Origin).  \nInherits all attributes from [EntitiesInRing](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRing)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRingNearOrigin",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EntitiesInRingTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "entitiesInRing",
+            "EIRR"
+        ],
+        "description": "Targets all entities in a ring around the caster.  \nThe targeted entities will be the ones at a distance from the caster between the minimum and the maximum range.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRing",
+        "attributes": [
+            {
+                "name": [
+                    "min",
+                    "minrange"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The minimum range of the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRing",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "max",
+                    "maxrange"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The maximum range of the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRing",
+                "default_value": "10"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EntitiesNearOriginTargeter",
+        "extends": "EntitiesNearbyTargeter",
+        "name": [
+            "entitiesNearOrigin",
+            "NearOrigin",
+            "ENO"
+        ],
+        "description": "Targets all entities in the given radius around the origin of the metaskill.  \nThis targeter is an extension of the **[EntitiesInRadius Targeter](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRadius)** and can, as such, **use any of its attributes**",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesNearOrigin",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EntitiesNearbyTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "EntitiesNearby",
+            "NearbyEntities",
+            "entitiesInRadius",
+            "livingEntitiesInRadius",
+            "livingInRadius",
+            "allInRadius",
+            "EIR"
+        ],
+        "description": "Targets all entities in the given radius around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "shape"
+                ],
+                "type": "enum",
+                "enum": "shapeadv",
+                "codeType": "String",
+                "description": "The \"shape\" in which to fetch entities. Can be any [shape](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRadius",
+                "default_value": "SPHERE"
+            },
+            {
+                "name": [
+                    "livingonly",
+                    "living",
+                    "l"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the targeter should target only living entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRadius",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EscapeLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "escapeLocation",
+            "EndermanTeleport"
+        ],
+        "description": "Targets a nearby safe escape location like how an Enderman would choose its teleport destination",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EscapeLocation",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The maximum horizontal and vertical offset from the caster used when randomly searching for a teleport destination",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EscapeLocation",
+                "default_value": "32"
+            },
+            {
+                "name": [
+                    "iterations",
+                    "i"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "How many times the plugin will try to find a suitable teleport destination",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EscapeLocation",
+                "default_value": "64"
+            },
+            {
+                "name": [
+                    "height",
+                    "h"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The number of vertical air blocks required at the destination to ensure the entity fits safely",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EscapeLocation",
+                "default_value": "3"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FatherTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "father",
+            "dad",
+            "daddy"
+        ],
+        "description": "Targets the father of the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Father",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "FloorOfTargetsTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "floorOfTargets",
+            "floorsOfTarget",
+            "FOT"
+        ],
+        "description": "Targets the first solid block below the inherited targets",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/FloorOfTargets",
+        "attributes": [
+            {
+                "name": [
+                    "tries",
+                    "t",
+                    "max",
+                    "m"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The maximum number of attempts the targeter will make to fetch the targets",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/FloorOfTargets",
+                "default_value": "3"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ForwardTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "forward"
+        ],
+        "description": "Targets a location in front of the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Forward",
+        "attributes": [
+            {
+                "name": [
+                    "forward",
+                    "f",
+                    "amount",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "How distant should the targeted point be",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Forward",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "rotate",
+                    "rot"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation, around the caster, of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Forward",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "useeyelocation",
+                    "uel"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the eye location should be used as the base of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Forward",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "lockpitch"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the location should be targeted as if the caster has a pitch of 0",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Forward",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ForwardWallTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "forwardwall"
+        ],
+        "description": "Targets a plane of blocks in front of the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ForwardWall",
+        "attributes": [
+            {
+                "name": [
+                    "forward",
+                    "f",
+                    "amount",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "How distant should the targeted point be (accept decimals)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ForwardWall",
+                "default_value": "5.0"
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The y offset of the plane (accept decimals)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ForwardWall",
+                "default_value": "0.0"
+            },
+            {
+                "name": [
+                    "height",
+                    "h"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The height of the plane (whole numbers only)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ForwardWall",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "width",
+                    "w"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The width of the plane (whole numbers only)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ForwardWall",
+                "default_value": "3"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "HighestBlockTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "highestblock"
+        ],
+        "description": "Targets the highest block at the skill origin",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/HighestBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "IEntitySelector",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+        "attributes": [
+            {
+                "name": [
+                    "limit"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The limit to the targeted entities/locations after the skip is applied, if >0",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "sort",
+                    "sortby"
+                ],
+                "type": "enum",
+                "values": [
+                    "NONE",
+                    "RANDOM",
+                    "NEAREST",
+                    "FURTHEST",
+                    "HIGHEST_HEALTH",
+                    "LOWEST_HEALTH",
+                    "HIGHEST_THREAT",
+                    "LOWEST_THREAT"
+                ],
+                "codeType": "String",
+                "description": "How to sort the targeted entities/locations. Distance-based sorts are made against the mechanic's origin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "skipTargetsUpToIndex",
+                    "stuti"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "skips the first `n` targets of the targeter after the sort is applied, if >0",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "target"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The entity types to target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "ignore"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The entity types to not target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetself"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target the caster of the mechanic",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetplayers"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target players",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetcreative"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target players in creative mode",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetspectator"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target players in spectator mode",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetinvulnerable"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target invulnerable entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetarmorstands"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target armor stands",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetmarkers"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target markers",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targettextdisplays",
+                    "targettextdisplay"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target text displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetitemdisplays",
+                    "targetitemdisplay"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target item displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetblockdisplays",
+                    "targetblockdisplay"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target block displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetinteractions",
+                    "targetinteraction"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target interaction entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetnpcs"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target Citizens NPCs",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetanimals"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target animals",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetcreatures"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target creatures",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetsamefaction"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target entities of the same faction",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetowner"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target the caster's owner",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetvanilla",
+                    "targetnonmythic"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target non-Mythic entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetvillagers"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target villagers",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetall"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to target everything. If this is true, all filters are ignored",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "bb",
+                    "useboundingbox"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the targeter is performing a distance check, this option allows it to check against the bounding box of the target instead of the center of its hitbox",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "u",
+                    "unique"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The maximum number of times an entity can be targeted. Defaults to 1, disable with 0. This is mostly used for meg models with multiple hitboxes",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "nomegbb",
+                    "nmb"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether MEG sub hitboxes should be filtered out",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ILocationSelector",
+        "extends": "SkillTargeter",
+        "implements": [
+            "ILocationTargeter"
+        ],
+        "name": [],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+        "attributes": [
+            {
+                "name": [
+                    "xoffset",
+                    "xo",
+                    "x"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers the offset on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "yo",
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers the offset on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "zoffset",
+                    "zo",
+                    "z"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers the offset on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "blockCentered",
+                    "centered"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Boolean value. If set to true, the center of the block at the target location will be targeted, instead of the target location itself",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "blockSurface",
+                    "surface"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the plugin should attempt to adjust the location to be on a surface",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "blockSurfaceTolerance",
+                    "surfaceTolerance"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The tolerance used when searching for a surface, when `blockSurface` is set to `true`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "forwardoffset",
+                    "foffset",
+                    "fo"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers forward and backward offset, based on the caster's viewing angle",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "sideoffset",
+                    "soffset",
+                    "so"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers left and right offset, based on the caster's viewing angle",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "upoffset",
+                    "uoffset",
+                    "uo"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Centers up and down offset, based on the caster's viewing angle",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotatex",
+                    "rotx"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Rotation on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "rotatey",
+                    "roty"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Rotation on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "rotatez",
+                    "rotz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Rotation on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "length"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Multiplied the direction vector by the specified value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatex",
+                    "cx"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Sets the x axis coordinate",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatey",
+                    "cy"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Sets the y axis coordinate",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatez",
+                    "cz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Sets the z axis coordinate",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinateyaw",
+                    "cyaw"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Sets the yaw value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatepitch",
+                    "cpitch"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Sets the pitch value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinateyaw",
+                    "cyaw"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Sets the yaw value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatepitch",
+                    "cpitch"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "Sets the pitch value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "blocktypes",
+                    "blocktype",
+                    "bt"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Only targets selected block types. Multiple blocks can be listed by separating them using a `,`<br>You can add a `#` at the front of the type to indicate that the block only needs to match part of the type, add `@` to indicate that the block only needs to match the start of the type<br>You can add a `*` at the front of the type to indicate that the one specified is not a block type, but a [block tag](https://minecraft.wiki/w/Tag#Block_tags_2) (example: `blocktype=*sculk_replaceable`  )",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "blockignores",
+                    "blockignore",
+                    "bi"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Excludes selected block types from the targeter. Multiple blocks can be listed by separating them using a `,`<br>Can use the special syntaxes specified in `blocktype`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "faulty"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the old vector calculation formula should be used",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "limit"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The limit to the targeted entities/locations after the skip is applied, if >0",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "sort",
+                    "sortby"
+                ],
+                "type": "enum",
+                "values": [
+                    "NONE",
+                    "RANDOM",
+                    "NEAREST",
+                    "FURTHEST"
+                ],
+                "codeType": "String",
+                "description": "How to sort the targeted entities/locations. Distance-based sorts are made against the mechanic's origin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "skipTargetsUpToIndex",
+                    "stuti"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "skips the first `n` targets of the targeter after the sort is applied, if >0",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "InteractionLastAttackerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "interactionLastAttacker",
+            "lastAttacker"
+        ],
+        "description": "Targets the last entity that attacked the caster, if the caster is of the `INTERACTION` [Type](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#type).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/InteractionLastAttacker",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "InteractionLastInteractTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "interactionLastInteract",
+            "lastInteract"
+        ],
+        "description": "Targets the last entity that interacted with the caster, if the caster is of the `INTERACTION` [Type](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#type).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/InteractionLastInteract",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ItemsInRadiusTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "itemsInRadius",
+            "IIR"
+        ],
+        "description": "Targets all items in a radius around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ItemsInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ItemsInRadius",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ItemsNearOriginTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "itemsNearOrigin",
+            "INO"
+        ],
+        "description": "Targets all items in a radius around the origin of the metaskill",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ItemsNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ItemsNearOrigin",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LineTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "line"
+        ],
+        "description": "Targets locations between the mob and the inherited target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Line",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Float",
+                "description": "The distance between each point in the line",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Line",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "fromorigin",
+                    "fo"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the line should be drawn from the origin of the metaskill",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Line",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LivingInLineTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "livingInLine",
+            "entitiesInLine",
+            "livingEntitiesInLine",
+            "LEIL",
+            "EIL"
+        ],
+        "description": "Targets any entities in a line between the inherited target and the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInLine",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The distance between each point in the line and the radius around each point where entities will be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInLine",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "fromorigin",
+                    "fo"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the line should be drawn from the origin of the metaskill",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInLine",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LivingInWorldTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "LivingInWorld",
+            "EntitiesInWorld",
+            "LivingEntitiesInWorld",
+            "AllInWorld",
+            "EIW"
+        ],
+        "description": "Targets all living entities in the caster's world",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingInWorld",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LivingNearTargetLocationTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "livingNearTargetLocation",
+            "LivingEntitiesNearTargetLocation",
+            "LNTL",
+            "ENTL",
+            "ENT"
+        ],
+        "description": "Targets all living entities near the inherited target",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingNearTargetLocation",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LivingNearTargetLocation",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "Location",
+            "LOC",
+            "L"
+        ],
+        "description": "Targets the specified coordinates in a world",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+        "attributes": [
+            {
+                "name": [
+                    "location",
+                    "loc",
+                    "l",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The full location, in the `x,y,z,yaw,pitch` format",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "x"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "If `location` is not set, it's the x coordinate of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "If `location` is not set, it's the y coordinate of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "z"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "If `location` is not set, it's the z coordinate of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "yaw"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "If `location` is not set, it's the yaw of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "pitch"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "If `location` is not set, it's the pitch of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "world",
+                    "w"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The world to target. If not set, it will target the caster's world",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Location",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "LocationsOfTargetsTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "locationsOfTargets",
+            "locationOfTarget",
+            "LOT"
+        ],
+        "description": "Targets the location of the inherited targets",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/LocationsOfTargets",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MobsInRadiusTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "MobsInRadius",
+            "MOBS",
+            "MIR"
+        ],
+        "description": "Targets all MythicMobs or vanilla overrides of the given type(s) in a radius around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsInRadius",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "checkIfTemplate",
+                    "cit"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to check against the mob's templates instead of the mob's internal name",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsInRadius",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "types",
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The type(s) of the target MythicMobs. Can be a list",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsInRadius",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MobsNearOriginTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "MobsNearOrigin",
+            "MobssNearSource"
+        ],
+        "description": "Targets all MythicMobs or vanilla overrides of the given type(s) in a radius around the origin",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsNearOrigin",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "types",
+                    "type",
+                    "t"
+                ],
+                "type": "list",
+                "codeType": "String",
+                "description": "The type(s) of the target MythicMobs. Can be a list",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/MobsNearOrigin",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MotherTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "mother",
+            "mommy",
+            "mom"
+        ],
+        "description": "Targets the mother of the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Mother",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MountTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "mount"
+        ],
+        "description": "Targets the caster's original [mount](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#mount)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Mount",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "NearestPlayerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "NearestPlayer"
+        ],
+        "description": "Targets the nearest player in a radius",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestPlayer",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestPlayer",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "NearestStructureTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "nearestStructure"
+        ],
+        "description": "Targets the nearest structure of the specified type within a radius in the caster's world",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestStructure",
+        "attributes": [
+            {
+                "name": [
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The type of the structure",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestStructure",
+                "default_value": "STRONGHOLD"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestStructure",
+                "default_value": "5000"
+            },
+            {
+                "name": [
+                    "unexplored",
+                    "u"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the structure should be unexplored",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NearestStructure",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "NotLivingNearOriginTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "notLivingNearOrigin",
+            "NLNO",
+            "nonLivingNearOrigin"
+        ],
+        "description": "Targets all non living entities in a radius near the origin",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NotLivingNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/NotLivingNearOrigin",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ObstructingBlockTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "obstructingBlock"
+        ],
+        "description": "Tries to target the block in front of the caster that is obstructing it",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ObstructingBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "OriginTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "origin",
+            "source"
+        ],
+        "description": "Targets the location of the \"origin\" or \"source\" of a meta-skill. While that is usually the casting mob, there are special cases where this is not true (such as with the Projectile Skill, where the \"origin\" is the location of the projectile)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Origin",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "OwnerLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "ownerlocation"
+        ],
+        "description": "Targets the location of the [owner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner) of the casting mob or dropped item",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ownerlocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "OwnerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "owner"
+        ],
+        "description": "Targets the Owner of the casting mob.  \nThe Owner can be set via the [SetOwner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/mechanics/setowner) mechanic.  \nIf the caster is a dropped item, targets the player who owns the item while that player is online, see [DropItem](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/dropitem#item-owner).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ParentLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "parentlocation",
+            "summonerlocation"
+        ],
+        "description": "Targets the location of the [parent](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Parent) of the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ParentLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ParentTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "parent",
+            "summoner"
+        ],
+        "description": "Targets the Parent of the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Parent",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PassengerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "Passenger",
+            "Rider"
+        ],
+        "description": "Targets the rider of the casting mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Passenger",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PinTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "pin"
+        ],
+        "description": "Targets the location of a [Pin].\nIf the Pin is a Multi-Pin made via a Pin Wand, this targets all of the associated locations.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Pin",
+        "attributes": [
+            {
+                "name": [
+                    "name",
+                    "n",
+                    "pin",
+                    "p",
+                    "key",
+                    "k"
+                ],
+                "type": "enum",
+                "enum": "pin",
+                "codeType": "PlaceholderString",
+                "description": "The name of the [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins) to target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Pin",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "random",
+                    "r"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to select a single and random location, if the specified pin is a Multi-Pin",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Pin",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayerByNameTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "playerByName",
+            "specificplayer"
+        ],
+        "description": "Targets a specific player by their name. Can be a placeholder.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerByName",
+        "attributes": [
+            {
+                "name": [
+                    "name",
+                    "n"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The name of the player",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerByName",
+                "default_value": "CarsonJF"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayerLocationByNameTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "playerLocationByName",
+            "specificplayerlocation"
+        ],
+        "description": "Targets a specific player's location by their name. Can be a placeholder.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerLocationByName",
+        "attributes": [
+            {
+                "name": [
+                    "name",
+                    "n"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The name of the player",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerLocationByName",
+                "default_value": "CarsonJF"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayerLocationsInRadiusTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "PlayerLocationsInRadius",
+            "LocationRadius",
+            "PLIR",
+            "PLR"
+        ],
+        "description": "Targets the locations of all players in a given radius around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerLocationsInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerLocationsInRadius",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The y offset of the targeted locations",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayerLocationsInRadius",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersInRadiusTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "playersInRadius",
+            "PIR"
+        ],
+        "description": "Targets all players in the given radius around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInRadius",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInRadius",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersInRingTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "PlayersInRing",
+            "PRING"
+        ],
+        "description": "Targets all players in a ring around the caster.  \nThe targeted players will be the ones at a distance from the caster between the minimum and the maximum range.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInRing",
+        "attributes": [
+            {
+                "name": [
+                    "min",
+                    "minrange"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The minimum range of the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInRing",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "max",
+                    "maxrange"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The maximum range of the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInRing",
+                "default_value": "10"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersInWorldTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "PlayersInWorld",
+            "WORLD"
+        ],
+        "description": "Targets all players in the caster's world",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersInWorld",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersNearOriginTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "PlayersNearOrigin",
+            "PlayersNearSource",
+            "PNO"
+        ],
+        "description": "Targets all players in the given radius around the origin of the metaskill.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersNearOrigin",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersNearTargetLocationsTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "playersNearTargetLocations",
+            "playersNearTargetLocation",
+            "PNTL"
+        ],
+        "description": "Targets all players near the inherited target locations",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersNearTargetLocations",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersNearTargetLocations",
+                "default_value": "5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PlayersOnServerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "playersOnServer",
+            "server",
+            "everyone"
+        ],
+        "description": "Targets all players in the server",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/PlayersOnServer",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ProjectileForwardTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "projectileforward"
+        ],
+        "description": "Targets a location in front of the casting projectile, relative to its direction",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ProjectileForward",
+        "attributes": [
+            {
+                "name": [
+                    "forward",
+                    "f",
+                    "amount",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "How far ahead should the targeted point be",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ProjectileForward",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "rotate",
+                    "rot"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderFloat",
+                "description": "The rotation, around the projectile, of the target location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ProjectileForward",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomLocationsNearOriginTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "randomLocationsNearOrigin",
+            "RLO",
+            "randomLocationsOrigin",
+            "RLNO"
+        ],
+        "description": "Targets random locations near the origin of the metaskill",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The amount of points",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r",
+                    "maxradius",
+                    "maxr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "minradius",
+                    "minr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "spacing",
+                    "s"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum amount of space between selected targets",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "onsurface",
+                    "onsurf",
+                    "os"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Only target locations above solid blocks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearOrigin",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomLocationsNearTargetsTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "randomLocationsNearTargets",
+            "randomLocationsNearTarget",
+            "randomLocationsNearTargetEntities",
+            "randomLocationsNearTargetLocations",
+            "RLNT",
+            "RLNTE",
+            "RLNTL"
+        ],
+        "description": "Targets random locations near the inherited targets",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The amount of points",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r",
+                    "maxradius",
+                    "maxr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "minradius",
+                    "minr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "spacing",
+                    "s"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum amount of space between selected targets",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "onsurface",
+                    "surface"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the selected location should be on a surface that is not air",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearTargets",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomLocationsTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "randomLocationsNearCaster",
+            "RLNC",
+            "randomLocations"
+        ],
+        "description": "Targets random locations near the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The amount of points",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r",
+                    "maxradius",
+                    "maxr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "minradius",
+                    "minr"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum radius in which target points will be generated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "spacing",
+                    "s"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The minimum amount of space between selected targets",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "onsurface",
+                    "onsurf",
+                    "os"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Only target locations above solid blocks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomLocationsNearCaster",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RandomRingPointTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "randomRingPoint"
+        ],
+        "description": "Targets random points in a ring around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "How many of the generated points should be targeted",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The number of points to generate",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "10"
+            },
+            {
+                "name": [
+                    "rotationx",
+                    "rotx",
+                    "rx"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationy",
+                    "roty",
+                    "ry"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationz",
+                    "rotz",
+                    "rz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetx",
+                    "offx",
+                    "ox"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsety",
+                    "offy",
+                    "oy"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetz",
+                    "offz",
+                    "oz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomRingPoint",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RectangleTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "rectangle",
+            "cube",
+            "cuboid"
+        ],
+        "description": "Returns the # of points target locations that comprise a rectangle. Depending on the parameters, some elements of the rectangle can be modified, such as it being filled or not, if to target only its outline, its location and so on",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+        "attributes": [
+            {
+                "name": [
+                    "x"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The size of the rectangle on the **x** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The size of the rectangle on the **y** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "z"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The size of the rectangle on the **z** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "xOffset"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the rectangle on the **x** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "yOffset"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the rectangle on the **y** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "zOffset"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the rectangle on the **z** axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "points",
+                    "p",
+                    "density",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Amount of points per cube 'line'",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "10"
+            },
+            {
+                "name": [
+                    "filled",
+                    "fill",
+                    "f"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the rectangle should be filled",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "onlyedge",
+                    "onlyoutline",
+                    "outline",
+                    "edge",
+                    "e",
+                    "o"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If only the outline should be drawn",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "fromOrigin",
+                    "origin"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the rectangle should be drawn from the origin of the metaskill",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "rotation",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The 3D rotation of the rectangle",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Rectangle",
+                "default_value": "0,0,0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RegionTargeter",
+        "extends": "SkillTargeter",
+        "name": [
+            "region"
+        ],
+        "description": "Special targeter to target a region. Only works with specific mechanics",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Region",
+        "attributes": [
+            {
+                "name": [
+                    "min"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The location of the first point",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Region",
+                "default_value": "0,0,0"
+            },
+            {
+                "name": [
+                    "max"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The location of the second point",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Region",
+                "default_value": "0,0,0"
+            },
+            {
+                "name": [
+                    "world"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The world the region is in",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Region",
+                "default_value": "`<caster.l.w>`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RingAroundOriginTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "ringAroundOrigin",
+            "ringOrigin",
+            "RAO"
+        ],
+        "description": "Targets locations in a specified ring around the origin.\n\nRotations are in radians, such as 90 degrees of axis rotation being `1.57`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The points that make up the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "10"
+            },
+            {
+                "name": [
+                    "rotationx",
+                    "rotx",
+                    "rx"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationy",
+                    "roty",
+                    "ry"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationz",
+                    "rotz",
+                    "rz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetx",
+                    "offx",
+                    "ox"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsety",
+                    "offy",
+                    "oy"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetz",
+                    "offz",
+                    "oz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "relative"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the Ring's orientation should be relative to the caster's",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RingAroundOrigin",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "RingTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "ring"
+        ],
+        "description": "Targets locations in a specified ring around the caster.\n\nRotations are in radians, such as 90 degrees of axis rotation being `1.57`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The points that make up the ring",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "10"
+            },
+            {
+                "name": [
+                    "rotationx",
+                    "rotx",
+                    "rx"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationy",
+                    "roty",
+                    "ry"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "rotationz",
+                    "rotz",
+                    "rz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The rotation of the ring on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetx",
+                    "offx",
+                    "ox"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the x axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsety",
+                    "offy",
+                    "oy"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "offsetz",
+                    "offz",
+                    "oz"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the ring on the z axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "relative"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the Ring's orientation should be relative to the caster's",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ring",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SelfEyeLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "selfEyeLocation",
+            "eyeDirection",
+            "casterEyeLocation",
+            "bossEyeLocation",
+            "mobEyeLocation"
+        ],
+        "description": "Targets the caster's eye location",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/SelfEyeLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SelfLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "selfLocation",
+            "casterLocation",
+            "bossLocation",
+            "mobLocation"
+        ],
+        "description": "Targets the caster's location",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/SelfLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SelfTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "self",
+            "caster",
+            "boss",
+            "mob"
+        ],
+        "description": "Targets the caster of the mechanic",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Self",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SiblingsTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "siblings",
+            "sibling",
+            "brothers",
+            "sisters"
+        ],
+        "description": "Targets any mobs that share the same parent as the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Siblings",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SkillTargeter",
+        "name": [],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "enum",
+                "enum": "conditions",
+                "codeType": "String",
+                "description": "[Inline Target Conditions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Inline-Conditions#targetconditions)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "parent",
+                    "asparent",
+                    "ofparent",
+                    "fromparent",
+                    "sudoparent"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If this attribute is set to `true`, the targeter will be parsed as if it was the [Parent](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Parent) of the casting entity executing the mechanic",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "owner",
+                    "asowner",
+                    "ofowner",
+                    "fromowner",
+                    "sudoowner"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If this attribute is set to `true`, the targeter will be parsed as if it was the [Owner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner) of the casting entity executing the mechanic",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "trigger",
+                    "astrigger",
+                    "oftrigger",
+                    "fromtrigger",
+                    "sudotrigger"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If this attribute is set to `true`, the targeter will be parsed as if it was the [Trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) of the skilltree executing the mechanic",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "fallback",
+                    "fb"
+                ],
+                "type": "enum",
+                "enum": "targeter",
+                "codeType": "String",
+                "description": "The fallback targeter to use, if this one returns no target",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SpawnLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "spawnLocation"
+        ],
+        "description": "Targets the world's spawn location",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/SpawnLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SpawnersTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "spawners"
+        ],
+        "description": "Targets the locations of the specified mob spawners",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Spawners",
+        "attributes": [
+            {
+                "name": [
+                    "spawners",
+                    "spawner",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The names of the spawners. Can be either a simple name, a group (`g:groupname`) or contain wildcards (`Spawner*` to target *Spawner1*,*Spawner2*,*Spawner3*...)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Spawners",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SphereTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "sphere"
+        ],
+        "description": "Targets points in a sphere around the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Sphere",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The radius of the targeter",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Sphere",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "points",
+                    "p"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The amount of points",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Sphere",
+                "default_value": "10"
+            },
+            {
+                "name": [
+                    "yoffset",
+                    "y"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The offset of the targets on the y axis",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Sphere",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "exact",
+                    "e"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If the targeter should draw a perfect sphere",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Sphere",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetBlockTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "targetBlock"
+        ],
+        "description": "Targets the block the casting player is looking at.\n\n> If the caster is not a player, then:\n> - If the caster is a MythicMob with an active ThreatTable, the location of the entity with the most Threat will be returned\n>- If the above is not met, if the caster is currently in combat, the location of its target will be returned\n>- If the above is not met, the location of the last entity that damaged the caster will be returned\n>\n> *At Highdown fair for two farthings...*",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetBlock",
+        "attributes": [
+            {
+                "name": [
+                    "maxdistance",
+                    "max",
+                    "distance",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The maximum distance to check for the block, if the caster is a player",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetBlock",
+                "default_value": "64"
+            },
+            {
+                "name": [
+                    "ignoreTransparent",
+                    "it"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If transparent blocks should be ignored",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetBlock",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "targetLocation",
+            "targetLoc",
+            "TL"
+        ],
+        "description": "Targets the location the casting player is looking at, or the locations of the mob's target\n\n> If the caster is not a player, then:\n> - If the caster is a MythicMob with an active ThreatTable, the location of the entity with the most Threat will be returned\n>- If the above is not met, if the caster is currently in combat, the location of its target will be returned\n>- If the above is not met, the location of the last entity that damaged the caster will be returned\n>\n> *At Highdown fair for two farthings...*",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetLocation",
+        "attributes": [
+            {
+                "name": [
+                    "maxdistance",
+                    "max",
+                    "distance",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The maximum distance to check for the location, if the caster is a player",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetLocation",
+                "default_value": "64"
+            },
+            {
+                "name": [
+                    "ignoreTransparent",
+                    "it"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If transparent blocks should be ignored",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetLocation",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetPredictedLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "targetPredictedLocation",
+            "targetPredictedLoc",
+            "TPL",
+            "PredictedTargetLocation"
+        ],
+        "description": "Targets the predicted location at which the caster's top [target](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Target) will be after an amount of ticks has elapsed, based on its current movement speed.  \n\nTo do this, in the code itself, a raytrace from the target's position is used, so, for instance, a block will stop the raytrace before it can reach its supposed end point",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetPredictedLocation",
+        "attributes": [
+            {
+                "name": [
+                    "maxdistance",
+                    "max",
+                    "distance",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The maximum distance from the target's current location that the predicted location can be located at. If the predicted location is supposed to be further away, this targeter will instead \"fall short\" of it, targeting the location `maxdistance` blocks away form the original target's location, alongside its movement vector",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetPredictedLocation",
+                "default_value": "64"
+            },
+            {
+                "name": [
+                    "ticksPredicted",
+                    "ticks",
+                    "t"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "How \"far into the future\" this targeter should predict.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetPredictedLocation",
+                "default_value": "20"
+            },
+            {
+                "name": [
+                    "ignoreTransparent",
+                    "it"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the raytrace used for the prediction should ignore transparent blocks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetPredictedLocation",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "target",
+            "T"
+        ],
+        "description": "Targets the caster's target.\n\n- If the caster is a mob, targets its target\n- If the caster is a player, targets the entity the player is looking at, if close enough\n\nNote that some types of entities, such as the Ghast, because of their hardcoded ai, will never result to have a target, making this targeter useless on them",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Target",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetedLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "targetedLocation",
+            "targetedLocations",
+            "targetedLoc"
+        ],
+        "description": "Targets the inherited targeted locations. Useful for [Targets Filtering](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills#targets-filtering) by using [Targeter Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#targeter-options).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetedLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TargetedTargetTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "targetedTarget",
+            "targeted"
+        ],
+        "description": "Targets the inherited targeted entities. Useful for [Targets Filtering](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills#targets-filtering) by using [Targeter Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#targeter-options).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TargetedTarget",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ThreatTablePlayersTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "ThreatTablePlayers",
+            "PlayersInThreatTable",
+            "TTP"
+        ],
+        "description": "Targets all the players on the casting mob's [Threat Table](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ThreatTablePlayers",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ThreatTableRandomLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "randomThreatTargetLocation",
+            "RTTL"
+        ],
+        "description": "Targets the location of a random entity on the casting mob's [Threat Table](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomThreatTargetLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ThreatTableRandomTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "ThreatTableRandomTarget",
+            "RandomThreatTarget",
+            "RTT"
+        ],
+        "description": "Targets a random entity on the casting mob's [Threat Table](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/RandomThreatTarget",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ThreatTableTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "ThreatTable",
+            "ThreatTargets",
+            "TT"
+        ],
+        "description": "Targets every entity on the casting mob's [Threat Table](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/ThreatTable",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TrackedLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "trackedLocation"
+        ],
+        "description": "Targets the caster's [Tracked Location](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/tracklocation)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TrackedLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TrackedPlayersTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "trackedplayers",
+            "tracked"
+        ],
+        "description": "Targets players that are within the render distance of the caster",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TrackedPlayers",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TriggerLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "triggerlocation"
+        ],
+        "description": "Targets the location of the entity that triggered the skilltree",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/TriggerLocation",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "TriggerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "trigger"
+        ],
+        "description": "Targets the entity that triggered the skilltree",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "UniqueIdentifierTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "UniqueIdentifier",
+            "uuid"
+        ],
+        "description": "Targets a specific entity by their UUID. Can be a placeholder.  \nThe uuid option also accepts a comma-separated list of UUIDs to target multiple entities at once. Entries that are not valid UUIDs are silently skipped.  \nThis targeter will target anything, regardless of targeter filters",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/UniqueIdentifier",
+        "attributes": [
+            {
+                "name": [
+                    "uuid",
+                    "u"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The uuid, or comma-separated list of uuids, of the entity(s)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/UniqueIdentifier",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "VariableLocationTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "variableLocation",
+            "varLocation"
+        ],
+        "description": "Targets the location stored in the specified variable. One such variable can be set via the [SetVariableLocation](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/setvariablelocation) mechanic.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/VariableLocation",
+        "attributes": [
+            {
+                "name": [
+                    "name",
+                    "n",
+                    "variable",
+                    "var",
+                    "key",
+                    "k"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The name of the variable.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/VariableLocation",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "scope",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "variablescope",
+                "codeType": "String",
+                "description": "The scope of the variable. Can optionally be set in the name, using the scope.name syntax",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/VariableLocation",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "VehicleTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "vehicle"
+        ],
+        "description": "Targets the caster's vehicle",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Vehicle",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "WolfOwnerTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "WolfOwner"
+        ],
+        "description": "Targets the vanilla owner of the caster, if the caster is a wolf",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/WolfOwner",
+        "attributes": []
+    }
+]

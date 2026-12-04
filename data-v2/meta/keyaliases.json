@@ -1,0 +1,37 @@
+{
+    "Skills": [
+        "ActivationSkill",
+        "CustomBlockSkills",
+        "FailedSkill",
+        "FurnitureSkills",
+        "GlobalSkills",
+        "InitSkills",
+        "InputSkill",
+        "LevelSkills",
+        "QuitSkills",
+        "Skills"
+    ],
+    "Conditions": [
+        "Conditions",
+        "EquipConditions",
+        "ItemConditions",
+        "LearnConditions",
+        "SpawnConditions",
+        "TargetConditions",
+        "TeleportConditions",
+        "TriggerConditions"
+    ],
+    "DroptableConditions": [
+        "Conditions",
+        "TriggerConditions"
+    ],
+    "AITargetSelectors": [
+        "AITargetSelectors"
+    ],
+    "AIGoalSelectors": [
+        "AIGoalSelectors"
+    ],
+    "ConsumeEffects": [
+        "ConsumeEffects"
+    ]
+}

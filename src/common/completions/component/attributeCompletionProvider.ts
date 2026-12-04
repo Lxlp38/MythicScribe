@@ -190,6 +190,9 @@ function searchForLinkedMythicMechanic(
     } else if (keyAliases.AIGoalSelectors.includes(keys[0])) {
         const type = ScribeMechanicHandler.registry.aigoal;
         mechanic = type.getMechanicByName(object);
+    } else if (keyAliases.ConsumeEffects.includes(keys[0])) {
+        const type = ScribeMechanicHandler.registry.consumeeffect;
+        mechanic = type.getMechanicByName(object);
     } else {
         const type = ScribeMechanicHandler.registry.mechanic;
         mechanic = type.getMechanicByName(object);
@@ -245,6 +248,9 @@ export function matchLinkedObject(object: string, key: string) {
         mechanic = type.getMechanicByName(object);
     } else if (keyAliases.AIGoalSelectors.includes(key)) {
         const type = ScribeMechanicHandler.registry.aigoal;
+        mechanic = type.getMechanicByName(object);
+    } else if (keyAliases.ConsumeEffects.includes(key)) {
+        const type = ScribeMechanicHandler.registry.consumeeffect;
         mechanic = type.getMechanicByName(object);
     } else {
         const type = ScribeMechanicHandler.registry.mechanic;
