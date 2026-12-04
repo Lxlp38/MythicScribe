@@ -96,6 +96,11 @@ export function isAfterComment(line: string, character: number): boolean {
     return /(^|\s)#/.test(line.substring(0, character));
 }
 
+/** The key of a line, also after the dash of a list entry: where its name starts and ends. */
+export function keyOfLine(line: string): { name: string; start: number; end: number } | undefined {
+    return readLine(line)?.key;
+}
+
 // --- The plugin rule ---
 
 /** Whether completion offers an option: not if it is of a plugin that is off. */

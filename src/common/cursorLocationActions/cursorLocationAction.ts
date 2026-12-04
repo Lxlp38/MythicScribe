@@ -5,11 +5,9 @@ import { MythicMechanic, MythicAttribute, ScribeMechanicHandler } from '../datas
 import {
     Schema,
     SchemaElement,
-    keyAliases,
     registryKey,
     specialAttributeEnumToRegistryKey,
 } from '../objectInfos';
-import { getCursorSkills, getCursorObject } from '../utils/cursorutils';
 import * as yamlutils from '../utils/yamlutils';
 import { MythicNode, MythicNodeHandler } from '../mythicnodes/MythicNode';
 import { searchForLinkedAttribute } from '../completions/component/attributeCompletionProvider';
@@ -20,7 +18,7 @@ import {
 } from '../datasets/ScribePlaceholder';
 import { getMetaskillActions } from '../datasets/conditionActions';
 import { findElement } from '../schemas/schemaElement';
-import { KeyDependentMechanicLikeHover } from './providers/types/KeyDependantMechanicLikeHover';
+import { LinesOfKey, readMechanicLine } from '../mechanicLine';
 
 type SchemaCallbacks<T> = {
     /** On the name of a key: the key and its element. */
@@ -40,7 +38,8 @@ export namespace CursorLocationAction {
         position: vscode.Position,
         schema: Schema,
         callbacks: SchemaCallbacks<T>,
-        ...keydependencies: KeyDependentMechanicLikeHover[]
+        /** What the lines under each key are. */
+        linesOf: LinesOfKey
     ) {
         const here = findElement(document.getText(), position.line, schema);
         const key = here?.key;
@@ -48,44 +47,16 @@ export namespace CursorLocationAction {
             return key.element ? callbacks.fileElementFunction(key.name, key.element) : undefined;
         }
 
-        const keys = yamlutils.getParentKeys(document, position);
-
-        if (keys.length === 0) {
-            return undefined;
+        const line = readMechanicLine(document.getText(), document.offsetAt(position), linesOf);
+        if (!line?.lines) {
+            return null;
         }
-
-        if (keyAliases.Skills.includes(keys[0].key)) {
-            const result = getCursorSkills(document, position, keys[0].line);
-            if (!result) {
-                return null;
-            }
-            if (result instanceof MythicAttribute) {
-                return callbacks.attributeFunction(result as MythicAttribute);
-            }
-            return callbacks.mechanicFunction(result);
+        const { object, attribute } = line;
+        if (line.on === 'object' && object?.mechanic && !object.metaskill) {
+            return callbacks.mechanicFunction(object.mechanic);
         }
-        for (const keydependency of keydependencies) {
-            if (keydependency.keys.includes(keys[0].key)) {
-                const result = getCursorObject(
-                    keydependency.registry,
-                    document,
-                    position,
-                    keys[0].line
-                );
-                if (!result) {
-                    return undefined;
-                }
-                const obj = result;
-
-                if (!obj) {
-                    return undefined;
-                }
-                if (obj instanceof MythicAttribute) {
-                    return callbacks.attributeFunction(obj as MythicAttribute);
-                }
-
-                return callbacks.mechanicFunction(obj);
-            }
+        if (line.on === 'attribute' && attribute?.attribute) {
+            return callbacks.attributeFunction(attribute.attribute);
         }
         return null;
     }

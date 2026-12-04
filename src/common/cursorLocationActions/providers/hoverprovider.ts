@@ -1,16 +1,12 @@
 import * as vscode from 'vscode';
-import { FileTypeInfo, getFileType } from '@common/fileType';
+import { getFileType } from '@common/fileType';
+import { linesOfKeys } from '@common/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 
 import { SchemaElement } from '../../objectInfos';
-import {
-    MythicAttribute,
-    MythicMechanic,
-    ScribeMechanicHandler,
-} from '../../datasets/ScribeMechanic';
+import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
 import { CursorLocationAction } from '../cursorLocationAction';
 import { MythicNode } from '../../mythicnodes/MythicNode';
-import { KeyDependentMechanicLikeHover } from './types/KeyDependantMechanicLikeHover';
 
 /** The hovers of a document whose file type has a Schema. */
 export function hoverProvider() {
@@ -32,7 +28,7 @@ export function hoverProvider() {
                     attributeFunction: getHoverForAttribute,
                     mechanicFunction: getHover,
                 },
-                ...keyDependencies(type)
+                linesOfKeys(type)
             );
             if (locationAction) {
                 return locationAction;
@@ -47,15 +43,6 @@ export function hoverProvider() {
             return undefined;
         },
     });
-}
-
-/** The keys of a file type whose lines are of an Object type other than mechanics. */
-function keyDependencies(type: FileTypeInfo): KeyDependentMechanicLikeHover[] {
-    const registry = ScribeMechanicHandler.registry;
-    return (['condition', 'aigoal', 'aitarget', 'consumeeffect'] as const).map((lines) => ({
-        keys: type.lineKeys(lines),
-        registry: registry[lines],
-    }));
 }
 
 function getHoverForNode(node: MythicNode): vscode.ProviderResult<vscode.Hover> {
