@@ -1,12 +1,11 @@
 import * as vscode from 'vscode';
+import { getFileType } from '@common/fileType';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { generateFileCompletion } from '@common/schemas/resolution/schemaResolution';
 
-import { Schema } from '../../objectInfos';
-
-export function genericFileCompletionProvider(schema: Schema) {
-    const triggerChar = ['\n'];
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+/** The options of the Schema of the document's file type. */
+export function genericFileCompletionProvider() {
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -14,9 +13,13 @@ export function genericFileCompletionProvider(schema: Schema) {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
+                const schema = getFileType(document.uri)?.schema;
+                if (!schema) {
+                    return undefined;
+                }
                 return generateFileCompletion(document, position, context, schema);
             },
         },
-        ...(triggerChar ?? [])
+        '\n'
     );
 }

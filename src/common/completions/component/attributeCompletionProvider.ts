@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { keyAliases } from '@common/objectInfos';
 import {
     MythicAttribute,
@@ -19,8 +20,7 @@ import {
 import { attributeSpecialValues } from '@common/datasets/enumSources';
 
 export function attributeCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -129,8 +129,7 @@ export function attributeCompletionProvider() {
 }
 
 export function attributeValueCompletionProvider() {
-    const attributeValueCompletionProvider = vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    const attributeValueCompletionProvider = mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,

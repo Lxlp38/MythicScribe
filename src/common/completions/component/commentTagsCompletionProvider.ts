@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
+import { getFileType } from '@common/fileType';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { CommentTagsSchema } from '@common/mythicnodes/comment-parser/comment-tags-schema';
 import { checkShouldPrefixCompleteExec } from '@common/schemas/resolution/helpers';
 
 export function commentTagsCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -12,6 +13,9 @@ export function commentTagsCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
+                if (getFileType(document.uri)?.key !== 'metaskill') {
+                    return undefined;
+                }
                 const line = document.lineAt(position.line).text;
                 if (line.length === 0) {
                     return undefined;

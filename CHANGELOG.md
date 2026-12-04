@@ -61,6 +61,10 @@ ExampleMetaskill:
 - No completions on a new line below a key whose name comes from a list of names, such as an attribute in an item's `Attributes`
 - Completions being offered after a `#` in the first column of a line
 - The variables offered below a mob's `Variables` coming from the file open in the editor instead of the one being asked about
+- With two editors side by side, the one not in focus getting the completions and hovers of the other one's file type
+- A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
+- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `diagnosticsPolicy`, `nodeGraph` and `decorationOptions` settings needing a restart
+- Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
 
 ## [1.7.8]
 

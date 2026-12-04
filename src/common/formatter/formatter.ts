@@ -4,7 +4,7 @@ import { parseDocument } from 'yaml';
 import { getDefaultIndentation } from '../utils/yamlutils';
 import { getLogger } from '../providers/loggerProvider';
 import { SchemaElementTypes } from '../objectInfos';
-import { checkFileType } from '../FileTypeInfoMap';
+import { getFileType } from '../fileType';
 import { findKeys, SchemaKey } from '../schemas/schemaElement';
 import { ArrayListNode } from '../utils/genericDataStructures';
 
@@ -116,7 +116,7 @@ class KeyList extends ArrayListNode<SchemaKey> {
 }
 
 function restoreComments(par: FormatterParameters): string {
-    const schema = checkFileType(par.document.uri)?.schema;
+    const schema = getFileType(par.document.uri)?.schema;
     const yamlTree = new KeyList(schema ? findKeys(par.text, schema) : []);
     const lines = par.text.split('\n');
 

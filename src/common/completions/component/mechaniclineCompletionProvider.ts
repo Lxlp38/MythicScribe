@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
-import { ActiveFileTypeInfo } from '@common/subscriptions/ActiveFileTypeInfo';
+import { getFileType } from '@common/fileType';
 import { getMechanicLine } from '@common/utils/yamlutils';
 import { keyAliases } from '@common/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
@@ -8,8 +9,7 @@ import { getCharBefore } from '@common/schemas/resolution/helpers';
 import { isAfterComment } from '@common/schemas/schemaElement';
 
 export function mechaniclineCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
                 if (isAfterComment(document.lineAt(position.line).text, position.character)) {
@@ -66,7 +66,10 @@ export function mechaniclineCompletionProvider() {
                     completionItems.push(completionItem);
                 }
 
-                if (!mechanicLine.has('trigger') && !ActiveFileTypeInfo.metaskill) {
+                if (
+                    !mechanicLine.has('trigger') &&
+                    getFileType(document.uri)?.key !== 'metaskill'
+                ) {
                     const completionItem = new vscode.CompletionItem(
                         '~',
                         vscode.CompletionItemKind.Function

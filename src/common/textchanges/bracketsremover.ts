@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { retriggerCompletionsCommand } from '@common/constants';
+import { isMythicFile } from '@common/fileType';
+import { ConfigProvider } from '@common/providers/configProvider';
 
 let lastexecutiontime = 0;
 
@@ -9,8 +11,11 @@ export function removeBracketsTextListener() {
             return;
         }
 
-        const editor = vscode.window.activeTextEditor;
-        if (!editor) {
+        const editor = event.textEditor;
+        if (
+            !ConfigProvider.registry.generic.get('enableEmptyBracketsAutomaticRemoval') ||
+            !isMythicFile(editor.document.uri)
+        ) {
             return;
         }
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { checkFileType } from '@common/FileTypeInfoMap';
+import { getFileType } from '@common/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
@@ -24,7 +24,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnSave')) {
                 return;
             }
-            const type = checkFileType(document.uri)?.registry;
+            const type = getFileType(document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(document);
 
@@ -94,7 +94,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnModification')) {
                 return;
             }
-            const type = checkFileType(event.document.uri)?.registry;
+            const type = getFileType(event.document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(event.document);
             }
@@ -106,8 +106,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidRenameFiles(
         async (event) => {
             for (const { oldUri, newUri } of event.files) {
-                const oldType = checkFileType(oldUri)?.registry;
-                const newType = checkFileType(newUri)?.registry;
+                const oldType = getFileType(oldUri)?.registry;
+                const newType = getFileType(newUri)?.registry;
 
                 if (oldType) {
                     MythicNodeHandler.registry[oldType].clearDocument(oldUri);
@@ -132,7 +132,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!document) {
                 continue;
             }
-            const type = checkFileType(document.uri)?.registry;
+            const type = getFileType(document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(document);
             }
@@ -142,7 +142,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidDeleteFiles(
         async (event) => {
             for (const file of event.files) {
-                const type = checkFileType(file)?.registry;
+                const type = getFileType(file)?.registry;
                 if (type) {
                     MythicNodeHandler.registry[type].clearDocument(file);
                 }

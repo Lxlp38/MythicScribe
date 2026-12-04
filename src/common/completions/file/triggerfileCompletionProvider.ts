@@ -1,16 +1,15 @@
 import * as vscode from 'vscode';
+import { getFileType } from '@common/fileType';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 
 import { MythicMechanic, ScribeMechanicHandler } from '../../datasets/ScribeMechanic';
 import * as yamlutils from '../../utils/yamlutils';
 
-export function triggerfileCompletionProvider(
-    /** The keys whose lines run on Triggers -> the types of those. */
-    triggerTypes: Map<string, string[]>
-) {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+/** The Triggers of a line, by the key above it in the Schema of the file type. */
+export function triggerfileCompletionProvider() {
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -18,8 +17,12 @@ export function triggerfileCompletionProvider(
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
+                const type = getFileType(document.uri);
+                if (!type?.schema) {
+                    return undefined;
+                }
                 const keys = yamlutils.getParentKeys(document, position);
-                const types = keys[0] && triggerTypes.get(keys[0].key);
+                const types = keys[0] && type.triggerTypes.get(keys[0].key);
                 if (!types) {
                     return undefined;
                 }

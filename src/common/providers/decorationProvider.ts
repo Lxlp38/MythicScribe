@@ -1,4 +1,4 @@
-import { ActiveFileTypeInfo } from '@common/subscriptions/ActiveFileTypeInfo';
+import { isMythicFile } from '@common/fileType';
 import * as vscode from 'vscode';
 
 export type DecorationMap = {
@@ -37,7 +37,7 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         if (!editor) {
             return;
         }
-        if (!this.onDidChangeActiveTextEditorRetCondition() && !ActiveFileTypeInfo.enabled) {
+        if (!this.onDidChangeActiveTextEditorRetCondition() && !isMythicFile(editor.document.uri)) {
             this.clearOldDecorations(editor);
             return;
         }

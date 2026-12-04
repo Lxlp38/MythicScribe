@@ -20,16 +20,32 @@ function providerOf(register: () => vscode.Disposable): vscode.CompletionItemPro
     }
 }
 
+let files = 0;
+
+/** A new document with the text, in the Mobs folder of MythicMobs. Not saved. */
+async function mobFile(content: string): Promise<vscode.TextDocument> {
+    files++;
+    const path = `/srv/MythicMobs/Mobs/componentcompletions${files}.yml`;
+    const document = await vscode.workspace.openTextDocument(
+        vscode.Uri.from({ scheme: 'untitled', path })
+    );
+    const edit = new vscode.WorkspaceEdit();
+    edit.insert(document.uri, new vscode.Position(0, 0), content);
+    await vscode.workspace.applyEdit(edit);
+    return document;
+}
+
 /** The labels a provider offers at the end of the text. */
 async function labelsAtEnd(
     register: () => vscode.Disposable,
     content: string,
     triggerCharacter?: string
 ): Promise<string[] | undefined> {
-    const document = await vscode.workspace.openTextDocument({ language: 'yaml', content });
+    const document = await mobFile(content);
     const items = await providerOf(register).provideCompletionItems(
         document,
-        document.positionAt(content.length),
+        // Not an offset: the file may have Windows line ends.
+        document.lineAt(document.lineCount - 1).range.end,
         new vscode.CancellationTokenSource().token,
         {
             triggerKind: triggerCharacter

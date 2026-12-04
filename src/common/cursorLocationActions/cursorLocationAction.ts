@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ActiveFileTypeInfo } from '@common/subscriptions/ActiveFileTypeInfo';
+import { getFileType } from '@common/fileType';
 
 import { MythicMechanic, MythicAttribute, ScribeMechanicHandler } from '../datasets/ScribeMechanic';
 import {
@@ -106,6 +106,7 @@ export namespace CursorLocationAction {
             () => handleConditionAction(document, position, word, wordRange, callbacks.node),
             () =>
                 handleTemplates(
+                    document,
                     document.lineAt(position.line).text,
                     word,
                     wordRange,
@@ -151,7 +152,7 @@ function handleConditionAction<T>(
     wordRange: vscode.Range,
     callback: (node: MythicNode, range: vscode.Range) => vscode.ProviderResult<T>
 ) {
-    if (!ActiveFileTypeInfo.metaskill) {
+    if (getFileType(document.uri)?.key !== 'metaskill') {
         return undefined;
     }
     const lineText = document.lineAt(position.line).text;
@@ -166,17 +167,20 @@ function handleConditionAction<T>(
 }
 
 function handleTemplates<T>(
+    document: vscode.TextDocument,
     lineText: string,
     word: string,
     wordRange: vscode.Range,
     callback: (node: MythicNode, range: vscode.Range) => vscode.ProviderResult<T>
 ) {
     if (lineText.match(/^\s*Template(s)?\:/)) {
-        const template = ActiveFileTypeInfo.mob
-            ? MythicNodeHandler.registry.mob.getNode(word.trim())
-            : ActiveFileTypeInfo.item
-              ? MythicNodeHandler.registry.item.getNode(word.trim())
-              : undefined;
+        const type = getFileType(document.uri)?.key;
+        const template =
+            type === 'mob'
+                ? MythicNodeHandler.registry.mob.getNode(word.trim())
+                : type === 'item'
+                  ? MythicNodeHandler.registry.item.getNode(word.trim())
+                  : undefined;
         if (template) {
             return callback(template, wordRange);
         }

@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 
 import { MythicNode } from '../../mythicnodes/MythicNode';
 import { CursorLocationAction } from '../cursorLocationAction';
 
 export function definitionProvider() {
-    return vscode.languages.registerDefinitionProvider('mythicscript', {
+    return mythicLanguages.registerDefinitionProvider({
         provideDefinition(document, position): vscode.ProviderResult<vscode.LocationLink[]> {
             return CursorLocationAction.forNode(document, position, { node: definitionCallback });
         },

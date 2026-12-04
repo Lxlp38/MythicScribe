@@ -5,7 +5,7 @@ MythicScribe is a VS Code extension that helps people write the config files of 
 ## Language
 
 **File type**:
-The kind of config file a document is, such as mob or metaskill. A document has at most one, set by the first folder or file name after the MythicMobs folder that matches a type.
+The kind of config file a document is, such as mob or metaskill. A document has at most one, set by the first folder or file name after the MythicMobs folder nearest the file that matches a type.
 _Avoid_: document type, schema type
 
 **Node**:

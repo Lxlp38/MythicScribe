@@ -1,27 +1,38 @@
 import * as vscode from 'vscode';
+import { FileTypeInfo, getFileType } from '@common/fileType';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 
-import { Schema, SchemaElement } from '../../objectInfos';
-import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
+import { SchemaElement } from '../../objectInfos';
+import {
+    MythicAttribute,
+    MythicMechanic,
+    ScribeMechanicHandler,
+} from '../../datasets/ScribeMechanic';
 import { CursorLocationAction } from '../cursorLocationAction';
 import { MythicNode } from '../../mythicnodes/MythicNode';
 import { KeyDependentMechanicLikeHover } from './types/KeyDependantMechanicLikeHover';
 
-export function hoverProvider(schema: Schema, ...keydependencies: KeyDependentMechanicLikeHover[]) {
-    return vscode.languages.registerHoverProvider(['mythicscript', 'yaml'], {
+/** The hovers of a document whose file type has a Schema. */
+export function hoverProvider() {
+    return mythicLanguages.registerHoverProvider({
         provideHover(
             document: vscode.TextDocument,
             position: vscode.Position
         ): vscode.ProviderResult<vscode.Hover> {
+            const type = getFileType(document.uri);
+            if (!type?.schema) {
+                return undefined;
+            }
             const locationAction = CursorLocationAction.forSchema(
                 document,
                 position,
-                schema,
+                type.schema,
                 {
                     fileElementFunction: getHoverForFileElement,
                     attributeFunction: getHoverForAttribute,
                     mechanicFunction: getHover,
                 },
-                ...keydependencies
+                ...keyDependencies(type)
             );
             if (locationAction) {
                 return locationAction;
@@ -36,6 +47,15 @@ export function hoverProvider(schema: Schema, ...keydependencies: KeyDependentMe
             return undefined;
         },
     });
+}
+
+/** The keys of a file type whose lines are of an Object type other than mechanics. */
+function keyDependencies(type: FileTypeInfo): KeyDependentMechanicLikeHover[] {
+    const registry = ScribeMechanicHandler.registry;
+    return (['condition', 'aigoal', 'aitarget', 'consumeeffect'] as const).map((lines) => ({
+        keys: type.lineKeys(lines),
+        registry: registry[lines],
+    }));
 }
 
 function getHoverForNode(node: MythicNode): vscode.ProviderResult<vscode.Hover> {

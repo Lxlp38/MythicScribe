@@ -190,21 +190,6 @@ export const ConfigProvider = new ConfigProviderImpl();
 //     getConfigChangeFunctionCallbacks().push(callback);
 // }
 
-function checkFileRegex(uri: vscode.Uri, regex: string | undefined): boolean {
-    if (regex && new RegExp(regex).test(uri.fsPath)) {
-        return true;
-    }
-    return false;
-}
-export function checkFileEnabled(uri: vscode.Uri, configKey: string): boolean {
-    return checkFileRegex(uri, ConfigProvider.registry.fileRegex.get(configKey));
-}
-export function checkMythicMobsFile(uri: vscode.Uri): boolean {
-    return (
-        ConfigProvider.registry.generic.get('alwaysEnabled') || checkFileEnabled(uri, 'MythicMobs')
-    );
-}
-
 export function getMinecraftVersion(): string {
     const config = vscode.workspace.getConfiguration('MythicScribe');
     const value = ConfigProvider.registry.generic.get('minecraftVersion');

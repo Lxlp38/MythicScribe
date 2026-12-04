@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import { keyAliases } from '@common/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
@@ -6,8 +7,7 @@ import { MythicNodeHandler } from '@common/mythicnodes/MythicNode';
 import { getCharBefore } from '@common/schemas/resolution/helpers';
 
 export function inlineMetaskillCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
                 const keys = yamlutils.getParentKeys(document, position);
@@ -28,8 +28,7 @@ export function inlineMetaskillCompletionProvider() {
 }
 
 export function metaskillCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
                 const keys = yamlutils.getParentKeys(document, position);

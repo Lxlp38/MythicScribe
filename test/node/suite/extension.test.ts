@@ -5,7 +5,7 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
-import { checkFileEnabled } from '../../../src/common/providers/configProvider';
+import { getFileType } from '../../../src/common/fileType';
 import { waitForMythicScript } from '..';
 
 suite('Extension Test Suite', () => {
@@ -35,8 +35,8 @@ suite('Extension Test Suite', () => {
             'Document language should be MythicScript'
         );
         assert.strictEqual(
-            checkFileEnabled(document.uri, 'Metaskill'),
-            true,
+            getFileType(document.uri)?.key,
+            'metaskill',
             'The opened file should be recognized as a skill file'
         );
     });

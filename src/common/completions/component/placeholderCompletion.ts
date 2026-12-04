@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import {
     getLastNodeFromPlaceholder,
     ScribePlaceholderRoot,
@@ -6,8 +7,7 @@ import {
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 
 export function placeholderCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,

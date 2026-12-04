@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import {
     AbstractScribeMechanicRegistry,
     ScribeMechanicHandler,
@@ -12,10 +13,10 @@ import { attributeSpecialValues } from '@common/datasets/enumSources';
 
 export function mechanicCompletionProvider(
     registry: AbstractScribeMechanicRegistry,
-    keyAliases: string[]
+    /** The keys whose lines are of the registry, in a document. */
+    keysOf: (document: vscode.TextDocument) => string[] | undefined
 ) {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -23,7 +24,8 @@ export function mechanicCompletionProvider(
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                if (!checkShouldKeyComplete(document, position, keyAliases)) {
+                const keys = keysOf(document);
+                if (!keys || !checkShouldKeyComplete(document, position, keys)) {
                     return undefined;
                 }
 

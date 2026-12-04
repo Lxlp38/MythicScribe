@@ -9,7 +9,7 @@ import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { scribeCodeLensProvider as nodeLens } from '@common/providers/codeLensProvider';
-import { checkFileType, FileTypeInfoMap } from '@common/FileTypeInfoMap';
+import { getFileType, FileTypeInfoMap } from '@common/fileType';
 import { executeGetObjectLinkedToAttribute } from '@common/utils/executeGetObjectLinkedToAttribute';
 
 import {
@@ -1122,7 +1122,7 @@ export namespace MythicNodeHandler {
 
     type ProcessFileResult = [registryKey, vscode.TextDocument] | null;
     async function processFile(uri: vscode.Uri): Promise<ProcessFileResult> {
-        const type = checkFileType(uri)?.registry;
+        const type = getFileType(uri)?.registry;
         if (!type) {
             return null;
         }
