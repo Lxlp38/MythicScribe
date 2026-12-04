@@ -6,11 +6,19 @@ import Mocha from 'mocha';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-export async function run(): Promise<void> {
+/**
+ * Runs once before the tests: from run() below, and from VS Code's Testing view,
+ * which loads this file as a preload (see .vscode-test.mjs).
+ */
+export async function mochaGlobalSetup(): Promise<void> {
     // The tests run on the data of this checkout, not on what GitHub has.
     await vscode.workspace
         .getConfiguration('MythicScribe')
         .update('datasetSource', 'Local', vscode.ConfigurationTarget.Global);
+}
+
+export async function run(): Promise<void> {
+    await mochaGlobalSetup();
 
     // Create the Mocha test runner
     const mocha = new Mocha({

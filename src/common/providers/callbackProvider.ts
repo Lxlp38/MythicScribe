@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from './loggerProvider';
-//import { getLogger } from './loggerProvider';
 
 export class CallbackProvider<K extends string = 'default', A = void, R = void> {
     private callbacks = {} as Record<K, Map<symbol, (arg: A) => R>>;

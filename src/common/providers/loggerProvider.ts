@@ -1,7 +1,13 @@
 import * as vscode from 'vscode';
 import { LogLevel } from '@common/packageData';
 
-import type { CallbackProvider } from './callbackProvider';
+/**
+ * What the logger needs from a callback provider. Typed here, not imported from callbackProvider,
+ * because callbackProvider imports the logger.
+ */
+type ConfigChangeRegistrar = {
+    registerCallback(key: 'configChange', callback: () => void): symbol;
+};
 
 type logOptions = {
     silent?: boolean;
@@ -18,7 +24,7 @@ const LogLevelAssociation: Record<LogLevel, vscode.LogLevel> = {
 export class Logger {
     private outputChannel: vscode.OutputChannel;
     private logLevel: vscode.LogLevel;
-    private configCallbackProvider?: CallbackProvider<'configChange'>;
+    private configCallbackProvider?: ConfigChangeRegistrar;
     private getScribeLogLevel: () => LogLevel | undefined = () => 'trace';
 
     constructor(outputChannelName: string, defaultLogLevel: vscode.LogLevel = this.getLogLevel()) {
@@ -30,7 +36,7 @@ export class Logger {
         );
     }
 
-    addConfigCallbackProvider(callbackProvider: CallbackProvider<'configChange'>) {
+    addConfigCallbackProvider(callbackProvider: ConfigChangeRegistrar) {
         this.configCallbackProvider = callbackProvider;
         this.configCallbackProvider.registerCallback(
             'configChange',

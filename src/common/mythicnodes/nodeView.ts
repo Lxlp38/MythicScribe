@@ -42,36 +42,33 @@ function createWebView(context: vscode.ExtensionContext) {
     );
 }
 
-const Shape = [
-    'ellipse',
-    'triangle',
-    'round-triangle',
-    'rectangle',
-    'round-rectangle',
-    'bottom-round-rectangle',
-    'cut-rectangle',
-    'barrel',
-    'rhomboid',
-    'right-rhomboid',
-    'diamond',
-    'round-diamond',
-    'pentagon',
-    'round-pentagon',
-    'hexagon',
-    'round-hexagon',
-    'concave-hexagon',
-    'heptagon',
-    'round-heptagon',
-    'octagon',
-    'round-octagon',
-    'star',
-    'tag',
-    'round-tag',
-    'vee',
-    'polygon',
-] as const;
-
-type Shape = (typeof Shape)[number];
+type Shape =
+    | 'ellipse'
+    | 'triangle'
+    | 'round-triangle'
+    | 'rectangle'
+    | 'round-rectangle'
+    | 'bottom-round-rectangle'
+    | 'cut-rectangle'
+    | 'barrel'
+    | 'rhomboid'
+    | 'right-rhomboid'
+    | 'diamond'
+    | 'round-diamond'
+    | 'pentagon'
+    | 'round-pentagon'
+    | 'hexagon'
+    | 'round-hexagon'
+    | 'concave-hexagon'
+    | 'heptagon'
+    | 'round-heptagon'
+    | 'octagon'
+    | 'round-octagon'
+    | 'star'
+    | 'tag'
+    | 'round-tag'
+    | 'vee'
+    | 'polygon';
 
 type EdgeType = 'inheritance' | 'association';
 

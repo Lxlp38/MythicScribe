@@ -707,7 +707,7 @@
     }
   },
   "scripts": {
-    "deps": "npx madge --circular --ts-config tsconfig.json --warning --extensions ts ./src/",
+    "deps": "madge --circular --ts-config tsconfig.json --extensions ts ./src/",
     "compile": "npm run check-types && node esbuild.js",
     "check-types": "tsc --noEmit",
     "w": "npm-run-all -p watch:*",
@@ -716,6 +716,7 @@
     "watch:tsc": "nodemon --quiet --watch src --ext ts --exec tsc --noEmit",
     "watch:lint": "nodemon --quiet --watch src --ext ts --exec eslint src/ --fix --cache",
     "lint": "eslint src/ --fix --cache && echo 'Linting done.'",
+    "lint:check": "eslint src/ --max-warnings 0",
     "vscode:prepublish": "npm run package",
     "package": "npm run scripts && npm run check-types && node esbuild.js --production",
     "build": "npm run compile",
@@ -723,7 +724,7 @@
     "pretest": "npm run compile",
     "test": "node ./dist/node/test/runTests.js",
     "openweb": "npm run compile && vscode-test-web --extensionPath .",
-    "scripts": "npx ts-node ./scripts/preScripts.ts && npx ts-node ./scripts/runScripts.ts",
+    "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -731,14 +732,14 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.39",
     "@types/sinon": "^17.0.3",
-    "@types/vscode": "^1.93.0",
+    "@types/vscode": "1.93.0",
     "@typescript-eslint/eslint-plugin": "^8.19.0",
     "@typescript-eslint/parser": "^8.19.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4.1",
     "@vscode/test-web": "^0.0.66",
     "@vscode/vsce": "^3.7.0",
-    "esbuild": ">=0.25.0",
+    "esbuild": "^0.25.5",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.31.0",
@@ -752,6 +753,7 @@
     "npm-run-all": "^4.1.5",
     "prettier": "^3.4.2",
     "sinon": "^21.1.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.2"
   },
   "dependencies": {

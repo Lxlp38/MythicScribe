@@ -23,7 +23,7 @@
 			"request": "launch",
 			"args": [
 				"--extensionDevelopmentPath=${workspaceFolder}",
-				"--extensionTestsPath=${workspaceFolder}/dist/test/index",
+				"--extensionTestsPath=${workspaceFolder}/dist/node/test/index",
 				"--showExplorer"
 			],
 			"outFiles": [
