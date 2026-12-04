@@ -10,6 +10,7 @@ import type { FileTypeInfo } from '@common/fileType';
 import { linesOfKeys, LinesOfKey, readMechanicLine } from '@common/mechanicLine';
 import { registryKey, Schema, SchemaElement, SchemaElementTypes } from '@common/objectInfos';
 import { findKeys } from '@common/schemas/schemaElement';
+import { blankComments, lineStarts } from '@common/textPlaces';
 
 /** Where a Link is written. */
 export type LinkKind =
@@ -158,23 +159,6 @@ export function findLinkAt(text: string, offset: number, fileType: LinkFileType)
         (found) => found.start + start <= offset && offset <= found.end + start
     );
     return link && { ...link, start: link.start + start, end: link.end + start };
-}
-
-/** The text with each comment turned to spaces, so that places stay where they are. */
-function blankComments(text: string): string {
-    return text.replace(
-        /(^|[ \t])(#[^\r\n]*)/gm,
-        (_, before: string, comment: string) => before + ' '.repeat(comment.length)
-    );
-}
-
-/** The offset where each line of a text starts. */
-function lineStarts(text: string): number[] {
-    const starts = [0];
-    for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) {
-        starts.push(i + 1);
-    }
-    return starts;
 }
 
 const NAME = /^[\w-]+$/;
