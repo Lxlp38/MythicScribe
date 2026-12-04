@@ -37,6 +37,9 @@ ExampleMetaskill:
 - The datasets have a new format, and are now read from the `data-v2` folder. The `data` folder stays for earlier versions
 - Custom Datasets have the new format too: `{ "version": 2, "data": ... }`, described in the README. Files without a version are still read in the old format
 - Attributes marked `inheritable: false` in a dataset are no longer inherited by the mechanics that extend theirs. Before, every attribute was inherited. In the MythicMobs dataset this affects 14 attributes, such as Damage's `amount`, Aura's `components` and 10 of Projectile's
+- Options whose values are items, reagents or enchantments, such as a mob's `Drops` or an item's `Enchantments`, now link to those nodes: the node graph shows them, and the diagnostics check them. An enchantment name is checked against the enchantments of the Minecraft version. A reagent name gives no warning yet
+- A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
+- Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
@@ -67,6 +70,10 @@ ExampleMetaskill:
 - Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
 - No hover on targeters (`@`), triggers (`~`) and inline conditions (`?`) on the lines of `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects`
 - No hover on an attribute written after a space after `;`, as `b` in `health{a=1; b=2}`, under `Conditions`
+- Go to Definition and hover finding nothing on many names the node graph knows, such as a mob's `Mount`, a spell's `ChildSpells`, the block and furniture options that name items, and `# @mob:` comments. They now read the text on screen, also when it is not saved
+- `# @model: x` and `# @iteration: x` comments being read as naming a mob and an item
+- Go to Definition on `recast Name` in a condition jumping as if it were `cast Name`
+- An `Unresolved reagent` warning on a reagent that MythicRPG knows, such as `modifyresource{resource=HEALTH}`
 
 ## [1.7.8]
 
