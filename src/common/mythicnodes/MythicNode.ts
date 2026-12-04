@@ -5,7 +5,6 @@ import {
     parseWrittenPlaceholder,
 } from '@common/datasets/ScribePlaceholder';
 import { getMetaskillActions } from '@common/datasets/conditionActions';
-import { isWholeFile } from '@common/datasets/schemaDatasets';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
@@ -230,7 +229,7 @@ export class MythicNode implements DocumentDataNode {
             return;
         }
         const seen = new Set<string>();
-        const links = findSchemaLinks(body, schema, isWholeFile(schema));
+        const links = findSchemaLinks(body, schema);
         for (const { registry, name, option, line, start, end } of links) {
             if (this.templateOptions.includes(option)) {
                 continue;

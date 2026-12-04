@@ -1,5 +1,5 @@
 import { registryKey, Schema, SchemaElement, SchemaElementTypes } from '@common/objectInfos';
-import { flattenYamlKeys, getDocumentKeys, pairYamlKeysWithSchema } from '@common/utils/yamlutils';
+import { findKeys, SearchOptions } from '@common/schemas/schemaElement';
 
 export interface SchemaLink {
     registry: registryKey;
@@ -27,18 +27,22 @@ function getRegistryOfEnum(identifier: string | undefined): registryKey | undefi
 }
 
 /** What the options of a node name, by the Enums in its Schema. */
-export function findSchemaLinks(body: string, schema: Schema, wholeFile = false): SchemaLink[] {
+export function findSchemaLinks(
+    body: string,
+    schema: Schema,
+    options: SearchOptions = {}
+): SchemaLink[] {
     const lines = body.split('\n');
-    // The key of the node itself is right before the body.
-    const keys = getDocumentKeys('node:' + body);
     const links: SchemaLink[] = [];
-    for (const { yamlKey, schemaElement } of flattenYamlKeys(
-        pairYamlKeysWithSchema(keys, schema, wholeFile)
+    // The key of the node itself is right before the body.
+    for (const { name: key, line, element: schemaElement } of findKeys(
+        'node:' + body,
+        schema,
+        options
     )) {
         if (!schemaElement) {
             continue;
         }
-        const { key, line } = yamlKey;
         const add = (registry: registryKey, word: Word, at: number) =>
             links.push({
                 registry,

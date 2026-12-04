@@ -1,9 +1,12 @@
 import * as vscode from 'vscode';
 import { parseDocument } from 'yaml';
 
-import { getDefaultIndentation, getDocumentSearchList, YamlKeyPairList } from '../utils/yamlutils';
+import { getDefaultIndentation } from '../utils/yamlutils';
 import { getLogger } from '../providers/loggerProvider';
 import { SchemaElementTypes } from '../objectInfos';
+import { checkFileType } from '../FileTypeInfoMap';
+import { findKeys, SchemaKey } from '../schemas/schemaElement';
+import { ArrayListNode } from '../utils/genericDataStructures';
 
 type Comment = {
     text: string;
@@ -105,8 +108,16 @@ function tokenizeComments(par: FormatterParameters): string {
     return lines.join('\n');
 }
 
+/** The keys of a text, by line. */
+class KeyList extends ArrayListNode<SchemaKey> {
+    compare(value1: SchemaKey, value2: SchemaKey | number): boolean {
+        return value1.line < (typeof value2 === 'number' ? value2 : value2.line);
+    }
+}
+
 function restoreComments(par: FormatterParameters): string {
-    const yamlTree = getDocumentSearchList(par.text, par.document);
+    const schema = checkFileType(par.document.uri)?.schema;
+    const yamlTree = new KeyList(schema ? findKeys(par.text, schema) : []);
     const lines = par.text.split('\n');
 
     for (let i = 0; i < lines.length; i++) {
@@ -118,7 +129,7 @@ function restoreComments(par: FormatterParameters): string {
 function restoreCommentsExec(
     lines: string[],
     i: number,
-    yamlTree: YamlKeyPairList,
+    yamlTree: KeyList,
     comments: Comment[]
 ): void {
     // Check for Inline Comments
@@ -165,8 +176,8 @@ function restoreCommentsExec(
     const relatedNode = yamlTree.getBoundKey(i);
     if (relatedNode) {
         // If a node is found, we need to check for its intended indentation
-        let relatedNodeIndent = relatedNode.yamlKey.indent;
-        const type = relatedNode.schemaElement?.type;
+        let relatedNodeIndent = relatedNode.indent;
+        const type = relatedNode.element?.type;
 
         // If the node is a list, we need to add an extra indentation level
         if (type && type in [SchemaElementTypes.LIST, SchemaElementTypes.KEY_LIST]) {

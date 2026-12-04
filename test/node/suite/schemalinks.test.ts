@@ -94,7 +94,7 @@ suite('Links from the Schemas', () => {
             getEnum: () => undefined,
             getMobVariables: () => ({}),
         });
-        const [link] = findSchemaLinks('\n  Archetypes:\n  - Mage', whole, true);
+        const [link] = findSchemaLinks('\n  Archetypes:\n  - Mage', whole, { wholeFile: true });
         assert.deepStrictEqual([link.registry, link.name], ['archetype', 'Mage']);
     });
 

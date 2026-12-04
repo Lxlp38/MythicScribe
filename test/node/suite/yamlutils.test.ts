@@ -8,7 +8,6 @@ import {
     getWordBeforePosition,
     getMechanicLine,
     previousSymbol,
-    isAfterComment,
     isEmptyLine,
     PreviousSymbolRegexes
 } from '../../../src/common/utils/yamlutils';
@@ -296,62 +295,6 @@ suite('YAML Utils', () => {
             position = new vscode.Position(1, 0); // Position at the start of an empty line
             const symbol = previousSymbol(PreviousSymbolRegexes.default, document, position);
             assert.strictEqual(symbol, '');
-        });
-    });
-    suite('isAfterComment', () => {
-        test('isAfterComment should return true if position is after a comment', () => {
-            lines = ['root: value', '  parent1: value1 # comment', '    child1: value1'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            position = new vscode.Position(1, 25); // Position after 'value1 # comment'
-            const result = isAfterComment(document, position);
-            assert.strictEqual(result, true);
-        });
-
-        test('isAfterComment should return false if position is before a comment', () => {
-            lines = ['root: value', '  parent1: value1 # comment', '    child1: value1'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            position = new vscode.Position(1, 15); // Position before '# comment'
-            const result = isAfterComment(document, position);
-            assert.strictEqual(result, false);
-        });
-
-        test('isAfterComment should return false if there is no comment on the line', () => {
-            lines = ['root: value', '  parent1: value1', '    child1: value1'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            position = new vscode.Position(1, 15); // Position after 'value1'
-            const result = isAfterComment(document, position);
-            assert.strictEqual(result, false);
-        });
-
-        test('isAfterComment should handle empty lines', () => {
-            lines = ['root: value', '', '    child1: value1'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            position = new vscode.Position(1, 0); // Position at the start of an empty line
-            const result = isAfterComment(document, position);
-            assert.strictEqual(result, false);
-        });
-
-        test('isAfterComment should not consider a comment a # if it is after another non whitespace character', () => {
-            lines = ['root: value', '  parent1: value1# comment', '    child1: value1'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            position = new vscode.Position(1, 25); // Position after 'value1 #comment'
-            const result = isAfterComment(document, position);
-            assert.strictEqual(result, false);
         });
     });
     suite('isEmptyLine', () => {
