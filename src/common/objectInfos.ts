@@ -1,3 +1,5 @@
+import type * as vscode from 'vscode';
+
 import { EnumDatasetValue } from './datasets/types/Enum';
 import type { LineObjectType } from './datasets/types/Schema';
 
@@ -110,6 +112,8 @@ export type Schema = DefaultSchemaElementMap & Partial<SpecialKeys>;
 export interface SchemaContext {
     /** The name of the Node, such as the mob whose variables are options. */
     node?: string;
+    /** The document it is asked in, with its text as it is now, saved or not. */
+    document?: { uri: vscode.Uri; text: string };
 }
 
 /** The options of a section: a Schema, or one that depends on where it is asked for. */

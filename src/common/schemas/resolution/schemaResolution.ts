@@ -46,6 +46,7 @@ function resolveStructureCompletion(
     const column = getIndentation(document.lineAt(position.line).text);
     const found = findOptions(document.getText(), position.line, column, schema, {
         indent: getDefaultIndentation(),
+        uri: document.uri,
     });
     if (!found) {
         return undefined;
@@ -122,7 +123,7 @@ async function resolveValueCompletion(
     context: vscode.CompletionContext,
     schema: Schema
 ): Promise<vscode.CompletionItem[] | undefined> {
-    const found = findElement(document.getText(), position.line, schema);
+    const found = findElement(document.getText(), position.line, schema, { uri: document.uri });
     if (!found?.element || !found.offered) {
         return undefined;
     }

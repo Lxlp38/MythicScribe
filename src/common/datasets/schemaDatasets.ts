@@ -6,6 +6,7 @@ import {
     getKeySchema,
     keyAliases,
     Schema,
+    SchemaContext,
     SchemaElement,
     SchemaElementSpecialKeys,
     SchemaElementTypes,
@@ -21,7 +22,7 @@ import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
 const SCHEMAS_FOLDER = 'schemas';
 
 /** Set when the extension starts: the nodes it needs use the Schemas themselves. */
-export const mobVariables = new HangingObject<(mob?: string) => Schema>();
+export const mobVariables = new HangingObject<(context?: SchemaContext) => Schema>();
 
 const schemas = new Map<string, Schema>();
 const lineKeys = new Map<string, string[]>();
@@ -31,7 +32,7 @@ const wholeFileSchemas = new WeakSet<Schema>();
 const sources: SchemaSources = {
     getSchema,
     getEnum: (name) => getScribeEnumHandler().getEnum(name)?.getDataset(),
-    getMobVariables: (mob) => mobVariables.value(mob),
+    getMobVariables: (context) => mobVariables.value(context),
 };
 
 /**

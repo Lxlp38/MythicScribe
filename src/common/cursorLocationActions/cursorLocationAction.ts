@@ -25,7 +25,7 @@ export namespace CursorLocationAction {
         /** What the lines under each key are. */
         linesOf: LinesOfKey
     ) {
-        const here = findElement(document.getText(), position.line, schema);
+        const here = findElement(document.getText(), position.line, schema, { uri: document.uri });
         const key = here?.key;
         if (key && position.character >= key.start && position.character < key.end) {
             return key.element ? callbacks.fileElementFunction(key.name, key.element) : undefined;

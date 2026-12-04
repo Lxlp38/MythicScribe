@@ -63,9 +63,17 @@ suite('The Schema element of a place', () => {
     const schema: Schema = convertSchema('test', data, {
         getSchema: () => ({}),
         getEnum: () => attributes,
-        getMobVariables: (mob) =>
-            mob === 'boss'
-                ? ({ rage: { type: 'string', description: 'The rage of boss' } } as Schema)
+        getMobVariables: (context) =>
+            context?.node === 'boss'
+                ? ({
+                      rage: { type: 'string', description: 'The rage of boss' },
+                      ...(context.document && {
+                          [context.document.uri.path]: {
+                              type: 'string',
+                              description: `In a text that starts with ${context.document.text.substring(0, 5)}`,
+                          },
+                      }),
+                  } as Schema)
                 : {},
     } as Parameters<typeof convertSchema>[2]);
 
@@ -249,6 +257,16 @@ suite('The Schema element of a place', () => {
         test('below a section with maxDepth, only its options', () => {
             const variables = 'boss:\n  Variables:\n    custom: 1\n';
             assert.deepStrictEqual(options(variables + '    |'), [['rage'], 4]);
+            // Asked in a document, the variables are those of that document.
+            const uri = vscode.Uri.parse('untitled:bosses.yml');
+            assert.deepStrictEqual(options(variables + '    |', { uri }), [
+                ['rage', 'bosses.yml'],
+                4,
+            ]);
+            assert.strictEqual(
+                here('boss:\n  Variables:\n    bos|ses.yml: 1', { uri }),
+                'In a text that starts with boss:'
+            );
             assert.deepStrictEqual(options(variables + '      |'), [['rage'], 4]);
             assert.deepStrictEqual(options('other:\n  Variables:\n    |'), [[], 4]);
         });

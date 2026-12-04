@@ -5,6 +5,8 @@
  *   (hover, values, Links, the formatter);
  * - what can go here: the options of a new line (completion).
  */
+import type * as vscode from 'vscode';
+
 import { isWholeFile } from '../datasets/schemaDatasets';
 import {
     getKeySchema,
@@ -23,6 +25,11 @@ export interface SearchOptions {
      * chose. By default, whether the Schema is that of a whole file.
      */
     wholeFile?: boolean;
+    /**
+     * The document that the text is of. What a Schema takes from where it is asked, such as
+     * the variables of a mob, is read from this text.
+     */
+    uri?: vscode.Uri;
 }
 
 /** One key of a text, and its Schema element. */
@@ -135,7 +142,7 @@ interface Frame {
 
 const INDENT = 2;
 
-function rootFrame(schema: Schema, options: SearchOptions): Frame {
+function rootFrame(schema: Schema, options: SearchOptions, text: string): Frame {
     const wholeFile = options.wholeFile ?? isWholeFile(schema);
     return {
         column: -1,
@@ -143,7 +150,7 @@ function rootFrame(schema: Schema, options: SearchOptions): Frame {
         scope: wholeFile ? { kind: 'options', schema: () => schema } : { kind: 'names', schema },
         childColumn: 0,
         offered: true,
-        context: {},
+        context: options.uri ? { document: { uri: options.uri, text } } : {},
     };
 }
 
@@ -179,7 +186,7 @@ function scopeBelow(element: SchemaElement | undefined, context: SchemaContext):
 function keyFrame(parent: Frame, name: string, column: number): Frame {
     const scope = parent.scope;
     if (scope?.kind === 'names') {
-        const context = { node: name };
+        const context = { ...parent.context, node: name };
         return {
             column,
             entry: false,
@@ -273,7 +280,7 @@ export function findElement(
     options: SearchOptions = {}
 ): SchemaHere | undefined {
     let found: SchemaHere | undefined;
-    walk(rowsOf(text), rootFrame(schema, options), line + 1, (at, read, stack) => {
+    walk(rowsOf(text), rootFrame(schema, options, text), line + 1, (at, read, stack) => {
         if (at !== line) {
             return;
         }
@@ -293,7 +300,7 @@ export function findElement(
 /** Each key of a text, with its element. */
 export function findKeys(text: string, schema: Schema, options: SearchOptions = {}): SchemaKey[] {
     const keys: SchemaKey[] = [];
-    walk(rowsOf(text), rootFrame(schema, options), Infinity, (at, read, stack) => {
+    walk(rowsOf(text), rootFrame(schema, options, text), Infinity, (at, read, stack) => {
         if (read.key) {
             keys.push(toSchemaKey(at, read, stack[stack.length - 1]));
         }
@@ -312,7 +319,7 @@ export function findOptions(
     schema: Schema,
     options: SearchOptions & { indent?: number } = {}
 ): SchemaOptions | undefined {
-    const stack = walk(rowsOf(text), rootFrame(schema, options), line);
+    const stack = walk(rowsOf(text), rootFrame(schema, options, text), line);
     // The deepest key in a column before or at the new line. An entry of a list holds
     // the line only if it is to the right of the dash.
     let top = stack.length - 1;

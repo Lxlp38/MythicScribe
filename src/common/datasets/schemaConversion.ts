@@ -18,8 +18,8 @@ export interface SchemaSources {
     /** Another Schema, for what a section extends. */
     getSchema: (name: string) => Schema;
     getEnum: (name: string) => Map<string, EnumDatasetValue> | undefined;
-    /** The variables of a mob, by its name. */
-    getMobVariables: (mob?: string) => Schema;
+    /** The variables of the mob that the context names, in the document it is asked in. */
+    getMobVariables: (context?: SchemaContext) => Schema;
 }
 
 /** The name of an option that stands for any name the user chooses. */
@@ -152,7 +152,7 @@ function findExtended(
     context?: SchemaContext
 ): Schema {
     if (reference === 'mobvariables') {
-        return sources.getMobVariables(context?.node);
+        return sources.getMobVariables(context);
     }
     if (reference === 'self') {
         return sources.getSchema(schema);

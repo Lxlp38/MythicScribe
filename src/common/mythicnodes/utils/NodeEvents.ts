@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import pLimit from 'p-limit';
-import { getFileType } from '@common/fileType';
+import { getNodeFileType } from '@common/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
@@ -14,15 +14,9 @@ let eventsLoaded = false;
 
 const disposables: vscode.Disposable[] = [];
 
-/** The file type of a document whose Nodes are read, if it has one. */
-function nodeFileTypeOf(uri: vscode.Uri): NodeFileType | undefined {
-    const fileType = getFileType(uri);
-    return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;
-}
-
 /** Reads the document into the store again, if its Nodes are read. */
 function readDocument(document: vscode.TextDocument): void {
-    const fileType = nodeFileTypeOf(document.uri);
+    const fileType = getNodeFileType(document.uri);
     if (fileType) {
         nodeStore.replaceDocument(document.uri, fileType, document.getText());
     }
@@ -93,7 +87,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
         async (event) => {
             for (const { oldUri, newUri } of event.files) {
                 nodeStore.forgetDocument(oldUri);
-                if (nodeFileTypeOf(newUri)) {
+                if (getNodeFileType(newUri)) {
                     const newDocument = await openDocumentTactfully(newUri);
                     if (newDocument) {
                         readDocument(newDocument);
@@ -109,7 +103,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidCreateFiles(
         async (event) => {
             for (const file of event.files) {
-                if (!nodeFileTypeOf(file)) {
+                if (!getNodeFileType(file)) {
                     continue;
                 }
                 const document = await openDocumentTactfully(file);
@@ -140,7 +134,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
 
 type OpenedFile = [NodeFileType, vscode.TextDocument] | null;
 async function openFile(uri: vscode.Uri): Promise<OpenedFile> {
-    const fileType = nodeFileTypeOf(uri);
+    const fileType = getNodeFileType(uri);
     if (!fileType) {
         return null;
     }

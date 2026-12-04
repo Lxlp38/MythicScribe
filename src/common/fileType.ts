@@ -71,6 +71,14 @@ export function getFileType(uri: vscode.Uri): FileTypeInfo | undefined {
     return lookUp(uri) ?? undefined;
 }
 
+/** The file type of a document whose Nodes are read: one whose type is a kind of Node. */
+export function getNodeFileType(
+    uri: vscode.Uri
+): (FileTypeInfo & { registry: registryKey }) | undefined {
+    const fileType = getFileType(uri);
+    return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;
+}
+
 /** The patterns that say where a MythicMobs file is, and which file type it has. */
 export interface FilePatterns {
     /** The pattern of the MythicMobs folder. */
