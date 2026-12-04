@@ -2,7 +2,13 @@ import * as vscode from 'vscode';
 import { ActiveFileTypeInfo } from '@common/subscriptions/ActiveFileTypeInfo';
 
 import { MythicMechanic, MythicAttribute, ScribeMechanicHandler } from '../datasets/ScribeMechanic';
-import { Schema, keyAliases, registryKey, specialAttributeEnumToRegistryKey } from '../objectInfos';
+import {
+    Schema,
+    SchemaElement,
+    keyAliases,
+    registryKey,
+    specialAttributeEnumToRegistryKey,
+} from '../objectInfos';
 import { getCursorSkills, getCursorObject } from '../utils/cursorutils';
 import * as yamlutils from '../utils/yamlutils';
 import { MythicNode, MythicNodeHandler } from '../mythicnodes/MythicNode';
@@ -13,11 +19,12 @@ import {
     removeLastPlaceholderSegment,
 } from '../datasets/ScribePlaceholder';
 import { getMetaskillActions } from '../datasets/conditionActions';
-import { isWholeFile } from '../datasets/schemaDatasets';
+import { findElement } from '../schemas/schemaElement';
 import { KeyDependentMechanicLikeHover } from './providers/types/KeyDependantMechanicLikeHover';
 
 type SchemaCallbacks<T> = {
-    fileElementFunction: (keys: string[], type: Schema, link: string | undefined) => T | undefined;
+    /** On the name of a key: the key and its element. */
+    fileElementFunction: (key: string, element: SchemaElement) => T | undefined;
     attributeFunction: (attribute: MythicAttribute) => Promise<T | undefined>;
     mechanicFunction: (mechanic: MythicMechanic) => Promise<T | undefined>;
 };
@@ -35,23 +42,13 @@ export namespace CursorLocationAction {
         callbacks: SchemaCallbacks<T>,
         ...keydependencies: KeyDependentMechanicLikeHover[]
     ) {
-        const keys = yamlutils.getParentKeys(document, position);
-
-        if (yamlutils.isKey(document, position.line, position)) {
-            const key = yamlutils.getKey(document, position.line);
-            keys.reverse();
-            keys.push({
-                key: key,
-                line: position.line,
-                indent: yamlutils.getIndentation(document.lineAt(position.line).text),
-            });
-
-            return callbacks.fileElementFunction(
-                yamlutils.getKeyNameFromYamlKey(isWholeFile(schema) ? keys : keys.slice(1)),
-                schema,
-                undefined
-            );
+        const here = findElement(document.getText(), position.line, schema);
+        const key = here?.key;
+        if (key && position.character >= key.start && position.character < key.end) {
+            return key.element ? callbacks.fileElementFunction(key.name, key.element) : undefined;
         }
+
+        const keys = yamlutils.getParentKeys(document, position);
 
         if (keys.length === 0) {
             return undefined;

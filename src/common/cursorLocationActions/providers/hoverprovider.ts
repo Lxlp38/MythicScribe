@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { getSchemaElement } from '@common/utils/schemautils';
 
 import { Schema, SchemaElement } from '../../objectInfos';
 import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
@@ -18,7 +17,7 @@ export function hoverProvider(schema: Schema, ...keydependencies: KeyDependentMe
                 position,
                 schema,
                 {
-                    fileElementFunction: findHoverForFileElement,
+                    fileElementFunction: getHoverForFileElement,
                     attributeFunction: getHoverForAttribute,
                     mechanicFunction: getHover,
                 },
@@ -146,15 +145,4 @@ ${schemaElement.description ? schemaElement.description : 'No description provid
 `);
     hoverContent.isTrusted = true;
     return new vscode.Hover(hoverContent);
-}
-
-function findHoverForFileElement(keys: string[], type: Schema): vscode.Hover | undefined {
-    if (keys.length === 0) {
-        return undefined;
-    }
-    const object = getSchemaElement(keys, type);
-    if (!object) {
-        return undefined;
-    }
-    return getHoverForFileElement(keys.pop()!, object);
 }
