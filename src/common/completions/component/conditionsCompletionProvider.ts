@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
+import { keysOfLinesIn } from '@common/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import {
@@ -13,7 +13,7 @@ import { checkShouldKeyComplete, getCharBefore } from '@common/schemas/resolutio
 
 import { addMetaskillsToConditionLine } from './inlinemetaskillCompletionProvider';
 
-/** The conditions of a line below a key of conditions, in the Schema of the file type. */
+/** The conditions of a line below a key of conditions. */
 export function conditionCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
         {
@@ -23,11 +23,13 @@ export function conditionCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                const type = getFileType(document.uri);
-                if (!type?.schema) {
-                    return undefined;
-                }
-                if (!checkShouldKeyComplete(document, position, type.lineKeys('condition'))) {
+                if (
+                    !checkShouldKeyComplete(
+                        document,
+                        position,
+                        keysOfLinesIn(document, 'condition')
+                    )
+                ) {
                     return undefined;
                 }
                 return getConditionCompletionItems(document, position, context);

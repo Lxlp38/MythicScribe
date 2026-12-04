@@ -6,7 +6,9 @@ import * as sinon from 'sinon';
 import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
 import { mechaniclineCompletionProvider } from '../../../src/common/completions/component/mechaniclineCompletionProvider';
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
+import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
+import { FileTypeInfoMap } from '../../../src/common/fileType';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 
 /** Adds an object to a registry, with attributes of these names. */
@@ -43,12 +45,21 @@ function providerOf(register: () => vscode.Disposable): vscode.CompletionItemPro
     }
 }
 
+/** The keys of mechanic lines in the Schema of mobs: the Datasets are not loaded here. */
+const mobSkillKeys = FileTypeInfoMap.mob.lineKeys('mechanic');
+
+/** Adds a key to a list of keys for the suite. */
+function withKey(keys: string[], key: string) {
+    suiteSetup(() => keys.push(key));
+    suiteTeardown(() => keys.splice(keys.lastIndexOf(key), 1));
+}
+
 let files = 0;
 
-/** A new document with the text, in the Mobs folder of MythicMobs. Not saved. */
-async function mobFile(content: string): Promise<vscode.TextDocument> {
+/** A new document with the text, in the Mobs folder of MythicMobs, or with no file type. Not saved. */
+async function newFile(content: string, folder = 'Mobs/'): Promise<vscode.TextDocument> {
     files++;
-    const path = `/srv/MythicMobs/Mobs/componentcompletions${files}.yml`;
+    const path = `/srv/MythicMobs/${folder}componentcompletions${files}.yml`;
     const document = await vscode.workspace.openTextDocument(
         vscode.Uri.from({ scheme: 'untitled', path })
     );
@@ -62,9 +73,10 @@ async function mobFile(content: string): Promise<vscode.TextDocument> {
 async function labelsAtEnd(
     register: () => vscode.Disposable,
     content: string,
-    triggerCharacter?: string
+    triggerCharacter?: string,
+    folder?: string
 ): Promise<string[] | undefined> {
-    const document = await mobFile(content);
+    const document = await newFile(content, folder);
     const items = await providerOf(register).provideCompletionItems(
         document,
         // Not an offset: the file may have Windows line ends.
@@ -85,15 +97,12 @@ async function labelsAtEnd(
 
 suite('Component Completions', () => {
     suite('Attributes', () => {
+        withKey(mobSkillKeys, 'Skills');
         suiteSetup(async () => {
-            keyAliases.Skills.push('Skills');
             ScribeMechanicHandler.emptyDatasets();
             await addObject('mechanic', 'damage', [{ name: ['amount', 'a'] }]);
         });
-        suiteTeardown(() => {
-            keyAliases.Skills.splice(keyAliases.Skills.indexOf('Skills'), 1);
-            ScribeMechanicHandler.emptyDatasets();
-        });
+        suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
 
         test('a mechanic with no key above it gives no suggestions', async () => {
             assert.ok(!(await labelsAtEnd(attributeCompletionProvider, '- damage{', '{')));
@@ -112,21 +121,18 @@ suite('Component Completions', () => {
     });
 
     suite('Mechanics', () => {
+        withKey(mobSkillKeys, 'Skills');
         suiteSetup(async () => {
-            keyAliases.Skills.push('Skills');
             ScribeMechanicHandler.emptyDatasets();
             await addObject('mechanic', 'skill', [{ name: ['conditions'], enum: 'conditions' }]);
             await addObject('condition', 'incombat');
         });
-        suiteTeardown(() => {
-            keyAliases.Skills.splice(keyAliases.Skills.indexOf('Skills'), 1);
-            ScribeMechanicHandler.emptyDatasets();
-        });
+        suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
 
         test('in a list of conditions, conditions are offered', async () => {
             assert.deepStrictEqual(
                 await labelsAtEnd(
-                    () => mechanicCompletionProvider('mechanic', () => keyAliases.Skills),
+                    () => mechanicCompletionProvider('mechanic'),
                     'test:\n  Skills:\n  - skill{conditions=[\n    - ',
                     ' '
                 ),
@@ -135,9 +141,57 @@ suite('Component Completions', () => {
         });
     });
 
+    // `OnlySchema` is a key of mechanic lines in the Schema of mobs, `OnlyGlobal` in the
+    // global list of `meta/keyaliases.json`, which counts only in a file with no type.
+    suite('Which keys hold mechanic lines', () => {
+        withKey(mobSkillKeys, 'OnlySchema');
+        withKey(keyAliases.Skills, 'OnlyGlobal');
+        withKey(keyAliases.Skills, 'Skills');
+        withKey(keyAliases.Conditions, 'Conditions');
+        suiteSetup(async () => {
+            ScribeMechanicHandler.emptyDatasets();
+            await addObject('mechanic', 'damage');
+            await addObject('condition', 'incombat');
+        });
+        suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
+
+        const mechanics = (key: string, folder?: string) =>
+            labelsAtEnd(
+                () => mechanicCompletionProvider('mechanic'),
+                `test:\n  ${key}:\n  - `,
+                ' ',
+                folder
+            );
+
+        test('in a file with a type, a key only its Schema has gets mechanics', async () => {
+            assert.deepStrictEqual(await mechanics('OnlySchema'), ['damage']);
+        });
+
+        test('in a file with a type, the global list does not count', async () => {
+            assert.strictEqual(await mechanics('OnlyGlobal'), undefined);
+        });
+
+        test('in a file with no type, Skills still gets mechanics', async () => {
+            assert.deepStrictEqual(await mechanics('Skills', ''), ['damage']);
+        });
+
+        test('in a file with no type, Conditions gets conditions', async () => {
+            const labels = await labelsAtEnd(
+                conditionCompletionProvider,
+                'test:\n  Conditions:\n  - ',
+                ' ',
+                ''
+            );
+            assert.ok(labels?.includes('incombat'), String(labels));
+        });
+
+        test('in a file with no type, a key only a Schema has gets none', async () => {
+            assert.strictEqual(await mechanics('OnlySchema', ''), undefined);
+        });
+    });
+
     suite('Mechanic line', () => {
-        suiteSetup(() => keyAliases.Skills.push('Skills'));
-        suiteTeardown(() => keyAliases.Skills.splice(keyAliases.Skills.indexOf('Skills'), 1));
+        withKey(mobSkillKeys, 'Skills');
 
         test('after a condition, only another condition is offered', async () => {
             assert.deepStrictEqual(

@@ -1,7 +1,5 @@
 import * as vscode from 'vscode';
-import { getFileType, isMythicFile } from '@common/fileType';
-import { keyAliases } from '@common/objectInfos';
-import type { LineObjectType } from '@common/datasets/types/Schema';
+import { isMythicFile } from '@common/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
 import { triggerfileCompletionProvider } from '@common/completions/file/triggerfileCompletionProvider';
@@ -34,9 +32,9 @@ export function registerProviders(): vscode.Disposable[] {
         genericFileCompletionProvider(),
         hoverProvider(),
         conditionCompletionProvider(),
-        mechanicCompletionProvider('aigoal', lineKeys('aigoal')),
-        mechanicCompletionProvider('aitarget', lineKeys('aitarget')),
-        mechanicCompletionProvider('consumeeffect', lineKeys('consumeeffect')),
+        mechanicCompletionProvider('aigoal'),
+        mechanicCompletionProvider('aitarget'),
+        mechanicCompletionProvider('consumeeffect'),
         triggerfileCompletionProvider(),
         commentTagsCompletionProvider(),
 
@@ -45,7 +43,7 @@ export function registerProviders(): vscode.Disposable[] {
         inlineConditionCompletionProvider(),
         inlineMetaskillCompletionProvider(),
         mechaniclineCompletionProvider(),
-        mechanicCompletionProvider('mechanic', () => keyAliases.Skills),
+        mechanicCompletionProvider('mechanic'),
         targeterCompletionProvider(),
         definitionProvider(),
         metaskillCompletionProvider(),
@@ -55,14 +53,6 @@ export function registerProviders(): vscode.Disposable[] {
         removeBracketsTextListener(),
         mythicScriptLanguage(),
     ];
-}
-
-/** The keys of the Schema of a document's file type whose lines are of an Object type. */
-function lineKeys(lines: LineObjectType) {
-    return (document: vscode.TextDocument): string[] | undefined => {
-        const type = getFileType(document.uri);
-        return type?.schema ? type.lineKeys(lines) : undefined;
-    };
 }
 
 /** Switches a YAML file of MythicMobs to MythicScript when it is shown, if the settings say so. */

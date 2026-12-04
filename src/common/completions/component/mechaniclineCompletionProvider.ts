@@ -3,7 +3,7 @@ import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import { getFileType } from '@common/fileType';
 import { getMechanicLine } from '@common/utils/yamlutils';
-import { keyAliases } from '@common/objectInfos';
+import { keysOfLinesIn } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { getCharBefore } from '@common/schemas/resolution/helpers';
 import { isAfterComment } from '@common/schemas/schemaElement';
@@ -26,7 +26,7 @@ export function mechaniclineCompletionProvider() {
                 }
 
                 const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !keyAliases.Skills.includes(keys[0].key)) {
+                if (!keys[0] || !keysOfLinesIn(document, 'mechanic').includes(keys[0].key)) {
                     return undefined;
                 }
 

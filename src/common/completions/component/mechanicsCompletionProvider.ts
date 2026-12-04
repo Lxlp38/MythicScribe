@@ -2,17 +2,14 @@ import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import type { LineObjectType } from '@common/datasets/types/Schema';
-import { readMechanicLine } from '@common/mechanicLine';
+import { keysOfLinesIn, readMechanicLine } from '@common/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,
 } from '@common/schemas/resolution/helpers';
 
-export function mechanicCompletionProvider(
-    lines: LineObjectType,
-    /** The keys whose lines are of the registry, in a document. */
-    keysOf: (document: vscode.TextDocument) => string[] | undefined
-) {
+/** The objects of a line below a key whose lines are of the Object type. */
+export function mechanicCompletionProvider(lines: LineObjectType) {
     return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
@@ -21,8 +18,7 @@ export function mechanicCompletionProvider(
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                const keys = keysOf(document);
-                if (!keys || !checkShouldKeyComplete(document, position, keys)) {
+                if (!checkShouldKeyComplete(document, position, keysOfLinesIn(document, lines))) {
                     return undefined;
                 }
 
