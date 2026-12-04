@@ -262,8 +262,7 @@ export class MythicNode implements DocumentDataNode {
             }
             const firstsound = (
                 getScribeEnumHandler().getEnum('sound')?.getDataset().get(sound.toLowerCase()) as
-                    | (EnumDatasetValue & { sounds: string[] })
-                    | undefined
+                    (EnumDatasetValue & { sounds: string[] }) | undefined
             )?.sounds[0];
             if (!firstsound) {
                 continue;
@@ -1142,12 +1141,10 @@ export namespace MythicNodeHandler {
         // Find the relevant documents
         const include =
             (ConfigProvider.registry.fileParsingPolicy.get('parsingGlobPattern') as
-                | string
-                | undefined) || '**/*.{yaml,yml}';
+                string | undefined) || '**/*.{yaml,yml}';
 
         const exclude = ConfigProvider.registry.fileParsingPolicy.get('excludeGlobPattern') as
-            | string
-            | undefined;
+            string | undefined;
 
         getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
 
