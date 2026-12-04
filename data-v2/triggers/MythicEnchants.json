@@ -15,19 +15,6 @@
     },
     {
         "plugin": "MythicEnchants",
-        "class": "CUSTOMBLOCKBREAK",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onCustomblockbreak"
-        ],
-        "description": "When the wielder breaks a custom block of Nexo, MythicCrucible, ItemsAdder or CraftEngine",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
         "class": "ENCHANT_APPLY",
         "implements": [
             "Enchantment"
@@ -50,39 +37,6 @@
     },
     {
         "plugin": "MythicEnchants",
-        "class": "ENCHANT_REMOVE",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onEnchantRemove",
-            "onEnchant_Remove",
-            "onEnchantingRemove",
-            "onEnchanting_Remove",
-            "onEnchantmentRemove",
-            "onEnchantment_Remove",
-            "onEnchantremove"
-        ],
-        "description": "When the enchantment is removed from an item",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "ITEM_DAMAGE",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onItemDamage",
-            "onItem_Damage"
-        ],
-        "description": "When an item the wielder holds or wears loses durability",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
         "class": "PET_TICK",
         "implements": [
             "Enchantment"
@@ -93,38 +47,6 @@
         ],
         "description": "A repeating heartbeat trigger for non-player companions (wolves, horses, and anything else `Tameable`) wearing enchanted `BODY`/`SADDLE` gear. The mob-side counterpart of `~onTimer:<ticks>` \u2014 `TIMER` only ever iterates online players, so it can never fire for a mob.",
         "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onPet_Tick",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "PLAYER_IMPACT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onPlayerImpact",
-            "onPlayer_Impact",
-            "onPlayerimpact",
-            "onOnplayerimpact",
-            "onPlayerLand",
-            "onPlayer_Land",
-            "onPlayerland"
-        ],
-        "description": "When the wielder lands on the ground or in water after being launched",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "QUIT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onQuit"
-        ],
-        "description": "When the wielder leaves the server",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
         "attributes": []
     },
     {
@@ -180,34 +102,6 @@
         ],
         "description": "When the enchantment's wielder Tramples farmland or turtle eggs.\n\n> If using [MythicCrucible](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
         "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onTrample",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "TRAMPLE_TURTLE_EGG",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onTrampleTurtleEgg",
-            "onTrample_Turtle_Egg"
-        ],
-        "description": "When the wielder tramples a turtle egg",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "XP_GAIN",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onXpGain",
-            "onXp_Gain"
-        ],
-        "description": "When the wielder gains experience",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
         "attributes": []
     }
 ]

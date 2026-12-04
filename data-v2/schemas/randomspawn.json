@@ -1,22 +1,22 @@
 {
     "Action": {
         "type": "enum",
-        "description": "-   The spawning method to utilize, defaults to \"ADD\"",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The spawning method to utilize.\nDefaults to `ADD`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#action",
         "plugin": "MythicMobs",
         "enum": "randomspawnaction"
     },
     "Type": {
         "type": "csv",
-        "description": "-   Defines the type of mob(s) to be spawned. `Type` can be several mob types, separated by commas with no space after them\n-   May also use vanilla mob types.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "Defines the type of mob(s) to be spawned. `Type` can be several mob types, separated by commas with no space after them.\nVanilla mob types only work if they have a [vanilla override](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Vanilla-Overrides).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#type",
         "plugin": "MythicMobs",
         "of": "mob"
     },
     "Types": {
         "type": "list",
-        "description": "-   Defines the type of mob(s) to be spawned. `Type` can be several mob types, separated by commas with no space after them\n-   May also use vanilla mob types.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "Defines the type of mob(s) to be spawned. `Type` can be several mob types, separated by commas with no space after them.\nVanilla mob types only work if they have a [vanilla override](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Vanilla-Overrides).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#type",
         "plugin": "MythicMobs",
         "of": "mob",
         "values": [
@@ -29,15 +29,15 @@
         ]
     },
     "Level": {
-        "type": "integer",
-        "description": "-   The level the specified mob(s) should spawn with.\n-   Must be a fixed number, will not parse number ranges\n-   May be overriden by world scaling settings (see below for\noptions)\n-   Defaults to 1",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "type": "string",
+        "description": "The level the specified mob(s) should spawn with.\nCan be a fixed number, or a range such as `3to7`.\nMay be overriden by world scaling settings (see [UseWorldScaling](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#useworldscaling)).\nDefaults to `1`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#level",
         "plugin": "MythicMobs"
     },
     "Chance": {
         "type": "float",
-        "description": "-   The chance for the mob(s) to spawn.\n-   Defaults to 1 [1]",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The chance for the mob(s) to spawn.\nDefaults to `1`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#chance",
         "plugin": "MythicMobs",
         "values": [
             {
@@ -50,8 +50,8 @@
     },
     "Priority": {
         "type": "integer",
-        "description": "-   The priority used to determine which randomspawn to prefer when multiple mobs are chosen to be spawned at the same spawn point\n-   Rule of thumb: *a higher priority number = higher chance to be selected when multiple mobs are chosen*\n-   Defaults to 1",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The priority used to determine which randomspawn to prefer when multiple mobs are chosen to be spawned at the same spawn point.\nRule of thumb: *a higher priority number = higher chance to be selected when multiple mobs are chosen*.\nDefaults to `1`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#priority",
         "plugin": "MythicMobs",
         "values": [
             {
@@ -63,90 +63,91 @@
     },
     "UseWorldScaling": {
         "type": "boolean",
-        "description": "-   Whether the spawned mob's level should be affected by the world scaling settings\n-   Defaults to true",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "Whether the spawned mob's level should be affected by the world scaling settings.\nDefaults to `true`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#useworldscaling",
+        "plugin": "MythicMobs"
+    },
+    "RandomRotation": {
+        "type": "boolean",
+        "description": "Whether the mob should spawn facing a random direction.\nDefaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#randomrotation",
+        "plugin": "MythicMobs"
+    },
+    "MaxPerCluster": {
+        "type": "integer",
+        "description": "How many mobs of the types of this RandomSpawn can be near a group of players. At that number, it stops spawning more.\nOnly works with `Action: ADD` and the `CLUSTER` or `REGIONAL` generator.\nDefaults to `-1`, which means no limit.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#maxpercluster",
+        "plugin": "MythicMobs"
+    },
+    "MaxLocalMobs": {
+        "type": "integer",
+        "description": "How many mobs of any type can be near a group of players. Above that number, this RandomSpawn does not spawn.\nWith more than one player in the group, the limit is also multiplied using `LocalGroupMultiplier` from `config-spawning.yml`.\nOnly works with the `CLUSTER` or `REGIONAL` generator. `0` or less means no limit.\nDefaults to `LocalSpawningLimit` from `config-spawning.yml`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#maxlocalmobs",
         "plugin": "MythicMobs"
     },
     "Conditions": {
         "type": "list",
-        "description": "-   A list of conditions used to further shape the random spawn.\n-   The random spawn will fail if any of the given conditions aren't met\n-   The full list of available conditions can be found here:\n[Conditions manual page](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/conditions#conditions)",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "A list of conditions used to further shape the random spawn.\nThe random spawn will fail if any of the given conditions aren't met.\nThe full list of available conditions can be found here: [Conditions manual page](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/conditions#conditions)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#conditions",
         "plugin": "MythicMobs",
         "of": "condition"
     },
     "Worlds": {
         "type": "csv",
-        "description": "-   The names of worlds in which the randomspawns should be applied.\n-   Can be several worlds, separated by commas with no space after them\n-   These names correspond to how your minecraft worlds are named in the gamefiles",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The names of worlds in which the randomspawns should be applied.\nCan be several worlds, separated by commas with no space after them.\nThese names correspond to how your minecraft worlds are named in the gamefiles.\nNames can use wildcards: `*` matches any number of characters and `?` matches exactly one. A wildcard name also matches worlds created after the randomspawns were loaded, such as instanced dungeon worlds. Matching is case-sensitive. Quote the value when it starts with `*`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#worlds",
         "plugin": "MythicMobs"
     },
     "Biomes": {
         "type": "csv",
-        "description": "-   The biomes the specified mobtype(s) can spawn inside of.\n-   Can be several biomes, separated by commas with no space after them, or a list of biomes",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The biomes the specified mobtype(s) can spawn inside of.\nCan be several biomes, separated by commas with no space after them, or a list of biomes.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#biomes",
         "plugin": "MythicMobs",
         "of": "biome"
     },
+    "Biome": {
+        "type": "enum",
+        "description": "A single biome the mob(s) can spawn inside of. Ignored if [Biomes](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#biomes) is set.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#biome",
+        "plugin": "MythicMobs",
+        "enum": "biome"
+    },
+    "RegionTags": {
+        "type": "list",
+        "description": "The mob(s) only spawn in pin regions that have at least one of these tags.\nOnly works with `Action: ADD` and the `REGIONAL` generator. With that generator, a RandomSpawn without this option never spawns.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#regiontags",
+        "plugin": "MythicMobs"
+    },
     "Reason": {
         "type": "csv",
-        "description": "-   The reason of minecraft-randomspawn to be matched\n-   Can be several reasons, separated by commas with no space after them\n-   If this option exists, the randomspawn will only work if it matches one of the specified reasons\n-   Can be anything from this list:\n[CreatureSpawnEvent.SpawnReason](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/event/entity/CreatureSpawnEvent.SpawnReason.html)",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The reason of minecraft-randomspawn to be matched.\nCan be several reasons, separated by commas with no space after them.\nIf this option exists, the randomspawn will only work if it matches one of the specified reasons.\nCan be anything from this list: [CreatureSpawnEvent.SpawnReason](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/event/entity/CreatureSpawnEvent.SpawnReason.html)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#reason",
         "plugin": "MythicMobs",
         "of": "spawnreason"
     },
     "PositionType": {
         "type": "enum",
-        "description": "-   Whether this RandomSpawn should use land or sea points to spawn\n-   Only works with Action: ADD",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "Whether this RandomSpawn should use `LAND`, `SEA` or `LAVA` points to spawn.\n`AIR` and `GROUND` are also accepted, but no spawn points of those types are ever generated, so the mob(s) will not spawn.\nOnly works with `Action: ADD`.\nDefaults to `LAND`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#positiontype",
         "plugin": "MythicMobs",
         "enum": "randomspawnpositiontype"
     },
     "Cooldown": {
         "type": "float",
-        "description": "-   The interval, in seconds, that must elapse between the spawning of two mobs by this same RandomSpawn\n-   Added in MythicMobs 5.2.0",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
+        "description": "The interval, in seconds, that must elapse between the spawning of two mobs by this same RandomSpawn.\nAdded in MythicMobs 5.2.0.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#cooldown",
         "plugin": "MythicMobs"
     },
     "Structures": {
         "type": "list",
-        "description": "- A list of structures in which the mob can spawn. If set, the mob will be able to spawn only there.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#example",
-        "plugin": "MythicMobs"
-    },
-    "MaxPerCluster": {
-        "type": "integer",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
-        "plugin": "MythicMobs"
-    },
-    "MaxLocalMobs": {
-        "type": "integer",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
-        "plugin": "MythicMobs"
-    },
-    "RandomRotation": {
-        "type": "boolean",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
-        "plugin": "MythicMobs"
-    },
-    "RegionTags": {
-        "type": "list",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
-        "plugin": "MythicMobs"
-    },
-    "Biome": {
-        "type": "string",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
+        "description": "A list of structures in which the mob can spawn. If set, the mob will be able to spawn only there.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#structures",
         "plugin": "MythicMobs"
     },
     "Structure": {
         "type": "string",
-        "description": "",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns",
+        "description": "A single structure in which the mob can spawn. Ignored if [Structures](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#structures) is set to a list.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#structure",
         "plugin": "MythicMobs"
     }
 }

@@ -1,12 +1,12 @@
 {
     "ADD": {
-        "description": "The ADD action utilizes MythicMobs' spawning algorithms to generate random spawn points around players. These spawn points are generated without conditions, allowing mobs to spawn in any light level and at any location. Detailed configurations can be found in MythicMobs' 'config.yml'. Note: Action ADD only generates points around survival & adventure mode players and requires a location. Using a condition needing an entity will throw an exception. For biome conditions, use the 'Biomes:' option. Ensure 'GenerateSpawnPoints' is set to true in 'config-spawning.yml'."
+        "description": "The ADD action will utilize MythicMobs' own spawning algorithms which will, in a similar fashion to Minecraft's spawning system, generate random spawn points around players.\nHowever these spawn points, as opposed to Minecraft's, will be generated without any conditions, allowing you to spawn mobs in any light level and at any location.\nDetailed configurations as to how these spawn points are generated can be found in MythicMobs' configuration file `config.yml`.\n**Please note** that ADD only generates points around survival & adventure mode players and only if there is a location present.\nIf a condition is used that needs an entity it will throw an exception. In case of the biome condition you can use the [Biomes](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Random-Spawns#biomes) option.\nFor ADD to work, you will need to go to your `plugins/MythicMobs/config/config-spawning.yml` and set `GenerateSpawnPoints` to true."
     },
     "REPLACE": {
-        "description": "The REPLACE action is used to replace mobs that are spawned by Minecraft's own random spawning system with your own mobs. This allows for full control over Minecraft's spawning system. If Minecraft's random spawners are turned off on your server (such as setting gamerule doMobSpawning false), this action will not do anything."
+        "description": "The REPLACE action is used to replace mobs that are spawned by Minecraft's own random spawning system with your own mobs.\nThis allows for full control over Minecraft's spawning system.\nIf Minecraft's random spawners are turned off on your server (such as setting gamerule doMobSpawning false), this action will not do anything."
     },
     "DENY": {
-        "description": "The DENY action can be used to prevent mobs from spawning. Any mob that matches the conditions of a RandomSpawn configured with DENY will not spawn."
+        "description": "The DENY action can be used to prevent mobs from spawning.\nAny mob that matches the conditions of a RandomSpawn configured with DENY will not spawn."
     },
     "SCALE": {
         "description": "Reserved mode for scale-only handling."

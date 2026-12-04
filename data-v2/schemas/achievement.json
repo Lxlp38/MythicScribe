@@ -1,58 +1,52 @@
 {
     "Display": {
         "type": "string",
-        "description": "The display name of the achievement",
+        "description": "The display name of the achievement. Will be displayed on the item, in the category.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#display",
         "plugin": "MythicAchievements"
     },
     "Description": {
         "type": "string",
-        "description": "The description of the achievement",
+        "description": "The description of the achievement. Will be displayed on the item, in the category.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#description",
         "plugin": "MythicAchievements"
     },
     "Category": {
         "type": "string",
-        "description": "The category of the achievement",
+        "description": "The name of the category you want to list this achievement under. This requires the category **KEY**, not the display name. Required: without a valid category, the achievement does not load.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#category",
         "plugin": "MythicAchievements"
     },
     "Parent": {
         "type": "enum",
-        "description": "The parent achievement id of this achievement",
+        "description": "The parent of the achievement. It's how you create nodes and decide what comes after what.\nIf left empty or unspecified, it will be parented to the root which is the start of the node.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#parent",
         "plugin": "MythicAchievements",
         "enum": "achievement"
     },
     "Frame": {
         "type": "enum",
-        "description": "The frame of the achievement",
+        "description": "The frame shape of the achievement's item. This can be a `TASK`, `GOAL`, or `CHALLENGE`. Defaults to `GOAL`.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#frame",
         "plugin": "MythicAchievements",
         "enum": "advancementdisplayframe"
     },
     "Icon": {
         "type": "section",
-        "description": "The icon of the achievement",
+        "description": "The item shown for the achievement, in the advancement menu and in the achievement menus.",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#icon",
         "plugin": "MythicAchievements",
         "keys": {
             "Material": {
                 "type": "enum",
-                "description": "The material of the icon",
+                "description": "The material of the icon, or a Mythic item written as `mm:ItemName`",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#icon",
                 "plugin": "MythicAchievements",
                 "enum": "material"
             },
             "Model": {
                 "type": "integer",
-                "description": "The model data of the icon",
-                "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#icon",
-                "plugin": "MythicAchievements"
-            },
-            "SkullTexture": {
-                "type": "string",
-                "description": "The texture of the skull icon",
+                "description": "The model data (CustomModelData) of the icon. Optional, and not used for a Mythic item",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#icon",
                 "plugin": "MythicAchievements"
             }
@@ -60,7 +54,7 @@
     },
     "Criteria": {
         "type": "section",
-        "description": "The criteria of the achievement",
+        "description": "The list of criteria for the achievement.\nFor a list of all criteria, see [Criteria](Criteria)",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#criteria",
         "plugin": "MythicAchievements",
         "keys": {
@@ -71,13 +65,6 @@
                 "plugin": "MythicAchievements",
                 "display": "Criteria",
                 "keys": {
-                    "Result": {
-                        "type": "csv",
-                        "description": "Alias for `Item`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
-                        "plugin": "MythicAchievements",
-                        "of": "item"
-                    },
                     "Recipe": {
                         "type": "string",
                         "description": "The vanilla or Crucible recipe key to match. Supports `namespace:key` or just `key`.",
@@ -90,33 +77,9 @@
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
                         "plugin": "MythicAchievements"
                     },
-                    "RecipeKey": {
-                        "type": "string",
-                        "description": "Alias for `Recipe`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
-                        "plugin": "MythicAchievements"
-                    },
-                    "RecipeKeys": {
-                        "type": "list",
-                        "description": "Alias for `Recipes`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
-                        "plugin": "MythicAchievements"
-                    },
                     "UseCraftAmount": {
                         "type": "boolean",
                         "description": "For Crucible crafting, whether to progress by the amount crafted in the batch.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
-                        "plugin": "MythicAchievements"
-                    },
-                    "CraftAmountAsProgress": {
-                        "type": "boolean",
-                        "description": "Alias for `UseCraftAmount`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
-                        "plugin": "MythicAchievements"
-                    },
-                    "CountCrafts": {
-                        "type": "boolean",
-                        "description": "Alias for `UseCraftAmount`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/craft",
                         "plugin": "MythicAchievements"
                     },
@@ -177,18 +140,6 @@
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
                         "plugin": "MythicAchievements"
                     },
-                    "FurnitureType": {
-                        "type": "csv",
-                        "description": "Alias for `Furniture`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
-                        "plugin": "MythicAchievements"
-                    },
-                    "FurnitureItem": {
-                        "type": "csv",
-                        "description": "Alias for `Furniture`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/furniturebreak",
-                        "plugin": "MythicAchievements"
-                    },
                     "BreakerType": {
                         "type": "csv",
                         "description": "The entity type that broke the furniture. Supports comma-separated entity types.",
@@ -206,18 +157,6 @@
                     "IgnorePlayerDrops": {
                         "type": "boolean",
                         "description": "Prevents items dropped by players from progressing the criteria.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/itempickup",
-                        "plugin": "MythicAchievements"
-                    },
-                    "PreventPlayerDrops": {
-                        "type": "boolean",
-                        "description": "Alias for `IgnorePlayerDrops`.",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/itempickup",
-                        "plugin": "MythicAchievements"
-                    },
-                    "ExcludePlayerDrops": {
-                        "type": "boolean",
-                        "description": "Alias for `IgnorePlayerDrops`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/criteria/itempickup",
                         "plugin": "MythicAchievements"
                     },
@@ -307,31 +246,13 @@
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
                         "plugin": "MythicAchievements"
                     },
-                    "Exact": {
-                        "type": "boolean",
-                        "description": "Requires stricter item data matching",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
-                        "plugin": "MythicAchievements"
-                    },
                     "VanillaOnly": {
                         "type": "boolean",
                         "description": "Restricts matching to vanilla item data",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
                         "plugin": "MythicAchievements"
                     },
-                    "Vanilla": {
-                        "type": "boolean",
-                        "description": "Restricts matching to vanilla item data",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
-                        "plugin": "MythicAchievements"
-                    },
                     "Inverted": {
-                        "type": "boolean",
-                        "description": "Progresses when the item does not match the configured item list",
-                        "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
-                        "plugin": "MythicAchievements"
-                    },
-                    "Blacklist": {
                         "type": "boolean",
                         "description": "Progresses when the item does not match the configured item list",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Criteria",
@@ -380,23 +301,23 @@
                     },
                     "Sync": {
                         "type": "boolean",
-                        "description": "Whether the check should run synchronously",
+                        "description": "Conditional Criteria: Whether the check should run synchronously",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#criteria",
                         "plugin": "MythicAchievements"
                     },
                     "Block": {
                         "type": "csv",
-                        "description": "Block Criteria: The block to check against",
+                        "description": "BlockBreak, BlockPlace, FurniturePlace and PlayerInteract Criteria: The block to check against. Supports comma-separated materials",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#criteria",
                         "plugin": "MythicAchievements",
                         "of": "material"
                     },
                     "EntityType": {
-                        "type": "enum",
-                        "description": "KillMob Criteria: The entity type to check against",
+                        "type": "csv",
+                        "description": "KillMob, DamageDealt, Fish and PlayerStatistic Criteria: The entity type to check against. All but KillMob support comma-separated entity types. For KillMob, it must be uppercase",
                         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#criteria",
                         "plugin": "MythicAchievements",
-                        "enum": "entitytype"
+                        "of": "entitytype"
                     },
                     "MobType": {
                         "type": "enum",
@@ -411,7 +332,7 @@
     },
     "Reward": {
         "type": "section",
-        "description": "The reward for completing the achievement",
+        "description": "The rewards that should be given to the player upon completion of all tasks.\nFor more about rewards, see [Rewards](Rewards)",
         "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#reward",
         "plugin": "MythicAchievements",
         "keys": {
@@ -423,7 +344,7 @@
             },
             "Drops": {
                 "type": "list",
-                "description": "A list of Mythic drop tables",
+                "description": "A list of Mythic drops, such as items, experience and drop tables",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Usage#reward",
                 "plugin": "MythicAchievements"
             },

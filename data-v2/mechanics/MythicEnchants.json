@@ -262,85 +262,6 @@
     },
     {
         "plugin": "MythicEnchants",
-        "class": "ChannelingMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "channeling",
-            "tridentchanneling"
-        ],
-        "description": "Strikes lightning at the target when a trident hits it.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Channeling",
-        "attributes": [
-            {
-                "name": [
-                    "requirethunderstorm",
-                    "thunderstorm",
-                    "storm"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether it must be thundering",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Channeling",
-                "default_value": "true"
-            },
-            {
-                "name": [
-                    "requireskyaccess",
-                    "skyaccess",
-                    "sky"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether the target must be under open sky",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Channeling",
-                "default_value": "true"
-            },
-            {
-                "name": [
-                    "uselightningrods",
-                    "rods",
-                    "lr"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether a nearby lightning rod attracts the strike",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Channeling",
-                "default_value": "true"
-            },
-            {
-                "name": [
-                    "effectonly",
-                    "effect",
-                    "cosmetic"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether the lightning is only visual, dealing no damage",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Channeling",
-                "default_value": "false"
-            }
-        ]
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "ChannelingNativeMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "nativechanneling",
-            "channelingnative"
-        ],
-        "description": "Gives the enchantment the vanilla Channeling effect. The lightning itself is applied by the generated datapack.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/NativeChanneling",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
         "class": "CounterMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -475,18 +396,6 @@
                 "description": "How the Zombie Villager should be cured",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CureZombieVillager",
                 "default_value": "`INSTANT`"
-            },
-            {
-                "name": [
-                    "delay",
-                    "d",
-                    "ticks"
-                ],
-                "type": "integer",
-                "codeType": "PlaceholderInteger",
-                "description": "How long to wait before the cure, in ticks",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CureZombieVillager",
-                "default_value": "0"
             }
         ]
     },
@@ -854,29 +763,6 @@
                 "description": "The item slot to evaluate instead of the casting item",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
                 "default_value": "`TRIGGER`"
-            },
-            {
-                "name": [
-                    "returnxp",
-                    "giveexp",
-                    "xp"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether removed levels give experience back, as a grindstone does",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "xpmultiplier",
-                    "xpmult"
-                ],
-                "type": "float",
-                "codeType": "Double",
-                "description": "What to multiply that experience by",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
-                "default_value": "1.0"
             }
         ]
     },
@@ -920,89 +806,6 @@
                 "description": "Passed to `openEnchanting(loc, force)`. When `true`, the table opens even if the player isn't standing at a real enchanting table",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantTable",
                 "default_value": "`true`"
-            }
-        ]
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "EnchantWeightMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "ITargetedEntitySkill",
-            "INoTargetSkill"
-        ],
-        "name": [
-            "enchantweight",
-            "enchantluck",
-            "modenchantweight",
-            "enchantodds"
-        ],
-        "description": "Changes the target player's chances to be offered specific enchantments at the enchanting table. Modifiers stack.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-        "attributes": [
-            {
-                "name": [
-                    "enchant",
-                    "id",
-                    "e",
-                    "type",
-                    "t"
-                ],
-                "type": "string",
-                "codeType": "String",
-                "description": "The enchantment to change the weight of. `*` is every enchantment",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-                "default_value": "`*`"
-            },
-            {
-                "name": [
-                    "weight",
-                    "w",
-                    "add",
-                    "a",
-                    "amount"
-                ],
-                "type": "integer",
-                "codeType": "PlaceholderInteger",
-                "description": "How much weight to add",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-                "default_value": "0"
-            },
-            {
-                "name": [
-                    "multiplier",
-                    "mult",
-                    "m"
-                ],
-                "type": "float",
-                "codeType": "PlaceholderDouble",
-                "description": "What to multiply the weight by",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-                "default_value": "1"
-            },
-            {
-                "name": [
-                    "duration",
-                    "d",
-                    "ticks"
-                ],
-                "type": "integer",
-                "codeType": "PlaceholderInteger",
-                "description": "How long the change lasts, in ticks. `-1` is until logout",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-                "default_value": "600"
-            },
-            {
-                "name": [
-                    "clear",
-                    "remove",
-                    "reset"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether to remove the modifiers instead",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantWeight",
-                "default_value": "false"
             }
         ]
     },
@@ -1564,21 +1367,6 @@
     },
     {
         "plugin": "MythicEnchants",
-        "class": "LureMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "lure",
-            "fishinglure"
-        ],
-        "description": "Gives the enchantment the vanilla Lure effect. The shorter fishing time itself is applied by the generated datapack.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Lure",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
         "class": "MendingRepairMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -1674,34 +1462,6 @@
                 "description": "Inline entity-type filter (e.g. `ZOMBIE`) \u2014 only applies when the target is an entity.",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
                 "default_value": "`\"\"` (no filter)"
-            }
-        ]
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "MultishotMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "multishot",
-            "extrashots"
-        ],
-        "description": "Shoots two more projectiles beside the current bow or crossbow shot.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Multishot",
-        "attributes": [
-            {
-                "name": [
-                    "spread",
-                    "angle",
-                    "a"
-                ],
-                "type": "float",
-                "codeType": "PlaceholderDouble",
-                "description": "The angle between the shot and each extra projectile, in degrees",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Multishot",
-                "default_value": "10"
             }
         ]
     },
@@ -1941,21 +1701,6 @@
                 "default_value": "`10`"
             }
         ]
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "QuickChargeMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "quickcharge",
-            "crossbowcharge"
-        ],
-        "description": "Gives the enchantment the vanilla Quick Charge effect. The shorter charge time itself is applied by the generated datapack.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/QuickCharge",
-        "attributes": []
     },
     {
         "plugin": "MythicEnchants",
@@ -2220,73 +1965,6 @@
     },
     {
         "plugin": "MythicEnchants",
-        "class": "SweepAttackMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill",
-            "ITargetedEntitySkill"
-        ],
-        "name": [
-            "sweepattack",
-            "sweepingedge"
-        ],
-        "description": "Damages the living entities around the melee target.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SweepAttack",
-        "attributes": [
-            {
-                "name": [
-                    "amount",
-                    "amt",
-                    "a"
-                ],
-                "type": "float",
-                "codeType": "PlaceholderDouble",
-                "description": "The damage to deal",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SweepAttack",
-                "default_value": "1"
-            },
-            {
-                "name": [
-                    "radius",
-                    "r"
-                ],
-                "type": "float",
-                "codeType": "PlaceholderDouble",
-                "description": "How far from the target, in blocks. At least 0.5",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SweepAttack",
-                "default_value": "1"
-            },
-            {
-                "name": [
-                    "ignorecrit",
-                    "nocrit",
-                    "ic"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether critical hits do not sweep",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SweepAttack",
-                "default_value": "false"
-            }
-        ]
-    },
-    {
-        "plugin": "MythicEnchants",
-        "class": "SweepingEdgeNativeMechanic",
-        "extends": "SkillMechanic",
-        "implements": [
-            "INoTargetSkill"
-        ],
-        "name": [
-            "sweepingedge",
-            "nativesweep"
-        ],
-        "description": "Damages the living entities around the melee target.",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SweepAttack",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicEnchants",
         "class": "UnbreakingMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -2384,18 +2062,6 @@
                 "description": "Use the player's held tool for drops, enabling Fortune and Silk Touch",
                 "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
                 "default_value": "`true`"
-            },
-            {
-                "name": [
-                    "silk",
-                    "silktouch",
-                    "st"
-                ],
-                "type": "boolean",
-                "codeType": "Boolean",
-                "description": "Whether blocks drop as with Silk Touch, even if the tool does not have it",
-                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
-                "default_value": "false"
             },
             {
                 "name": [

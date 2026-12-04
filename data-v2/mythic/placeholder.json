@@ -1631,11 +1631,43 @@
         "description": "The value of the item-data key `{key}` (supports `lowercase`, `uppercase`, `capitalize`, `pretty`, `wrap` options)",
         "returnType": "ALL"
     },
-    "item.nbt.{key}": {
+    "caster.item.nbt.{key}": {
         "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
         "returnType": "ALL"
     },
-    "item.{slot}.nbt.{key}": {
+    "target.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "trigger.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "parent.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "owner.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "caster.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "target.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "trigger.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "parent.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "owner.item.{slot}.nbt.{key}": {
         "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
         "returnType": "ALL"
     },
@@ -1695,19 +1727,19 @@
         "description": "The id/type of the item in slot `{index}` (`AIR` if empty; add `namespaced=true` for a namespaced id)",
         "returnType": "ALL"
     },
-    "caster.open.container.size": {
-        "description": "The number of slots in the player's currently open container",
+    "open.container.size": {
+        "description": "The number of slots in the caster's currently open container",
         "returnType": "ALL"
     },
-    "caster.open.container.count.{itemId}": {
+    "open.container.count.{itemId}": {
         "description": "How many of `{itemId}` are in the open container (same rules as above)",
         "returnType": "ALL"
     },
-    "caster.open.container.slot.{index}.amount": {
+    "open.container.slot.{index}.amount": {
         "description": "The stack size of the item in the open container's slot `{index}`",
         "returnType": "ALL"
     },
-    "caster.open.container.slot.{index}.type": {
+    "open.container.slot.{index}.type": {
         "description": "The id/type of the item in the open container's slot `{index}`",
         "returnType": "ALL"
     },
@@ -1725,10 +1757,6 @@
     },
     "caster.furniture.var.{VariableName}": {
         "description": "Fetches the variable by the given name on the furniture the caster **is** (for skills cast by a furniture). Supports a `\\|default` suffix",
-        "returnType": "ALL"
-    },
-    "font.{FontName}": {
-        "description": "Returns the character associated with the custom font named `{FontName}`",
         "returnType": "ALL"
     },
     "fontimage.{name}": {

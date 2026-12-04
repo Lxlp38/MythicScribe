@@ -1,7 +1,7 @@
 {
     "Sources": {
         "type": "sections",
-        "description": "The list of experience source handlers in this group.",
+        "description": "Each group has a `Sources` list, where each entry is one source of experience.",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
         "plugin": "MythicRPG",
         "keys": {
@@ -32,7 +32,7 @@
             },
             "Amount": {
                 "type": "string",
-                "description": "A placeholder expression for the experience granted. Overrides Default.",
+                "description": "DAMAGED, DAMAGING, JUMPING and MOVING only. A placeholder expression for the experience granted. For DAMAGED and DAMAGING, it overrides Default. For JUMPING and MOVING, it is 1 by default and Default is ignored.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling#experience-sources",
                 "plugin": "MythicRPG"
             },

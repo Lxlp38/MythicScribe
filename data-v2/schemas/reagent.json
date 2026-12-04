@@ -38,13 +38,13 @@
                 "keys": {
                     "Display": {
                         "type": "string",
-                        "description": "Action-bar template. Supports <name>, <amount>, <max>, <percent>, <bar>, and <rechargebar>.",
+                        "description": "Action-bar template. Supports `<name>`, `<amount>`, `<max>`, `<percent>`, `<bar>`, and `<rechargebar>`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Reagents#options",
                         "plugin": "MythicRPG"
                     },
                     "BarLength": {
                         "type": "integer",
-                        "description": "The number of cells generated for <bar> and <rechargebar>.",
+                        "description": "The number of cells generated for `<bar>` and `<rechargebar>`.",
                         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Reagents#options",
                         "plugin": "MythicRPG"
                     },

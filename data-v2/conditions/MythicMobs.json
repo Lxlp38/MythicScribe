@@ -3718,7 +3718,7 @@
                 "codeType": "StringList",
                 "description": "A list of materials. The condition will match if one is found. Does also support wildcards and block tags",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/onblock",
-                "default_value": "STONE"
+                "default_value": ""
             }
         ]
     },

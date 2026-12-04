@@ -938,21 +938,41 @@
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
                 "plugin": "MythicMobs"
             },
+            "Mob": {
+                "type": "enum",
+                "description": "The only mob that can be spawned by the spawner. Ignored if `Mobs` is set",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                "plugin": "MythicMobs",
+                "enum": "mob"
+            },
             "Mobs": {
-                "type": "list",
-                "description": "List of mobs that can be spawned by the spawner",
+                "type": "sections",
+                "description": "List of mobs that can be spawned by the spawner. Entries can also be written as `<mob> <weight>`, but then all of them must be",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
                 "plugin": "MythicMobs",
                 "keys": {
                     "Type": {
-                        "type": "string",
+                        "type": "enum",
                         "description": "The type of mob to spawn",
                         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
-                        "plugin": "MythicMobs"
+                        "plugin": "MythicMobs",
+                        "enum": "mob"
                     },
                     "Weight": {
                         "type": "integer",
                         "description": "The weight for random selection of this mob",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinLight": {
+                        "type": "integer",
+                        "description": "Sets both the minimum block light and the minimum sky light",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
+                        "plugin": "MythicMobs"
+                    },
+                    "MaxLight": {
+                        "type": "integer",
+                        "description": "Sets both the maximum block light and the maximum sky light",
                         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#spawner",
                         "plugin": "MythicMobs"
                     },
@@ -1497,7 +1517,7 @@
         "keys": {
             "Type": {
                 "type": "enum",
-                "description": "The type of the entity that will be used to display the Furniture's `Material`. Defaults to `DISPLAY` on 1.19.4+, or `ITEM_FRAME` on lower versions\nCan be:\n- `ITEM_FRAME`, `ITEMFRAME`, `FRAME`\n- `ARMOR_STAND`, `ARMORSTAND`, `STAND`\n- `MODEL_ENGINE`, `ME`, `MEG`, `MODEL`, `MODELENGINE`\n- The \"Model\" field will be interpreted as a modelengine's model name",
+                "description": "The type of the entity that will be used to display the Furniture's `Material`. Defaults to `DISPLAY` on 1.19.4+, or `ITEM_FRAME` on lower versions\nCan be:\n- `DISPLAY`\n- `ITEM_FRAME`, `ITEMFRAME`, `FRAME`\n- `ARMOR_STAND`, `ARMORSTAND`, `STAND`\n- `MODEL_ENGINE`, `ME`, `MEG`, `MODEL`, `MODELENGINE`\n- The \"Model\" field will be interpreted as a modelengine's model name",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#type",
                 "plugin": "MythicCrucible",
                 "enum": "furnituretype"
@@ -1523,7 +1543,7 @@
             },
             "Health": {
                 "type": "integer",
-                "description": "The amount of times a piece of Furniture can be hit within a short timespan before breaking\n\nDefaults to `1`",
+                "description": "The amount of times a piece of Furniture can be hit within a short timespan before breaking\n\nDefaults to `3`",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#health",
                 "plugin": "MythicCrucible"
             },
@@ -1534,13 +1554,13 @@
                 "plugin": "MythicCrucible",
                 "keys": {
                     "Height": {
-                        "type": "integer",
+                        "type": "float",
                         "description": "The height of the hitbox",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
                         "plugin": "MythicCrucible"
                     },
                     "Width": {
-                        "type": "integer",
+                        "type": "float",
                         "description": "The width of the hitbox",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
                         "plugin": "MythicCrucible"
@@ -1740,13 +1760,13 @@
                 "plugin": "MythicCrucible"
             },
             "Height": {
-                "type": "integer",
+                "type": "float",
                 "description": "The height of the display entity used for rendering. Defaults to 1.",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
                 "plugin": "MythicCrucible"
             },
             "Width": {
-                "type": "integer",
+                "type": "float",
                 "description": "The width of the display entity used for rendering. Defaults to 1.",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
                 "plugin": "MythicCrucible"
@@ -1755,11 +1775,17 @@
                 "type": "string",
                 "description": "The billboard type of the display entity: `FIXED`, `CENTER`, `HORIZONTAL`, `VERTICAL`",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
-                "plugin": "MythicCrucible"
+                "plugin": "MythicCrucible",
+                "values": [
+                    "FIXED",
+                    "CENTER",
+                    "HORIZONTAL",
+                    "VERTICAL"
+                ]
             },
             "Brightness": {
-                "type": "integer",
-                "description": "How bright the object is. Defaults to max.",
+                "type": "string",
+                "description": "How bright the object is, from 0 to 15. Can also be the block light and the sky light, such as `10,15`.",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
                 "plugin": "MythicCrucible"
             },
@@ -1779,7 +1805,18 @@
                 "type": "string",
                 "description": "How the item is rendered. Defaults to `FIXED` which matches item frame rendering. Can also be any of these [enum values](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/ItemDisplay.ItemDisplayTransform.html)",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#display",
-                "plugin": "MythicCrucible"
+                "plugin": "MythicCrucible",
+                "values": [
+                    "NONE",
+                    "THIRDPERSON_LEFTHAND",
+                    "THIRDPERSON_RIGHTHAND",
+                    "FIRSTPERSON_LEFTHAND",
+                    "FIRSTPERSON_RIGHTHAND",
+                    "HEAD",
+                    "GUI",
+                    "GROUND",
+                    "FIXED"
+                ]
             },
             "Scale": {
                 "type": "vector",
@@ -1826,10 +1863,30 @@
                                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#custommodeldata",
                                 "plugin": "MythicCrucible"
                             },
-                            "CanPlaceUnderwater": {
+                            "Hitbox": {
+                                "type": "section",
+                                "description": "The dimension of the Interaction Entity that will make up the hitbox of the Furniture. The hitbox will not be solid or repel entities, but can be interacted with.\n\nDefaults to `1`x`1` if not barriers are present, or `0`x`0` if they are",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                                "plugin": "MythicCrucible",
+                                "keys": {
+                                    "Height": {
+                                        "type": "float",
+                                        "description": "The height of the hitbox",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                                        "plugin": "MythicCrucible"
+                                    },
+                                    "Width": {
+                                        "type": "float",
+                                        "description": "The width of the hitbox",
+                                        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#hitbox",
+                                        "plugin": "MythicCrucible"
+                                    }
+                                }
+                            },
+                            "GlowingItem": {
                                 "type": "boolean",
-                                "description": "Whether the Furniture can be placed underwater\n\nDefaults to `false`",
-                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#canplaceunderwater",
+                                "description": "If the Furniture should be glowing\n\nDefaults to `false`",
+                                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture#glowingitem",
                                 "plugin": "MythicCrucible"
                             },
                             "Barriers": {
@@ -2243,20 +2300,6 @@
             }
         }
     },
-    "CustomDurability": {
-        "type": "section",
-        "description": "Sets the custom durability of the item",
-        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/CustomDurability#-this-is-a-depreciated-legacy-system",
-        "plugin": "MythicCrucible",
-        "keys": {
-            "Durability": {
-                "type": "integer",
-                "description": "The maximum durability of the item",
-                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/CustomDurability#-this-is-a-depreciated-legacy-system",
-                "plugin": "MythicCrucible"
-            }
-        }
-    },
     "Type": {
         "type": "enum",
         "description": "The type of the item. Defaults to `ITEM`, behaving as just a typical item with no special properties.  Otherwise, items can be configured to gain new behaviors by setting `Type:`\n- `ITEM`\n- [`HAT`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Hats)\n- [`BAG`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Bags)\n- [`GEM`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Augments#creating-augment-items)\n- [`FURNITURE`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture)\n- [`PAINT_BRUSH`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Paint-Brush)\n- [`BLOCK`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks)\n- [`PAINTING`](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Paintings)",
@@ -2281,11 +2324,11 @@
         ]
     },
     "EquipSlot": {
-        "type": "enum",
-        "description": "The [Slot](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/EquipSlot) where the equipment is supposed to be used. If used elsewhere, its [Stats](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats) will not apply",
+        "type": "csv",
+        "description": "The [Slot](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/EquipSlot) where the equipment is supposed to be used. Can be several slots, separated by commas. If used elsewhere, its [Stats](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Stats) will not apply",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Items#equipslot",
         "plugin": "MythicCrucible",
-        "enum": "equipslot"
+        "of": "equipslot"
     },
     "EquipSlotSkill": {
         "type": "enum",
@@ -2344,7 +2387,18 @@
                         "type": "string",
                         "description": "The type of the recipe",
                         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Recipes/Recipes",
-                        "plugin": "MythicCrucible"
+                        "plugin": "MythicCrucible",
+                        "values": [
+                            "SHAPELESS",
+                            "SHAPED",
+                            "FURNACE",
+                            "CAMPFIRE",
+                            "BLASTING",
+                            "SMOKING",
+                            "STONECUTTING",
+                            "SMITHING",
+                            "BREWING"
+                        ]
                     },
                     "Amount": {
                         "type": "integer",
@@ -2364,8 +2418,8 @@
     },
     "Generation": {
         "type": "map",
-        "description": "This can be done via the use of the `/mythicmobs items generate` command",
-        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#generation",
+        "description": "The `Generation` section holds the settings related to item generation. It can be used on items, furniture, furniture states and icons.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#basic-item-configuration",
         "plugin": "MythicCrucible"
     },
     "CustomBlock": {
@@ -2378,7 +2432,13 @@
                 "type": "string",
                 "description": "The type of custom block",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks#custom-block-options",
-                "plugin": "MythicCrucible"
+                "plugin": "MythicCrucible",
+                "values": [
+                    "MUSHROOM",
+                    "NOTEBLOCK",
+                    "TRIPWIRE",
+                    "CHORUS"
+                ]
             },
             "Id": {
                 "type": "integer",

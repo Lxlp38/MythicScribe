@@ -278,6 +278,12 @@
             }
         }
     },
+    "ShowHealth": {
+        "type": "boolean",
+        "description": "Displays the health of the mob through messages broadcast within a radius and formatting by `Mobs.ShowHealth.Radius` and `Mobs.ShowHealth.Formatting`, respectively, in `/plugins/MythicMobs/config.yml`\nDefaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#showhealth",
+        "plugin": "MythicMobs"
+    },
     "BossBar": {
         "type": "section",
         "description": "Defines and controls the health bar of the mob.\nLooks like the Ender Dragon's or the Wither's health bar, but is configurable in appearance.\nSee [BossBar](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/BossBar)",
@@ -632,6 +638,12 @@
             }
         }
     },
+    "Hidden": {
+        "type": "boolean",
+        "description": "If true the mob will be left out of command suggestions and the mob browser menu, useful for template mobs\nand internal utility mobs. Defaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#hidden",
+        "plugin": "MythicMobs"
+    },
     "Options": {
         "type": "section",
         "description": "This is a special field which comes with numerous sub-options, like determining if the mob should despawn,\nsetting knockback resistance, follow range, movement speed and many more.\nA list of available mob options can be found in the [Mob Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options) page",
@@ -757,6 +769,12 @@
                 "type": "boolean",
                 "description": "Causes all damage taken to be redirected to the mob's parent, if one exists. A mob's parent is the entity that initially summoned the mob.\nDefaults to `false`.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#passthroughdamage",
+                "plugin": "MythicMobs"
+            },
+            "PreventEquipmentDrops": {
+                "type": "boolean",
+                "description": "Prevents the items Mythic equips on the mob, through its [Equipment](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Equipment) section or the [equip](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/equip) and [equipCopy](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/EquipCopy) mechanics, from dropping on death. Set it to `false` to let them drop like vanilla equipment: an 8.5% chance per item when a player kills the mob, plus 1% per level of Looting. If [PreventOtherDrops](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventotherdrops) is enabled, no equipment drops regardless of this option.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventequipmentdrops",
                 "plugin": "MythicMobs"
             },
             "PreventItemPickup": {
@@ -2091,18 +2109,6 @@
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#despawn",
         "plugin": "MythicMobs",
         "enum": "despawnmode"
-    },
-    "Hidden": {
-        "type": "boolean",
-        "description": "If true the mob will be left out of command suggestions and the mob browser menu, useful for template mobs\nand internal utility mobs. Defaults to `false`.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hidden",
-        "plugin": "MythicMobs"
-    },
-    "ShowHealth": {
-        "type": "boolean",
-        "description": "Displays the health of the mob through messages broadcast within a radius and formatting by `Mobs.ShowHealth.Radius` and `Mobs.ShowHealth.Formatting`, respectively, in `/plugins/MythicMobs/config.yml`\nDefaults to `false`.",
-        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#showhealth",
-        "plugin": "MythicMobs"
     },
     "Template": {
         "type": "csv",

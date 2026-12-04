@@ -153,7 +153,8 @@
         "name": [
             "smeltItem",
             "furnaceExtract"
-        ]
+        ],
+        "description": "Triggered when a player takes a matching smelted item out of a furnace. Progress is based on the amount of items taken out."
     },
     "trade": {
         "name": [

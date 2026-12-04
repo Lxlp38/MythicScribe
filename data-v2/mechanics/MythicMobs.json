@@ -749,7 +749,7 @@
                 ],
                 "type": "boolean",
                 "codeType": "Boolean",
-                "description": "If set, the aura will display a bar for caster during it",
+                "description": "If set, the aura will display a bar to the player that has it",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/aura",
                 "default_value": "false"
             },
@@ -18673,7 +18673,7 @@
                 "codeType": "PlaceholderFloat",
                 "description": "Velocity on the x-axis. Can be negative.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/velocity",
-                "default_value": "1"
+                "default_value": ""
             },
             {
                 "name": [
@@ -18685,7 +18685,7 @@
                 "codeType": "PlaceholderFloat",
                 "description": "Velocity on the y-axis. Can be negative.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/velocity",
-                "default_value": "1"
+                "default_value": ""
             },
             {
                 "name": [
@@ -18697,7 +18697,7 @@
                 "codeType": "PlaceholderFloat",
                 "description": "Velocity on the z-axis. Can be negative.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/velocity",
-                "default_value": "1"
+                "default_value": ""
             },
             {
                 "name": [

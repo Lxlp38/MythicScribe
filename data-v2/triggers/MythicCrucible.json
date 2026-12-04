@@ -30,24 +30,6 @@
     },
     {
         "plugin": "MythicCrucible",
-        "class": "DRAG_DROP",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onDragdrop",
-            "onOndragdrop",
-            "onOn_Drag_Drop",
-            "onOndragdrop",
-            "onItemdragdrop",
-            "onOn_Item_Drag_Drop"
-        ],
-        "description": "When the wielder swaps the item on the cursor with one in an inventory",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicCrucible",
         "class": "FURNITURE_INVENTORY_CLOSE",
         "implements": [
             "Furniture",
@@ -123,36 +105,6 @@
     },
     {
         "plugin": "MythicCrucible",
-        "class": "OFFHAND_EQUIP",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onOffhandequip",
-            "onOffhand_Equip",
-            "onEquipoffhand"
-        ],
-        "description": "When the wielder equips the item in the off hand",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicCrucible",
-        "class": "OFFHAND_UNEQUIP",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onOffhandunequip",
-            "onOffhand_Unequip",
-            "onUnequipoffhand"
-        ],
-        "description": "When the wielder unequips the item from the off hand",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicCrucible",
         "class": "PAINT",
         "implements": [
             "Item"
@@ -208,8 +160,7 @@
         "plugin": "MythicCrucible",
         "class": "START_DESTROY_BLOCK",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onStartdestroyblock",
@@ -241,8 +192,7 @@
         "plugin": "MythicCrucible",
         "class": "STOP_USING_ITEM",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onStopuse",

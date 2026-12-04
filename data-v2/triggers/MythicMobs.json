@@ -3,8 +3,7 @@
         "plugin": "MythicMobs",
         "class": "ARMOR_EQUIP",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onEquip",
@@ -19,8 +18,7 @@
         "plugin": "MythicMobs",
         "class": "ARMOR_UNEQUIP",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onUnequip",
@@ -36,8 +34,7 @@
         "class": "ATTACK",
         "implements": [
             "Mob",
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onAttack",
@@ -49,26 +46,12 @@
     },
     {
         "plugin": "MythicMobs",
-        "class": "BLOCK",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onBlock"
-        ],
-        "description": "When the wielder blocks an attack with a shield",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
         "class": "BLOCK_BREAK",
         "implements": [
             "Block",
             "Furniture",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onBlock_Break",
@@ -87,8 +70,7 @@
             "Block",
             "Furniture",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onBlock_Place",
@@ -104,8 +86,7 @@
         "plugin": "MythicMobs",
         "class": "BOW_HIT",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onBow_Hit",
@@ -120,8 +101,7 @@
         "plugin": "MythicMobs",
         "class": "BREED",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onBreed"
@@ -134,8 +114,7 @@
         "plugin": "MythicMobs",
         "class": "BUCKET",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onBucket",
@@ -153,8 +132,7 @@
         "plugin": "MythicMobs",
         "class": "CHANGE_WORLD",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onChange_World",
@@ -214,8 +192,7 @@
         "class": "CONSUME",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onConsume",
@@ -246,8 +223,7 @@
         "class": "CROUCH",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onCrouch"
@@ -262,8 +238,7 @@
         "implements": [
             "Mob",
             "Furniture",
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onDamaged",
@@ -279,8 +254,7 @@
         "implements": [
             "Mob",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onDeath"
@@ -305,24 +279,9 @@
     },
     {
         "plugin": "MythicMobs",
-        "class": "DISMOUNT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onUnmount",
-            "onDismount"
-        ],
-        "description": "When the wielder dismounts an entity",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
         "class": "DISMOUNTED",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onUnmounted",
@@ -413,8 +372,7 @@
         "class": "FISH",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFish",
@@ -430,8 +388,7 @@
         "class": "FISH_BITE",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFish_Bite",
@@ -448,8 +405,7 @@
         "class": "FISH_CATCH_ENTITY",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFishgrab",
@@ -466,8 +422,7 @@
         "class": "FISH_CATCH_FISH",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFishcatch",
@@ -486,8 +441,7 @@
         "class": "FISH_FAIL",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFish_Fail",
@@ -503,8 +457,7 @@
         "class": "FISH_GROUND",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFish_Ground",
@@ -520,8 +473,7 @@
         "class": "FISH_REEL",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onFish_Reel",
@@ -530,21 +482,6 @@
         ],
         "description": "When a player holding or equipping the item reels in their hook without receiving any bites",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onFishReel",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "HEALED",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onHealed",
-            "onHeal",
-            "onRegainhealth"
-        ],
-        "description": "When the wielder regains health",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
         "attributes": []
     },
     {
@@ -563,111 +500,12 @@
     },
     {
         "plugin": "MythicMobs",
-        "class": "INPUT_BACKWARD",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Backward",
-            "onInputbackward"
-        ],
-        "description": "When the wielder presses the backward key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_FORWARD",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Forward",
-            "onInputforward"
-        ],
-        "description": "When the wielder presses the forward key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_JUMP",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Jump",
-            "onInputjump"
-        ],
-        "description": "When the wielder presses the jump key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_LEFT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Left",
-            "onInputleft"
-        ],
-        "description": "When the wielder presses the left key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_RIGHT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Right",
-            "onInputright"
-        ],
-        "description": "When the wielder presses the right key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_SNEAK",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Sneak",
-            "onInputsneak"
-        ],
-        "description": "When the wielder presses the sneak key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "INPUT_SPRINT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onInput_Sprint",
-            "onInputsprint"
-        ],
-        "description": "When the wielder starts pressing the sprint key",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
         "class": "INTERACT",
         "implements": [
             "Mob",
             "Furniture",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onInteract"
@@ -714,8 +552,7 @@
         "class": "JOIN",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onJoin"
@@ -728,8 +565,7 @@
         "plugin": "MythicMobs",
         "class": "JUMP",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onJump"
@@ -743,8 +579,7 @@
         "class": "KILL",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onKill"
@@ -758,8 +593,7 @@
         "class": "KILLPLAYER",
         "implements": [
             "Mob",
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onKillplayer",
@@ -780,19 +614,6 @@
         ],
         "description": "Executes the skill when the mob is loaded after a server restart.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onLoad",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
-        "class": "MOUNT",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onMount"
-        ],
-        "description": "When the wielder mounts an entity",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
         "attributes": []
     },
     {
@@ -835,8 +656,7 @@
         "plugin": "MythicMobs",
         "class": "PRESS_CTRLQ",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onPress_Ctrl_Q",
@@ -852,8 +672,7 @@
         "plugin": "MythicMobs",
         "class": "PRESS_F",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onPress_F",
@@ -869,8 +688,7 @@
         "plugin": "MythicMobs",
         "class": "PRESS_Q",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onPress_Q",
@@ -897,8 +715,7 @@
         "plugin": "MythicMobs",
         "class": "PROJECTILE_HIT",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onProjectile_Hit",
@@ -914,8 +731,7 @@
         "plugin": "MythicMobs",
         "class": "PROJECTILE_LAND",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onProjectile_Land",
@@ -930,8 +746,7 @@
         "plugin": "MythicMobs",
         "class": "PROJECTILE_THROW",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onProjectile_Throw",
@@ -964,8 +779,7 @@
         "class": "RESPAWN",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onRespawn"
@@ -979,8 +793,7 @@
         "class": "RIGHTCLICK",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onRightclick"
@@ -991,28 +804,11 @@
     },
     {
         "plugin": "MythicMobs",
-        "class": "SHEARED",
-        "implements": [
-            "Enchantment"
-        ],
-        "name": [
-            "onSheared",
-            "onShear",
-            "onSheep_Shear",
-            "onSheepshear"
-        ],
-        "description": "When the wielder shears an entity",
-        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/Triggers",
-        "attributes": []
-    },
-    {
-        "plugin": "MythicMobs",
         "class": "SHOOT",
         "implements": [
             "Mob",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onShoot",
@@ -1057,8 +853,7 @@
         "implements": [
             "Mob",
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onSpawn"
@@ -1100,8 +895,7 @@
         "plugin": "MythicMobs",
         "class": "SWING",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onSwing",
@@ -1115,8 +909,7 @@
         "plugin": "MythicMobs",
         "class": "TAME",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onTame"
@@ -1143,8 +936,7 @@
         "plugin": "MythicMobs",
         "class": "TELEPORT",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onTeleport"
@@ -1159,8 +951,7 @@
         "implements": [
             "Mob",
             "Furniture",
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onTimer"
@@ -1173,8 +964,7 @@
         "plugin": "MythicMobs",
         "class": "TRADE",
         "implements": [
-            "Mob",
-            "Enchantment"
+            "Mob"
         ],
         "name": [
             "onTrade"
@@ -1188,8 +978,7 @@
         "class": "UNCROUCH",
         "implements": [
             "Item",
-            "Archetype",
-            "Enchantment"
+            "Archetype"
         ],
         "name": [
             "onUncrouch"
@@ -1202,8 +991,7 @@
         "plugin": "MythicMobs",
         "class": "USE",
         "implements": [
-            "Item",
-            "Enchantment"
+            "Item"
         ],
         "name": [
             "onUse"

@@ -6,10 +6,38 @@
         "plugin": "MythicRPG",
         "keys": {
             "ArchetypeGroups": {
-                "type": "list",
-                "description": "Swap Rules live in `config-archetypes.yml`. The server-wide default sits under `Configuration.DefaultSwapRule`, and per-group overrides go inside each entry under `Configuration.ArchetypeGroups`, alongside that group's `Display` and `LevelUpMessage`:",
+                "type": "sections",
+                "description": "`ArchetypeGroups` is a list, where each entry holds the settings of one group.",
                 "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Swap-Rules#where-to-configure",
-                "plugin": "MythicRPG"
+                "plugin": "MythicRPG",
+                "keys": {
+                    "Group": {
+                        "type": "string",
+                        "description": "The id of the group. Required.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Swap-Rules#where-to-configure",
+                        "plugin": "MythicRPG"
+                    },
+                    "Display": {
+                        "type": "string",
+                        "description": "The display name of the group. Defaults to the group's id.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Swap-Rules#where-to-configure",
+                        "plugin": "MythicRPG"
+                    },
+                    "SwapRule": {
+                        "type": "section",
+                        "description": "The swap rules of the group. Any rule it omits is taken from `DefaultSwapRule`.",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Swap-Rules#where-to-configure",
+                        "plugin": "MythicRPG",
+                        "extends": "config/config-archetypes.Configuration.DefaultSwapRule",
+                        "keys": {}
+                    },
+                    "LevelUpMessage": {
+                        "type": "string",
+                        "description": "`LevelUpMessage` is an optional per-group message sent to the player whenever an archetype in that group gains a level. Leave it empty (or omit it) to send nothing. It supports these placeholder tokens:",
+                        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Swap-Rules#level-up-message",
+                        "plugin": "MythicRPG"
+                    }
+                }
             },
             "DefaultSwapRule": {
                 "type": "section",

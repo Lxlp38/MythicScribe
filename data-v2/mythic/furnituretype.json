@@ -20,7 +20,9 @@
             "MODEL",
             "MODELENGINE"
         ],
-        "description": "The furniture will be handled as a model engine"
+        "description": "The furniture will be handled as a Model Engine model"
     },
-    "DISPLAY": {}
+    "DISPLAY": {
+        "description": "The furniture will be handled as an item display"
+    }
 }

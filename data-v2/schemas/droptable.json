@@ -27,7 +27,7 @@
     },
     "MinItems": {
         "type": "integer",
-        "description": "-   Defines a minimum number of drops that will generate\n-   If only this is set, drops will run down the list until the minimum items is reached\n-   If you enable **both** ```MinItems``` and ```MaxItems```, the chances for each table entry will become *weights* instead.",
+        "description": "-   Defines a minimum number of drops that will generate\n-   If only this is set, the table generates a random number of drops, from ```MinItems``` up to the number of drop lines in the table\n-   With or without ```MaxItems```, setting this turns the chances for each table entry into *weights*, and the same drop line can be picked more than once",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/DropTables#droptable-options",
         "plugin": "MythicMobs",
         "values": [
