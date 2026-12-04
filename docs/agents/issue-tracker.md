@@ -2,6 +2,8 @@
 
 Issues and specs for this repo live as markdown files in `.scratch/`.
 
+`.scratch/` is gitignored, so only the main checkout has it. From a worktree, read and edit tickets at their path in the main checkout.
+
 ## Conventions
 
 - One feature per directory: `.scratch/<feature-slug>/`

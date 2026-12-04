@@ -16,6 +16,8 @@ async function main() {
         await runTests({
             extensionDevelopmentPath,
             extensionTestsPath,
+            // Shares one downloaded VS Code between checkouts; unset, each checkout downloads its own into .vscode-test/.
+            cachePath: process.env.VSCODE_TEST_CACHE,
         });
     } catch (err) {
         console.error('Failed to run tests:', err);

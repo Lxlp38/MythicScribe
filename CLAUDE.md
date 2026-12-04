@@ -12,9 +12,13 @@ The five default labels, written on each issue's `Status:` line. See `docs/agent
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Worktrees
+
+Setting up a git worktree (install, VS Code test cache, tickets): see `docs/agents/worktrees.md`.
+
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `master`. Its steps are the list of checks, and each step's command also runs locally (without `xvfb-run -a` off Linux).
+`.github/workflows/ci.yml` runs on every pull request and every push to `master`. Its steps are the list of checks, and each step's command also runs locally (without `xvfb-run -a` off Linux). Its `workflows` job lints `.github/` with actionlint and zizmor; run both before pushing a workflow change.
 
 ## Releasing
 
