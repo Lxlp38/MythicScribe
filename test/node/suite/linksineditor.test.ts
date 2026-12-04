@@ -1,0 +1,186 @@
+import * as assert from 'assert';
+import * as path from 'path';
+
+import * as vscode from 'vscode';
+
+import { waitForMythicScript } from '..';
+
+// The extension itself runs here, on the data it ships with: Go to Definition, hover and the
+// warnings all find Links with one module.
+suite('Links in the editor', () => {
+    const MOB = 'mobs/testmob.yml';
+    const SKILL = 'skills/testskill.yml';
+    const root = path.resolve(__dirname, '../../../test/fixtures/mythicmobs');
+    const global = vscode.ConfigurationTarget.Global;
+    const settings = () => vscode.workspace.getConfiguration('MythicScribe');
+
+    async function open(file: string, text: string): Promise<vscode.TextDocument> {
+        const document = await vscode.workspace.openTextDocument(
+            vscode.Uri.file(path.join(root, file))
+        );
+        const editor = await vscode.window.showTextDocument(document);
+        await waitForMythicScript(document);
+        await editor.edit((edit) =>
+            edit.replace(new vscode.Range(0, 0, document.lineCount, 0), text)
+        );
+        return document;
+    }
+
+    /** Where the `at`th match of `word` starts, plus one character. */
+    function find(document: vscode.TextDocument, word: string, at = 0): vscode.Position {
+        let offset = -1;
+        for (let i = 0; i <= at; i++) {
+            offset = document.getText().indexOf(word, offset + 1);
+        }
+        assert.ok(offset >= 0, `no ${word}`);
+        return document.positionAt(offset + 1);
+    }
+
+    /** The lines that Go to Definition jumps to, as `<file name>:<line>`. */
+    async function targets(document: vscode.TextDocument, at: vscode.Position) {
+        const found = await vscode.commands.executeCommand<
+            (vscode.Location | vscode.LocationLink)[]
+        >('vscode.executeDefinitionProvider', document.uri, at);
+        return found.map((target) => {
+            const [uri, range] =
+                'targetUri' in target
+                    ? [target.targetUri, target.targetRange]
+                    : [target.uri, target.range];
+            return `${path.basename(uri.fsPath)}:${range.start.line}`;
+        });
+    }
+
+    async function hover(document: vscode.TextDocument, at: vscode.Position): Promise<string> {
+        const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+            'vscode.executeHoverProvider',
+            document.uri,
+            at
+        );
+        return hovers
+            .flatMap(({ contents }) => contents as vscode.MarkdownString[])
+            .map(({ value }) => value)
+            .join('\n');
+    }
+
+    function warnings(document: vscode.TextDocument): string[] {
+        return vscode.languages.getDiagnostics(document.uri).map(({ message }) => message);
+    }
+
+    /** Asks until `ok` holds, as the scan runs in the background. */
+    async function eventually(ask: () => Promise<string[]>, ok: (found: string[]) => boolean) {
+        let found: string[] = [];
+        for (let i = 0; i < 50; i++) {
+            found = await ask();
+            if (ok(found)) {
+                break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return found;
+    }
+
+    /** Opens the text, and waits until the scan found the Link at the `at`th `word`. */
+    async function scanned(file: string, text: string, word: string, at = 0) {
+        const document = await open(file, text);
+        const found = await eventually(
+            () => targets(document, find(document, word, at)),
+            (lines) => lines.length > 0
+        );
+        assert.strictEqual(found.length, 1, `the scan did not find ${word}`);
+        return document;
+    }
+
+    /** Replaces the first `from` with `to`. The text is not saved. */
+    async function change(document: vscode.TextDocument, from: string, to: string) {
+        const start = document.positionAt(document.getText().indexOf(from));
+        const editor = await vscode.window.showTextDocument(document);
+        await editor.edit((edit) =>
+            edit.replace(new vscode.Range(start, start.translate(0, from.length)), to)
+        );
+    }
+
+    suiteSetup(async function () {
+        this.timeout(60000);
+        await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
+    });
+
+    suite('The last scan has the Nodes, the text on screen has the Links', () => {
+        setup(() => settings().update('fileParsingPolicy', { parseOnModification: true }, global));
+        teardown(() => settings().update('fileParsingPolicy', undefined, global));
+
+        test('an option that names a mob: `Mount: Zed`', async () => {
+            const text = 'Zed:\n  Health: 1\nRider:\n  Template: Zed\n';
+            const document = await scanned(MOB, text, 'Zed', 1);
+            await settings().update('fileParsingPolicy', undefined, global);
+            await change(document, 'Template', 'Mount');
+
+            const zed = find(document, 'Zed', 1);
+            assert.deepStrictEqual(await targets(document, zed), ['testmob.yml:0']);
+            assert.match(await hover(document, zed), /Type: mob/);
+        });
+
+        test('an option of spells names metaskills: `ChildSpells`', async () => {
+            const text = 'Child:\n  Skills:\n  - delay 1\nParent:\n  Skills:\n  - skill:Child\n';
+            const document = await scanned(SKILL, text, 'Child', 1);
+            await settings().update('fileParsingPolicy', undefined, global);
+            await change(document, 'Skills:\n  - skill:Child', 'ChildSpells:\n  - Child');
+
+            // The second `Child` is now in `ChildSpells`.
+            const child = find(document, 'Child', 2);
+            assert.deepStrictEqual(await targets(document, child), ['testskill.yml:0']);
+            assert.match(await hover(document, child), /Type: metaskill/);
+        });
+
+        test('a condition action is a whole word (B16)', async () => {
+            const text =
+                'Tgt:\n  Skills:\n  - delay 1\nA:\n  Conditions:\n' +
+                '  - incombat true cast Tgt\n  - incombat true recast Tgt\n';
+            const document = await scanned(SKILL, text, 'Tgt', 1);
+            assert.deepStrictEqual(await targets(document, find(document, 'Tgt', 2)), []);
+        });
+    });
+
+    suite('Warnings', () => {
+        setup(async () => {
+            await settings().update('fileParsingPolicy', { parseOnModification: true }, global);
+            await settings().update('diagnosticsPolicy', { enabled: true }, global);
+        });
+        teardown(async () => {
+            await settings().update('fileParsingPolicy', undefined, global);
+            await settings().update('diagnosticsPolicy', undefined, global);
+        });
+
+        /** The warnings of the text, once the one about `NoSuchNode` is there. */
+        async function warningsOf(file: string, text: string): Promise<string[]> {
+            const document = await open(file, text);
+            const found = await eventually(
+                async () => warnings(document),
+                (messages) => messages.some((message) => message.includes('NoSuchNode'))
+            );
+            assert.ok(found.length > 0, 'the scan gave no warnings');
+            return found;
+        }
+
+        test('a comment that only looks like a Link gives none (B15)', async () => {
+            const found = await warningsOf(
+                MOB,
+                'a:\n  # @model: x\n  # @iteration: y\n  Mount: NoSuchNode\n'
+            );
+            assert.deepStrictEqual(
+                found.filter((message) => /-> [xy]$/.test(message)),
+                []
+            );
+        });
+
+        test('a Built-in reagent gives no warning (B17)', async () => {
+            const found = await warningsOf(
+                SKILL,
+                'a:\n  Skills:\n  - modifyresource{resource=HEALTH}\n  - skill:NoSuchNode\n'
+            );
+            assert.deepStrictEqual(
+                found.filter((message) => message.endsWith('-> HEALTH')),
+                []
+            );
+        });
+    });
+});
