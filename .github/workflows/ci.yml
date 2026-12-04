@@ -44,9 +44,9 @@ jobs:
       - name: Check the generated files are up to date
         run: |
           npm run scripts
-          paths="data-v2/atlas.json package.json generated/enumList"
-          git diff --exit-code -- $paths
-          status="$(git status --porcelain -- $paths)"
+          paths=(data-v2/atlas.json package.json generated/enumList)
+          git diff --exit-code -- "${paths[@]}"
+          status="$(git status --porcelain -- "${paths[@]}")"
           if [ -n "$status" ]; then
             echo "The generator changed or added files:"
             echo "$status"
