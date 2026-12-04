@@ -9,7 +9,6 @@ import {
     findElement,
     findKeys,
     findOptions,
-    isAfterComment,
     SearchOptions,
 } from '../../../src/common/schemas/schemaElement';
 
@@ -280,23 +279,6 @@ suite('The Schema element of a place', () => {
                 ['Attributes', 2, 'The attributes'],
                 ['ARMOR', 4, 'The armor'],
             ]);
-        });
-    });
-
-    suite('isAfterComment', () => {
-        test('after a # that follows a space', () => {
-            assert.strictEqual(isAfterComment('  key: value # comment', 21), true);
-            assert.strictEqual(isAfterComment('  key: value # comment', 13), false);
-            assert.strictEqual(isAfterComment('  key: value', 12), false);
-            assert.strictEqual(isAfterComment('', 0), false);
-        });
-
-        test('a # in the first column starts a comment (B7)', () => {
-            assert.strictEqual(isAfterComment('# a comment', 5), true);
-        });
-
-        test('a # right after other text starts none', () => {
-            assert.strictEqual(isAfterComment('  key: value# comment', 20), false);
         });
     });
 });

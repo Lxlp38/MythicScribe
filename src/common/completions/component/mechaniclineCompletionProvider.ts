@@ -5,14 +5,13 @@ import { getFileType } from '@common/fileType';
 import { getMechanicLine } from '@common/utils/yamlutils';
 import { keysOfLinesIn } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { getCharBefore } from '@common/schemas/resolution/helpers';
-import { isAfterComment } from '@common/schemas/schemaElement';
+import { getCharBefore, isInComment } from '@common/schemas/resolution/helpers';
 
 export function mechaniclineCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
-                if (isAfterComment(document.lineAt(position.line).text, position.character)) {
+                if (isInComment(document, position)) {
                     return undefined;
                 }
 

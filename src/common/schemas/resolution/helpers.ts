@@ -5,10 +5,11 @@ import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
 
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
-import { isAfterComment } from '../schemaElement';
+import { isInComment as isInCommentOfRow } from '../../textPlaces';
 
-function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {
-    return isAfterComment(document.lineAt(position.line).text, position.character);
+/** Whether the position is in a comment of its row. */
+export function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {
+    return isInCommentOfRow(document.lineAt(position.line).text, position.character);
 }
 
 // --- Helper Functions (Hoisted) ---

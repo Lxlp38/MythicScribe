@@ -10,7 +10,14 @@ import type { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { findLinks, Link, LinkFileType } from '@common/links';
 import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
-import { blankComments, rangesOf } from '@common/textPlaces';
+import {
+    blankComments,
+    nodeKeys,
+    rangesOf,
+    rowStart,
+    startsComment,
+    Word,
+} from '@common/textPlaces';
 
 import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';
@@ -46,9 +53,45 @@ export interface FileReading {
 /** A first line that turns the reading of the file off. */
 const DISABLE_PARSING = '# mythicscribe-disable file-parsing';
 
-/** A Node starts at a key in the first column, with the comment lines just above it. */
-const NodeRegex =
-    /(?<descriptionkey>(?<description>(?:^#.*$\r?\n\r?)*)^(?<key>[\w\-\_]+):)(?<body>(?:.*(?:\r?\n\r?(?!((^#.*$\r?\n\r?)*)^([\w\-\_]+):))?)*)/gm;
+/** Where a Node is in the text. */
+interface NodePlace {
+    /** Where it starts: at its description, or at its key if it has none. */
+    start: number;
+    key: Word;
+    /** Where it ends: at the end of the last row before the next Node. */
+    end: number;
+}
+
+/**
+ * Each Node of a text. A Node starts at a key in the first column, with the comment rows in the
+ * first column just above it, and ends where the next one starts.
+ */
+function nodePlaces(text: string): NodePlace[] {
+    const keys = nodeKeys(text);
+    const starts = keys.map(({ start }) => descriptionStart(text, start));
+    return keys.map((key, index) => ({
+        start: starts[index],
+        key,
+        end: index + 1 < keys.length ? endOfRowBefore(text, starts[index + 1]) : text.length,
+    }));
+}
+
+/** Where the comment rows in the first column just above a row start, or the row if none. */
+function descriptionStart(text: string, start: number): number {
+    while (start > 0) {
+        const above = rowStart(text, start - 1);
+        if (!startsComment(text, above)) {
+            break;
+        }
+        start = above;
+    }
+    return start;
+}
+
+/** Where the row before the row that starts at `start` ends, before its line break. */
+function endOfRowBefore(text: string, start: number): number {
+    return text[start - 2] === '\r' ? start - 2 : start - 1;
+}
 
 /** The options of a kind of Node that should not name the same thing twice. */
 const uniqueOptions: Partial<Record<registryKey, string[]>> = {
@@ -73,32 +116,29 @@ export function readNodes(text: string, fileType: NodeFileType, uri: vscode.Uri)
     }
     const range = rangesOf(text);
     const links = findLinks(text, fileType);
-    for (const match of text.matchAll(NodeRegex)) {
-        const description = match.groups!.description;
-        const key = match.groups!.key;
-        const keyStart = match.index + description.length;
-        const bodyStart = match.index + match.groups!.descriptionkey.length;
-        const end = match.index + match[0].length;
+    for (const { start, key, end } of nodePlaces(text)) {
+        const keyEnd = key.start + key.text.length;
+        const bodyStart = keyEnd + 1;
         const node = new (fileType.registry === 'mob' ? MobMythicNode : MythicNode)(
             fileType.registry,
             uri,
-            range(match.index, end),
+            range(start, end),
             {
-                text: description.replace(/^#/gm, ''),
-                range: range(match.index, keyStart),
+                text: text.substring(start, key.start).replace(/^#/gm, ''),
+                range: range(start, key.start),
             },
-            { text: key, range: range(keyStart, keyStart + key.length) }
+            { text: key.text, range: range(key.start, keyEnd) }
         );
         const reader: NodeReader = {
             node,
-            body: blankComments(match.groups!.body),
+            body: blankComments(text.substring(bodyStart, end)),
             bodyStart,
             range,
             reading,
         };
         readLinks(
             reader,
-            links.filter(({ start }) => start >= match.index && start < end)
+            links.filter((link) => link.start >= start && link.start < end)
         );
         readBody(reader);
         reading.nodes.push(node);

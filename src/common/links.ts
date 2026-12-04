@@ -10,7 +10,7 @@ import type { FileTypeInfo } from '@common/fileType';
 import { linesOfKeys, LinesOfKey, readMechanicLine } from '@common/mechanicLine';
 import { registryKey, Schema, SchemaElement, SchemaElementTypes } from '@common/objectInfos';
 import { findKeys } from '@common/schemas/schemaElement';
-import { blankComments, lineStarts } from '@common/textPlaces';
+import { blankComments, lineStarts, nodeKeys, rowsOf } from '@common/textPlaces';
 
 /** Where a Link is written. */
 export type LinkKind =
@@ -144,14 +144,13 @@ export function findLinks(text: string, fileType: LinkFileType): Link[] {
  * read: from its top-level key to the next one.
  */
 export function findLinkAt(text: string, offset: number, fileType: LinkFileType): Link | undefined {
-    const topLevelKey = /^[\w-]+:/gm;
     let start = 0;
     let end = text.length;
-    for (const match of text.matchAll(topLevelKey)) {
-        if (match.index <= offset) {
-            start = match.index;
+    for (const key of nodeKeys(text)) {
+        if (key.start <= offset) {
+            start = key.start;
         } else {
-            end = match.index;
+            end = key.start;
             break;
         }
     }
@@ -199,7 +198,7 @@ interface SchemaLink {
 
 /** What the options of a text name, by the Enums in the Schema. */
 function findSchemaLinks(text: string, schema: Schema): SchemaLink[] {
-    const lines = text.split(/\r?\n/);
+    const lines = rowsOf(text);
     const links: SchemaLink[] = [];
     for (const { name: option, line, element } of findKeys(text, schema)) {
         if (!element) {

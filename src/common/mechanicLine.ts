@@ -14,6 +14,7 @@ import type * as vscode from 'vscode';
 import { getFileType, type FileTypeInfo } from '@common/fileType';
 import { keyAliases } from '@common/objectInfos';
 import { keyOfLine } from '@common/schemas/schemaElement';
+import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@common/textPlaces';
 
 /** The Object types of what a mechanic line names. */
 export type LineObjectKind = keyof typeof ScribeMechanicHandler.registry;
@@ -100,20 +101,20 @@ export function readMechanicLine(
     offset: number,
     linesOf: LinesOfKey
 ): MechanicLineHere | undefined {
-    const rowStart = text.lastIndexOf('\n', offset - 1) + 1;
-    const rowKey = keyOfLine(text.substring(rowStart, endOfRow(text, offset)));
+    const start = rowStart(text, offset);
+    const rowKey = keyOfLine(text.substring(start, rowEnd(text, offset)));
     if (rowKey) {
         // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
-        if (offset - rowStart <= rowKey.end) {
+        if (offset - start <= rowKey.end) {
             return undefined;
         }
-        const reader = new Reader(text, rowStart + rowKey.end + 1);
+        const reader = new Reader(text, start + rowKey.end + 1);
         reader.readTo(endOfWord(text, offset));
         return { key: rowKey.name, ...reader.here(offset) };
     }
-    const key = keyAbove(text, rowStart);
+    const key = keyAbove(text, start);
     const lines = key && linesOf(key.name);
-    const reader = new Reader(text, key ? endOfRow(text, key.at) : 0, lines);
+    const reader = new Reader(text, key ? rowEnd(text, key.at) : 0, lines);
     reader.readTo(endOfWord(text, offset));
     return { key: key?.name, lines, ...reader.here(offset) };
 }
@@ -130,16 +131,11 @@ export function readMechanicLineAt(
     );
 }
 
-function endOfRow(text: string, offset: number): number {
-    const end = text.indexOf('\n', offset);
-    return end === -1 ? text.length : end;
-}
-
-/** The nearest key in a row above the row that starts at `rowStart`. */
-function keyAbove(text: string, rowStart: number): { name: string; at: number } | undefined {
-    let end = rowStart - 1;
+/** The nearest key in a row above the row that starts at `below`. */
+function keyAbove(text: string, below: number): { name: string; at: number } | undefined {
+    let end = below - 1;
     while (end > 0) {
-        const start = text.lastIndexOf('\n', end - 1) + 1;
+        const start = rowStart(text, end);
         const key = keyOfLine(text.substring(start, end));
         if (key) {
             return { name: key.name, at: start };
@@ -159,11 +155,6 @@ function endOfWord(text: string, offset: number): number {
         end++;
     }
     return end;
-}
-
-interface Word {
-    text: string;
-    start: number;
 }
 
 /** A list of entries: the lines under a key, or a list in a value. */
@@ -241,18 +232,18 @@ class Reader {
         this.endWord();
         let next = this.at + 1;
         while (next < end) {
-            const rowEnd = Math.min(endOfRow(this.text, next), end);
-            const row = this.text.substring(next, rowEnd);
-            const content = row.trimStart();
-            if (!content.startsWith('#')) {
+            const nextEnd = Math.min(rowEnd(this.text, next), end);
+            const row = this.text.substring(next, nextEnd);
+            if (!isCommentRow(row)) {
+                const content = row.trimStart();
                 const indent = row.length - content.length;
                 if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
                     this.stack = [this.rootFrame()];
                 }
                 return;
             }
-            this.at = rowEnd;
-            next = rowEnd + 1;
+            this.at = nextEnd;
+            next = nextEnd + 1;
         }
     }
 
@@ -305,12 +296,11 @@ class Reader {
         const next = this.text[this.at + 1];
         if (char === '-' && (this.at + 1 >= end || isSpace(next))) {
             if (!frame.nested) {
-                const rowStart = this.text.lastIndexOf('\n', this.at - 1) + 1;
-                this.entryIndent = this.at - rowStart;
+                this.entryIndent = this.at - rowStart(this.text, this.at);
             }
             frame.expectName = true;
-        } else if (char === '#' && (this.at === 0 || isSpace(this.text[this.at - 1]))) {
-            this.at = endOfRow(this.text, this.at) - 1;
+        } else if (startsComment(this.text, this.at)) {
+            this.at = rowEnd(this.text, this.at) - 1;
         } else if (char === '(' || char === '|' || char === '&') {
             frame.expectName = true;
         } else if (char === ']' && frame.nested) {

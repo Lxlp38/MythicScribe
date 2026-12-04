@@ -15,6 +15,7 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { isPluginEnabled } from '../providers/configProvider';
+import { isCommentRow, rowsOf } from '../textPlaces';
 
 export interface SearchOptions {
     /**
@@ -73,7 +74,7 @@ const KEY = /^(?:([^\s#:'"{}[\],]+)|"([^"]*)"|'([^']*)'):(?=\s|$)/;
 function readLine(text: string): YamlLine | undefined {
     const indent = text.length - text.trimStart().length;
     const rest = text.substring(indent);
-    if (rest === '' || rest.startsWith('#')) {
+    if (rest === '' || isCommentRow(text)) {
         return undefined;
     }
     const dash = rest.match(/^-(?:\s+|$)/);
@@ -89,11 +90,6 @@ function readLine(text: string): YamlLine | undefined {
                 ? { name, start: content, end: content + match[0].length - 1 }
                 : undefined,
     };
-}
-
-/** Whether a `#` before the character starts a comment: one in the first column, or after a space. */
-export function isAfterComment(line: string, character: number): boolean {
-    return /(^|\s)#/.test(line.substring(0, character));
 }
 
 /** The key of a line, also after the dash of a list entry: where its name starts and ends. */
@@ -255,10 +251,6 @@ function walk(
     return stack;
 }
 
-function splitLines(text: string): string[] {
-    return text.split(/\r?\n/);
-}
-
 function toSchemaKey(line: number, read: YamlLine, frame: Frame): SchemaKey {
     return {
         name: read.key!.name,
@@ -281,7 +273,7 @@ export function findElement(
     options: SearchOptions = {}
 ): SchemaHere | undefined {
     let found: SchemaHere | undefined;
-    walk(splitLines(text), rootFrame(schema, options), line + 1, (at, read, stack) => {
+    walk(rowsOf(text), rootFrame(schema, options), line + 1, (at, read, stack) => {
         if (at !== line) {
             return;
         }
@@ -301,7 +293,7 @@ export function findElement(
 /** Each key of a text, with its element. */
 export function findKeys(text: string, schema: Schema, options: SearchOptions = {}): SchemaKey[] {
     const keys: SchemaKey[] = [];
-    walk(splitLines(text), rootFrame(schema, options), Infinity, (at, read, stack) => {
+    walk(rowsOf(text), rootFrame(schema, options), Infinity, (at, read, stack) => {
         if (read.key) {
             keys.push(toSchemaKey(at, read, stack[stack.length - 1]));
         }
@@ -320,7 +312,7 @@ export function findOptions(
     schema: Schema,
     options: SearchOptions & { indent?: number } = {}
 ): SchemaOptions | undefined {
-    const stack = walk(splitLines(text), rootFrame(schema, options), line);
+    const stack = walk(rowsOf(text), rootFrame(schema, options), line);
     // The deepest key in a column before or at the new line. An entry of a list holds
     // the line only if it is to the right of the dash.
     let top = stack.length - 1;
