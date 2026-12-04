@@ -63,13 +63,24 @@ export interface MechanicLineHere {
 }
 
 /**
- * What the lines under a key are in a file of the type: what its Schema says, or else what
- * the key's name says.
+ * The keys that hold lines of an Object type in a file of the type: only what its Schema
+ * says. In a file with no type, the global list of `meta/keyaliases.json` says it.
  */
+export function keysOfLines(
+    type: Pick<FileTypeInfo, 'lineKeys'> | null | undefined,
+    lines: LineObjectType
+): string[] {
+    return type ? type.lineKeys(lines) : keyAliases[aliasesOf[lines]];
+}
+
+/** The keys that hold lines of an Object type in the document, by its file type. */
+export function keysOfLinesIn(document: vscode.TextDocument, lines: LineObjectType): string[] {
+    return keysOfLines(getFileType(document.uri), lines);
+}
+
+/** What the lines under a key are in a file of the type. See `keysOfLines`. */
 export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
-    return (key) =>
-        lineObjectTypes.find((lines) => type?.lineKeys(lines).includes(key)) ??
-        lineObjectTypes.find((lines) => keyAliases[aliasesOf[lines]].includes(key));
+    return (key) => lineObjectTypes.find((lines) => keysOfLines(type, lines).includes(key));
 }
 
 const aliasesOf: Record<LineObjectType, keyof typeof keyAliases> = {

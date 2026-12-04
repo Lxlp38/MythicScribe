@@ -5,8 +5,14 @@ import * as vscode from 'vscode';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';
-import { MechanicLineHere, readMechanicLine } from '../../../src/common/mechanicLine';
+import {
+    keysOfLines,
+    linesOfKeys,
+    MechanicLineHere,
+    readMechanicLine,
+} from '../../../src/common/mechanicLine';
 import type { LineObjectType } from '../../../src/common/datasets/types/Schema';
+import { keyAliases } from '../../../src/common/objectInfos';
 
 type Registry = keyof typeof ScribeMechanicHandler.registry;
 
@@ -384,6 +390,29 @@ suite('Reading a mechanic line', () => {
             [attribute?.start, attribute?.end],
             [text.indexOf('amount'), text.indexOf('=')]
         );
+    });
+});
+
+// A Schema of a file type and the global list of `meta/keyaliases.json` name different keys.
+suite('The keys that hold lines', () => {
+    /** A file type whose Schema has one key of mechanic lines, which the global list lacks. */
+    const typed = {
+        lineKeys: (lines: LineObjectType) => (lines === 'mechanic' ? ['OnlySchema'] : []),
+    };
+    suiteSetup(() => keyAliases.Skills.push('OnlyGlobal'));
+    suiteTeardown(() => keyAliases.Skills.splice(keyAliases.Skills.lastIndexOf('OnlyGlobal'), 1));
+
+    test('in a file with a type, only its Schema counts', () => {
+        assert.deepStrictEqual(keysOfLines(typed, 'mechanic'), ['OnlySchema']);
+        assert.strictEqual(linesOfKeys(typed)('OnlySchema'), 'mechanic');
+        assert.strictEqual(linesOfKeys(typed)('OnlyGlobal'), undefined);
+    });
+
+    test('in a file with no type, the global list counts', () => {
+        assert.ok(keysOfLines(undefined, 'mechanic').includes('OnlyGlobal'));
+        assert.ok(!keysOfLines(undefined, 'mechanic').includes('OnlySchema'));
+        assert.strictEqual(linesOfKeys(undefined)('OnlyGlobal'), 'mechanic');
+        assert.strictEqual(linesOfKeys(undefined)('OnlySchema'), undefined);
     });
 });
 
