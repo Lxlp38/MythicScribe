@@ -740,7 +740,7 @@
     "@vscode/test-web": "^0.0.66",
     "@vscode/vsce": "^3.7.0",
     "esbuild": "^0.25.5",
-    "eslint": "^9.17.0",
+    "eslint": "^10.15.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-prettier": "^5.2.1",
