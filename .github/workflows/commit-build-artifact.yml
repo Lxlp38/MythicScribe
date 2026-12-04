@@ -44,9 +44,11 @@ jobs:
     name: Update the Dev Build release
     needs: build
     if: github.ref == 'refs/heads/master'
+    # One dev release at a time, and a running one is never cancelled: an older build that
+    # queues behind a newer one would cancel it, then skip itself at the ordering check.
     concurrency:
       group: dev-release
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -64,12 +66,29 @@ jobs:
           name: 'mythicscribe.vsix'
           path: vsix
 
+      # Builds of consecutive commits can finish in either order. Skip this one if a newer
+      # commit's build has already published, so dev never moves back.
+      - name: Check no newer build has published
+        id: order
+        run: |
+          git fetch --force origin "refs/tags/dev:refs/tags/dev" 2>/dev/null || true
+          if git rev-parse -q --verify refs/tags/dev >/dev/null &&
+              [ "$(git rev-parse dev)" != "$(git rev-parse HEAD)" ] &&
+              git merge-base --is-ancestor HEAD dev; then
+              echo "dev already points at $(git rev-parse --short dev), a newer commit than this one; leaving it there."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Move the dev tag to this commit
+        if: steps.order.outputs.publish == 'true'
         run: |
           git tag -f dev
           git push origin -f dev
 
       - name: Name the build after the commit number
+        if: steps.order.outputs.publish == 'true'
         id: build
         run: |
           number=$(git rev-list --count HEAD)
@@ -90,6 +109,7 @@ jobs:
           } > "$RUNNER_TEMP/release-body.md"
 
       - name: Update the Dev Build release
+        if: steps.order.outputs.publish == 'true'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: dev
