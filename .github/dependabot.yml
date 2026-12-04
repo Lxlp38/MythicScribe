@@ -13,7 +13,16 @@ updates:
         update-types:
           - minor
           - patch
+      # Security updates arrive as one pull request, not one per package.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
+      # eslint-plugin-import 2.32.0 does not accept ESLint 10 as a peer, so npm ci fails.
+      # Remove once it does, or once the config moves off eslint-plugin-import.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
       # Moves with engines.vscode, by hand.
       - dependency-name: "@types/vscode"
       # Follows the Node inside the oldest supported VS Code.
