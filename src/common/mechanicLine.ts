@@ -66,7 +66,7 @@ export interface MechanicLineHere {
  * What the lines under a key are in a file of the type: what its Schema says, or else what
  * the key's name says.
  */
-export function linesOfKeys(type?: FileTypeInfo | null): LinesOfKey {
+export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
     return (key) =>
         lineObjectTypes.find((lines) => type?.lineKeys(lines).includes(key)) ??
         lineObjectTypes.find((lines) => keyAliases[aliasesOf[lines]].includes(key));

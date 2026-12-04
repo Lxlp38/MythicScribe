@@ -1,0 +1,422 @@
+/**
+ * The one place that finds Links: the places of a config file that name a Node. It reads plain
+ * text of a file type. The scan, hover, Go to Definition, the graph and the warnings use it.
+ * See "Link" in `GLOSSARY.md`.
+ */
+import { getArgumentEnum, getConditionActions } from '@common/datasets/conditionActions';
+import { parseWrittenPlaceholder, PlaceholderNode } from '@common/datasets/ScribePlaceholder';
+import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
+import type { FileTypeInfo } from '@common/fileType';
+import { linesOfKeys, LinesOfKey, readMechanicLine } from '@common/mechanicLine';
+import { registryKey, Schema, SchemaElement, SchemaElementTypes } from '@common/objectInfos';
+import { findKeys } from '@common/schemas/schemaElement';
+
+/** Where a Link is written. */
+export type LinkKind =
+    /** The value of an option of a Schema, such as `Mount: Zed`. */
+    | 'option'
+    /** An option that names the templates of the Node, such as `Template: Zed`. */
+    | 'template'
+    /** The value of an attribute on a mechanic line, such as `summon{mob=Zed}`. */
+    | 'attribute'
+    /** `- skill:Name` on a mechanic line. */
+    | 'skill'
+    /** What a condition action casts, such as `- incombat true cast Name`. */
+    | 'conditionAction'
+    /** A segment of a placeholder, such as `<caster.stat.Name>`. */
+    | 'placeholder'
+    /** A comment that says what a Node names, such as `# @mob: Zed`. */
+    | 'comment';
+
+export interface Link {
+    kind: LinkKind;
+    /** The kind of Node it names. */
+    registry: registryKey;
+    name: string;
+    /** Where the name starts and ends in the text. */
+    start: number;
+    end: number;
+    /** The option that names it, for an option or a template. */
+    option?: string;
+}
+
+/** What the Links of a text depend on in its file type. */
+export type LinkFileType = Pick<FileTypeInfo, 'key' | 'schema' | 'lineKeys'>;
+
+// --- The table of Enums ---
+
+/** The Enums whose values are Nodes of a kind with another name. Other Enums are named after their kind. */
+const kindOfEnum: Record<string, registryKey> = {
+    mythicitem: 'item',
+    block: 'item',
+    customblock: 'item',
+    furniture: 'item',
+    spell: 'metaskill',
+    customplaceholder: 'placeholder',
+};
+
+/** The kind of Node that the values of an Enum are, if they are Nodes. */
+export function registryOfEnum(identifier: string | undefined): registryKey | undefined {
+    const name = identifier?.toLowerCase();
+    if (!name) {
+        return undefined;
+    }
+    if (name in kindOfEnum) {
+        return kindOfEnum[name];
+    }
+    return (registryKey as readonly string[]).includes(name) ? (name as registryKey) : undefined;
+}
+
+/** The Enums that list the Built-in names of a kind of Node. */
+const builtInLists: Partial<Record<registryKey, string[]>> = {
+    item: ['material'],
+    enchantment: ['enchantment'],
+    reagent: ['builtinreagent'],
+};
+
+/**
+ * Whether a name of a kind of Node needs no file: it is in a list of Built-in names, whatever
+ * its capital letters. A kind whose list is not loaded gives no warnings, so its names count too.
+ */
+export function isBuiltInName(registry: registryKey, name: string): boolean {
+    return (builtInLists[registry] ?? []).some((list) => {
+        const names = getScribeEnumHandler().getEnum(list);
+        return !names || names.has(name, true);
+    });
+}
+
+// --- Finding the Links ---
+
+/** The options whose Links are templates, by file type. */
+const templateOptions: Record<string, string[]> = {
+    mob: ['Template'],
+    item: ['Template'],
+    stat: ['ParentStats'],
+};
+
+/** Each Link of a text of the file type, in the order of the rules. */
+export function findLinks(text: string, fileType: LinkFileType): Link[] {
+    const code = blankComments(text);
+    const linesOf = linesOfKeys(fileType);
+    return [
+        ...findOptionLinks(code, fileType),
+        ...findSpecialOptionLinks(code, fileType.key),
+        ...findAttributeLinks(code, linesOf),
+        ...findSkillLinks(code),
+        ...findConditionActionLinks(code, linesOf),
+        ...findPlaceholderLinks(code),
+        ...findCommentLinks(text),
+    ];
+}
+
+/**
+ * The Link at an offset of a text, as the user sees it now. Only the Node around the offset is
+ * read: from its top-level key to the next one.
+ */
+export function findLinkAt(text: string, offset: number, fileType: LinkFileType): Link | undefined {
+    const topLevelKey = /^[\w-]+:/gm;
+    let start = 0;
+    let end = text.length;
+    for (const match of text.matchAll(topLevelKey)) {
+        if (match.index <= offset) {
+            start = match.index;
+        } else {
+            end = match.index;
+            break;
+        }
+    }
+    const link = findLinks(text.substring(start, end), fileType).find(
+        (found) => found.start + start <= offset && offset <= found.end + start
+    );
+    return link && { ...link, start: link.start + start, end: link.end + start };
+}
+
+/** The text with each comment turned to spaces, so that places stay where they are. */
+function blankComments(text: string): string {
+    return text.replace(
+        /(^|[ \t])(#[^\r\n]*)/gm,
+        (_, before: string, comment: string) => before + ' '.repeat(comment.length)
+    );
+}
+
+/** The offset where each line of a text starts. */
+function lineStarts(text: string): number[] {
+    const starts = [0];
+    for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) {
+        starts.push(i + 1);
+    }
+    return starts;
+}
+
+const NAME = /^[\w-]+$/;
+
+interface Word {
+    text: string;
+    start: number;
+}
+
+// --- Options ---
+
+function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
+    if (!fileType.schema) {
+        return [];
+    }
+    const starts = lineStarts(text);
+    const templates = templateOptions[fileType.key] ?? [];
+    return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) => ({
+        kind: templates.includes(option) ? 'template' : 'option',
+        registry,
+        name: word.text,
+        start: starts[line] + word.start,
+        end: starts[line] + word.start + word.text.length,
+        option,
+    }));
+}
+
+interface SchemaLink {
+    registry: registryKey;
+    word: Word;
+    option: string;
+    line: number;
+}
+
+/** What the options of a text name, by the Enums in the Schema. */
+function findSchemaLinks(text: string, schema: Schema): SchemaLink[] {
+    const lines = text.split(/\r?\n/);
+    const links: SchemaLink[] = [];
+    for (const { name: option, line, element } of findKeys(text, schema)) {
+        if (!element) {
+            continue;
+        }
+        const add = (found: [registryKey, Word][], at: number) =>
+            found.forEach(([registry, word]) => links.push({ registry, word, option, line: at }));
+        if (element.type !== SchemaElementTypes.LIST) {
+            add(findInValue(element, lines[line], lines[line].indexOf(':') + 1), line);
+            continue;
+        }
+        if (/^.*?:\s*\[(.*)\]\s*$/.test(lines[line])) {
+            add(findInInlineList(element, lines[line], lines[line].indexOf('[') + 1), line);
+            continue;
+        }
+        for (let i = line + 1; i < lines.length; i++) {
+            const dash = lines[i].match(/^\s*-\s+/);
+            if (dash) {
+                add(findInListLine(element, lines[i], dash[0].length), i);
+            } else if (lines[i].trim() !== '') {
+                break;
+            }
+        }
+    }
+    return links;
+}
+
+/** The matches of `word` from a place in a line on. */
+function findWords(line: string, from: number, word: RegExp): Word[] {
+    return [...line.substring(from).matchAll(word)].map((match) => ({
+        text: match[0],
+        start: from + match.index,
+    }));
+}
+
+function findInValue(element: SchemaElement, line: string, from: number): [registryKey, Word][] {
+    switch (element.type) {
+        case SchemaElementTypes.ENUM:
+            return pickNames(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
+        case SchemaElementTypes.CSV:
+            return pickNames(element.dataset, findWords(line, from, /[^\s,'"]+/g));
+        case SchemaElementTypes.ENTRY_LIST:
+            return findInParts(element.entries, line, from);
+        default:
+            return [];
+    }
+}
+
+function findInListLine(element: SchemaElement, line: string, from: number) {
+    if (element.type !== SchemaElementTypes.LIST) {
+        return [];
+    }
+    if (element.entries) {
+        return findInParts(element.entries, line, from);
+    }
+    return pickNames(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
+}
+
+/** `[A, B]`: each element starts after the bracket or a comma. */
+function findInInlineList(element: SchemaElement, line: string, from: number) {
+    return findWords(line, from, /[^,\]]+/g).flatMap(({ text, start }) =>
+        findInListLine(element, line.substring(0, start + text.length), start)
+    );
+}
+
+function findInParts(parts: SchemaElement[], line: string, from: number): [registryKey, Word][] {
+    // Spaces in the braces of a part do not end it.
+    const words = findWords(line, from, /(?:\{[^}]*\}|[^\s{])+/g);
+    return parts.flatMap((part, index) =>
+        part.type === SchemaElementTypes.ENUM && words[index]
+            ? pickNames(part.dataset, [words[index]])
+            : []
+    );
+}
+
+function pickNames(identifier: string | undefined, words: Word[]): [registryKey, Word][] {
+    const registry = registryOfEnum(identifier);
+    if (!registry) {
+        return [];
+    }
+    return words.filter(({ text }) => NAME.test(text)).map((word) => [registry, word]);
+}
+
+/** Options whose Schema says no Enum, as their values hold more than a name. */
+function findSpecialOptionLinks(text: string, fileType: string): Link[] {
+    const link = (registry: registryKey, option: string, name: string, start: number): Link => ({
+        kind: 'option',
+        registry,
+        name,
+        start,
+        end: start + name.length,
+        option,
+    });
+    if (fileType === 'reagent') {
+        // `MaxValue: stat.Name`
+        return [...text.matchAll(/^[ \t]*(MinValue|MaxValue):[ \t]*stat\.([\w-]+)/gm)].map(
+            (match) =>
+                link('stat', match[1], match[2], match.index + match[0].length - match[2].length)
+        );
+    }
+    if (fileType === 'archetype') {
+        // `Bindings:` and lines of `- <slot> <spell>`
+        const links: Link[] = [];
+        for (const list of text.matchAll(
+            /^[ \t]*Bindings:[ \t]*\r?\n((?:[ \t]*(?:-.*)?\r?\n?)*)/gm
+        )) {
+            const listStart = list.index + list[0].length - list[1].length;
+            for (const entry of list[1].matchAll(/^[ \t]*-[ \t]+\S+[ \t]+([\w-]+)/gm)) {
+                const at = listStart + entry.index + entry[0].length - entry[1].length;
+                links.push(link('metaskill', 'Bindings', entry[1], at));
+            }
+        }
+        return links;
+    }
+    return [];
+}
+
+// --- Mechanic lines ---
+
+/** `summon{mob=Zed}`: the value of an attribute whose Enum names Nodes. */
+function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
+    const links: Link[] = [];
+    for (const match of text.matchAll(/=\s*([\w-]+)(?=\s*[;}])/g)) {
+        const start = match.index + match[0].length - match[1].length;
+        const here = readMechanicLine(text, start, linesOf);
+        const registry = registryOfEnum(here?.attribute?.attribute?.enum?.identifier);
+        if (here?.on === 'value' && registry) {
+            links.push({
+                kind: 'attribute',
+                registry,
+                name: match[1],
+                start,
+                end: start + match[1].length,
+            });
+        }
+    }
+    return links;
+}
+
+/** `- skill:Name` */
+function findSkillLinks(text: string): Link[] {
+    return [...text.matchAll(/(?<=-\sskill:)[\w-]+/g)].map((match) => ({
+        kind: 'skill',
+        registry: 'metaskill',
+        name: match[0],
+        start: match.index,
+        end: match.index + match[0].length,
+    }));
+}
+
+/** `- incombat true cast Name`, on the lines of a key of conditions. The action is a whole word. */
+function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
+    const actions = getConditionActions().filter((action) =>
+        registryOfEnum(getArgumentEnum(action))
+    );
+    if (actions.length === 0) {
+        return [];
+    }
+    const escaped = actions.map((action) => action.replace(/[^\w]/g, '\\$&'));
+    const regex = new RegExp(`(?<=\\s)(${escaped.join('|')})[ \\t]+([\\w-]+)`, 'gi');
+    const links: Link[] = [];
+    for (const match of text.matchAll(regex)) {
+        if (readMechanicLine(text, match.index, linesOf)?.lines !== 'condition') {
+            continue;
+        }
+        const start = match.index + match[0].length - match[2].length;
+        links.push({
+            kind: 'conditionAction',
+            registry: registryOfEnum(getArgumentEnum(match[1]))!,
+            name: match[2],
+            start,
+            end: start + match[2].length,
+        });
+    }
+    return links;
+}
+
+// --- Placeholders and comments ---
+
+/** `<caster.stat.Name>`: each segment whose case is an Enum of Nodes. */
+function findPlaceholderLinks(text: string): Link[] {
+    const links: Link[] = [];
+    for (const match of text.matchAll(/<([\w\-.]+)>/g)) {
+        const segments = match[1].split('.');
+        let start = match.index + 1;
+        parseWrittenPlaceholder(match[1]).forEach((node, index) => {
+            const registry = registryOfPlaceholder(node);
+            const name = segments[index];
+            if (registry) {
+                links.push({
+                    kind: 'placeholder',
+                    registry,
+                    name,
+                    start,
+                    end: start + name.length,
+                });
+            }
+            start += name.length + 1;
+        });
+    }
+    return links;
+}
+
+/** A case such as `[Stat]` is an Enum. */
+function registryOfPlaceholder(node: PlaceholderNode): registryKey | undefined {
+    const identifier = node.value.identifier;
+    return identifier.startsWith('[') && identifier.endsWith(']')
+        ? registryOfEnum(identifier.slice(1, -1))
+        : undefined;
+}
+
+/**
+ * `# @mob: A, B` names Nodes. So does `# @mob` above a key: `minion: Zed`. The kind is a whole
+ * word, so `# @model: x` names none.
+ */
+function findCommentLinks(text: string): Link[] {
+    const links: Link[] = [];
+    for (const match of text.matchAll(/^[ \t]*#[ \t]?@(\w+)\s*[\w-]*\s*:(.+)/gm)) {
+        const registry = match[1];
+        if (!(registryKey as readonly string[]).includes(registry)) {
+            continue;
+        }
+        const namesStart = match.index + match[0].length - match[2].length;
+        for (const name of match[2].matchAll(/[^,\s][^,]*/g)) {
+            const text = name[0].trimEnd();
+            const start = namesStart + name.index;
+            links.push({
+                kind: 'comment',
+                registry: registry as registryKey,
+                name: text,
+                start,
+                end: start + text.length,
+            });
+        }
+    }
+    return links;
+}
