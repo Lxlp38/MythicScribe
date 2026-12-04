@@ -213,6 +213,25 @@ suite('Reading a mechanic line', () => {
             assert.strictEqual(here?.object?.type, 'condition');
             assert.strictEqual(here?.object?.name, 'health');
         });
+
+        test('the objects of the entry before the cursor', () => {
+            const objects = (textWithCursor: string) =>
+                hereAt(textWithCursor)?.objects?.map(({ type, name }) => `${type}:${name}`);
+            assert.deepStrictEqual(objects('Skills:\n- damage{a=1} @PIR{r=1} ~onTimer:20 |'), [
+                'mechanic:damage',
+                'targeter:PIR',
+                'trigger:onTimer',
+            ]);
+            assert.deepStrictEqual(objects('Skills:\n- damage{a=1} ?incombat |'), [
+                'mechanic:damage',
+                'inlinecondition:incombat',
+            ]);
+            // Only the entry the cursor is in, over several rows.
+            assert.deepStrictEqual(objects('Skills:\n- damage @Self\n- skill{s=x}\n  @PIR |'), [
+                'mechanic:skill',
+                'targeter:PIR',
+            ]);
+        });
     });
 
     suite('Attributes', () => {

@@ -136,45 +136,6 @@ export function getWordBeforePosition(
     return '';
 }
 
-/**
- * Extracts and parses a mechanic line from a given document at a specified line index.
- * The mechanic line is expected to follow a specific pattern and the function will
- * return a map containing the parsed components of the mechanic line.
- *
- * @param document - The text document containing the mechanic line.
- * @param lineIndex - The index of the line to be parsed in the document.
- * @returns A map containing the parsed components of the mechanic line:
- * - 'mechanic': The main mechanic.
- * - 'targeter': (Optional) The targeter associated with the mechanic.
- * - 'trigger': (Optional) The trigger associated with the mechanic.
- * - 'conditions': (Optional) The conditions associated with the mechanic.
- */
-export function getMechanicLine(
-    document: vscode.TextDocument,
-    lineIndex: number
-): Map<string, string> {
-    const mechanicMap = new Map<string, string>();
-    const line = document.lineAt(lineIndex).text.trim();
-    const matches = line.match(/- (\S*)(\s+@\S*)?(\s+~\S*)?(\s+\?~?!?\S*)*/);
-    if (matches) {
-        const mechanic = matches[1];
-        const targeter = matches[2];
-        const trigger = matches[3];
-        const conditions = matches[4];
-        mechanicMap.set('mechanic', mechanic);
-        if (targeter) {
-            mechanicMap.set('targeter', targeter.trim());
-        }
-        if (trigger) {
-            mechanicMap.set('trigger', trigger.trim());
-        }
-        if (conditions) {
-            mechanicMap.set('conditions', conditions.trim());
-        }
-    }
-    return mechanicMap;
-}
-
 export const PreviousSymbolRegexes = {
     nonspace: /([^\w\s:])[\w\s:]*$/,
     default: /([^\w:])[\w:]*$/,

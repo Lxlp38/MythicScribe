@@ -6,7 +6,6 @@ import * as sinon from 'sinon';
 import {
     getParentKeys,
     getWordBeforePosition,
-    getMechanicLine,
     previousSymbol,
     isEmptyLine,
     PreviousSymbolRegexes
@@ -137,73 +136,6 @@ suite('YAML Utils', () => {
             position = new vscode.Position(1, 12); // Position after 'parent1:'
             const word = getWordBeforePosition(document, position);
             assert.strictEqual(word, 'parent1:');
-        });
-    });
-
-    suite('getMechanicLine', () => {
-        test('getMechanicLine should parse mechanic line correctly', () => {
-            lines = ['- mechanic @targeter ~trigger ?condition'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            const mechanicMap = getMechanicLine(document, 0);
-            assert.strictEqual(mechanicMap.get('mechanic'), 'mechanic');
-            assert.strictEqual(mechanicMap.get('targeter'), '@targeter');
-            assert.strictEqual(mechanicMap.get('trigger'), '~trigger');
-            assert.strictEqual(mechanicMap.get('conditions'), '?condition');
-        });
-
-        test('getMechanicLine should handle line without targeter, trigger, and conditions', () => {
-            lines = ['- mechanic'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            const mechanicMap = getMechanicLine(document, 0);
-            assert.strictEqual(mechanicMap.get('mechanic'), 'mechanic');
-            assert.strictEqual(mechanicMap.get('targeter'), undefined);
-            assert.strictEqual(mechanicMap.get('trigger'), undefined);
-            assert.strictEqual(mechanicMap.get('conditions'), undefined);
-        });
-
-        test('getMechanicLine should handle line with only mechanic and targeter', () => {
-            lines = ['- mechanic @targeter'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            const mechanicMap = getMechanicLine(document, 0);
-            assert.strictEqual(mechanicMap.get('mechanic'), 'mechanic');
-            assert.strictEqual(mechanicMap.get('targeter'), '@targeter');
-            assert.strictEqual(mechanicMap.get('trigger'), undefined);
-            assert.strictEqual(mechanicMap.get('conditions'), undefined);
-        });
-
-        test('getMechanicLine should handle line with mechanic, targeter, and trigger', () => {
-            lines = ['- mechanic @targeter ~trigger'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            const mechanicMap = getMechanicLine(document, 0);
-            assert.strictEqual(mechanicMap.get('mechanic'), 'mechanic');
-            assert.strictEqual(mechanicMap.get('targeter'), '@targeter');
-            assert.strictEqual(mechanicMap.get('trigger'), '~trigger');
-            assert.strictEqual(mechanicMap.get('conditions'), undefined);
-        });
-
-        test('getMechanicLine should handle line with mechanic and conditions', () => {
-            lines = ['- mechanic ?condition'];
-            (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
-                text: lines[index],
-            }));
-
-            const mechanicMap = getMechanicLine(document, 0);
-            assert.strictEqual(mechanicMap.get('mechanic'), 'mechanic');
-            assert.strictEqual(mechanicMap.get('targeter'), undefined);
-            assert.strictEqual(mechanicMap.get('trigger'), undefined);
-            assert.strictEqual(mechanicMap.get('conditions'), '?condition');
         });
     });
 

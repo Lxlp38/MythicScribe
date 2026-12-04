@@ -61,6 +61,11 @@ export interface MechanicLineHere {
     object?: LineObject;
     /** The attribute whose name or value the cursor is on. */
     attribute?: LineAttribute;
+    /**
+     * Outside braces: the objects that the entry the cursor is in names before the word at the
+     * cursor, such as the mechanic, the targeter and the conditions.
+     */
+    objects?: LineObject[];
 }
 
 /**
@@ -167,6 +172,8 @@ interface ListFrame {
     /** Ends at a `]`; the lines under a key end with the text. */
     nested: boolean;
     word?: Word;
+    /** The objects of the entry that is read, up to its word. */
+    objects: LineObject[];
 }
 
 /** The braces of an object. */
@@ -209,7 +216,7 @@ class Reader {
     }
 
     private rootFrame(): ListFrame {
-        return { kind: 'list', type: this.lines, expectName: false, nested: false };
+        return { kind: 'list', type: this.lines, expectName: false, nested: false, objects: [] };
     }
 
     private get top(): Frame {
@@ -298,6 +305,7 @@ class Reader {
             if (!frame.nested) {
                 this.entryIndent = this.at - rowStart(this.text, this.at);
             }
+            frame.objects = [];
             frame.expectName = true;
         } else if (startsComment(this.text, this.at)) {
             this.at = rowEnd(this.text, this.at) - 1;
@@ -354,6 +362,7 @@ class Reader {
                 type: this.listType(),
                 expectName: false,
                 nested: true,
+                objects: [],
             });
         } else if (char === '{' && frame.word) {
             const object = this.objectOf(frame.word);
@@ -390,7 +399,9 @@ class Reader {
     private endWord() {
         const frame = this.top;
         if (frame.kind === 'list' && frame.word) {
-            if (this.objectOf(frame.word, frame)) {
+            const object = this.objectOf(frame.word, frame);
+            if (object) {
+                frame.objects.push(object);
                 frame.expectName = false;
             }
             frame.word = undefined;
@@ -450,7 +461,8 @@ class Reader {
                       start: offset,
                       end: offset,
                   };
-            return object ? { on: 'object', object } : { on: 'line' };
+            const objects = [...frame.objects];
+            return object ? { on: 'object', object, objects } : { on: 'line', objects };
         }
         if (frame.kind === 'value' && frame.word && frame.word.start <= offset) {
             const object = this.objectOf(frame.word);
