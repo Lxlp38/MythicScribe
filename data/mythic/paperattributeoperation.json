@@ -1,26 +1,35 @@
 {
-    "ADD":{
-        "names":[
-            "ADD",
-            "0",
-            "ADD_NUMBER"
+    "ADD": {
+        "name": [
+            "0"
         ],
         "description": "Adds or subtracts the specified value to the base value."
     },
+    "ADD_NUMBER": {
+        "name": [
+            "0"
+        ]
+    },
     "MULTIPLY_BASE": {
-        "names": [
-            "MULTIPLY_BASE",
-            "1",
-            "ADD_SCALAR"
+        "name": [
+            "1"
         ],
         "description": "Multiplies the base value with the sum of all the modifier's amount."
     },
+    "ADD_SCALAR": {
+        "name": [
+            "1"
+        ]
+    },
     "MULTIPLY": {
-        "names": [
-            "MULTIPLY",
-            "2",
-            "MULTIPLY_SCALAR"
+        "name": [
+            "2"
         ],
-        "description": "Similar to MULTIPLY_BASE but multiplies all the modifier's amount instead of adding all of them."
+        "description": "Similar to `MULTIPLY_BASE` but multiplies all the modifier's amount instead of adding all of them"
+    },
+    "MULTIPLY_SCALAR": {
+        "name": [
+            "2"
+        ]
     }
 }

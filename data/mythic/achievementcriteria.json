@@ -1,21 +1,166 @@
 {
-    "Manual": {
-        "description": "Simple criteria that can only be manually triggered from a command, a skill, or the API.<br>Triggered by the /mythicachievements increment [name] [achievement] [criteria] command"
-    },
-    "Conditional": {
-        "description": "Simple criteria that check if the player meets the given conditions every so often"
-    },
-    "BlockBreak": {
+    "blockBreak": {
+        "name": [
+            "breakBlock",
+            "breakBlockType",
+            "breakBlocks"
+        ],
         "description": "Triggered when a player breaks a block of the given type."
     },
-    "BlockPlace": {
+    "blockPlace": {
+        "name": [
+            "placeBlock",
+            "placeBlockType",
+            "placeBlocks"
+        ],
         "description": "Triggered when a player places a block of the given type."
     },
-    "KillMob": {
+    "conditional": {
+        "name": [
+            "timer",
+            "condition"
+        ],
+        "description": "Simple criteria that check if the player meets the given conditions every so often."
+    },
+    "craft": {
+        "name": [
+            "craftItem",
+            "crucibleCraft",
+            "mythicCraft",
+            "mythicRecipeCraft",
+            "customCraft"
+        ],
+        "description": "Triggered when a player crafts a matching item. This supports vanilla crafting and MythicCrucible crafting events when Crucible is installed."
+    },
+    "damageDealt": {
+        "name": [
+            "dealDamage",
+            "damageEntity",
+            "hitEntity"
+        ],
+        "description": "Triggered when a player, or a projectile shot by a player, damages a matching entity."
+    },
+    "damageTaken": {
+        "name": [
+            "takeDamage",
+            "damaged",
+            "playerDamaged"
+        ],
+        "description": "Triggered when a player takes matching damage."
+    },
+    "enchant": {
+        "name": [
+            "enchantItem",
+            "itemEnchant"
+        ],
+        "description": "Triggered when a player enchants a matching item."
+    },
+    "fish": {
+        "name": [
+            "fishing",
+            "playerFish",
+            "catchFish"
+        ],
+        "description": "Triggered when a player fishes or hooks a matching catch."
+    },
+    "furnitureBreak": {
+        "name": [
+            "breakFurniture",
+            "furnitureRemove",
+            "removeFurniture",
+            "crucibleFurnitureBreak"
+        ],
+        "description": "Triggered when a player breaks matching MythicCrucible furniture."
+    },
+    "furniturePlace": {
+        "name": [
+            "placeFurniture",
+            "crucibleFurniturePlace"
+        ],
+        "description": "Triggered when a player places matching MythicCrucible furniture."
+    },
+    "furnitureRotate": {
+        "name": [
+            "rotateFurniture",
+            "crucibleFurnitureRotate"
+        ],
+        "description": "Triggered when a player rotates matching MythicCrucible furniture."
+    },
+    "itemConsume": {
+        "name": [
+            "consume",
+            "consumeItem",
+            "eat",
+            "drink"
+        ],
+        "description": "Triggered when a player consumes a matching item."
+    },
+    "itemPickup": {
+        "name": [
+            "pickup",
+            "pickupItem",
+            "collectItem"
+        ],
+        "description": "Triggered when a player picks up a matching item. Progress is based on the amount of items actually picked up."
+    },
+    "killMobs": {
+        "name": [
+            "killMob",
+            "killMobTypes",
+            "killMobType",
+            "killEntity",
+            "killEntityType"
+        ],
         "description": "Triggered when a player kills a non-MythicMob entity of the given type."
     },
-    "KillMythicMob": {
+    "killMythicMobs": {
+        "name": [
+            "killMythicMob",
+            "killMythicMobType",
+            "killMythicEntity",
+            "killMythicEntityType"
+        ],
         "description": "Triggered when a player kills a mythic mob of the given type."
+    },
+    "manual": {
+        "description": "Simple criteria that can only be manually triggered from a command, a skill, or the API."
+    },
+    "playerInteract": {
+        "name": [
+            "interact",
+            "interactBlock",
+            "interactItem"
+        ],
+        "description": "Triggered when a player interacts with a matching item, block, or action."
+    },
+    "playerStatistic": {
+        "name": [
+            "statistic",
+            "statistics",
+            "stat"
+        ],
+        "description": "Triggered when a Bukkit player statistic increases."
+    },
+    "projectileHit": {
+        "name": [
+            "hitProjectile",
+            "projectileImpact",
+            "shootHit"
+        ],
+        "description": "Triggered when a projectile shot by a player hits a matching entity, block, or other target."
+    },
+    "smelt": {
+        "name": [
+            "smeltItem",
+            "furnaceExtract"
+        ],
+        "description": "Triggered when a player takes a matching smelted item out of a furnace. Progress is based on the amount of items taken out."
+    },
+    "trade": {
+        "name": [
+            "villagerTrade",
+            "merchantTrade"
+        ],
+        "description": "Triggered when a player takes a matching result item from a villager trade."
     }
-
 }

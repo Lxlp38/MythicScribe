@@ -1,14 +1,16 @@
 {
-    "STATIC" : {
-        "description" : "A static value. Does nothing on its own, but can be referenced via placeholders."
+    "COMPOSITE": {},
+    "DAMAGE_MODIFIER": {
+        "description": "Modifies the damage using a formula"
     },
-    "DAMAGE_BONUS" : {
-        "description" : "This stat adds a flat amount of bonus damage"
+    "DAMAGE_BONUS": {
+        "description": "This stat adds a flat amount of bonus damage"
     },
-    "DAMAGE_MODIFIER" : {
-        "description" : "Modifies the damage using a formula"
+    "PROC": {
+        "description": "A chance to execute skills"
     },
-    "PROC" : {
-        "description" : "A chance to execute skills"
+    "MUTATOR": {},
+    "STATIC": {
+        "description": "A static value. Does nothing on its own, but can be referenced via placeholders"
     }
 }

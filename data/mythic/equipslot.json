@@ -1,59 +1,43 @@
 {
     "HEAD": {
         "name": [
-            "HEAD",
             "HELMET",
             "HELM",
             "HAT"
         ],
         "description": "Head slot"
     },
-    "CHEST":
-    {
-        "name":
-        [
-            "CHEST",
+    "CHEST": {
+        "name": [
             "CHESTPIECE",
             "CHESTPLATE",
             "BODY"
         ],
         "description": "Chest slot"
     },
-    "LEGS":
-    {
-        "name":
-        [
-            "LEGS",
+    "LEGS": {
+        "name": [
             "LEGGINGS",
             "PANTS"
         ],
         "description": "Legs slot"
     },
-    "FEET":
-    {
-        "name":
-        [
-            "FEET",
+    "FEET": {
+        "name": [
             "BOOTS",
             "SHOES"
         ],
         "description": "Feet slot"
     },
-    "HAND":
-    {
-        "name":
-        [
-            "HAND",
-            "MAINHAND",
-            "WEAPON"
+    "HAND": {
+        "name": [
+            "WEAPON",
+            "MAINHAND"
         ],
         "description": "Main hand slot"
     },
-    "OFFHAND":
-    {
-        "name":
-        [
-            "OFFHAND",
+    "OFFHAND": {
+        "name": [
             "SHIELD"
         ],
         "description": "Off hand slot"

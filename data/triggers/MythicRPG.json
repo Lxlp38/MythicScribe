@@ -29,6 +29,34 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "DEATH_DROPS_FILTERED",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onDeathdropsfiltered",
+            "onDropsfiltered"
+        ],
+        "description": "Fires when a [Drop Rule](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Death-Control#drop-rules) is applied at the player's death \u2014 after `KeepFilters` and `DropFilters` have been resolved against the inventory and the keep / drop sets have been finalized.\n\nUse this trigger to react to drop-filtering specifically (e.g. soul-bound recovery messages, chat logs, custom particle effects on dropped items).",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onDeathDropsFiltered",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "EXPERIENCE_LOST",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onExperiencelost",
+            "onXplost"
+        ],
+        "description": "Fires when an [Experience Loss Rule](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Death-Control#experience-loss-rules) is applied at the player's death \u2014 and at least one of `rpgLost` or `vanillaLevelLost` is greater than zero. Rules that result in zero loss don't fire this trigger.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onExperienceLost",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "LEVEL_UP",
         "implements": [
             "Archetype"
@@ -38,6 +66,34 @@
         ],
         "description": "Triggers when the [archetype](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes) [levels up](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Leveling)",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onLevelUp",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "POINT_EARN",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onPointearn",
+            "onEarnpoint"
+        ],
+        "description": "Triggers when the player earns [points](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Points) \u2014 either via an admin grant / mechanic call (persistent points) or as part of an archetype level-up reward (archetype-attributed points).\n\nOnly fires for positive deltas; refunds and resets do not fire this trigger.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onPointEarn",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "POINT_SPEND",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onPointspend",
+            "onSpendpoint"
+        ],
+        "description": "Triggers when the player spends [points](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Points), e.g. by investing into a [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents).\n\nOnly fires for positive spend deltas. Refunds (which decrease the spent total) do not fire this trigger.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onPointSpend",
         "attributes": []
     },
     {
@@ -70,6 +126,104 @@
     },
     {
         "plugin": "MythicRPG",
+        "class": "RESPAWN_AT_GRAVEYARD",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onRespawnatgraveyard",
+            "onGraveyardrespawn"
+        ],
+        "description": "Fires when the dying player respawns at a [graveyard](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Death-Control#graveyards) \u2014 i.e. the [Death Control](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Death-Control) graveyard selector matched a graveyard for this death and the player was teleported there on respawn.\n\nIf no graveyard matched (or no graveyards are configured), this trigger does **not** fire and vanilla respawn behavior is used.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onRespawnAtGraveyard",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_CAST_CANCEL",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcastcancel",
+            "onCastcancel"
+        ],
+        "description": "Fires when a player's active [cast](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) is cancelled before it completes \u2014 the player moved (`CancelOnMove`), took damage (`CancelOnDamage`), interacted with a block / entity (`CancelOnInteraction`), the [`cancelCast`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/CancelCast) mechanic was applied, the spell's `FINISH`-time usability or reagent check failed, the player died, or the player logged out.\n\nWhen the cancellation specifically came from the [`interrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt) mechanic, [`~onSpellCastInterrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastInterrupt) fires *instead* of this one.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastCancel",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_CAST_COMPLETE",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcastcomplete",
+            "onCastcomplete"
+        ],
+        "description": "Fires when a [cast-time spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) finishes successfully and runs its skills. Also fires for instant casts (where `CastTime: 0` or where the adjusted cast time fell at or below `Casting.InstantCastThreshold`).\n\nThis trigger fires *after* `FINISH`-time usability and reagent checks have passed. If those fail, the cast ends with [`~onSpellCastCancel`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastCancel) (`cast-cancel-reason: failed`) instead.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastComplete",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_CAST_INTERRUPT",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcastinterrupt",
+            "onCastinterrupt"
+        ],
+        "description": "Fires when a player's active [cast](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) is cancelled by the [`interrupt`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Mechanics/Interrupt) mechanic. This is a more specific variant of [`~onSpellCastCancel`](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastCancel) \u2014 when an interrupt happens, only this trigger fires (not the generic cancel one).\n\nUse it when you want to react specifically to *forced* cancellations (counter-spells, stuns, etc.) \u2014 for example, to break the channel cleanly with a screen shake but ignore self-cancellations.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastInterrupt",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_CAST_PUSHBACK",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcastpushback",
+            "onCastpushback"
+        ],
+        "description": "Fires when an active [cast](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) has its remaining time extended by the `Casting.DamagePushback` system \u2014 i.e. the player took damage during the cast, `CancelOnDamage` is `false`, `DamagePushback.Enabled` is `true`, and the pushback ceiling (`DamagePushback.Max`) hadn't already been hit.\n\nFires once per damage event that successfully extended the cast (zero-damage events and over-the-cap events are skipped).",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastPushback",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_CAST_START",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcaststart",
+            "onCaststart"
+        ],
+        "description": "Fires when a player begins a [cast-time spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells/Casting#cast-time) \u2014 after the spell's `START`-time usability and reagent checks have passed and the cast bar starts ticking.\n\nUse this trigger inside a spell's `Skills:` block to play \"channel begin\" effects, apply a self-only debuff, etc.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCastStart",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "SPELL_COOLDOWN_END",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onSpellcooldownend",
+            "onCooldownend"
+        ],
+        "description": "Triggers when a learned [spell](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Spells)'s cooldown finishes for the player.\n\nThe expired spell's id is exposed on the metadata as the `spell-name` variable.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onSpellCooldownEnd",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
         "class": "SPELL_LEARN",
         "implements": [
             "Archetype"
@@ -80,6 +234,35 @@
         ],
         "description": "Triggers when the player with the archetype learns a new spell",
         "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onLearnSpell",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "TALENT_DIVEST",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onTalentdivest",
+            "onDivesttalent",
+            "onUntalent"
+        ],
+        "description": "Fires on the player when they remove (refund) a rank from a [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents). The skills listed under `Configuration.Talents.OnDivest` are what run on this trigger; it is not dispatched to standalone server skills.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onTalentDivest",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicRPG",
+        "class": "TALENT_INVEST",
+        "implements": [
+            "Archetype"
+        ],
+        "name": [
+            "onTalentinvest",
+            "onInvesttalent"
+        ],
+        "description": "Fires on the player when they invest a rank into a [talent](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Archetypes/Talents). The skills listed under `Configuration.Talents.OnInvest` are what run on this trigger; it is not dispatched to standalone server skills.",
+        "link": "https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers/onTalentInvest",
         "attributes": []
     }
 ]

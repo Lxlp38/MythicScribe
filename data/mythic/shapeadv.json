@@ -6,46 +6,20 @@
                     "radius",
                     "r"
                 ],
+                "type": "PlaceholderDouble",
                 "description": "The radius of the sphere shape",
-                "default": "5.0",
-                "type": "PlaceholderDouble",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#sphere"
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#sphere",
+                "default_value": "5.0"
             },
             {
                 "name": [
-                    "livingonly",
-                    "living",
-                    "l"
+                    "bb",
+                    "useboundingbox"
                 ],
-                "description": "Whether to target only living entities",
-                "default": "true",
                 "type": "Boolean",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#sphere"
-            }
-        ]
-    },
-    "CUBE": {
-        "attributes": [
-            {
-                "name": [
-                    "radius",
-                    "r"
-                ],
-                "description": "Half the length of one of the cube's edges",
-                "default": "5.0",
-                "type": "PlaceholderDouble",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cube"
-            },
-            {
-                "name": [
-                    "livingonly",
-                    "living",
-                    "l"
-                ],
-                "description": "Whether to target only living entities",
-                "default": "true",
-                "type": "Boolean",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cube"
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#sphere",
+                "default_value": "false"
             }
         ]
     },
@@ -56,31 +30,45 @@
                     "radius",
                     "r"
                 ],
-                "description": "The radius of the cylinder",
-                "default": "5.0",
                 "type": "PlaceholderDouble",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder"
+                "description": "The radius of the cylinder",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder",
+                "default_value": "5.0"
             },
             {
                 "name": [
                     "height",
                     "h"
                 ],
-                "description": "The height of the cylinder",
-                "default": "5.0",
                 "type": "PlaceholderDouble",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder"
+                "description": "The height of the cylinder",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder",
+                "default_value": "5.0"
             },
             {
                 "name": [
                     "yOffset",
-                    "offsety",
+                    "offsetY",
                     "yo"
                 ],
-                "description": "The y offset",
-                "default": "0",
                 "type": "PlaceholderDouble",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder"
+                "description": "The y offset",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#cylinder",
+                "default_value": "0"
+            }
+        ]
+    },
+    "SQUARE": {
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "Half the length of one of the square's sides",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape#square",
+                "default_value": "5.0"
             }
         ]
     }

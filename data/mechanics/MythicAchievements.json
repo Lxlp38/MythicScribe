@@ -23,7 +23,7 @@
                 "description": "The achievement to grant.",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Skills/Mechanics/GrantAchievement",
                 "default_value": "",
-                "enum": "Achievement"
+                "enum": "achievement"
             },
             {
                 "name": [
@@ -71,7 +71,7 @@
                 "description": "The achievement to increment.",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Skills/Mechanics/IncrementAchievement",
                 "default_value": "",
-                "enum": "Achievement"
+                "enum": "achievement"
             },
             {
                 "name": [
@@ -83,7 +83,7 @@
                 "description": "The criteria to increase.",
                 "link": "https://git.lumine.io/mythiccraft/mythicachievements/-/wikis/Skills/Mechanics/IncrementAchievement",
                 "default_value": "",
-                "enum": "AchievementCriteria"
+                "enum": "achievementcriteria"
             },
             {
                 "name": [

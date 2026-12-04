@@ -16,5 +16,6 @@
     },
     "MOD": {
         "description": "Sets the scoreboard value to the remainder of the division."
-    }
+    },
+    "UNSET": {}
 }

@@ -1,6 +1,43 @@
 [
     {
         "plugin": "MythicMobs",
+        "class": "ChunkLoadAuraComponent",
+        "implements": [
+            "AuraComponent"
+        ],
+        "name": [
+            "chunkload",
+            "keeploaded",
+            "loadchunk"
+        ],
+        "description": "Applies an [aura] component to the target entity that keeps the chunk(s) containing the aura holder force-loaded for the duration of the aura\n\n> [!tip]\n> This prevents the holder from unloading (and thus freezing) when no player is nearby, which is useful for bosses that must remain active after their combatant dies",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ChunkLoad",
+        "attributes": [
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "Integer",
+                "description": "chunk radius to keep loaded around the holder (0 = own chunk only, capped at the server's simulation distance",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ChunkLoad",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "lag",
+                    "tps",
+                    "tpsthreshold"
+                ],
+                "type": "Double",
+                "description": "if the server's 1-minute TPS average drops at or below this value the aura terminates, releasing the force-load",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ChunkLoad",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "FearAuraComponent",
         "implements": [
             "AuraComponent"
@@ -28,7 +65,7 @@
                     "dirchange",
                     "dci"
                 ],
-                "type": "PlaceholderInteger",
+                "type": "PlaceholderDuration",
                 "description": "How often, in ticks, the entity changes direction",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Fear",
                 "default_value": "20"
@@ -51,7 +88,7 @@
                     "rotateticks",
                     "rt"
                 ],
-                "type": "PlaceholderInteger",
+                "type": "PlaceholderDuration",
                 "description": "A duration, in ticks, over which the entity's head will be rotated towards the new running direction",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Fear",
                 "default_value": "5"
@@ -94,7 +131,7 @@
                 "description": "The [audience](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Audience) of the glow effect",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Glow",
                 "default_value": "nearby",
-                "enum": "Audience"
+                "enum": "audience"
             },
             {
                 "name": [
@@ -105,7 +142,7 @@
                 "description": "The [color](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Color.html) with which the entity will glow",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Glow",
                 "default_value": "white",
-                "enum": "GlowColor"
+                "enum": "glowcolor"
             }
         ]
     },
@@ -136,7 +173,7 @@
                 "description": "[metaskill](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills) to execute if the target hits something",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnAttack",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -147,7 +184,7 @@
                 "description": "The [type](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html) of the damage inflicted",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnAttack",
                 "default_value": "",
-                "enum": "DamageCause"
+                "enum": "damagecause"
             },
             {
                 "name": [
@@ -208,7 +245,7 @@
                 "description": "Skill to execute if the target breaks a block",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnBlockBreak",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -275,7 +312,7 @@
                 "description": "Skill to execute if the target places a block",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnBlockPlace",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -314,7 +351,7 @@
                 "description": "The [metaskill](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Metaskills) to execute when the player chats",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnChat",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             }
         ]
     },
@@ -344,7 +381,7 @@
                 "description": "[Metaskill] to execute if the target is damaged",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDamaged",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -355,7 +392,7 @@
                 "description": "The [type](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html) of the damage that must be received in order to trigger the onHit metaskill",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDamaged",
                 "default_value": "",
-                "enum": "DamageCause"
+                "enum": "damagecause"
             },
             {
                 "name": [
@@ -421,7 +458,19 @@
                 "description": "If `deflectProjectiles` is enabled, it will have to follow the specified set of conditions to work",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDamaged",
                 "default_value": "",
-                "enum": "Conditions"
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "If `cancelEvent` is enabled, the hit is only cancelled when these conditions pass. They are checked against the caster of the aura and do not change whether the `onHit` skill runs or a charge is used",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDamaged",
+                "default_value": "",
+                "enum": "conditions"
             }
         ]
     },
@@ -447,7 +496,18 @@
                 "description": "Skill to execute if the target dies",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDeath",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
+            },
+            {
+                "name": [
+                    "cancelevent",
+                    "ce",
+                    "cancel"
+                ],
+                "type": "Boolean",
+                "description": "On Paper servers, cancels the death event and revives the mob when the skill runs successfully",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnDeath",
+                "default_value": "false"
             }
         ]
     },
@@ -477,7 +537,7 @@
                 "description": "Skill to execute if the target player interacts with a block or the target entity is interacted by a player",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInteract",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             }
         ]
     },
@@ -504,7 +564,111 @@
                 "description": "Skill to execute if the target swings / left clicks",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnSwing",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "OnPlayerInputAuraComponent",
+        "implements": [
+            "AuraComponent"
+        ],
+        "name": [
+            "oninput",
+            "playerinput"
+        ],
+        "description": "Triggers a skill on player input. The component can require directional movement, jump/sneak/sprint states, or any movement. Matched states are exported as integer variables\n\n\n| [Implemented Placeholders](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Placeholders#variable-placeholders)     |\n|--------------------------------|\n| `<skill.var.input-forward>`    |\n| `<skill.var.input-backward>`    |\n| `<skill.var.input-right>`    |\n| `<skill.var.input-left>`    |\n| `<skill.var.input-jump>`    |\n| `<skill.var.input-sneak>`    |\n| `<skill.var.input-sprint>`    |\n\n> [!important] Variable's values\n> The values of those variables are either `0` if the input is not being currently used or `1` if it is",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+        "attributes": [
+            {
+                "name": [
+                    "oninputskill",
+                    "oninput",
+                    "oi"
+                ],
+                "type": "String",
+                "description": "Skill executed on matching input state",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "",
+                "enum": "metaskill"
+            },
+            {
+                "name": [
+                    "forward"
+                ],
+                "type": "Boolean",
+                "description": "Whether forward input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "backward"
+                ],
+                "type": "Boolean",
+                "description": "Whether backward input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "left"
+                ],
+                "type": "Boolean",
+                "description": "Whether left input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "right"
+                ],
+                "type": "Boolean",
+                "description": "Whether right input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "requireanymovement",
+                    "anymovement",
+                    "move"
+                ],
+                "type": "Boolean",
+                "description": "Whether any directional input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "requirejump",
+                    "jump"
+                ],
+                "type": "Boolean",
+                "description": "Whether jump input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "requiresneak",
+                    "sneak"
+                ],
+                "type": "Boolean",
+                "description": "Whether sneak input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "requiresprint",
+                    "sprint"
+                ],
+                "type": "Boolean",
+                "description": "Whether sprint input is required",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnInput",
+                "default_value": "false"
             }
         ]
     },
@@ -533,7 +697,7 @@
                 "description": "Skill to execute when the entity shoots",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/OnShoot",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -549,6 +713,152 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "ProjectileReboundAuraComponent",
+        "implements": [
+            "AuraComponent"
+        ],
+        "name": [
+            "projectilerebound",
+            "projectilereflect",
+            "reboundprojectiles",
+            "reboundingprojectiles"
+        ],
+        "description": "Applies an [aura](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Aura) that rebounds incoming projectiles away from the aura holder, optionally sending them back at whoever fired them.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+        "attributes": [
+            {
+                "name": [
+                    "onreboundskill",
+                    "onrebound",
+                    "orb",
+                    "onreflect",
+                    "ondeflect"
+                ],
+                "type": "String",
+                "description": "Skill executed each time a projectile is rebounded",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "returnmode",
+                    "mode"
+                ],
+                "type": "String",
+                "description": "How the rebounded projectile is aimed: `ORIGINAL_CASTER` sends it back toward whoever fired it, `MIRROR` reflects it like a mirror",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "ORIGINAL_CASTER",
+                "enum": "ORIGINAL_CASTER,MIRROR"
+            },
+            {
+                "name": [
+                    "reparsefaction",
+                    "reparse",
+                    "rf",
+                    "changeshooter",
+                    "cs"
+                ],
+                "type": "Boolean",
+                "description": "Reassigns the rebounded projectile's shooter to the aura holder, so faction and targeting are re-evaluated",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "cancelincoming",
+                    "cancelhit",
+                    "cancel",
+                    "cancelevent",
+                    "ce"
+                ],
+                "type": "Boolean",
+                "description": "Cancels the original incoming projectile hit",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "vanillaprojectiles",
+                    "vanilla",
+                    "vp"
+                ],
+                "type": "Boolean",
+                "description": "Whether vanilla projectiles are rebounded",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "mythicprojectiles",
+                    "mythic",
+                    "mp"
+                ],
+                "type": "Boolean",
+                "description": "Whether Mythic projectiles are rebounded",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "speedfactor",
+                    "speed",
+                    "sf"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "Multiplier applied to the rebounded projectile's speed",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "powerfactor",
+                    "power",
+                    "pf"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "Multiplier applied to the rebounded projectile's power",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "rebounddistance",
+                    "distance",
+                    "offset",
+                    "push"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "Distance from the holder at which the rebounded projectile is spawned",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "0.6"
+            },
+            {
+                "name": [
+                    "maxrebounds",
+                    "max",
+                    "mr"
+                ],
+                "type": "Integer",
+                "description": "Maximum number of times a single projectile can be rebounded",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "reboundconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "[Conditions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions) evaluated before a projectile is rebounded",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/ProjectileRebound",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "StatAuraComponent",
         "implements": [
             "AuraComponent",
@@ -556,6 +866,7 @@
         ],
         "name": [
             "stat",
+            "stats",
             "stataura"
         ],
         "description": "Applies an [aura](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/aura) component to the target that applies a specific [stat](Stats) to them.  \nThe buff received is multiplied by the amount of stacks the aura has",
@@ -570,7 +881,7 @@
                 "description": "The [stat](Stats) to apply",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Stat",
                 "default_value": "",
-                "enum": "Stat"
+                "enum": "stat"
             },
             {
                 "name": [
@@ -584,7 +895,7 @@
                 "description": "The [stat modifier](Stats#modifiers) to use",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/AuraComponents/Stat",
                 "default_value": "ADDITIVE",
-                "enum": "StatModifier"
+                "enum": "statsmodifier"
             },
             {
                 "name": [

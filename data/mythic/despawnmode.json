@@ -1,0 +1,17 @@
+{
+    "NORMAL": {
+        "description": "Allows natural despawn when no nearby players are present, does not save to disk, despawns on unload, and can be removed by kill commands."
+    },
+    "CHUNK": {
+        "description": "Prevents natural despawn from player distance, does not save to disk, despawns on unload, and can be removed by kill commands."
+    },
+    "NEVER": {
+        "description": "Prevents natural despawn, saves to disk, does not despawn on unload, and can be removed by kill commands."
+    },
+    "PERSISTENT": {
+        "description": "Prevents natural despawn, saves to disk, does not despawn on unload, and ignores kill commands."
+    },
+    "NPC": {
+        "description": "NPC-oriented mode that prevents natural despawn, does not save to disk, despawns on unload, and ignores kill commands."
+    }
+}

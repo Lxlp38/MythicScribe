@@ -70,7 +70,7 @@
             "nearestConditional",
             "nearestIf"
         ],
-        "description": "Causes the mob to target based on conditions.",
+        "description": "Causes the mob to target based on conditions.\n\nRequires Mythic Mobs Premium.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/targets/nearestconditionaltarget",
         "attributes": [
             {

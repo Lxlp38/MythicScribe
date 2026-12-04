@@ -1,4 +1,7 @@
 {
+    "ANY": {
+        "description": "The item can be placed in any of the aforementioned placements options"
+    },
     "FLOOR": {
         "description": "The item is to be placed like a block, on the ground or off the side face of a block"
     },
@@ -10,8 +13,5 @@
     },
     "WALL": {
         "description": "Similar to hanging, except the item orientation (the invisible frame) is in the same orientation as FLOOR (on the bottom face of the block, facing up)"
-    },
-    "ANY": {
-        "description": "The item can be placed in any of the aforementioned placements options"
     }
 }

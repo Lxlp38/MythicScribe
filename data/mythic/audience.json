@@ -1,48 +1,42 @@
 {
     "caster": {
-        "names": [
-            "caster",
+        "name": [
             "self"
         ],
-        "description": "The caster of the skill."
+        "description": "the caster of the mechanic"
+    },
+    "execution": {
+        "name": [
+            "exec",
+            "inherited"
+        ],
+        "description": "Players from the execution audience set on the skill metadata"
     },
     "nearby": {
-        "names": [
-            "nearby",
+        "name": [
             "nearbyplayers"
         ],
-        "description": "All players in a big radius."
+        "description": "every nearby player (closer than `65536` blocks)"
     },
     "nonSelfWorld": {
-        "names": [
-            "nonselfworld",
-            "nonself"
+        "name": [
+            "nonSelf"
         ],
-        "description": "All players in the world except the caster."
+        "description": "every player in the world other than the caster of the mechanic"
     },
     "target": {
-        "names": [
-            "target"
-        ],
-        "description": "The player that the skill is targeting."
-    },
-    "@": {
-        "names": [
-            "@"
-        ],
-        "description": "A custom targeter."
+        "description": "the target of the mechanic"
     },
     "tracked": {
-        "names": [
-            "tracked",
+        "name": [
             "trackedplayers"
         ],
-        "description": "Players whose clients can render the caster."
+        "description": "every player whose client can render the caster"
     },
     "world": {
-        "names": [
-            "world"
-        ],
-        "description": "All players in the world."
+        "description": "every player in the world"
+    },
+    "@": {
+        "description": "every player that the targeter targets"
     }
 }
