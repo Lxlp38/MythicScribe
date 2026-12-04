@@ -114,7 +114,7 @@ Earlier versions of MythicScribe cannot read files with a `version`.
 # Dev Builds
 
 You can download Dev Builds from the [Github Repository](https://github.com/Lxlp38/MythicScribe) in the following ways
-- The latest dev build is available on the [Dev Build Release](https://github.com/Lxlp38/MythicScribe/releases/tag/dev), always updated to the latest commit.
+- The latest dev build is available on the [Dev Build Release](https://github.com/Lxlp38/MythicScribe/releases/tag/dev), always updated to the latest commit on `master`.
 - A build is generated as an artifact and made public for each commit, for a duration of 90 days. You can download it from the commit's associated [Action](https://github.com/Lxlp38/MythicScribe/actions/workflows/commit-build-artifact.yml)
 
 
