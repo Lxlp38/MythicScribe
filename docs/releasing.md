@@ -1,0 +1,11 @@
+# Releasing
+
+Pushing a `v<version>` tag runs `.github/workflows/main.yml`, which packages the extension and publishes it to GitHub and the VS Code Marketplace. Before it packages anything, it stops if the tag does not match `version` in `package.json`, or if `CHANGELOG.md` has no `## [<version>]` heading.
+
+Steps, in order:
+
+1. In `package.json`, set `version` to the release version (for example `1.7.9-dev` becomes `1.7.9`).
+2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [<version>]`, exactly that, with no date. Above it, open a new empty `## [Unreleased]`.
+3. Commit, for example `release: 1.7.9`.
+4. Tag that commit `v<version>`, for example `git tag v1.7.9`.
+5. Push the commit, then the tag: `git push`, then `git push origin v<version>`.

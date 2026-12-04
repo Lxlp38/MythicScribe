@@ -28,6 +28,16 @@ jobs:
           fi
           echo "The tag $GITHUB_REF_NAME matches package.json"
 
+      # The release steps are in docs/releasing.md.
+      - name: Check CHANGELOG.md has a heading for this version
+        run: |
+          heading="## [${GITHUB_REF_NAME#v}]"
+          if ! grep -Fxq -- "$heading" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '$heading' heading. Rename '## [Unreleased]' to '$heading' before tagging (see docs/releasing.md)"
+            exit 1
+          fi
+          echo "CHANGELOG.md has the heading $heading"
+
   checks:
     needs: version
     uses: ./.github/workflows/ci.yml
