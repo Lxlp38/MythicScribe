@@ -2,6 +2,7 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
+import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { mobType, nodeFileType } from '../nodeFileType';
 
@@ -127,6 +128,51 @@ suite('The document store', () => {
                 quiet.warningsOf(a).map(({ message }) => message),
                 ['Unresolved mob at Rider -> Zed']
             );
+        });
+    });
+
+    suite('Built-in names', () => {
+        const description = '';
+        const caster = nodeFileType('mob', {
+            Cost: { type: 'list', of: 'reagent', description },
+            Enchantments: { type: 'list', of: 'enchantment', description },
+        });
+        const text =
+            'Caster:\n  Cost:\n  - HEALTH 5\n  - NOPE 1\n  Enchantments:\n  - sharpness 1\n';
+
+        suiteSetup(() => {
+            getScribeEnumHandler().addLambdaEnum('builtinreagent', ['HEALTH']);
+            getScribeEnumHandler().addLambdaEnum('enchantment', ['SHARPNESS']);
+        });
+        suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
+
+        /** The Links of the Node of a document. */
+        function links(uri: vscode.Uri): string[] {
+            const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
+            return store.linksOf(node).map(({ link }) => `${link.registry} ${link.name}`);
+        }
+
+        test('a reagent or enchantment name that only a list knows is no Link', () => {
+            store.replaceDocument(a, caster, text);
+
+            assert.deepStrictEqual(links(a), ['reagent NOPE']);
+            assert.deepStrictEqual(warnings(a), ['Unresolved reagent at Caster -> NOPE']);
+        });
+
+        test('it is a Link once a file defines the Node', () => {
+            store.replaceDocument(a, caster, text);
+            store.replaceDocument(b, nodeFileType('reagent'), 'HEALTH:\n  Display: x\n');
+            store.replaceDocument(
+                vscode.Uri.parse('untitled:c.yml'),
+                nodeFileType('enchantment'),
+                'sharpness:\n  Display: x\n'
+            );
+
+            assert.deepStrictEqual(links(a), [
+                'reagent HEALTH',
+                'reagent NOPE',
+                'enchantment sharpness',
+            ]);
         });
     });
 

@@ -25,5 +25,5 @@ What a name on a **Mechanic line** is: a mechanic, targeter (`@`), trigger (`~`)
 _Avoid_: registry, mechanic type
 
 **Built-in name**:
-A name that a plugin or Minecraft already knows, so no **Node** has to define it.
+A name that a plugin or Minecraft already knows, so no **Node** has to define it. A Built-in name of a reagent or an enchantment is a **Link** only while a file defines the **Node**.
 _Avoid_: vanilla name, hardcoded name

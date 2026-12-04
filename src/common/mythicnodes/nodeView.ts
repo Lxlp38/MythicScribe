@@ -351,7 +351,7 @@ function buildCytoscapeElements_CollectElements(
 
         // One graph edge per Node it links to, however many Links name that Node.
         const linked = new Set<string>();
-        for (const { link } of node.links) {
+        for (const { link } of nodeStore.linksOf(node)) {
             // A drop may name a droptable too: the graph shows whichever a file defines.
             for (const kind of kindsOf(link)) {
                 const linkedNode = iterableKeys.includes(kind)
@@ -515,10 +515,12 @@ function processMessage(
                     if (!targetNode) {
                         return;
                     }
-                    const link = targetNode.links.find(
-                        ({ link }) =>
-                            link.name === source.name && kindsOf(link).includes(source.registry)
-                    );
+                    const link = nodeStore
+                        .linksOf(targetNode)
+                        .find(
+                            ({ link }) =>
+                                link.name === source.name && kindsOf(link).includes(source.registry)
+                        );
                     if (link) {
                         vscode.window.showTextDocument(targetNode.uri, { selection: link.range });
                     }

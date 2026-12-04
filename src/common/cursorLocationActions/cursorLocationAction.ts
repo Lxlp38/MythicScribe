@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getFileType } from '@common/fileType';
-import { findLinkAt, kindsOf, LinkFileType } from '@common/links';
+import { findLinkAt, isLink, kindsOf, LinkFileType } from '@common/links';
 
 import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
 import { Schema, SchemaElement } from '../objectInfos';
@@ -55,7 +55,11 @@ export namespace CursorLocationAction {
         callback: (nodes: MythicNode[], range: vscode.Range) => vscode.ProviderResult<T>
     ) {
         const type = getFileType(document.uri) ?? noFileType;
-        const link = findLinkAt(document.getText(), document.offsetAt(position), type);
+        const found = findLinkAt(document.getText(), document.offsetAt(position), type);
+        const link =
+            found && isLink(found, (kind, name) => nodeStore.hasNode(kind, name))
+                ? found
+                : undefined;
         // A drop names the Nodes of its first kind that a file defines.
         const nodes =
             link &&

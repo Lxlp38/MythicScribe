@@ -100,6 +100,25 @@ function isInList(list: string, name: string): boolean {
     return !names || names.has(name, true);
 }
 
+/** The kinds of Node whose Built-in names are Links only when a file defines the Node. */
+const linkedWhenDefined: registryKey[] = ['reagent', 'enchantment'];
+
+/**
+ * Whether a name that `findLinks` found is a Link. A reagent or enchantment name that no file
+ * defines and that is a Built-in name is not: it names no Node, so it gives no graph Node, no
+ * Go to Definition target and no warning. A kind whose list is not loaded counts as listing it.
+ */
+export function isLink(
+    link: Pick<Link, 'registry' | 'name'>,
+    isDefined: (registry: registryKey, name: string) => boolean
+): boolean {
+    return (
+        !linkedWhenDefined.includes(link.registry) ||
+        isDefined(link.registry, link.name) ||
+        !isBuiltInName(link.registry, link.name)
+    );
+}
+
 /** The kinds of Node that a Link may name: a drop may name a droptable too. */
 export function kindsOf(link: Pick<Link, 'kind' | 'registry'>): registryKey[] {
     return link.kind === 'drop' ? [link.registry, 'droptable'] : [link.registry];
@@ -130,7 +149,10 @@ const templateOptions: Record<string, string[]> = {
     stat: ['ParentStats'],
 };
 
-/** Each Link of a text of the file type, in the order of the rules. */
+/**
+ * Each Link of a text of the file type, in the order of the rules. Whether a Built-in name is
+ * one depends on the other files: see `isLink`.
+ */
 export function findLinks(text: string, fileType: LinkFileType): Link[] {
     const code = blankComments(text);
     const linesOf = linesOfKeys(fileType);

@@ -11,6 +11,7 @@ import {
     findLinkAt,
     findLinks,
     isBuiltInName,
+    isLink,
     isNamed,
     kindsOf,
     Link,
@@ -116,7 +117,7 @@ suite('Links', () => {
             ]);
         });
 
-        test('a reagent is a Link, whether or not a file defines it', () => {
+        test('a reagent name is found, whether or not a file defines it', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Cost:', '  - HEALTH 5'), [
                 'option reagent HEALTH',
             ]);
@@ -410,6 +411,16 @@ suite('Links', () => {
         test('a kind whose list is not loaded gives no warnings (B17)', () => {
             assert.strictEqual(getScribeEnumHandler().getEnum('builtinreagent'), undefined);
             assert.ok(isBuiltInName('reagent', 'HEALTH'));
+        });
+
+        test('a Built-in reagent or enchantment name is a Link only when a file defines it', () => {
+            getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
+            const named = (registry: 'enchantment' | 'mob', name: string, defined = false) =>
+                isLink({ registry, name }, () => defined);
+            assert.ok(!named('enchantment', 'SHARPNESS'));
+            assert.ok(named('enchantment', 'SHARPNESS', true));
+            assert.ok(named('enchantment', 'DAMAGE_ALL'));
+            assert.ok(named('mob', 'Zed'));
         });
     });
 });

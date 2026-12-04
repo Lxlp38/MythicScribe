@@ -5,12 +5,12 @@
  */
 import * as vscode from 'vscode';
 import { ScribeMechanicHandler, type MythicMechanic } from '@common/datasets/ScribeMechanic';
-import { isNamed, kindsOf } from '@common/links';
+import { isLink, isNamed, kindsOf } from '@common/links';
 import { registryKey } from '@common/objectInfos';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { NodeDiagnosticCollection } from '@common/providers/diagnosticProvider';
 
-import { MythicNode, NodeLookup } from './MythicNode';
+import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** What the store keeps of a document. */
@@ -109,6 +109,16 @@ export class NodeStore implements NodeLookup {
             }
         }
         return named;
+    }
+
+    /**
+     * The Links of a Node. A Built-in name of a reagent or an enchantment is one only while a
+     * file defines the Node.
+     */
+    linksOf(node: MythicNode): NodeLink[] {
+        return node.links.filter(({ link }) =>
+            isLink(link, (type, name) => this.hasNode(type, name))
+        );
     }
 
     /** The warnings of a document: its findings and its Links that name nothing. */
@@ -216,7 +226,7 @@ export class NodeStore implements NodeLookup {
     /** Warns of each Link to a Node that no file defines, unless it is a Built-in name. */
     private checkLinks(document: StoredDocument): void {
         document.brokenLinks = document.nodes.flatMap((node) =>
-            node.links
+            this.linksOf(node)
                 .filter(({ link }) => !isNamed(link, (type, name) => this.hasNode(type, name)))
                 .map(({ link, range }) => ({
                     range,
