@@ -38,8 +38,3 @@ export function isConditionAction(word: string): boolean {
 export function getArgumentEnum(action: string): string | undefined {
     return actions.get(action.toLowerCase())?.argument?.enum;
 }
-
-/** The actions that cast a metaskill. */
-export function getMetaskillActions(): string[] {
-    return getConditionActions().filter((action) => getArgumentEnum(action) === 'metaskill');
-}

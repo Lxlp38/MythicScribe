@@ -33,14 +33,7 @@ export function hoverProvider() {
             if (locationAction) {
                 return locationAction;
             }
-            const nodeAction = CursorLocationAction.forNode(document, position, {
-                node: getHoverForNode,
-                mechanic: getHover,
-            });
-            if (nodeAction) {
-                return nodeAction;
-            }
-            return undefined;
+            return CursorLocationAction.forNode(document, position, getHoverForNode);
         },
     });
 }

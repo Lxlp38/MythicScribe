@@ -7,7 +7,7 @@ import { CursorLocationAction } from '../cursorLocationAction';
 export function definitionProvider() {
     return mythicLanguages.registerDefinitionProvider({
         provideDefinition(document, position): vscode.ProviderResult<vscode.LocationLink[]> {
-            return CursorLocationAction.forNode(document, position, { node: definitionCallback });
+            return CursorLocationAction.forNode(document, position, definitionCallback);
         },
     });
 }
