@@ -10,7 +10,7 @@ import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { scribeCodeLensProvider as nodeLens } from '@common/providers/codeLensProvider';
 import { getFileType, FileTypeInfoMap } from '@common/fileType';
-import { executeGetObjectLinkedToAttribute } from '@common/utils/executeGetObjectLinkedToAttribute';
+import { readMechanicLine } from '@common/mechanicLine';
 
 import {
     createNodeDiagnostic,
@@ -436,9 +436,8 @@ export class MythicNode implements DocumentDataNode {
         const attributes: ReturnType<typeof this.matchAttributes> = [];
         const matches = body.matchAll(attributeRegex);
         for (const match of matches) {
-            const object = executeGetObjectLinkedToAttribute(
-                body.substring(0, match.index + 1)
-            )?.replace(/@|\?|!|~/g, '');
+            // Names only: whichever Object type the object is, its name is looked up.
+            const object = readMechanicLine(body, match.index, () => undefined)?.object?.name;
             if (!object) {
                 continue;
             }
