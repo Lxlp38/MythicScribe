@@ -26,6 +26,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        env:
+          # Chromium is only for `npm run openweb`, which no workflow runs.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Package the extension
         run: npx --no vsce package
@@ -49,7 +52,8 @@ jobs:
       contents: write
 
     steps:
-      - name: Checkout code
+      # This job pushes the dev tag with the checkout's credentials, and uploads no artifact.
+      - name: Checkout code # zizmor: ignore[artipacked]
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

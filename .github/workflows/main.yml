@@ -40,7 +40,8 @@ jobs:
 
   checks:
     needs: version
-    uses: ./.github/workflows/ci.yml
+    # zizmor prefers GitHub's `$/` self-repository syntax, which actionlint 1.7.12 rejects.
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 
   release:
     needs: checks
@@ -62,10 +63,14 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+          # A release builds what it publishes from a clean install, never from a restored cache.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
+        env:
+          # Chromium is only for `npm run openweb`, which no workflow runs.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Package the extension
         id: package
