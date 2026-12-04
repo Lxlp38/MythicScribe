@@ -716,6 +716,7 @@
     "watch:tsc": "nodemon --quiet --watch src --ext ts --exec tsc --noEmit",
     "watch:lint": "nodemon --quiet --watch src --ext ts --exec eslint src/ --fix --cache",
     "lint": "eslint src/ --fix --cache && echo 'Linting done.'",
+    "lint:check": "eslint src/ --max-warnings 0",
     "vscode:prepublish": "npm run package",
     "package": "npm run scripts && npm run check-types && node esbuild.js --production",
     "build": "npm run compile",
