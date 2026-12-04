@@ -26,7 +26,12 @@ export type LinkKind =
     /** A segment of a placeholder, such as `<caster.stat.Name>`. */
     | 'placeholder'
     /** A comment that says what a Node names, such as `# @mob: Zed`. */
-    | 'comment';
+    | 'comment'
+    /**
+     * The first word of an entry of `Drops`, such as `- exp 10`: an item, but also a
+     * droptable or a drop type.
+     */
+    | 'drop';
 
 export interface Link {
     kind: LinkKind;
@@ -79,10 +84,34 @@ const builtInLists: Partial<Record<registryKey, string[]>> = {
  * its capital letters. A kind whose list is not loaded gives no warnings, so its names count too.
  */
 export function isBuiltInName(registry: registryKey, name: string): boolean {
-    return (builtInLists[registry] ?? []).some((list) => {
-        const names = getScribeEnumHandler().getEnum(list);
-        return !names || names.has(name, true);
-    });
+    return (builtInLists[registry] ?? []).some((list) => isInList(list, name));
+}
+
+/** Whether the name is in the list, whatever its capital letters, or the list is not loaded. */
+function isInList(list: string, name: string): boolean {
+    const names = getScribeEnumHandler().getEnum(list);
+    return !names || names.has(name, true);
+}
+
+/** The kinds of Node that a Link may name: a drop may name a droptable too. */
+export function kindsOf(link: Pick<Link, 'kind' | 'registry'>): registryKey[] {
+    return link.kind === 'drop' ? [link.registry, 'droptable'] : [link.registry];
+}
+
+/**
+ * Whether a Link names something: a Node of one of its kinds that a file defines, a Built-in
+ * name of one of them, or, for a drop, a drop type (`droptype`, with aliases such as `exp`).
+ */
+export function isNamed(
+    link: Pick<Link, 'kind' | 'registry' | 'name'>,
+    isDefined: (registry: registryKey, name: string) => boolean
+): boolean {
+    return (
+        kindsOf(link).some(
+            (registry) => isDefined(registry, link.name) || isBuiltInName(registry, link.name)
+        ) ||
+        (link.kind === 'drop' && isInList('droptype', link.name))
+    );
 }
 
 // --- Finding the Links ---
@@ -164,7 +193,11 @@ function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
     const starts = lineStarts(text);
     const templates = templateOptions[fileType.key] ?? [];
     return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) => ({
-        kind: templates.includes(option) ? 'template' : 'option',
+        kind: templates.includes(option)
+            ? 'template'
+            : option === 'Drops' && registry === 'item'
+              ? 'drop'
+              : 'option',
         registry,
         name: word.text,
         start: starts[line] + word.start,

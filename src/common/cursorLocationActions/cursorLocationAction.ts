@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getFileType } from '@common/fileType';
-import { findLinkAt, LinkFileType } from '@common/links';
+import { findLinkAt, kindsOf, LinkFileType } from '@common/links';
 
 import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
 import { Schema, SchemaElement } from '../objectInfos';
@@ -55,7 +55,11 @@ export namespace CursorLocationAction {
     ) {
         const type = getFileType(document.uri) ?? noFileType;
         const link = findLinkAt(document.getText(), document.offsetAt(position), type);
-        const node = link && MythicNodeHandler.registry[link.registry].getNode(link.name);
+        const node =
+            link &&
+            kindsOf(link)
+                .map((kind) => MythicNodeHandler.registry[kind].getNode(link.name))
+                .find((found) => found !== undefined);
         if (!link || !node) {
             return undefined;
         }

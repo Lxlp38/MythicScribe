@@ -5,7 +5,7 @@ import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { scribeCodeLensProvider as nodeLens } from '@common/providers/codeLensProvider';
 import { getFileType, FileTypeInfoMap } from '@common/fileType';
-import { findLinks, isBuiltInName, Link } from '@common/links';
+import { findLinks, isNamed, kindsOf, Link } from '@common/links';
 
 import {
     createNodeDiagnostic,
@@ -66,6 +66,8 @@ export class MythicNode implements DocumentDataNode {
     templates: NodeLinks = new Map<string, vscode.Range[]>();
     /** Its Links to other Nodes, by kind of Node. Templates are in `templates` instead. */
     links: Partial<Record<registryKey, NodeLinks>> = {};
+    /** Each of its Links but templates, with its place, for the warnings. */
+    linkPlaces: { link: Link; range: vscode.Range }[] = [];
     metadata = new Map<string, unknown>();
 
     constructor(
@@ -171,7 +173,8 @@ export class MythicNode implements DocumentDataNode {
 
     private addLinks(links: Link[]): void {
         const seen = new Set<string>();
-        for (const { kind, registry, name, option, start, end } of links) {
+        for (const link of links) {
+            const { kind, registry, name, option, start, end } = link;
             const range = new vscode.Range(
                 this.document.positionAt(start),
                 this.document.positionAt(end)
@@ -198,7 +201,9 @@ export class MythicNode implements DocumentDataNode {
                 );
             }
             seen.add(id);
-            this.addLink(registry, name, range);
+            this.linkPlaces.push({ link, range });
+            // A drop may name a droptable too: the graph shows whichever a file defines.
+            kindsOf(link).forEach((kind) => this.addLink(kind, name, range));
         }
     }
 
@@ -673,9 +678,9 @@ export class MythicNodeRegistry {
         return this.documentDataMap.nodes.get(name);
     }
 
-    /** Whether a file defines the Node, or the name is a Built-in name of the kind. */
+    /** Whether a file defines the Node. */
     hasNode(name: string): boolean {
-        return this.documentDataMap.nodes.has(name) || isBuiltInName(this.type, name);
+        return this.documentDataMap.nodes.has(name);
     }
 
     getNodes(): NodeEntry {
@@ -761,20 +766,16 @@ export class MythicNodeRegistry {
             return;
         }
         for (const node of nodes.values()) {
-            for (const [registry, entries] of Object.entries(node.links)) {
-                for (const [entry, ranges] of entries) {
-                    if (MythicNodeHandler.registry[registry as registryKey].hasNode(entry)) {
-                        continue;
-                    }
-                    for (const range of ranges) {
-                        createNodeDiagnostic(NodeDiagnostic)(
-                            node,
-                            range,
-                            `Unresolved ${registry} at ${node.name.text} -> ${entry}`,
-                            vscode.DiagnosticSeverity.Warning
-                        );
-                    }
+            for (const { link, range } of node.linkPlaces) {
+                if (isNamed(link, (kind, name) => MythicNodeHandler.registry[kind].hasNode(name))) {
+                    continue;
                 }
+                createNodeDiagnostic(NodeDiagnostic)(
+                    node,
+                    range,
+                    `Unresolved ${link.registry} at ${node.name.text} -> ${link.name}`,
+                    vscode.DiagnosticSeverity.Warning
+                );
             }
         }
     }
