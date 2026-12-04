@@ -53,11 +53,11 @@ export type ListSchemaElement = BaseSchemaElement &
     EntrySchemaElement & {
         type: SchemaElementTypes.LIST;
         dataset?: string;
-        keys?: Schema | (() => Schema);
+        keys?: SchemaKeys;
     };
 export type KeySchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.KEY;
-    keys: Schema | (() => Schema);
+    keys: SchemaKeys;
     maxDepth?: boolean;
 };
 export type EntryListSchemaElement = BaseSchemaElement &
@@ -106,6 +106,15 @@ type SpecialKeys = {
 
 export type Schema = DefaultSchemaElementMap & Partial<SpecialKeys>;
 
+/** Where in a file a Schema is asked for. */
+export interface SchemaContext {
+    /** The name of the Node, such as the mob whose variables are options. */
+    node?: string;
+}
+
+/** The options of a section: a Schema, or one that depends on where it is asked for. */
+export type SchemaKeys = Schema | ((context?: SchemaContext) => Schema);
+
 /** The keys that hold lines of each Object type. Filled from `meta/keyaliases.json`. */
 export const keyAliases = {
     Skills: [] as string[],
@@ -147,9 +156,9 @@ export const specialAttributeEnumToRegistryKey: Record<string, registryKey> = {
     furniture: 'item',
 };
 
-export function getKeySchema(maybeSchema: Schema | (() => Schema)): Schema {
+export function getKeySchema(maybeSchema: SchemaKeys, context?: SchemaContext): Schema {
     if (typeof maybeSchema === 'function') {
-        return maybeSchema();
+        return maybeSchema(context);
     }
     return maybeSchema;
 }

@@ -1,7 +1,9 @@
 import {
     getKeySchema,
     Schema,
+    SchemaContext,
     SchemaElement,
+    SchemaKeys,
     SchemaElementSpecialKeys,
     SchemaElementTypes,
 } from '../objectInfos';
@@ -16,7 +18,8 @@ export interface SchemaSources {
     /** Another Schema, for what a section extends. */
     getSchema: (name: string) => Schema;
     getEnum: (name: string) => Map<string, EnumDatasetValue> | undefined;
-    getMobVariables: () => Schema;
+    /** The variables of a mob, by its name. */
+    getMobVariables: (mob?: string) => Schema;
 }
 
 /** The name of an option that stands for any name the user chooses. */
@@ -129,23 +132,27 @@ function partsOf(
         : {};
 }
 
-function keysOf(
-    schema: string,
-    option: SchemaOption,
-    sources: SchemaSources
-): Schema | (() => Schema) {
+function keysOf(schema: string, option: SchemaOption, sources: SchemaSources): SchemaKeys {
     const own = convertSchema(schema, option.keys ?? {}, sources);
     const reference = option.extends;
     if (reference === undefined) {
         return own;
     }
-    return () => ({ ...findExtended(schema, reference, sources), ...own });
+    return (context?: SchemaContext) => ({
+        ...findExtended(schema, reference, sources, context),
+        ...own,
+    });
 }
 
 /** The options of the section that another one in `schema` extends. */
-function findExtended(schema: string, reference: string, sources: SchemaSources): Schema {
+function findExtended(
+    schema: string,
+    reference: string,
+    sources: SchemaSources,
+    context?: SchemaContext
+): Schema {
     if (reference === 'mobvariables') {
-        return sources.getMobVariables();
+        return sources.getMobVariables(context?.node);
     }
     if (reference === 'self') {
         return sources.getSchema(schema);

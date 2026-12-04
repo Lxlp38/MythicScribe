@@ -1,15 +1,8 @@
 import { MythicNodeHandler, MobMythicNode } from '@common/mythicnodes/MythicNode';
 import { Schema, SchemaElementTypes } from '@common/objectInfos';
-import { getRootKey } from '@common/utils/yamlutils';
-import * as vscode from 'vscode';
 
-export function getMobVariables(): Schema {
-    const cursorPosition = vscode.window.activeTextEditor?.selection.active;
-    const activeDocument = vscode.window.activeTextEditor?.document;
-    if (!cursorPosition || !activeDocument) {
-        return {};
-    }
-    const mob = getRootKey(activeDocument, cursorPosition)?.key.trim();
+/** The variables that a mob takes from its templates and does not set, as options. */
+export function getMobVariables(mob?: string): Schema {
     if (!mob) {
         return {};
     }
