@@ -7,7 +7,7 @@ import { HangingObject } from '@common/utils/HangingObject';
 import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { parseCustomEnum } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
-import { insertColor } from '../color/colorprovider';
+import { insertColor } from '../color/insertColor';
 import { localEnums, scriptedEnums } from './enumSources';
 import { timeCounter } from '../utils/timeUtils';
 import { Attribute } from './types/Attribute';

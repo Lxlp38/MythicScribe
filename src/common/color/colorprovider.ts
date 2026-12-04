@@ -214,26 +214,3 @@ class ScribeColorProvider
 }
 
 export const scribeColorProvider = new ScribeColorProvider();
-
-export async function insertColor(position?: vscode.Position, color: string = '#000000') {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-        return;
-    }
-
-    if (!position) {
-        position = editor.selection.active;
-    }
-
-    // Insert the color at the current position
-    await editor.edit((editBuilder) => {
-        editBuilder.insert(position, color);
-    });
-
-    // Move the cursor to the end of the inserted color
-    const newPosition = position.translate(0, color.length);
-    editor.selection = new vscode.Selection(newPosition, newPosition);
-
-    // Trigger the native color picker
-    await vscode.commands.executeCommand('editor.action.showOrFocusStandaloneColorPicker');
-}
