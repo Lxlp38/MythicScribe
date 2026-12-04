@@ -57,6 +57,10 @@ ExampleMetaskill:
 - A Custom Dataset Enum with the name of an existing Enum not adding its values to it
 - The `Reload Datasets` command failing, and the `Reload Datasets Now` button of the dataset update message doing nothing
 - The `Check Changelogs` link of the update message pointing to a page that does not exist
+- Hover, value completions and new-line completions not working inside the entries of a list, such as the `Bonuses` of an equipment set, also on the line of the dash
+- No completions on a new line below a key whose name comes from a list of names, such as an attribute in an item's `Attributes`
+- Completions being offered after a `#` in the first column of a line
+- The variables offered below a mob's `Variables` coming from the file open in the editor instead of the one being asked about
 
 ## [1.7.8]
 

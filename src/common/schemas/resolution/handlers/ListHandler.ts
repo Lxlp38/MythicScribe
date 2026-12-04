@@ -2,6 +2,7 @@ import { retriggerCompletionsCommand } from '@common/constants';
 import { ListSchemaElement, EntrySchemaElement, getKeySchema } from '@common/objectInfos';
 import * as vscode from 'vscode';
 
+import { offeredOptions } from '../../schemaElement';
 import { SchemaTypeHandler } from '../types/SchemaTypeHandler';
 import { getListCompletionNeededSpaces, generateEnumCompletions } from '../helpers';
 import { CompletionSchemaContext } from '../types/CompletionSchemaContext';
@@ -13,7 +14,7 @@ function provideObjectEntryCompletions(
         return undefined;
     }
 
-    return Object.entries(getKeySchema(element.keys))
+    return Object.entries(offeredOptions(getKeySchema(element.keys)))
         .filter(([key]) => !key.startsWith('*'))
         .map(([key, child]) => {
             const completion = new vscode.CompletionItem(key, vscode.CompletionItemKind.Property);

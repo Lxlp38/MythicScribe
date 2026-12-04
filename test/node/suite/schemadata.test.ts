@@ -75,7 +75,11 @@ suite('Schemas of the real data', () => {
             [ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE'],
             [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'potion'],
             [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'speed'],
-            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - sound{sound=|', 'block.anvil.use'],
+            [
+                ITEM,
+                'a:\n  Consumable:\n    ConsumeEffects:\n    - sound{sound=|',
+                'block.anvil.use',
+            ],
         ];
         for (const [file, text, label] of loaded) {
             let found: string[] = [];
@@ -165,6 +169,34 @@ suite('Schemas of the real data', () => {
 
     test('a file that says its type in its name', async () => {
         await expect('files/any.mob.yml', 'a:\n  |', 'Health');
+    });
+
+    /** A set with one bonus, whose fields are written where `fields` says. */
+    function bonus(fields: string): string {
+        return `Set:\n  Bonuses:\n  - ${fields}`;
+    }
+    const SETS = 'equipment-sets.yml';
+
+    test('the hover of each field of a list entry (B19)', async () => {
+        assert.match(await hover(SETS, bonus('Pie|ces: 2')), /pieces of the set/);
+        const stats = bonus('Pieces: 2\n    Sta|ts:\n    - HEALTH 5 ADDITIVE');
+        assert.match(await hover(SETS, stats), /stats granted/);
+    });
+
+    test('a new line in a list entry (B19)', async () => {
+        await expect(SETS, bonus('Pieces: 2\n    |'), 'Stats', 'Skills');
+    });
+
+    test('the values of each field of a list entry (B19)', async () => {
+        const SOURCES = 'experience-sources.yml';
+        const source = (fields: string) => `kill:\n  Sources:\n  - ${fields}`;
+        await expect(SOURCES, source('PlayerPlaced: |'), 'true', 'false');
+        await expect(SOURCES, source('Multiplier: 2\n    PlayerPlaced: |'), 'true', 'false');
+    });
+
+    test('a new line below a key whose name comes from an Enum (B13)', async () => {
+        const attributes = 'a:\n  Attributes:\n    All:\n      ATTACK_DAMAGE: 5\n      |';
+        await expect(ITEM, attributes, 'ATTACK_DAMAGE');
     });
 
     /** A line of the consume effects of an item. */

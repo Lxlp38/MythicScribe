@@ -3,27 +3,12 @@ import { retriggerCompletionsCommand } from '@common/constants';
 
 import {
     SchemaElement,
-    SchemaElementTypes,
     SchemaElementSpecialKeys,
     WildKeySchemaElement,
-    getKeySchema,
-    ArrayKeySchemaElement,
     Schema,
 } from '../../objectInfos';
-import { isPluginEnabled } from '../../providers/configProvider';
-import { isWholeFile } from '../../datasets/schemaDatasets';
-import { filterSchemaWithEnabledPlugins, getSchemaElement } from '../../utils/schemautils';
-import {
-    isEmptyLine,
-    getParentKeys,
-    getKeyNameFromYamlKey,
-    getIndentation,
-    getDefaultIndentation,
-    isKey,
-    getTextAfterKey,
-    isList,
-    getTextAfterListDash,
-} from '../../utils/yamlutils';
+import { findElement, findOptions } from '../schemaElement';
+import { isEmptyLine, getIndentation, getDefaultIndentation } from '../../utils/yamlutils';
 import { getHandlerForElement } from './schemaElementResolutionMapping';
 import { handleArrayKeySchemaKey } from './helpers';
 
@@ -34,17 +19,14 @@ export async function generateFileCompletion(
     context: vscode.CompletionContext,
     schema: Schema
 ): Promise<vscode.CompletionItem[] | undefined> {
-    const filteredSchema = filterSchemaWithEnabledPlugins(schema);
-    const wholeFile = isWholeFile(schema);
-
     // 1. Structure Completion (New Lines)
     if (isEmptyLine(document, position.line)) {
-        return resolveStructureCompletion(document, position, filteredSchema, wholeFile);
+        return resolveStructureCompletion(document, position, schema);
     }
 
     // 2. Value Completion (Invocation)
     if (context.triggerKind === vscode.CompletionTriggerKind.Invoke) {
-        return resolveValueCompletion(document, position, context, filteredSchema, wholeFile);
+        return resolveValueCompletion(document, position, context, schema);
     }
 
     return undefined;
@@ -53,68 +35,39 @@ export async function generateFileCompletion(
 // --- Logic Implementations ---
 
 /**
- * Resolves structure completion items for a given position in a YAML document.
- *
- * Analyzes the parent keys at the cursor position and retrieves the corresponding
- * schema node. Generates appropriate completion items based on the schema element type:
- * - LIST: Returns a snippet for adding a new list item (dash)
- * - KEY_LIST: Returns a snippet for adding a new dynamic key-value pair
- * - Schema object: Returns completion items for all possible keys
- *
- * @param document - The active text document being edited
- * @param position - The cursor position in the document
- * @param schema - The root schema object defining the YAML structure
- * @returns An array of completion items, or undefined if no completions are available
+ * The completion items of a new line: a snippet for a new list element (dash), a new key
+ * of a map, or the options that can go there.
  */
 function resolveStructureCompletion(
     document: vscode.TextDocument,
     position: vscode.Position,
-    schema: Schema,
-    wholeFile: boolean
+    schema: Schema
 ): vscode.CompletionItem[] | undefined {
-    const keys = getParentKeys(document, position).reverse();
-    if (keys.length === 0) {
-        return wholeFile ? generateSchemaKeysCompletion(schema, '') : undefined;
-    }
-    const keyNames = getKeyNameFromYamlKey(keys);
-    // The top-level keys of most files are names that the user chose.
-    const schemaPath = wholeFile ? keyNames : keyNames.slice(1);
-    const result = fileCompletionFindNodesOnLevel(schema, schemaPath, wholeFile ? 0 : 1);
-    if (!result) {
+    const column = getIndentation(document.lineAt(position.line).text);
+    const found = findOptions(document.getText(), position.line, column, schema, {
+        indent: getDefaultIndentation(),
+    });
+    if (!found) {
         return undefined;
     }
-    const [schemaObject, level] = result;
-    const thislineindentation = getIndentation(document.lineAt(position.line).text);
-    const defaultIndent = getDefaultIndentation();
-    const indentLevel = Math.max(0, level - thislineindentation / defaultIndent);
-    const indentation = ' '.repeat(indentLevel * defaultIndent);
+    const indentation = ' '.repeat(Math.max(0, found.column - column));
 
-    if (!schemaObject) {
-        return undefined;
+    switch (found.kind) {
+        case 'list': {
+            const item = new vscode.CompletionItem('-', vscode.CompletionItemKind.Snippet);
+            item.insertText = new vscode.SnippetString(indentation + '- $0');
+            item.command = retriggerCompletionsCommand;
+            return [item];
+        }
+        case 'map': {
+            const item = new vscode.CompletionItem('New Key', vscode.CompletionItemKind.Snippet);
+            item.insertText = new vscode.SnippetString(indentation + '$1: $2');
+            item.command = retriggerCompletionsCommand;
+            return [item];
+        }
+        case 'options':
+            return generateSchemaKeysCompletion(found.options, indentation);
     }
-
-    // Specific handling for pure Lists (dash '-' completion)
-    if ((schemaObject as SchemaElement).type === SchemaElementTypes.LIST) {
-        const item = new vscode.CompletionItem('-', vscode.CompletionItemKind.Snippet);
-        item.insertText = new vscode.SnippetString(indentation + '- $0');
-        item.command = retriggerCompletionsCommand;
-        return [item];
-    }
-
-    // If it's a KeyList, provide a snippet for adding a new dynamic key-value pair
-    if ((schemaObject as SchemaElement).type === SchemaElementTypes.KEY_LIST) {
-        const item = new vscode.CompletionItem('New Key', vscode.CompletionItemKind.Snippet);
-        item.insertText = new vscode.SnippetString(indentation + '$1: $2');
-        item.command = retriggerCompletionsCommand;
-        return [item];
-    }
-
-    // generate completion items for all possible keys in the schema object
-    if (!(schemaObject as SchemaElement).type) {
-        return generateSchemaKeysCompletion(schemaObject as Schema, indentation);
-    }
-
-    return undefined;
 }
 
 /**
@@ -167,116 +120,22 @@ async function resolveValueCompletion(
     document: vscode.TextDocument,
     position: vscode.Position,
     context: vscode.CompletionContext,
-    lookupSchema: Schema,
-    wholeFile: boolean
+    schema: Schema
 ): Promise<vscode.CompletionItem[] | undefined> {
-    const parentKeys = getParentKeys(document, position, true).reverse();
-    const keyNames = getKeyNameFromYamlKey(parentKeys);
-    const cleanKeys = wholeFile ? keyNames : keyNames.slice(1);
-
-    let object: SchemaElement | undefined;
-    let extractor: ((text: string) => string) | undefined;
-
-    if (isKey(document, position.line)) {
-        object = getSchemaElement(cleanKeys, lookupSchema);
-        extractor = getTextAfterKey;
-    } else if (isList(document, position.line)) {
-        object = getSchemaElement(cleanKeys, lookupSchema);
-        extractor = getTextAfterListDash;
-    }
-
-    if (!object || !isPluginEnabled(object.plugin)) {
+    const found = findElement(document.getText(), position.line, schema);
+    if (!found?.element || !found.offered) {
         return undefined;
     }
+    const { element, key, valueStart } = found;
+    const handler = getHandlerForElement(element.type);
 
-    const handler = getHandlerForElement(object.type);
-
-    return handler.provideValueCompletion(object, {
+    return handler.provideValueCompletion(element, {
         document,
         position,
         context,
-        textExtractor: extractor,
+        // After a key, the spaces before the value are not part of it.
+        textExtractor: key
+            ? (text) => text.substring(valueStart).trim()
+            : (text) => text.substring(valueStart),
     });
-}
-
-/**
- * Finds nodes in a schema at a specific nesting level based on a path of keys.
- *
- * @param schema - The schema object to search within
- * @param keys - An array of keys representing the path to traverse
- * @param level - The current nesting level in the schema hierarchy
- * @returns A tuple containing the found schema or schema element and its level, or null if the path cannot be resolved
- *
- * @remarks
- * - Handles wildcard keys by recursively searching through wildcard schema objects
- * - Supports array keys by checking if a key matches possible array key values
- * - Returns early if a key is not found in the schema (unless a wildcard exists)
- * - Respects maxDepth constraints on KEY type elements
- * - Differentiates between KEY, KEY_LIST, and LIST schema element types
- */
-function fileCompletionFindNodesOnLevel(
-    schema: Schema,
-    keys: string[],
-    level: number
-): [Schema | SchemaElement, number] | null {
-    if (keys.length === 0) {
-        return [schema, level];
-    }
-
-    let key = keys[0];
-
-    if (!(key in schema)) {
-        if (SchemaElementSpecialKeys.WILDKEY in schema) {
-            const wildcardObject = schema[SchemaElementSpecialKeys.WILDKEY]!;
-            if (wildcardObject.type === SchemaElementTypes.LIST) {
-                if (keys.length > 1 && wildcardObject.keys) {
-                    return fileCompletionFindNodesOnLevel(
-                        getKeySchema(wildcardObject.keys),
-                        keys.slice(2),
-                        level + 1
-                    );
-                }
-                return [wildcardObject, level];
-            }
-            if (!wildcardObject.keys) {
-                return [wildcardObject, level];
-            }
-            const result = fileCompletionFindNodesOnLevel(
-                getKeySchema(wildcardObject.keys),
-                keys.slice(1),
-                level + 1
-            );
-            return result;
-        }
-        if (SchemaElementSpecialKeys.ARRAYKEY in schema) {
-            const possibleKeys = (
-                schema[SchemaElementSpecialKeys.ARRAYKEY] as ArrayKeySchemaElement
-            ).possibleKeyValues();
-            if (possibleKeys.has(key)) {
-                key = SchemaElementSpecialKeys.ARRAYKEY;
-            }
-        }
-        return null;
-    }
-
-    const selectedElement = schema[key];
-
-    if (selectedElement.type === SchemaElementTypes.KEY && selectedElement.keys) {
-        if (selectedElement.maxDepth) {
-            return [getKeySchema(selectedElement.keys), level + 1];
-        }
-        const result = fileCompletionFindNodesOnLevel(
-            getKeySchema(selectedElement.keys),
-            keys.slice(1),
-            level + 1
-        );
-        return result;
-    }
-    if (selectedElement.type === SchemaElementTypes.KEY_LIST) {
-        return [selectedElement, level + 1];
-    }
-    if (selectedElement.type === SchemaElementTypes.LIST) {
-        return [selectedElement, level];
-    }
-    return [schema, level];
 }

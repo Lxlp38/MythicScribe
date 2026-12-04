@@ -5,13 +5,14 @@ import { getMechanicLine } from '@common/utils/yamlutils';
 import { keyAliases } from '@common/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { getCharBefore } from '@common/schemas/resolution/helpers';
+import { isAfterComment } from '@common/schemas/schemaElement';
 
 export function mechaniclineCompletionProvider() {
     return vscode.languages.registerCompletionItemProvider(
         ['mythicscript', 'yaml'],
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
-                if (yamlutils.isAfterComment(document, position)) {
+                if (isAfterComment(document.lineAt(position.line).text, position.character)) {
                     return undefined;
                 }
 
