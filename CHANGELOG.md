@@ -51,6 +51,8 @@ ExampleMetaskill:
 ```
 - Some nodes (Metaskills, Mobs etc.) not being correctly removed once the backing configuration was removed/renamed and remaining available 
   - For instance, if you wrote and then deleted a metaskill, its name would still pop up inside of completions until the extension was restarted 
+- Targeters (`@`) and triggers (`~`) being suggested after a condition on a mechanic line
+- Attribute completions failing on a mechanic with no key above it
 
 ## [1.7.8]
 

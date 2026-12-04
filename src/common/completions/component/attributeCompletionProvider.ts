@@ -47,6 +47,9 @@ export function attributeCompletionProvider() {
                 }
 
                 const keys = yamlutils.getParentKeys(document, position);
+                if (keys.length === 0) {
+                    return undefined;
+                }
 
                 const mechanic = searchForLinkedMythicMechanic(
                     document,

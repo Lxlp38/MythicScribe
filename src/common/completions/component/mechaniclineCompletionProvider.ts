@@ -50,7 +50,7 @@ export function mechaniclineCompletionProvider() {
                 completionItem.command = retriggerCompletionsCommand;
                 completionItems.push(completionItem);
 
-                if (mechanicLine.has('condition')) {
+                if (mechanicLine.has('conditions')) {
                     return completionItems;
                 }
 
