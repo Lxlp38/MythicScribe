@@ -2,8 +2,14 @@ import * as vscode from 'vscode';
 import type { Link } from '@common/links';
 import type { registryKey } from '@common/objectInfos';
 
-/** The places of the Links to each Node of a kind, by name. */
-type NodeLinks = Map<string, vscode.Range[]>;
+/** The places of the templates of a Node, by name. */
+type NodeTemplates = Map<string, vscode.Range[]>;
+
+/** A Link of a Node, with its place in the file. */
+export interface NodeLink {
+    link: Link;
+    range: vscode.Range;
+}
 
 /** Finds a Node by its kind and name, such as the document store. */
 export interface NodeLookup {
@@ -19,11 +25,9 @@ interface NodePart {
 /** A Node as `readNodes` reads it from the text of its file. */
 export class MythicNode {
     /** The templates it names, with their places. */
-    templates: NodeLinks = new Map();
-    /** Its Links to other Nodes, by kind of Node. Templates are in `templates` instead. */
-    links: Partial<Record<registryKey, NodeLinks>> = {};
-    /** Each of its Links but templates, with its place, for the warnings. */
-    linkPlaces: { link: Link; range: vscode.Range }[] = [];
+    templates: NodeTemplates = new Map();
+    /** Its Links to other Nodes, in the order of the text. Templates are in `templates` instead. */
+    links: NodeLink[] = [];
     metadata = new Map<string, unknown>();
 
     constructor(

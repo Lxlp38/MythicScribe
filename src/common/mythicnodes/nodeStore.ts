@@ -208,7 +208,7 @@ export class NodeStore implements NodeLookup {
     /** Warns of each Link to a Node that no file defines, unless it is a Built-in name. */
     private checkLinks(document: StoredDocument): void {
         document.brokenLinks = document.nodes.flatMap((node) =>
-            node.linkPlaces
+            node.links
                 .filter(({ link }) => !isNamed(link, (type, name) => this.hasNode(type, name)))
                 .map(({ link, range }) => ({
                     range,
@@ -227,7 +227,7 @@ export class NodeStore implements NodeLookup {
                 continue;
             }
             const linksToName = document.nodes.some((node) =>
-                node.linkPlaces.some(({ link }) =>
+                node.links.some(({ link }) =>
                     kindsOf(link).some((type) => names.has(nameKey(type, link.name)))
                 )
             );

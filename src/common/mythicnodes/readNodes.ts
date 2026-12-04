@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import type { EnumDatasetValue } from '@common/datasets/types/Enum';
-import { findLinks, kindsOf, Link, LinkFileType } from '@common/links';
+import { findLinks, Link, LinkFileType } from '@common/links';
 import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
 import { blankComments, rangesOf } from '@common/textPlaces';
@@ -130,12 +130,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
             });
         }
         seen.add(id);
-        node.linkPlaces.push({ link, range: place });
-        // A drop may name a droptable too: the graph shows whichever a file defines.
-        for (const kindOfNode of kindsOf(link)) {
-            const names = (node.links[kindOfNode] ??= new Map());
-            names.set(name, [...(names.get(name) ?? []), place]);
-        }
+        node.links.push({ link, range: place });
     }
 }
 

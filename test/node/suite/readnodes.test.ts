@@ -37,12 +37,11 @@ suite('Reading Nodes', () => {
         const text = 'Zed:\n  Health: 1\nRider:\n  Mount: Zed\n  Template: Zed\n';
         const [zed, rider] = readNodes(text, mobType, uri).nodes;
 
-        assert.deepStrictEqual(zed.linkPlaces, []);
+        assert.deepStrictEqual(zed.links, []);
         assert.deepStrictEqual(
-            rider.linkPlaces.map(({ link, range }) => `${link.kind} ${link.name} ${at(range)}`),
+            rider.links.map(({ link, range }) => `${link.kind} ${link.name} ${at(range)}`),
             ['option Zed 3:9']
         );
-        assert.deepStrictEqual(rider.links.mob?.get('Zed')?.map(at), ['3:9']);
         assert.deepStrictEqual(rider.templates.get('Zed')?.map(at), ['4:12']);
     });
 
@@ -50,8 +49,11 @@ suite('Reading Nodes', () => {
         const text = 'A:\n  Health: 1\n# @mob: Zed\nB:\n  Health: 1\n';
         const [a, b] = readNodes(text, mobType, uri).nodes;
 
-        assert.deepStrictEqual(a.linkPlaces, []);
-        assert.deepStrictEqual(b.links.mob?.get('Zed')?.map(at), ['2:8']);
+        assert.deepStrictEqual(a.links, []);
+        assert.deepStrictEqual(
+            b.links.map(({ link, range }) => `${link.registry} ${link.name} ${at(range)}`),
+            ['mob Zed 2:8']
+        );
     });
 
     test('a template named twice is a finding on its own line, in any Node (B9)', () => {

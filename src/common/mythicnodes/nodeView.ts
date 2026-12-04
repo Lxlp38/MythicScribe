@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
+import { kindsOf } from '@common/links';
 
 import { MockMythicNode, MythicNode } from './MythicNode';
 import { nodeStore } from './nodeStore';
@@ -348,17 +349,27 @@ function buildCytoscapeElements_CollectElements(
             });
         }
 
-        for (const subtype of iterableKeys) {
-            for (const [name] of node.links[subtype] ?? []) {
-                const edgeNode = nodeStore.getNode(subtype, name);
-                if (!edgeNode) {
+        // One graph edge per Node it links to, however many Links name that Node.
+        const linked = new Set<string>();
+        for (const { link } of node.links) {
+            // A drop may name a droptable too: the graph shows whichever a file defines.
+            for (const kind of kindsOf(link)) {
+                const linkedNode = iterableKeys.includes(kind)
+                    ? nodeStore.getNode(kind, link.name)
+                    : undefined;
+                if (!linkedNode) {
                     continue;
                 }
-                cyNodesMap.unknown.set(edgeNode.hash, edgeNode);
+                const id = `${getIdName(node)}_to_${getIdName(linkedNode)}`;
+                if (linked.has(id)) {
+                    continue;
+                }
+                linked.add(id);
+                cyNodesMap.unknown.set(linkedNode.hash, linkedNode);
                 cyEdges.push({
                     data: {
-                        id: `${getIdName(node)}_to_${getIdName(edgeNode)}`,
-                        source: getIdName(edgeNode),
+                        id,
+                        source: getIdName(linkedNode),
                         target: getIdName(node),
                         ...EdgeTypeToAdditionalData.association,
                     },
@@ -493,12 +504,9 @@ function processMessage(
                         if (!sourceNode) {
                             return;
                         }
-                        const edge = sourceNode.templates.get(target.name);
-                        if (edge) {
-                            vscode.window.showTextDocument(sourceNode.uri, {
-                                selection: Array.isArray(edge) ? edge[0] : edge,
-                            });
-                            return;
+                        const template = sourceNode.templates.get(target.name)?.[0];
+                        if (template) {
+                            vscode.window.showTextDocument(sourceNode.uri, { selection: template });
                         }
                         return;
                     }
@@ -507,11 +515,12 @@ function processMessage(
                     if (!targetNode) {
                         return;
                     }
-                    const edge = targetNode.links[source.registry]?.get(source.name);
-                    if (edge) {
-                        vscode.window.showTextDocument(targetNode.uri, {
-                            selection: Array.isArray(edge) ? edge[0] : edge,
-                        });
+                    const link = targetNode.links.find(
+                        ({ link }) =>
+                            link.name === source.name && kindsOf(link).includes(source.registry)
+                    );
+                    if (link) {
+                        vscode.window.showTextDocument(targetNode.uri, { selection: link.range });
                     }
                     break;
                 case 'discoverNode':
