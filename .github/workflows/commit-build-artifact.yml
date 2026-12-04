@@ -41,6 +41,9 @@ jobs:
     name: Update the Dev Build release
     needs: build
     if: github.ref == 'refs/heads/master'
+    concurrency:
+      group: dev-release
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: write
