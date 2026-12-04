@@ -10,6 +10,7 @@ import { waitForMythicScript } from '..';
 suite('Links in the editor', () => {
     const MOB = 'mobs/testmob.yml';
     const SKILL = 'skills/testskill.yml';
+    const DROPS = 'droptables/testdroptable.yml';
     const root = path.resolve(__dirname, '../../../test/fixtures/mythicmobs');
     const global = vscode.ConfigurationTarget.Global;
     const settings = () => vscode.workspace.getConfiguration('MythicScribe');
@@ -138,6 +139,16 @@ suite('Links in the editor', () => {
             const document = await scanned(SKILL, text, 'Tgt', 1);
             assert.deepStrictEqual(await targets(document, find(document, 'Tgt', 2)), []);
         });
+
+        test('a droptable named in `Drops`', async () => {
+            const text = 'MyTable:\n  Drops:\n  - STONE 1\nOther:\n  Drops:\n  - MyTable 1\n';
+            const document = await open(DROPS, text);
+            const found = await eventually(
+                () => targets(document, find(document, 'MyTable', 1)),
+                (lines) => lines.length > 0
+            );
+            assert.deepStrictEqual(found, ['testdroptable.yml:0']);
+        });
     });
 
     suite('Warnings', () => {
@@ -170,6 +181,22 @@ suite('Links in the editor', () => {
                 found.filter((message) => /-> [xy]$/.test(message)),
                 []
             );
+        });
+
+        test('a drop type or a droptable in `Drops` gives no warning', async () => {
+            const known = (found: string[]) =>
+                found.filter((message) => /-> (exp|money|MyTable|STONE)$/.test(message));
+            const tables = await warningsOf(
+                DROPS,
+                'MyTable:\n  Drops:\n  - STONE 1\nOther:\n  Drops:\n' +
+                    '  - exp 10\n  - MyTable 1\n  - NoSuchNode 1\n'
+            );
+            assert.deepStrictEqual(known(tables), []);
+            const mobs = await warningsOf(
+                MOB,
+                'a:\n  Drops:\n  - exp 10\n  - money 5\n  - MyTable 1\n  - NoSuchNode 1\n'
+            );
+            assert.deepStrictEqual(known(mobs), []);
         });
 
         test('a Built-in reagent gives no warning (B17)', async () => {

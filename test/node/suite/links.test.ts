@@ -7,7 +7,15 @@ import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { initializePlaceholders } from '../../../src/common/datasets/ScribePlaceholder';
 import type { Enum } from '../../../src/common/datasets/types/Enum';
 import type { SchemaDataset } from '../../../src/common/datasets/types/Schema';
-import { findLinkAt, findLinks, isBuiltInName, LinkFileType } from '../../../src/common/links';
+import {
+    findLinkAt,
+    findLinks,
+    isBuiltInName,
+    isNamed,
+    kindsOf,
+    Link,
+    LinkFileType,
+} from '../../../src/common/links';
 
 const description = '';
 
@@ -62,6 +70,14 @@ suite('Links', () => {
             Type: { type: 'csv', of: 'mob', description },
             Stats: { type: 'list', of: 'stat', description },
             Color: { type: 'enum', enum: 'color', description },
+            Drops: {
+                type: 'list',
+                description,
+                parts: [
+                    { type: 'enum', enum: 'item', description },
+                    { type: 'integer', description },
+                ],
+            },
             Pairs: {
                 type: 'list',
                 description,
@@ -103,6 +119,13 @@ suite('Links', () => {
         test('a reagent is a Link, whether or not a file defines it', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Cost:', '  - HEALTH 5'), [
                 'option reagent HEALTH',
+            ]);
+        });
+
+        test('the first word of a drop', () => {
+            assert.deepStrictEqual(links(mob, 'a:', '  Drops:', '  - exp 10', '  - Sword 1'), [
+                'drop item exp',
+                'drop item Sword',
             ]);
         });
 
@@ -363,6 +386,25 @@ suite('Links', () => {
             assert.ok(isBuiltInName('enchantment', 'SHARPNESS'));
             assert.ok(!isBuiltInName('enchantment', 'DAMAGE_ALL'));
             assert.ok(!isBuiltInName('mob', 'Zed'));
+        });
+
+        test('a drop may name an item, a droptable or a drop type', () => {
+            getScribeEnumHandler().addLambdaEnum('droptype', ['EXPERIENCE', 'EXP']);
+            const isDefined = (registry: string, name: string) =>
+                registry === 'droptable' && name === 'MyTable';
+            const drop = (name: string): Link => ({
+                kind: 'drop',
+                registry: 'item',
+                name,
+                start: 0,
+                end: name.length,
+            });
+            assert.deepStrictEqual(kindsOf(drop('MyTable')), ['item', 'droptable']);
+            assert.ok(isNamed(drop('exp'), isDefined));
+            assert.ok(isNamed(drop('MyTable'), isDefined));
+            assert.ok(isNamed(drop('stone'), isDefined));
+            assert.ok(!isNamed(drop('Nope'), isDefined));
+            assert.ok(!isNamed({ ...drop('exp'), kind: 'option' }, isDefined));
         });
 
         test('a kind whose list is not loaded gives no warnings (B17)', () => {
