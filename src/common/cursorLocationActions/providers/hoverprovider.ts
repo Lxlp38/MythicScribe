@@ -38,7 +38,7 @@ export function hoverProvider() {
     });
 }
 
-function getHoverForNode(node: MythicNode): vscode.ProviderResult<vscode.Hover> {
+function getHoverForNode([node]: MythicNode[]): vscode.ProviderResult<vscode.Hover> {
     return new vscode.Hover(
         (node.description.text !== '' ? node.description.text + '\n---\n' : ``) +
             `Type: ${node.type.replace(/s$/, '')}\n\n`

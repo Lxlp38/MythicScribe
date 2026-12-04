@@ -164,6 +164,20 @@ suite('Links in the editor', () => {
             );
             assert.deepStrictEqual(found, ['testdroptable.yml:0']);
         });
+
+        test('Go to Definition lists each file that defines the name', async () => {
+            const second = await createFile('mobs/secondmob.yml', 'Zed:\n  Health: 2\n');
+            try {
+                const document = await open(MOB, 'Zed:\n  Health: 1\nRider:\n  Mount: Zed\n');
+                const found = await eventually(
+                    () => targets(document, find(document, 'Zed', 1)),
+                    (lines) => lines.length > 1
+                );
+                assert.deepStrictEqual(found.sort(), ['secondmob.yml:0', 'testmob.yml:0']);
+            } finally {
+                await deleteFile(second);
+            }
+        });
     });
 
     suite('Warnings', () => {

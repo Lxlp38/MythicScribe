@@ -12,16 +12,15 @@ export function definitionProvider() {
     });
 }
 
+/** Each Node that the Link names: two files can define the same name. */
 function definitionCallback(
-    skill: MythicNode,
+    nodes: MythicNode[],
     range: vscode.Range
 ): vscode.ProviderResult<vscode.LocationLink[]> {
-    return [
-        {
-            originSelectionRange: range,
-            targetUri: skill.uri,
-            targetRange: skill.name.range,
-            targetSelectionRange: skill.name.range,
-        },
-    ];
+    return nodes.map((node) => ({
+        originSelectionRange: range,
+        targetUri: node.uri,
+        targetRange: node.name.range,
+        targetSelectionRange: node.name.range,
+    }));
 }

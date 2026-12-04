@@ -46,29 +46,30 @@ export namespace CursorLocationAction {
     }
 
     /**
-     * On a Link: the Node it names, and where the Link is. The Link is found in the text on
-     * screen, the Node in the document store.
+     * On a Link: the Nodes it names, one per file that defines the name, and where the Link is.
+     * The Link is found in the text on screen, the Nodes in the document store.
      */
     export function forNode<T>(
         document: vscode.TextDocument,
         position: vscode.Position,
-        callback: (node: MythicNode, range: vscode.Range) => vscode.ProviderResult<T>
+        callback: (nodes: MythicNode[], range: vscode.Range) => vscode.ProviderResult<T>
     ) {
         const type = getFileType(document.uri) ?? noFileType;
         const link = findLinkAt(document.getText(), document.offsetAt(position), type);
-        const node =
+        // A drop names the Nodes of its first kind that a file defines.
+        const nodes =
             link &&
             kindsOf(link)
-                .map((kind) => nodeStore.getNode(kind, link.name))
-                .find((found) => found !== undefined);
-        if (!link || !node) {
+                .map((kind) => nodeStore.getNodes(kind, link.name))
+                .find((found) => found.length > 0);
+        if (!link || !nodes) {
             return undefined;
         }
         const range = new vscode.Range(
             document.positionAt(link.start),
             document.positionAt(link.end)
         );
-        return callback(node, range);
+        return callback(nodes, range);
     }
 }
 

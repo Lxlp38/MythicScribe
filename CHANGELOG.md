@@ -41,6 +41,7 @@ ExampleMetaskill:
 - A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
 - Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
 - In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, the lines under `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects` now get suggestions, as those under `Skills` already did. In a file with a file type, only its Schema says which keys hold such lines
+- Go to Definition on a name that two files define lists both
 - A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
 - Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 
