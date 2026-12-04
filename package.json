@@ -724,7 +724,7 @@
     "pretest": "npm run compile",
     "test": "node ./dist/node/test/runTests.js",
     "openweb": "npm run compile && vscode-test-web --extensionPath .",
-    "scripts": "npx ts-node ./scripts/preScripts.ts && npx ts-node ./scripts/runScripts.ts",
+    "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -753,6 +753,7 @@
     "npm-run-all": "^4.1.5",
     "prettier": "^3.4.2",
     "sinon": "^21.1.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.6.2"
   },
   "dependencies": {
