@@ -13,48 +13,6 @@ export type YamlKey = {
     line: number;
     indent: number;
 };
-export function getKeyNameFromYamlKey(keys: YamlKey[]): string[] {
-    return keys.map((key) => key.key);
-}
-
-/**
- * Retrieves the key and its position from the nearest upstream YAML key in a document.
- *
- * @param document - The text document to search within.
- * @param lineIndex - The line index to start searching from.
- * @returns A tuple containing the key as a string and its position as a `vscode.Position`, or `undefined` if no key is found.
- */
-export function getUpstreamKey(
-    document: vscode.TextDocument,
-    lineIndex: number
-): YamlKey | undefined {
-    for (let i = lineIndex; i >= 0; i--) {
-        const line = document.lineAt(i).text;
-        const match = line.match(yamlKeyRegex);
-        if (match) {
-            const info = getYamlRegexInfo(match);
-            return {
-                key: info.key,
-                line: i,
-                indent: info.indent.length,
-            };
-        }
-    }
-    return;
-}
-
-export function getUpstreamKeyFromString(text: string): string | undefined {
-    const lines = text.split('\n');
-    for (let i = lines.length - 1; i >= 0; i--) {
-        const line = lines[i];
-        const match = line.match(yamlKeyRegex);
-        if (match) {
-            return getYamlRegexInfo(match).key;
-        }
-    }
-    return;
-}
-
 /**
  * Retrieves the parent keys of a YAML document at a given position.
  *
@@ -127,23 +85,6 @@ export function getDefaultIndentation(): number {
 }
 
 /**
- * Determines the indentation level used in a YAML string.
- *
- * This function searches for the first occurrence of a key-value pair in the YAML string
- * and returns the number of spaces used for indentation.
- *
- * @param text - The YAML string to analyze.
- * @returns The number of spaces used for indentation. If no indentation is found, it returns the default indentation.
- */
-export function getUsedIndentation(text: string): number {
-    const match = text.match(/^[^:]+:\s*?\n(\s+)\S/m);
-    if (match) {
-        return match[1].length;
-    }
-    return getDefaultIndentation();
-}
-
-/**
  * Checks if a specified line in a given text document is empty or contains only whitespace.
  *
  * @param document - The text document to check.
@@ -154,37 +95,9 @@ export function isEmptyLine(document: vscode.TextDocument, lineIndex: number): b
     return /^\s*$/.test(document.lineAt(lineIndex).text);
 }
 
-/**
- * Checks if the specified line in the document is a YAML key.
- *
- * @param document - The text document to check.
- * @param lineIndex - The index of the line to check.
- * @param precise - Optional precise position to check if specifically the supplied position is a key.
- * @returns `true` if the line is a YAML key, `false` otherwise.
- */
-export function isKey(
-    document: vscode.TextDocument | string,
-    lineIndex: number,
-    precise?: vscode.Position
-): boolean {
-    let line: string;
-    if (typeof document === 'string') {
-        line = document.split('\n')[lineIndex];
-    } else {
-        line = document.lineAt(lineIndex).text;
-    }
-    if (precise) {
-        const match = line.match(yamlKeyRegex);
-        if (match) {
-            const info = getYamlRegexInfo(match);
-            const startIndex = info.indent.length;
-            const endIndex = startIndex + info.key.length;
-            return precise.character < endIndex && precise.character >= startIndex;
-        }
-    } else if (yamlKeyRegex.test(line)) {
-        return true;
-    }
-    return false;
+/** Whether the line of the document is a YAML key. */
+function isKey(document: vscode.TextDocument, lineIndex: number): boolean {
+    return yamlKeyRegex.test(document.lineAt(lineIndex).text);
 }
 
 /**
@@ -194,40 +107,9 @@ export function isKey(
  * @param lineIndex - The index of the line from which to extract the key.
  * @returns The key as a string.
  */
-export function getKey(document: vscode.TextDocument, lineIndex: number): string {
+function getKey(document: vscode.TextDocument, lineIndex: number): string {
     const line = document.lineAt(lineIndex).text.trim();
     return line.split(':')[0];
-}
-
-/**
- * Function to determine if the current line is inside a specific key in the YAML file
- * @param document - The TextDocument of the YAML file
- * @param lineIndex - The index of the current line
- * @param key - The key to check for
- * @returns Whether the current line is inside the specified key
- */
-export function isInsideKey(
-    document: vscode.TextDocument,
-    lineIndex: number,
-    key: string
-): boolean {
-    if (isKey(document, lineIndex)) {
-        return false;
-    }
-
-    // Traverse upwards to check if we are under the specified key
-    for (let i = lineIndex; i >= 0; i--) {
-        const line = document.lineAt(i).text.trim();
-        // If we find the specified key, we know we're inside it
-        if (line.startsWith(`${key}:`)) {
-            return true;
-        }
-        // If we find another top-level key, we know we've left the specified section
-        if (line.match(yamlKeyRegex)) {
-            return false;
-        }
-    }
-    return false;
 }
 
 /**
@@ -329,15 +211,4 @@ export function previousSymbol(
         return previousSymbol(regex, document, endOfPreviousLine, depth - 1);
     }
     return '';
-}
-
-export function getLastNonCommentLine(text: string): number {
-    const lines = text.split('\n');
-    for (let i = lines.length - 1; i >= 0; i--) {
-        const trimmed = lines[i].trim();
-        if (trimmed.length > 0 && !trimmed.startsWith('#')) {
-            return i;
-        }
-    }
-    return 0;
 }
