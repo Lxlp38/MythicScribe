@@ -1,16 +1,11 @@
 import * as vscode from 'vscode';
 import pLimit from 'p-limit';
-import {
-    fromPlaceholderNodeIdentifierToRegistryKey,
-    parseWrittenPlaceholder,
-} from '@common/datasets/ScribePlaceholder';
-import { getMetaskillActions } from '@common/datasets/conditionActions';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { scribeCodeLensProvider as nodeLens } from '@common/providers/codeLensProvider';
 import { getFileType, FileTypeInfoMap } from '@common/fileType';
-import { readMechanicLine } from '@common/mechanicLine';
+import { findLinks, isBuiltInName, Link } from '@common/links';
 
 import {
     createNodeDiagnostic,
@@ -24,12 +19,11 @@ import { timeCounter } from '../utils/timeUtils';
 import { registryKey } from '../objectInfos';
 import { nodeDecorations, updateActiveEditorDecorations } from './utils/NodeDecorations';
 import { DocumentDataMap, DocumentDataNode } from './utils/NodeDataStructures';
-import { findSchemaLinks } from './utils/schemaLinks';
 import { getMechanicFromComment } from './comment-parser/comment-parser';
 
 export type NodeEntry = Map<string, MythicNode>;
-type NodeReferenceValue = Map<string, vscode.Range[]>;
-type NodeReference = Partial<Record<registryKey, NodeReferenceValue>>;
+/** The places of the Links to each Node of a kind, by name. */
+type NodeLinks = Map<string, vscode.Range[]>;
 
 type CompactNodeReference = { name: string; range: vscode.Range };
 
@@ -56,7 +50,6 @@ enum ParserIntructions {
 const NodeRegex =
     /(?<descriptionkey>(?<description>(?:^#.*$\r?\n\r?)*)^(?<key>[\w\-\_]+):)(?<body>(?:.*(?:\r?\n\r?(?!((^#.*$\r?\n\r?)*)^([\w\-\_]+):))?)*)/gm;
 
-let attributeRegex: RegExp;
 const soundMechanicInfo = {
     mechanic: [] as string[],
     sound: [] as string[],
@@ -70,8 +63,9 @@ const soundMechanicInfo = {
 };
 
 export class MythicNode implements DocumentDataNode {
-    templates: NodeReferenceValue = new Map<string, vscode.Range[]>();
-    outEdge: NodeReference = {};
+    templates: NodeLinks = new Map<string, vscode.Range[]>();
+    /** Its Links to other Nodes, by kind of Node. Templates are in `templates` instead. */
+    links: Partial<Record<registryKey, NodeLinks>> = {};
     metadata = new Map<string, unknown>();
 
     constructor(
@@ -80,18 +74,15 @@ export class MythicNode implements DocumentDataNode {
         public range: vscode.Range,
         public description: NodeBaseElement,
         public name: NodeElement,
-        public body: NodeBaseElement
+        public body: NodeBaseElement,
+        /** Its Links, as the links module finds them in the text of its document. */
+        links: Link[] = []
     ) {
         this.processDescription();
+        this.addLinks(links);
 
         if (!this.body.text) {
             return;
-        }
-
-        for (const type of registryKey) {
-            this.matchDecorators(this.body.text, type).forEach((decorator) => {
-                this.addEdge(type, decorator.name, decorator.range);
-            });
         }
 
         // Remove comments from the body text
@@ -100,20 +91,12 @@ export class MythicNode implements DocumentDataNode {
             .map((line) => line.replace(/(^|\s)\s*#.*/m, ''))
             .join('\n');
 
-        this.findNodeEdges(this.body.text);
+        this.readBody(this.body.text);
 
         body.text = undefined;
     }
 
     protected processDescription(): void {
-        if (this.description.text) {
-            for (const type of registryKey) {
-                this.matchDecorators(this.description.text, type).forEach((decorator) => {
-                    this.addEdge(type, decorator.name, decorator.range);
-                });
-            }
-        }
-
         this.description.text = this.description.text?.replace(/^#/gm, '');
     }
 
@@ -178,65 +161,35 @@ export class MythicNode implements DocumentDataNode {
         return new vscode.Range(startLine, startPos, endLine, endPos);
     }
 
-    protected addEdge(registry: registryKey, entry: string, ...ranges: vscode.Range[]): void {
-        if (!this.outEdge[registry]) {
-            this.outEdge[registry] = new Map();
+    private addLink(registry: registryKey, name: string, range: vscode.Range): void {
+        const names = (this.links[registry] ??= new Map());
+        if (!names.has(name)) {
+            names.set(name, []);
         }
-        if (!this.outEdge[registry].has(entry)) {
-            this.outEdge[registry].set(entry, []);
-        }
-        for (const range of ranges) {
-            this.outEdge[registry].get(entry)!.push(this.normalizeRelativeRange(range));
-        }
+        names.get(name)!.push(range);
     }
 
-    public hasEdge(registry: registryKey, entry: string): boolean {
-        if (!this.outEdge[registry]) {
-            return false;
-        }
-        return this.outEdge[registry].has(entry);
-    }
-
-    protected findNodeEdges(body: string): void {
-        this.matchAttributes(body).forEach(({ registry, name, range }) =>
-            this.addEdge(registry, name, range)
-        );
-
-        this.matchSkillShortcut(body).forEach((skillShortcut) => {
-            this.addEdge('metaskill', skillShortcut.name, skillShortcut.range);
-        });
-
-        this.matchPlaceholders(body);
-
-        this.matchSounds(body);
-
-        this.matchSchemaLinks(body);
-    }
-
-    // Getters, as the constructor reads them before a subclass could set a field.
-    /** The options that name templates. They are not links of their own. */
-    protected get templateOptions(): string[] {
-        return [];
-    }
-    /** The options that should not name the same thing twice. */
-    protected get uniqueOptions(): string[] {
-        return [];
-    }
-
-    private matchSchemaLinks(body: string): void {
-        const schema = FileTypeInfoMap[this.registry.type].schema;
-        if (!schema) {
-            return;
-        }
+    private addLinks(links: Link[]): void {
         const seen = new Set<string>();
-        const links = findSchemaLinks(body, schema);
-        for (const { registry, name, option, line, start, end } of links) {
-            if (this.templateOptions.includes(option)) {
+        for (const { kind, registry, name, option, start, end } of links) {
+            const range = new vscode.Range(
+                this.document.positionAt(start),
+                this.document.positionAt(end)
+            );
+            if (kind === 'template') {
+                if (this.templates.has(name)) {
+                    createNodeDiagnostic(NodeRawDiagnostic)(
+                        this,
+                        range,
+                        `Duplicate template ${name} found in ${this.registry.type} ${this.name.text}`,
+                        vscode.DiagnosticSeverity.Warning
+                    );
+                }
+                this.templates.set(name, [range]);
                 continue;
             }
-            const range = new vscode.Range(line, start, line, end);
             const id = `${option}:${name}`;
-            if (this.uniqueOptions.includes(option) && seen.has(id)) {
+            if (option && this.uniqueOptions.includes(option) && seen.has(id)) {
                 createNodeDiagnostic(NodeRawDiagnostic)(
                     this,
                     range,
@@ -245,8 +198,19 @@ export class MythicNode implements DocumentDataNode {
                 );
             }
             seen.add(id);
-            this.addEdge(registry, name, range);
+            this.addLink(registry, name, range);
         }
+    }
+
+    /** What the body says besides its Links: sounds, delays, variables and the like. */
+    protected readBody(body: string): void {
+        this.matchSounds(body);
+    }
+
+    // A getter, as the constructor reads it before a subclass could set a field.
+    /** The options that should not name the same thing twice. */
+    protected get uniqueOptions(): string[] {
+        return [];
     }
 
     // Match all sound mechanics so that the decoration can be added
@@ -338,24 +302,6 @@ export class MythicNode implements DocumentDataNode {
         });
     }
 
-    protected matchTemplate(
-        body: string,
-        regex = /(?<=^\s*)Template(s)?:.*/gm
-    ): CompactNodeReference[] {
-        const matches = body.matchAll(regex);
-        const templateList: ReturnType<typeof this.matchTemplate> = [];
-        for (const match of matches) {
-            const range = this.calculateRelativeRangeFromBody(body, match);
-            for (const template of this.processTemplate(match)) {
-                templateList.push({
-                    name: template,
-                    range,
-                });
-            }
-            break;
-        }
-        return templateList;
-    }
     protected matchSingleEntry(
         body: string,
         regex: RegExp = /^\s*Entry:\s*(?<entry>.*)/m
@@ -378,119 +324,6 @@ export class MythicNode implements DocumentDataNode {
         }
         return undefined;
     }
-    protected matchList(
-        body: string,
-        regex = /(?<=ListEntry:)(\s*- [\w_\-]+\s*)*/gm
-    ): CompactNodeReference[] {
-        const matches = body.matchAll(regex);
-        if (!matches) {
-            return [];
-        }
-        let match: RegExpExecArray | undefined;
-        for (const m of matches) {
-            match = m;
-            break;
-        }
-        if (!match) {
-            return [];
-        }
-        const range = this.calculateRelativeRangeFromBody(body, match);
-        const matchList = match[0]
-            .split('\n')
-            .map((line) => line.replace('-', '').trim())
-            .filter((line) => line.length > 0)
-            .map((line) => ({
-                name: line,
-                range,
-            }));
-        return matchList;
-    }
-    private matchDecorators(body: string, type: registryKey): CompactNodeReference[] {
-        const regex = MythicNodeHandler.registry[type].decoratorRegex;
-        const matches = body.matchAll(regex);
-        const decorators: ReturnType<typeof this.matchDecorators> = [];
-        for (const match of matches) {
-            const range = this.calculateRelativeRangeFromBody(body, match);
-            for (const decorator of this.processTemplate(match)) {
-                decorators.push({
-                    name: decorator,
-                    range,
-                });
-            }
-        }
-        return decorators;
-    }
-
-    processTemplate(match: RegExpMatchArray): string[] {
-        const parsedTemplates = match[0]
-            .split(':')[1]
-            .split(',')
-            .map((template) => template.trim())
-            .filter((template) => template.length > 0);
-        return parsedTemplates;
-    }
-
-    private matchAttributes(
-        body: string
-    ): { registry: registryKey; name: string; range: vscode.Range }[] {
-        const attributes: ReturnType<typeof this.matchAttributes> = [];
-        const matches = body.matchAll(attributeRegex);
-        for (const match of matches) {
-            // Names only: whichever Object type the object is, its name is looked up.
-            const object = readMechanicLine(body, match.index, () => undefined)?.object?.name;
-            if (!object) {
-                continue;
-            }
-            for (const type of registryKey) {
-                const objectMatch = MythicNodeHandler.registry[type].referenceMap.get(
-                    object.toLowerCase()
-                );
-                if (objectMatch && objectMatch.has(match.groups!.attribute.toLowerCase())) {
-                    const range = this.calculateRelativeRangeFromBody(body, match);
-                    attributes.push({
-                        registry: type,
-                        name: match.groups!.value,
-                        range,
-                    });
-                    break;
-                }
-            }
-        }
-        return attributes;
-    }
-
-    private matchSkillShortcut(body: string): CompactNodeReference[] {
-        const skillShortcutRegex = /(?<=-\sskill:)([\w\-_]+)/g;
-        const matches = body.matchAll(skillShortcutRegex);
-        const skillShortcuts: ReturnType<typeof this.matchSkillShortcut> = [];
-        for (const match of matches) {
-            const range = this.calculateRelativeRangeFromBody(body, match);
-            const name = match[1].trim();
-            skillShortcuts.push({
-                name,
-                range,
-            });
-        }
-        return skillShortcuts;
-    }
-
-    private matchPlaceholders(body: string) {
-        const placeholderRegex = /<([\w\-_.]+)>/g;
-        const matches = body.matchAll(placeholderRegex);
-        for (const match of matches) {
-            const nodes = parseWrittenPlaceholder(match[1]);
-            const range = this.calculateRelativeRangeFromBody(body, match);
-            let i = 0;
-            for (const node of nodes) {
-                const registry = fromPlaceholderNodeIdentifierToRegistryKey(node);
-                if (registry) {
-                    this.addEdge(registry, match[1].split('.')[i], range);
-                }
-                i++;
-            }
-        }
-    }
-
     private matchSimpleMechanics(
         body: string,
         names: string[]
@@ -534,14 +367,10 @@ export class MythicNode implements DocumentDataNode {
 
 const SkillParameterRegex = /<skill\.(?<parameter>[\w_\-]+)>/gms;
 
-// Represents a MythicNode specifically for metaskills, extending the base functionality
-// to include condition actions as additional edges.
+// A metaskill: whether it is a spell, its delays, and the documentation of its parameters.
 export class MetaskillMythicNode extends MythicNode {
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
-        this.matchConditionActions(body).forEach((action) => {
-            this.addEdge('metaskill', action);
-        });
+    protected override readBody(body: string): void {
+        super.readBody(body);
 
         const spell = this.matchSingleEntry(body, /^\s*Spell:\s*(?<entry>.*)/gm);
         if (spell && spell.name.toLowerCase() === 'true') {
@@ -598,23 +427,6 @@ export class MetaskillMythicNode extends MythicNode {
                 );
             }
         }
-    }
-
-    private matchConditionActions(body: string): string[] {
-        const metaskillActions = getMetaskillActions();
-        if (metaskillActions.length === 0) {
-            return [];
-        }
-        const conditionActionRegex = new RegExp(
-            `\\s(?:${metaskillActions.join('|')})\\s([\\w\\-_]+)`,
-            'gi'
-        );
-        const matches = body.matchAll(conditionActionRegex);
-        const conditionActions: string[] = [];
-        for (const match of matches) {
-            conditionActions.push(match[1]);
-        }
-        return conditionActions;
     }
 
     private matchDelays(body: string): void {
@@ -715,36 +527,13 @@ export class MetaskillMythicNode extends MythicNode {
     }
 }
 
-// Represents a MythicNode that supports templates, adding functionality to handle
-// and validate templates within the node body.
-export class TemplatableMythicNode extends MythicNode {
-    protected override get templateOptions(): string[] {
-        return ['Template', 'Templates'];
-    }
-
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
-        this.matchTemplate(body).forEach((template) => {
-            if (this.templates.has(template.name)) {
-                createNodeDiagnostic(NodeRawDiagnostic)(
-                    this,
-                    template.range,
-                    `Duplicate template ${template.name} found in ${this.registry.type} ${this.name.text}`,
-                    vscode.DiagnosticSeverity.Warning
-                );
-            }
-            this.templates.set(template.name, [this.normalizeRelativeRange(template.range)]);
-        });
-    }
-}
-
 const variablesRegex =
     /^\r?\n?(?<indent>\s*)Variables:\r?\n(?<variables>((\k<indent> +.*\r?\n)|(\s*?\r?\n)|^\s*#.*)*)/m;
 const variableEntryRegex = /^\s*(?<variable>[\w\-_]+)\s*:/gm;
 
-export class MobMythicNode extends TemplatableMythicNode {
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
+export class MobMythicNode extends MythicNode {
+    protected override readBody(body: string): void {
+        super.readBody(body);
 
         const variables = this.matchVariables(body);
         if (variables) {
@@ -813,9 +602,9 @@ export class MobMythicNode extends TemplatableMythicNode {
     }
 }
 
-export class ItemMythicNode extends TemplatableMythicNode {
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
+export class ItemMythicNode extends MythicNode {
+    protected override readBody(body: string): void {
+        super.readBody(body);
 
         const type = this.matchSingleEntry(body, /^\s*Type:\s*(?<entry>.*)/gm);
         if (type && ['block', 'furniture'].includes(type.name.toLowerCase())) {
@@ -824,66 +613,16 @@ export class ItemMythicNode extends TemplatableMythicNode {
     }
 }
 
-// Represents a MythicNode for stats, whose parent stats are its templates.
+// A stat, whose parent stats are its templates.
 export class StatMythicNode extends MythicNode {
-    protected override get templateOptions(): string[] {
-        return ['ParentStats'];
-    }
     protected override get uniqueOptions(): string[] {
         return ['TriggerStats'];
-    }
-
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
-
-        this.matchList(body, /(?<=ParentStats:)(\s*- [\w_\-]+\s.*(?:\n|$))*/gm).forEach(
-            (template) => {
-                if (this.templates.has(template.name)) {
-                    createNodeDiagnostic(NodeRawDiagnostic)(
-                        this,
-                        template.range,
-                        `Duplicate template ${template.name} found in ${this.registry.type} ${this.name.text}`,
-                        vscode.DiagnosticSeverity.Warning
-                    );
-                }
-                this.templates.set(template.name, [template.range]);
-            }
-        );
     }
 }
 
 export class RandomSpawnMythicNode extends MythicNode {
     protected override get uniqueOptions(): string[] {
         return ['Type', 'Types'];
-    }
-}
-
-class ArchetypeMythicNode extends MythicNode {
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
-
-        this.matchList(body, /(?<=Bindings:)(\s*- [\w_\-]+\s.*(?:\n|$))*/gm).forEach((skill) => {
-            const skillName = skill.name.split(' ')[1];
-            this.addEdge('metaskill', skillName, skill.range);
-        });
-    }
-}
-
-class ReagentMythicNode extends MythicNode {
-    protected override findNodeEdges(body: string): void {
-        super.findNodeEdges(body);
-
-        const regexes: RegExp[] = [
-            /^\s*MaxValue:\s*stat\.(?<entry>.*)/gm,
-            /^\s*MinValue:\s*stat\.(?<entry>.*)/gm,
-        ];
-
-        regexes.forEach((regex) => {
-            const stat = this.matchSingleEntry(body, regex);
-            if (stat) {
-                this.addEdge('stat', stat.name, stat.range);
-            }
-        });
     }
 }
 
@@ -913,20 +652,13 @@ export class MockMythicNode extends MythicNode {
 
 export class MythicNodeRegistry {
     readonly type: registryKey;
-    referenceAttributes: Set<string> = new Set();
-    referenceMap: Map<string, Set<string>> = new Map();
     documentDataMap = new DocumentDataMap<MythicNode>();
-    decoratorRegex: RegExp;
-    backingDataset: string | undefined;
 
     constructor(
         registry: keyof typeof MythicNodeHandler.registry,
-        private clazz: typeof MythicNode = MythicNode,
-        backingDataset?: string
+        private clazz: typeof MythicNode = MythicNode
     ) {
         this.type = registry;
-        this.decoratorRegex = new RegExp(`^\\s*#\\s?@${registry}?\\s*[\\w\\-_]*\\s*:.+`, 'gm');
-        this.backingDataset = backingDataset;
     }
 
     registerNode(node: MythicNode): void {
@@ -941,13 +673,9 @@ export class MythicNodeRegistry {
         return this.documentDataMap.nodes.get(name);
     }
 
+    /** Whether a file defines the Node, or the name is a Built-in name of the kind. */
     hasNode(name: string): boolean {
-        return (
-            this.documentDataMap.nodes.has(name) ||
-            (this.backingDataset === undefined
-                ? false
-                : !!getScribeEnumHandler().getEnum(this.backingDataset)?.has(name, true))
-        );
+        return this.documentDataMap.nodes.has(name) || isBuiltInName(this.type, name);
     }
 
     getNodes(): NodeEntry {
@@ -967,8 +695,10 @@ export class MythicNodeRegistry {
             getLogger().debug(`Parsing disabled for ${document.uri.toString()}`);
             return;
         }
-        const matches = document.getText().matchAll(NodeRegex);
-        for (const match of matches) {
+        const text = document.getText();
+        const fileType = FileTypeInfoMap[this.type];
+        const links = fileType ? findLinks(text, fileType) : [];
+        for (const match of text.matchAll(NodeRegex)) {
             const description = match.groups?.description || '';
             const key = match.groups!.key;
             const body = match.groups?.body || '';
@@ -995,7 +725,10 @@ export class MythicNodeRegistry {
                 {
                     text: body,
                     range: new vscode.Range(matchBodyStart, matchEnd),
-                }
+                },
+                links.filter(
+                    ({ start }) => start >= match.index && start < match.index + match[0].length
+                )
             );
             this.registerNode(node);
         }
@@ -1007,7 +740,7 @@ export class MythicNodeRegistry {
         if (!ConfigProvider.registry.diagnosticsPolicy.get('enabled')) {
             return;
         }
-        this.checkForBrokenEdges(document.uri);
+        this.checkForBrokenLinks(document.uri);
         this.updateDiagnostics(document.uri);
     }
 
@@ -1021,17 +754,16 @@ export class MythicNodeRegistry {
         nodeLens.clearCodeLensesForDocument(uri);
     }
 
-    checkForBrokenEdges(uri: vscode.Uri): void {
+    /** Warns of each Link to a Node that no file defines, unless it is a Built-in name. */
+    checkForBrokenLinks(uri: vscode.Uri): void {
         const nodes = this.documentDataMap.get(uri.toString()).nodes;
         if (!nodes) {
             return;
         }
         for (const node of nodes.values()) {
-            for (const [registry, entries] of Object.entries(node.outEdge)) {
+            for (const [registry, entries] of Object.entries(node.links)) {
                 for (const [entry, ranges] of entries) {
-                    const edgeNode =
-                        MythicNodeHandler.registry[registry as registryKey].hasNode(entry);
-                    if (edgeNode) {
+                    if (MythicNodeHandler.registry[registry as registryKey].hasNode(entry)) {
                         continue;
                     }
                     for (const range of ranges) {
@@ -1049,17 +781,6 @@ export class MythicNodeRegistry {
 }
 
 function updateGlobalVariables() {
-    const attributes = new Set<string>();
-    for (const type of registryKey) {
-        for (const attribute of MythicNodeHandler.registry[type].referenceAttributes) {
-            attributes.add(attribute);
-        }
-    }
-    attributeRegex = new RegExp(
-        `(?<=[\\{;]\\s*)(?<attribute>${Array.from(attributes).join('|')})\\s*=\\s*(?<value>[\\w\\-_]+)(?=\\s*[;\\}])`,
-        'gi'
-    );
-
     const soundMechanic = ScribeMechanicHandler.registry.mechanic.getMechanicByName('sound');
     if (soundMechanic) {
         for (const name of soundMechanic.name) {
@@ -1091,16 +812,16 @@ export namespace MythicNodeHandler {
     export const registry: Record<registryKey, MythicNodeRegistry> = {
         metaskill: new MythicNodeRegistry('metaskill', MetaskillMythicNode),
         mob: new MythicNodeRegistry('mob', MobMythicNode),
-        item: new MythicNodeRegistry('item', ItemMythicNode, 'material'),
+        item: new MythicNodeRegistry('item', ItemMythicNode),
         droptable: new MythicNodeRegistry('droptable'),
         stat: new MythicNodeRegistry('stat', StatMythicNode),
         pin: new MythicNodeRegistry('pin'),
         placeholder: new MythicNodeRegistry('placeholder'),
         randomspawn: new MythicNodeRegistry('randomspawn', RandomSpawnMythicNode),
         equipmentset: new MythicNodeRegistry('equipmentset'),
-        archetype: new MythicNodeRegistry('archetype', ArchetypeMythicNode),
+        archetype: new MythicNodeRegistry('archetype'),
         talenttree: new MythicNodeRegistry('talenttree'),
-        reagent: new MythicNodeRegistry('reagent', ReagentMythicNode),
+        reagent: new MythicNodeRegistry('reagent'),
         experiencecurve: new MythicNodeRegistry('experiencecurve'),
         experiencesource: new MythicNodeRegistry('experiencesource'),
         point: new MythicNodeRegistry('point'),
@@ -1200,7 +921,7 @@ export namespace MythicNodeHandler {
 
         if (ConfigProvider.registry.diagnosticsPolicy.get('enabled')) {
             for (const [type, file] of openedFiles) {
-                registry[type].checkForBrokenEdges(file.uri);
+                registry[type].checkForBrokenLinks(file.uri);
                 registry[type].updateDiagnostics(file.uri);
             }
             getLogger().log(

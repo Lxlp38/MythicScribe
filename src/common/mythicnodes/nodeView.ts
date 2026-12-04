@@ -351,11 +351,8 @@ function buildCytoscapeElements_CollectElements(
         }
 
         for (const subtype of iterableKeys) {
-            if (!node.outEdge[subtype]) {
-                continue;
-            }
-            for (const [selectedOutEdge] of node.outEdge[subtype]) {
-                const edgeNode = MythicNodeHandler.registry[subtype].getNode(selectedOutEdge);
+            for (const [name] of node.links[subtype] ?? []) {
+                const edgeNode = MythicNodeHandler.registry[subtype].getNode(name);
                 if (!edgeNode) {
                     continue;
                 }
@@ -515,7 +512,7 @@ function processMessage(
                     if (!targetNode) {
                         return;
                     }
-                    const edge = targetNode.outEdge[source.registry]?.get(source.name);
+                    const edge = targetNode.links[source.registry]?.get(source.name);
                     if (edge) {
                         vscode.window.showTextDocument(targetNode.document, {
                             selection: Array.isArray(edge) ? edge[0] : edge,

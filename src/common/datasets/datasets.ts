@@ -2,10 +2,9 @@ import * as vscode from 'vscode';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
 import { filesToUpdateProvider } from '@common/stateDataProvider';
-import { registryKey, specialAttributeEnumToRegistryKey } from '@common/objectInfos';
 
 import { getLogger } from '../providers/loggerProvider';
-import { MythicAttribute, ScribeMechanicHandler } from './ScribeMechanic';
+import { ScribeMechanicHandler } from './ScribeMechanic';
 import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
 import {
@@ -134,56 +133,12 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     // Finalize Mechanic Datasets
     ScribeMechanicHandler.finalize();
 
-    // Update Node Registry
-    updateNodeRegistry();
-
     // Updates the plugins list based on newly found ones in datasets
     finallySetEnabledPlugins();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await MythicNodeHandler.scanAllDocuments();
     }
     datasetsLoadedEventEmitter.fire();
-}
-
-function updateNodeRegistry() {
-    Object.values(ScribeMechanicHandler.registry).forEach((registry) =>
-        registry.getMechanics().forEach((mechanic) => {
-            mechanic.getAttributes().forEach((attr) => updateNodeRegistryAttribute(attr, mechanic));
-        })
-    );
-    getLogger().debug('Updated Node Registry with Enum References');
-}
-
-function updateNodeRegistryAttribute(attr: MythicAttribute, mechanic = attr.mechanic) {
-    let enumIdentifier = attr.enum?.identifier;
-    if (!enumIdentifier) {
-        return;
-    }
-    if (enumIdentifier in specialAttributeEnumToRegistryKey) {
-        enumIdentifier = specialAttributeEnumToRegistryKey[enumIdentifier] as registryKey;
-    }
-    if (!(registryKey as readonly string[]).includes(enumIdentifier)) {
-        return;
-    }
-
-    const key = enumIdentifier as registryKey;
-
-    for (const n of mechanic.name) {
-        const entry = n.toLowerCase();
-        if (!MythicNodeHandler.registry[key].referenceMap.has(entry)) {
-            MythicNodeHandler.registry[key].referenceMap.set(entry, new Set());
-        }
-        for (const name of attr.name) {
-            MythicNodeHandler.registry[key].referenceMap.get(entry)!.add(name.toLowerCase());
-        }
-    }
-
-    const correctedNames = attr.name.map((n) =>
-        n.toLowerCase().replaceAll('(', '\\(').replaceAll(')', '\\)').replaceAll('$', '\\$')
-    );
-    for (const n of correctedNames) {
-        MythicNodeHandler.registry[key].referenceAttributes.add(n);
-    }
 }
 
 async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionContext) {
