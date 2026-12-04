@@ -1,7 +1,11 @@
 import * as vscode from 'vscode';
 import * as yamlutils from '@common/utils/yamlutils';
 import { keyAliases } from '@common/objectInfos';
-import { ConditionActions } from '@common/schemas/conditionActions';
+import {
+    getArgumentEnum,
+    getConditionActions,
+    isConditionAction,
+} from '@common/datasets/conditionActions';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { checkShouldKeyComplete, getCharBefore } from '@common/schemas/resolution/helpers';
@@ -49,9 +53,8 @@ export function getConditionCompletionItems(
     const wordBefore = yamlutils.getWordBeforePosition(document, position);
 
     const completionItems: vscode.CompletionItem[] = [];
-    const lastIsConditionAction = ConditionActions.getConditionActions().includes(wordBefore);
-    if (lastIsConditionAction) {
-        if (ConditionActions.actions.get(wordBefore) === ConditionActions.types.METASKILL) {
+    if (isConditionAction(wordBefore)) {
+        if (getArgumentEnum(wordBefore) === 'metaskill') {
             addMetaskillsToConditionLine(completionItems);
             return completionItems;
         }
@@ -59,10 +62,9 @@ export function getConditionCompletionItems(
         return completionItems;
     }
 
-    const condact = ConditionActions.getConditionActions();
     if (!['- ', '( ', '| ', '& '].includes(charBefore)) {
         if ([') ', '} '].includes(charBefore) || /(\w+({.*})?\s)$/.test(lineBefore)) {
-            if (!condact.includes(wordBefore)) {
+            if (!isConditionAction(wordBefore)) {
                 addConditionActionsToConditionLine(completionItems);
             }
             addOperatorsToConditionLine(completionItems);
@@ -132,7 +134,7 @@ function addOperatorsToConditionLine(completionItems: vscode.CompletionItem[]) {
 }
 
 function addConditionActionsToConditionLine(completionItems: vscode.CompletionItem[]) {
-    ConditionActions.getConditionActions().forEach((key: string) => {
+    getConditionActions().forEach((key: string) => {
         const completionItem = new vscode.CompletionItem(key, vscode.CompletionItemKind.Function);
         completionItem.kind = vscode.CompletionItemKind.Function;
         completionItem.insertText = new vscode.SnippetString(key + ' $0');

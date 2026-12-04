@@ -95,6 +95,80 @@
     },
     {
         "plugin": "ModelEngine",
+        "class": "BillboardMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "billboard"
+        ],
+        "description": "Configure the model's billboard mode.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted rendering bone.<br/>If not set, set billboard of the entire model.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "b",
+                    "bb",
+                    "bill",
+                    "billboard"
+                ],
+                "type": "PlaceholderString",
+                "description": "Billboard mode. One of FIXED, VERTICAL, HORIZONTAL, CENTER",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "c",
+                    "child"
+                ],
+                "type": "Boolean",
+                "description": "Whether the child bones should be affected",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Billboard",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
         "class": "BindHitboxMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -542,7 +616,7 @@
                 "description": "Vertical culling type",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/CullConfig",
                 "default_value": "Config Default",
-                "enum": "CullType"
+                "enum": "culltype"
             },
             {
                 "name": [
@@ -573,7 +647,7 @@
                 "description": "Back-cull culling type",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/CullConfig",
                 "default_value": "Config Default",
-                "enum": "CullType"
+                "enum": "culltype"
             },
             {
                 "name": [
@@ -604,7 +678,7 @@
                 "description": "Blocked-cull culling type",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/CullConfig",
                 "default_value": "Config Default",
-                "enum": "CullType"
+                "enum": "culltype"
             },
             {
                 "name": [
@@ -614,8 +688,7 @@
                 "type": "Boolean",
                 "description": "When this culling type is enabled, the animations lose \"definition\" for a player the further the player is from them",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/CullConfig",
-                "default_value": "Config Default",
-                "enum": "CullType"
+                "default_value": "Config Default"
             }
         ]
     },
@@ -748,7 +821,7 @@
                 "type": "Integer",
                 "description": "Number of times to change bone model.<br/>If the value is more than `cycledparts` length, the sequence will loop",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/CycleParts",
-                "default_value": "`cycledparts` length"
+                "default_value": "`cycledparts` length - 1"
             }
         ]
     },
@@ -827,6 +900,77 @@
                 "description": "Speed multiplier of the state",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/DefaultState",
                 "default_value": "Last Value"
+            },
+            {
+                "name": [
+                    "mg",
+                    "merge"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Whether the state merges with other animations",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/DefaultState",
+                "default_value": "Last Value"
+            },
+            {
+                "name": [
+                    "src",
+                    "sid",
+                    "srcmodel",
+                    "srcmodelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Source model id the animation is taken from",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/DefaultState",
+                "default_value": "Last Value"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "DisguiseMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "disguise",
+            "modeldisguise"
+        ],
+        "description": "Disguise a player with a model.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/ModelDisguise",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Applied model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/ModelDisguise",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "s",
+                    "see",
+                    "seeself"
+                ],
+                "type": "Boolean",
+                "description": "Whether the disguised player can see the model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/ModelDisguise",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "hidearmor",
+                    "ha"
+                ],
+                "type": "Boolean",
+                "description": "Whether the disguised player's own armor is hidden from them",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/ModelDisguise",
+                "default_value": "false"
             }
         ]
     },
@@ -1070,6 +1214,710 @@
                 "description": "The color in hex.<br>If not set, it will either glow as white or the team color of the base entity",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Glow",
                 "default_value": ""
+            },
+            {
+                "name": [
+                    "audience"
+                ],
+                "type": "Audience",
+                "description": "Restricts who sees the glow",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Glow",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "HeadConfigMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "headconfig"
+        ],
+        "description": "Change the turn limits and turn speed of head bones. These are the same settings as the\n[head tag parameters](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Modeling/Bone-Behaviors#head-parameters). Targets the model of the targeted entity. Changes are\nsaved with the model.\n\nYaw is relative to the body and positive to the right. Pitch is positive downward, like Minecraft's.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted head bone.<br/>If not set, configures every head bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "yaw"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Shorthand setting `maxyaw`=`yaw` and `minyaw`=`-yaw`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "pitch"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Shorthand setting `maxpitch`=`pitch` and `minpitch`=`-pitch`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minyaw"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The furthest the head turns to the left, in degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxyaw"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The furthest the head turns to the right, in degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minpitch"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The furthest the head looks up, in degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxpitch"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The furthest the head looks down, in degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "s",
+                    "speed"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The most the head turns per tick, in degrees.<br/>`0` turns instantly",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "HeadTargetMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "ITargetedLocationSkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "headtarget"
+        ],
+        "description": "Make head bones look at the target entity or location instead of where the entity is looking. The model must be on the\ncaster. The head's turn limits and turn speed still apply (see [HeadConfig](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadConfig)).\n\nAn entity target is followed until it is removed or the target is cleared. The target is saved with the model.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted head bone.<br/>If not set, targets every head bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "y",
+                    "yo",
+                    "yoffset"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Vertical offset added to the target position",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "c",
+                    "clear"
+                ],
+                "type": "Boolean",
+                "description": "Remove the target, so the head follows the entity's look again",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "f",
+                    "follow"
+                ],
+                "type": "Boolean",
+                "description": "Keep following a moving entity target. With `false` the head looks at the spot the entity is at",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/HeadTarget",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "IKChainMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "ikchain"
+        ],
+        "description": "Create or remove an inverse kinematics chain at runtime, without a Blockbench null object. The chain runs from the `root`\nbone down to the `tip` bone. The tip bone controls the chain, so aim it with [IKTarget](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget) and\nconfigure it with [IK](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK). Without a target the chain follows its animation.\n\nTargets the model of the targeted entity. The chain is saved with the model. Bones that already belong to another chain,\nincluding `jig` bones, cannot be used.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "r",
+                    "root"
+                ],
+                "type": "PlaceholderString",
+                "description": "The first bone of the chain",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "t",
+                    "tip"
+                ],
+                "type": "PlaceholderString",
+                "description": "The last bone of the chain. It must be inside `root`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "pole"
+                ],
+                "type": "PlaceholderString",
+                "description": "Optional bone that the middle of the chain bends toward. It cannot be inside `root`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "rm",
+                    "remove"
+                ],
+                "type": "Boolean",
+                "description": "Remove the chain that ends at `tip` instead of creating one",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain",
+                "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "IKMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "ik",
+            "inversekinematics"
+        ],
+        "description": "Configure inverse kinematics chains, joint limits and [physics](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Modeling/Bone-Behaviors#physics) bones. Changes are saved\nwith the model.\n\nChain settings (`enabled`, `alwaysactive`, `lockrotation`, `weight`, `blendticks`) are read from the bone that controls\nthe chain:\n- the null object of a Blockbench IK chain,\n- the tip bone of a chain made with [IKChain](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain),\n- the last link of a `jig` chain.\n\nJoint limits and physics settings apply to the bone they are set on.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted bone.<br/>If not set, configures every IK bone of the model, including `jig` bones",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "e",
+                    "en",
+                    "enabled"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Turns the chain on or off.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "a",
+                    "always",
+                    "alwaysactive"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Keeps a Blockbench IK chain active even when no playing animation moves its null object.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "l",
+                    "lock",
+                    "lockrotation"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Keeps the animated rotation of the chain's tip bone, like Blockbench's \"Lock IK Target Rotation\".<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "w",
+                    "weight"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "How much the chain overrides the animation, from `0` to `1`.<br/>`1` by default.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "bt",
+                    "blend",
+                    "blendticks"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "Ticks taken to blend to or away from a target set by [IKTarget](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget).<br/>`5` by default.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "lim",
+                    "limit",
+                    "limits"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Set to `false` to remove the joint limits of the bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minx"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum rotation of the joint on the X axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxx"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum rotation of the joint on the X axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "miny"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum rotation of the joint on the Y axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxy"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum rotation of the joint on the Y axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minz"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum rotation of the joint on the Z axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxz"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum rotation of the joint on the Z axis, in Blockbench degrees",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "stiff",
+                    "stiffness"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Physics: how fast a `jig` bone returns to its animated pose, from `0.01` to `1`.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "damp",
+                    "damping"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Physics: how fast a `jig` bone stops swinging, from `0.01` to `1`.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "grav",
+                    "gravity"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Physics: gravity on a `jig` bone, in blocks per second squared.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "angle",
+                    "maxangle"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Physics: how far a `jig` bone can swing away from its animated pose in any direction, in degrees, from `0` to `180`. Per-axis limits from the tag still apply.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "repeatjig"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "Physics: how many links a repeated `jig` bone becomes, see [Repeating a link](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Modeling/Bone-Behaviors#physics). Not named `repeat` because that is the universal mechanic attribute that repeats the whole mechanic.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "repeatjigat"
+                ],
+                "type": "PlaceholderString",
+                "description": "Physics: where a repeated `jig` bone gains or loses links when `repeatjig` changes. `end` changes the far end of the chain all at once. `start` adds or removes one link per tick where the chain hangs from, so the far end and anything tied to it stay where they are, like reeling a rope in or out.<br/>`end` by default.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "IKTargetMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "ITargetedLocationSkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "iktarget"
+        ],
+        "description": "Make an inverse kinematics chain reach for the target entity, a bone of the target entity's model, or a location. The\nmodel must be on the caster.\n\nThe chain blends to the target over the chain's `blendticks` (see [IK](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IK)). An entity target is\nfollowed until it is removed or the target is cleared. On a `jig` chain this ties the end of the rope to the target: the\nrope sags in between, and when the target is farther away than the rope is long, the rope goes straight and stops short.\n\nThe target is saved with the model. An entity target is only restored if the entity is loaded when the model loads.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The bone that controls the chain: the null object of a Blockbench IK chain, the tip bone of an [IKChain](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKChain), or the last link of a `jig` chain.<br/>If not set, targets every IK bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "tm",
+                    "tmid",
+                    "targetmodel",
+                    "targetmodelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The model of the target that has `targetpartid`.<br/>If not set, uses the first of the target's models that has the bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "tp",
+                    "tpid",
+                    "targetpart",
+                    "targetpartid"
+                ],
+                "type": "PlaceholderString",
+                "description": "A bone of the target entity's model to reach for instead of the entity's position. It is followed every tick, also while it animates. While the target has no such bone, the chain lets go",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "y",
+                    "yo",
+                    "yoffset"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Vertical offset added to the target position",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "c",
+                    "clear"
+                ],
+                "type": "Boolean",
+                "description": "Remove the target, so the chain blends back to its animation",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "f",
+                    "follow"
+                ],
+                "type": "Boolean",
+                "description": "Keep following a moving entity target. With `false` the chain reaches for the spot the entity, or its `targetpartid` bone, is at",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/IKTarget",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "JiggleImpulseMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "ITargetedLocationSkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "jiggleimpulse"
+        ],
+        "description": "Kick [physics](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Modeling/Bone-Behaviors#physics) bones (`jig` bones), for example to make ears flinch when the mob is hit.\nThe model must be on the caster.\n\n`strength` pushes the bones away from the target entity or location. `x`, `y` and `z` add a push in world directions.\nPushes are measured in blocks. Bones that are not `jig` bones are not affected.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted bone.<br/>If not set, kicks every `jig` bone",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "s",
+                    "strength"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "How hard the bones are pushed away from the target",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "x"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Push along the world X axis",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "y"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Push along the world Y axis",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "z"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Push along the world Z axis",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part match the `partid` completely",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/JiggleImpulse",
+                "default_value": "true"
             }
         ]
     },
@@ -1171,6 +2019,57 @@
                 "description": "The destination leash bone, aka the leashed",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LeashSelf",
                 "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "LimbArmorMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "limbarmor"
+        ],
+        "description": "Show or hide the worn armor on [`limb[type=X;armor=true]`](/Modeling/Bone-Behaviors#worn-armor) bones and the wings on\n[elytra](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Modeling/Bone-Behaviors#elytra) bones.<br>\nHidden armor stays hidden when the entity changes armor. It is remembered when the model is saved, see `save` on the\n[Model](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model) mechanic.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LimbArmor",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model. If not set, targets all models",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LimbArmor",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted limb bone. If not set, targets every armored limb",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LimbArmor",
+                "default_value": "Empty String"
+            },
+            {
+                "name": [
+                    "e",
+                    "en",
+                    "enabled"
+                ],
+                "type": "Boolean",
+                "description": "Should the armor be shown",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LimbArmor",
+                "default_value": "true"
             }
         ]
     },
@@ -1290,6 +2189,18 @@
         "description": "Lock or unlock the rotation of a modeled entity.",
         "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LockModel",
         "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "Targeted model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/LockModel",
+                "default_value": ""
+            },
             {
                 "name": [
                     "l",
@@ -1436,9 +2347,9 @@
                     "step"
                 ],
                 "type": "PlaceholderDouble",
-                "description": "The step height of the model",
+                "description": "The step height of the model.<br>If unset, the base entity's step height is left unchanged",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
-                "default_value": "0.5"
+                "default_value": ""
             },
             {
                 "name": [
@@ -1446,9 +2357,19 @@
                     "radius"
                 ],
                 "type": "PlaceholderInteger",
-                "description": "Visible radius of the model.<br/>Values less than or equal to 0 will not be read",
+                "description": "Visible radius of the model.<br>Values less than or equal to 0 will not be read",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
                 "default_value": "0"
+            },
+            {
+                "name": [
+                    "vr",
+                    "viewrange"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "Client view range of the model",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "4096"
             },
             {
                 "name": [
@@ -1464,7 +2385,7 @@
                     "hitboxscale"
                 ],
                 "type": "PlaceholderDouble",
-                "description": "Collision hitbox scale of the model<br/>**Caution: Large hitboxes might cause server lag**",
+                "description": "Collision hitbox scale of the model<br>**Caution: Large hitboxes might cause server lag**",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
                 "default_value": "scale"
             },
@@ -1476,7 +2397,17 @@
                     "usestatemachine"
                 ],
                 "type": "PlaceholderBoolean",
-                "description": "Use the new animation system<br/>**Highly recommended to switch to this system**",
+                "description": "Use the new animation system<br>**Highly recommended to switch to this system**",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "iu",
+                    "invisupdate"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the model continue updating while the base entity is invisible",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
                 "default_value": "false"
             },
@@ -1525,6 +2456,66 @@
                 "description": "Should the model be saved on entity unload",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
                 "default_value": "false"
+            },
+            {
+                "name": [
+                    "vs",
+                    "see",
+                    "seeself"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the model be visible to the player it is disguising",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "track"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "If set to false, the model will not be sent to other players. (Useful for disguising players without sending the model to other players)",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "pv",
+                    "pivot"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the base entity be used as the model's pivot",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "campivot",
+                    "camerapivot"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the model pivot on the base entity's camera (eye height) instead of its passenger seat. Keeps billboarded bones in place in first person.<br>Requires `pivot=true`. Only works on 1.20.5 and above",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "rf",
+                    "renderfire"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the model render fire when burning",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "ff",
+                    "forcefire"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Should the model always render fire",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Model",
+                "default_value": ""
             },
             {
                 "name": [
@@ -1781,7 +2772,7 @@
                 "type": "Boolean",
                 "description": "Can the target interact with the mount (right click)",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/MountModel",
-                "default_value": "true"
+                "default_value": "false"
             },
             {
                 "name": [
@@ -1954,7 +2945,7 @@
             "partvisibility",
             "partvis"
         ],
-        "description": "Toggle the visibility of a renderer bone.",
+        "description": "Toggle the visibility of a renderer bone.<br>\nTo check the visibility of a bone, use the [PartVisibility](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility) condition.",
         "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/PartVisibility",
         "attributes": [
             {
@@ -2279,6 +3270,87 @@
             },
             {
                 "name": [
+                    "x"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Shorthand setting `maxx`=`x` and `minx`=`-x`. <br/>Falls back to `anglelimit` when unset.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "y"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Shorthand setting `maxy`=`y` and `miny`=`-y`. <br/>Falls back to `anglelimit` when unset.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "z"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Shorthand setting `maxz`=`z` and `minz`=`-z`. <br/>Falls back to `anglelimit` when unset.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minx"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum angle in degrees the segment bone can deviate on the X axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxx"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum angle in degrees the segment bone can deviate on the X axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "miny"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum angle in degrees the segment bone can deviate on the Y axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxy"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum angle in degrees the segment bone can deviate on the Y axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "minz"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The minimum angle in degrees the segment bone can deviate on the Z axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "maxz"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The maximum angle in degrees the segment bone can deviate on the Z axis.",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
                     "e",
                     "er",
                     "extend",
@@ -2286,6 +3358,16 @@
                 ],
                 "type": "PlaceholderFloat",
                 "description": "The extend, or straightening rate of the segment bone, where the bone would slowly align to the parent bone. <br/>`0` means no straightening at all. <br/>`0.01` by default.<br/>If not set, use the last value",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "el",
+                    "elasticity"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "The elasticity of the segment bone.",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/Segment",
                 "default_value": ""
             },
@@ -2392,7 +3474,7 @@
                 "description": "The [alignment](https://jd.papermc.io/paper/1.21.4/org/bukkit/entity/TextDisplay.TextAlignment.html) to use",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/SetModelTag",
                 "default_value": "CENTER ",
-                "enum": "TextAlignment"
+                "enum": "textalignment"
             },
             {
                 "name": [
@@ -2402,7 +3484,7 @@
                 "description": "The billboard type to use",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/SetModelTag",
                 "default_value": "CENTER ",
-                "enum": "Billboard"
+                "enum": "billboard"
             },
             {
                 "name": [
@@ -2448,7 +3530,7 @@
                 "type": "Integer",
                 "description": "The maximum line width before wrapping",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/SetModelTag",
-                "default_value": "0"
+                "default_value": "200"
             }
         ]
     },
@@ -2532,6 +3614,18 @@
             },
             {
                 "name": [
+                    "src",
+                    "sid",
+                    "srcmodel",
+                    "srcmodelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The model id used to resolve the animation blueprint.<br/>If not set, use `modelid`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/State",
+                "default_value": ""
+            },
+            {
+                "name": [
                     "s",
                     "state"
                 ],
@@ -2578,7 +3672,7 @@
                 "type": "PlaceholderInteger",
                 "description": "Transition tick when the animation ends",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/State",
-                "default_value": "1"
+                "default_value": "0"
             },
             {
                 "name": [
@@ -2638,6 +3732,26 @@
                 ],
                 "type": "PlaceholderBoolean",
                 "description": "Whether to skip the last frame of the animation (intended for loop animations)",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/State",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mg",
+                    "merge"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Whether to merge the lerp of the animation",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/State",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "ez",
+                    "zero"
+                ],
+                "type": "PlaceholderBoolean",
+                "description": "Whether to zero out empty channels of the animation",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/State",
                 "default_value": ""
             }
@@ -2708,7 +3822,7 @@
                 "type": "PlaceholderInteger",
                 "description": "Transition tick when the animation ends",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/StateToggle",
-                "default_value": "1"
+                "default_value": "0"
             },
             {
                 "name": [
@@ -3038,6 +4152,43 @@
     },
     {
         "plugin": "ModelEngine",
+        "class": "VFXBrightnessMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "vfxbrightness",
+            "vfxlight"
+        ],
+        "description": "Set the block and sky light levels of the VFX.",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFXBrightness",
+        "attributes": [
+            {
+                "name": [
+                    "block",
+                    "b"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "The VFX block light level",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFXBrightness",
+                "default_value": "-1"
+            },
+            {
+                "name": [
+                    "sky",
+                    "s"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "The VFX sky light level",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFXBrightness",
+                "default_value": "-1"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
         "class": "VFXChangeModelMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -3179,7 +4330,7 @@
                 "type": "Boolean",
                 "description": "Whether the vfx should be enchanted",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFX",
-                "default_value": "False"
+                "default_value": "false"
             },
             {
                 "name": [
@@ -3199,7 +4350,7 @@
                 "type": "Boolean",
                 "description": "Is the base entity visible by default.<br/>Has no effect when the target is a projectile.",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFX",
-                "default_value": "true"
+                "default_value": "false"
             }
         ]
     },
@@ -3480,7 +4631,7 @@
                 "type": "Boolean",
                 "description": "Is visible",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/VFXSetVis",
-                "default_value": "true"
+                "default_value": "false"
             }
         ]
     },

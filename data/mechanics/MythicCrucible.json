@@ -131,7 +131,7 @@
                 "description": "The [audience](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/Audience) of the effect",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/BlockCrack",
                 "default_value": "CASTER",
-                "enum": "Audience"
+                "enum": "audience"
             },
             {
                 "name": [
@@ -142,6 +142,156 @@
                 "description": "The progress of the block crack effect, expressed as a float value from 0 to 1",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/BlockCrack",
                 "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ConsumeHeldDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "IDurabilityMechanic"
+        ],
+        "name": [
+            "consumehelddurability"
+        ],
+        "description": "Consumes durability from the held item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "entity.item.break",
+                "enum": "sound"
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeHeldDurability",
+                "default_value": "1.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ConsumeItemDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill",
+            "IDurabilityMechanic"
+        ],
+        "name": [
+            "itemDurability",
+            "consumeItemDurability",
+            "consumeDurability"
+        ],
+        "description": "Consume the durability of an item",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "entity.item.break ",
+                "enum": "sound"
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "equipslot",
+                    "slot",
+                    "s"
+                ],
+                "type": null,
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeItemDurability",
+                "default_value": "entity.item.break ",
+                "enum": "sound"
             }
         ]
     },
@@ -167,7 +317,7 @@
                 "description": "The item to remove",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/Consumeitem",
                 "default_value": "STONE",
-                "enum": "Item"
+                "enum": "item"
             },
             {
                 "name": [
@@ -178,6 +328,75 @@
                 "description": "The amount to remove",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/Consumeitem",
                 "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ConsumeUsedDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "IDurabilityMechanic",
+            "INoTargetSkill"
+        ],
+        "name": [
+            "consumeuseddurability",
+            "dealCustomDurability"
+        ],
+        "description": "Consumes durability from the item that triggered the skilltree",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "PlaceholderInteger",
+                "description": "Amount to consume",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "breakitem",
+                    "b",
+                    "break"
+                ],
+                "type": "Boolean",
+                "description": "Whether the item can break because of this mechanic",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "breaksound",
+                    "s"
+                ],
+                "type": "String",
+                "description": "The sound to emit if the item were to break",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "entity.item.break",
+                "enum": "sound"
+            },
+            {
+                "name": [
+                    "breakvolume",
+                    "v"
+                ],
+                "type": "Float",
+                "description": "The volume of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "breakpitch",
+                    "p"
+                ],
+                "type": "Float",
+                "description": "The pitch of the break sound",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ConsumeUsedDurability",
+                "default_value": "1.0"
             }
         ]
     },
@@ -341,6 +560,38 @@
     },
     {
         "plugin": "MythicCrucible",
+        "class": "InventoryFromVariableMechanic",
+        "extends": "VariableSetMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "inventoryFromVariable",
+            "deserializeInventory",
+            "inventoryFromVar"
+        ],
+        "description": "Reads a previously serialized inventory string from a variable and applies it to the target player's inventory, overwriting the current contents. The variable must be a String variable produced by [InventoryToVariable](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/InventoryToVariable).\n\nThe target must be a player. If the variable is missing or is not a String variable, the mechanic does nothing.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/InventoryFromVariable",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "InventoryToVariableMechanic",
+        "extends": "VariableSetMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "inventoryToVariable",
+            "serializeInventory",
+            "inventoryToVar"
+        ],
+        "description": "Serializes the target player's entire inventory into an existing string variable, stored as an encoded string. Pair it with [InventoryFromVariable](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/InventoryFromVariable) to restore the inventory later.\n\nThe target must be a player. The target variable must already exist as a string variable: if it is unset, or is not a string variable, the mechanic does nothing. Initialize it first with MythicMobs' [setvariable](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/Mechanics/setvariable) mechanic using `type=STRING`.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/InventoryToVariable",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
         "class": "OpenBackpackMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -407,6 +658,41 @@
     },
     {
         "plugin": "MythicCrucible",
+        "class": "OpenItemFurnaceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "openItemFurnace"
+        ],
+        "description": "Opens a furnace-style inventory whose contents are stored inside the used item's NBT. When the player closes the inventory (or logs out), its contents are written back onto the item. This lets an item carry its own persistent furnace inventory.\n\nThe skill must be triggered by an item (it reads the triggering `equip-item`), and the caster must be a player.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/OpenItemFurnace",
+        "attributes": [
+            {
+                "name": [
+                    "key",
+                    "k"
+                ],
+                "type": "String",
+                "description": "The NBT key on the item under which the inventory contents are stored",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/OpenItemFurnace",
+                "default_value": "FURNACE"
+            },
+            {
+                "name": [
+                    "title",
+                    "t"
+                ],
+                "type": "String",
+                "description": "The title shown on the furnace inventory",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/OpenItemFurnace",
+                "default_value": "Furnace"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
         "class": "ParseEquipmentMechanic",
         "extends": "SkillMechanic",
         "implements": [
@@ -457,7 +743,7 @@
                 "description": "The furniture to place",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/PlaceFurnitureAt",
                 "default_value": "",
-                "enum": "Furniture"
+                "enum": "furniture"
             }
         ]
     },
@@ -485,7 +771,8 @@
                 "type": null,
                 "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/UpdateLore",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -526,7 +813,7 @@
                 "description": "The Metaskill to execute against the removed furniture",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furnitureremoveat",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             }
         ]
     },
@@ -674,7 +961,7 @@
                 "description": "The Furniture to place",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/FurnitureSetAt",
                 "default_value": "",
-                "enum": "Furniture"
+                "enum": "furniture"
             },
             {
                 "name": [
@@ -756,11 +1043,10 @@
             "ITargetedLocationSkill"
         ],
         "name": [
-            "setFurnitureStateAt",
-            "furnitureState"
+            "setFurnitureStateAt"
         ],
-        "description": "Sets the casting Furniture's [State](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture#furniture-states) as the specified one",
-        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate",
+        "description": "Sets the [state](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture/Furniture-States) of the furniture targeted by the skill. Unlike [FurnitureState](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate), which acts on the casting furniture, this mechanic works on any targeted furniture entity or location.\n\nIf the given state does not exist on the furniture, its default state is used instead.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetFurnitureStateAt",
         "attributes": [
             {
                 "name": [
@@ -768,8 +1054,8 @@
                     "s"
                 ],
                 "type": "PlaceholderString",
-                "description": "The name of the new state the Furniture should have",
-                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate",
+                "description": "The furniture state to switch to",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetFurnitureStateAt",
                 "default_value": "DEFAULT"
             }
         ]
@@ -797,6 +1083,46 @@
                 "description": "The name of the new state the Furniture should have",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/furniturestate",
                 "default_value": "DEFAULT"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "SetItemComponentsMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "setItemComponents",
+            "setItemComponent"
+        ],
+        "description": "Sets or removes [data components](https://minecraft.wiki/w/Data_component_format) on an item. Components are written the same way as in the `/give` command, as a `[name=value,...]` list, and a component prefixed with `!` is removed.\n\nUse it for vanilla item data such as dye colors, armor trims and enchantments. These are data components since Minecraft 1.20.5, so [SetItemNBT](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemNBT), which writes the item's custom data, cannot change them.\n\nValues use the component syntax of your server's Minecraft version, which can differ between versions. For example, before 1.21.5 enchantments are written as `enchantments={levels:{sharpness:5}}`.\n\nOn Minecraft 1.21.4 or newer, the components this mechanic sets on a Mythic item stay on it when the [Item Updater](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Item-Updater) updates the item (see `Preserve.SkillComponents`), and when the item is placed as furniture and broken again.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemComponents",
+        "attributes": [
+            {
+                "name": [
+                    "components",
+                    "component",
+                    "c"
+                ],
+                "type": "PlaceholderString",
+                "description": "The components to set or remove",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemComponents",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "equipslot",
+                    "slot",
+                    "s"
+                ],
+                "type": null,
+                "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) of the item to modify. If not set, the item that triggered the skill is modified",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemComponents",
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -841,7 +1167,7 @@
                 "description": "The slot to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemCustomModelData",
                 "default_value": "",
-                "enum": "EquipSlot"
+                "enum": "equipslot"
             }
         ]
     },
@@ -878,7 +1204,8 @@
                 "type": null,
                 "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemDisplay",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -915,7 +1242,8 @@
                 "type": null,
                 "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetLore",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -954,7 +1282,8 @@
                 "type": null,
                 "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/ModelSet",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -970,7 +1299,7 @@
             "setItemNBT",
             "setSlotNBT"
         ],
-        "description": "Sets an NBT value on an item",
+        "description": "Sets an NBT value on an item\n\nThe value is stored in the item's custom data. To change vanilla item data such as dye colors, armor trims or enchantments, use [SetItemComponents](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemComponents) instead.",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemNBT",
         "attributes": [
             {
@@ -1003,7 +1332,8 @@
                 "type": null,
                 "description": "The [slot] where the equipment you want to set the NBT of is located",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetItemNBT",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -1039,7 +1369,8 @@
                 "type": "String",
                 "description": "The slot of the item",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/SetSlotModel",
-                "default_value": "HEAD"
+                "default_value": "HEAD",
+                "enum": "equipslot"
             }
         ]
     },
@@ -1102,7 +1433,8 @@
                 "type": null,
                 "description": "The [slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/modeltoggle",
-                "default_value": ""
+                "default_value": "",
+                "enum": "equipslot"
             }
         ]
     },
@@ -1138,7 +1470,7 @@
                 "description": "The [equipment slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Mechanics/UpgradeItem",
                 "default_value": "NONE",
-                "enum": "EquipSlot"
+                "enum": "equipslot"
             }
         ]
     }

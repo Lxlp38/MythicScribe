@@ -4,7 +4,7 @@ import path from 'path';
 import * as vscode from 'vscode';
 
 import { getDocumentLastPosition, waitForMythicScript } from '..';
-import { MetaskillSchema } from '../../../src/common/schemas/metaskillSchema';
+import MetaskillSchema from '../../../data-v2/schemas/metaskill.json';
 
 suite('Metaskill File Completions', () => {
     setup(async () => {

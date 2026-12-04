@@ -1,4 +1,4 @@
-import atlasJson from '../../../data/atlas.json';
+import atlasJson from '../../../data-v2/atlas.json';
 import { AtlasDirectoryNode, AtlasFileNodeImpl, AtlasRootNodeImpl } from './types/AtlasNode';
 
 export const atlasDataNode = new AtlasRootNodeImpl(atlasJson as AtlasDirectoryNode);
@@ -9,5 +9,5 @@ export const atlasJsonFileNode = new AtlasFileNodeImpl(
         type: 'file',
         hash: 'static-internal',
     },
-    'data'
+    'data-v2'
 );

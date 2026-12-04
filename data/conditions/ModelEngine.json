@@ -1,6 +1,43 @@
 [
     {
         "plugin": "ModelEngine",
+        "class": "HasModelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasmodel"
+        ],
+        "description": "Checks if the target entity currently has a model applied, optionally playing a specific state",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The id of the model to check for. If omitted, any active model is accepted",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "s",
+                    "state"
+                ],
+                "type": "PlaceholderString",
+                "description": "The name of the state the model should be playing. If omitted, only the model presence is checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
         "class": "HitboxCondition",
         "extends": "SkillCondition",
         "implements": [
@@ -143,7 +180,82 @@
                 "type": "String",
                 "description": "The mode of the search. Can be either `AND` or `OR`",
                 "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasPassengers",
-                "default_value": "AND"
+                "default_value": "AND",
+                "enum": "AND,OR"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "PartVisibilityCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "partvisibility",
+            "partvis"
+        ],
+        "description": "Checks the visibility of the parts of the target entity's model, as set by the [PartVisibility](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/PartVisibility) mechanic",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The id of the model to check. If omitted, the parts of all active models are checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "PlaceholderString",
+                "description": "The part to check. If empty, all parts are checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "Empty String"
+            },
+            {
+                "name": [
+                    "v",
+                    "visible",
+                    "visibility"
+                ],
+                "type": "Boolean",
+                "description": "The visibility the parts should have",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "Boolean",
+                "description": "Should the part id match the bone name completely. If false, every bone whose name contains the part id is checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "c",
+                    "ch",
+                    "child"
+                ],
+                "type": "Boolean",
+                "description": "Should the child bones of the checked parts also be checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "false"
             }
         ]
     }

@@ -3,7 +3,6 @@
         "name": [
             "explosion_normal",
             "explode",
-            "explosion",
             "explosion_small"
         ]
     },
@@ -51,7 +50,6 @@
     },
     "suspended_depth": {
         "name": [
-            "underwater",
             "depthsuspend"
         ]
     },
@@ -81,10 +79,10 @@
                     "c"
                 ],
                 "description": "The color of the particle",
-                "default": "#FF0000",
-                "type": "String",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             },
             {
                 "name": [
@@ -92,8 +90,8 @@
                     "p"
                 ],
                 "description": "The power of the spell particle",
-                "default": "1",
-                "type": "Integer",
+                "default_value": "1",
+                "type": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -109,10 +107,10 @@
                     "c"
                 ],
                 "description": "The color of the particle",
-                "default": "#FF0000",
-                "type": "String",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             },
             {
                 "name": [
@@ -120,8 +118,8 @@
                     "p"
                 ],
                 "description": "The power of the spell particle",
-                "default": "1",
-                "type": "Integer",
+                "default_value": "1",
+                "type": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -138,10 +136,10 @@
                     "c"
                 ],
                 "description": "The color of the particle",
-                "default": "#FF0000",
-                "type": "String",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             }
         ],
         "name": [
@@ -211,18 +209,18 @@
                     "c"
                 ],
                 "description": "The color of the particle",
-                "default": "#FF0000",
-                "type": "String",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             },
             {
                 "name": [
                     "size"
                 ],
                 "description": "The size of the particle",
-                "default": "1",
-                "type": "Integer",
+                "default_value": "1",
+                "type": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -253,10 +251,10 @@
                     "m"
                 ],
                 "description": "The material the itemstack particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ],
         "name": [
@@ -273,10 +271,10 @@
                     "m"
                 ],
                 "description": "The material the blockdata particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ],
         "name": [
@@ -286,7 +284,6 @@
     },
     "block_dust": {
         "name": [
-            "dust",
             "blockdust"
         ]
     },
@@ -330,10 +327,10 @@
                     "m"
                 ],
                 "description": "The material the blockdata particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ],
         "name": [
@@ -380,7 +377,21 @@
             "fallingwater"
         ]
     },
-    "flash": {},
+    "flash": {
+        "attributes": [
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FFFFFF",
+                "type": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
+                "enum": "color"
+            }
+        ]
+    },
     "landing_lava": {
         "name": [
             "landinglava"
@@ -483,10 +494,10 @@
                     "fc"
                 ],
                 "description": "The color the particles starts as",
-                "default": "#FF0000",
-                "type": "String",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             },
             {
                 "name": [
@@ -496,18 +507,18 @@
                     "tc"
                 ],
                 "description": "The color the particles transitions to",
-                "default": "#0000FF",
-                "type": "String",
+                "default_value": "#0000FF",
+                "type": "PlaceholderColor",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Color"
+                "enum": "color"
             },
             {
                 "name": [
                     "size"
                 ],
                 "description": "The size of the particle",
-                "default": "1",
-                "type": "Integer",
+                "default_value": "1",
+                "type": "PlaceholderFloat",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
             }
         ],
@@ -549,10 +560,10 @@
                     "m"
                 ],
                 "description": "The material the blockdata particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ]
     },
@@ -567,9 +578,9 @@
                     "r"
                 ],
                 "description": "The rotation of the particle",
-                "default": "0",
-                "type": "Integer",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge_Pop"
+                "default_value": "0",
+                "type": "Double",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge"
             }
         ]
     },
@@ -582,8 +593,8 @@
                     "r"
                 ],
                 "description": "The rotation of the particle",
-                "default": "0",
-                "type": "Integer",
+                "default_value": "0",
+                "type": "Double",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types/Sculk_Charge_Pop"
             }
         ]
@@ -616,10 +627,10 @@
                     "m"
                 ],
                 "description": "The material the blockdata particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ]
     },
@@ -635,15 +646,66 @@
                     "m"
                 ],
                 "description": "The material the blockdata particle will be based on",
-                "default": "STONE",
-                "type": "String",
+                "default_value": "STONE",
+                "type": "PlaceholderString",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
-                "enum": "Material"
+                "enum": "material"
             }
         ]
     },
-    "trail": {},
+    "trail": {
+        "attributes": [
+            {
+                "name": [
+                    "target",
+                    "t",
+                    "source",
+                    "src"
+                ],
+                "description": "The targeter whose location the particle flies to",
+                "default_value": "@target",
+                "type": "String",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            },
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
+                "enum": "color"
+            },
+            {
+                "name": [
+                    "duration",
+                    "d"
+                ],
+                "description": "How long the particle takes to get there, in ticks",
+                "default_value": "100",
+                "type": "PlaceholderInteger",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types"
+            }
+        ]
+    },
     "pale_oak_leaves": {},
-    "tinted_leaves": {},
+    "tinted_leaves": {
+        "attributes": [
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "description": "The color of the particle",
+                "default_value": "#FF0000",
+                "type": "PlaceholderColor",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/Particle/Particle-Types",
+                "enum": "color"
+            }
+        ]
+    },
+    "firefly": {},
     "copper_fire_flame": {}
 }

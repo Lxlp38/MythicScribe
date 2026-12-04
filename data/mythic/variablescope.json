@@ -1,17 +1,17 @@
 {
     "skill": {
-        "description": "The Registry of the SkillTree"
+        "description": "On the current skill tree. Always temporary and will vanish when the current queue of skills ends."
     },
     "caster": {
-        "description": "The Registry of the caster of the mechanic"
+        "description": "On the casting mob."
     },
     "target": {
-        "description": "The Registry of the target of the mechanic"
+        "description": "On the target of the mechanic/condition."
     },
     "world": {
-        "description": "The Registry of the world in which the mechanic is executed"
+        "description": "The current world."
     },
     "global": {
-        "description": "The Registry of the server"
+        "description": "The server."
     }
 }

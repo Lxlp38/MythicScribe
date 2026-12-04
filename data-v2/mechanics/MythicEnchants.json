@@ -1,0 +1,2249 @@
+[
+    {
+        "plugin": "MythicEnchants",
+        "class": "ArrowBuffMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "arrowbuff",
+            "arrowdamage",
+            "arrowpower"
+        ],
+        "description": "Adds flat damage to the arrow projectile so it scales naturally with critical hits. This is the mechanic behind Power-style bow enchantments.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ArrowBuff",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "damage",
+                    "a",
+                    "d"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Flat damage to add to the arrow",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ArrowBuff",
+                "default_value": "0.5"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ArrowFireMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "arrowfire",
+            "flamearrow"
+        ],
+        "description": "Sets the arrow projectile on fire for a specified duration in ticks, emulating the vanilla Flame enchantment.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ArrowFire",
+        "attributes": [
+            {
+                "name": [
+                    "ticks",
+                    "duration",
+                    "t",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Fire duration in ticks (20 ticks = 1 second)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ArrowFire",
+                "default_value": "100"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "BlockDropsMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "blockdrops",
+            "tooldrops",
+            "vanillablockdrops"
+        ],
+        "description": "Rebuilds a broken block's drops using the player's real held tool. Because drops are recomputed from the live `ItemStack`, vanilla enchantment effects on the tool \u2014 Silk Touch, Fortune, and any MythicEnchants custom enchants \u2014 are applied exactly as they would be during a normal break.\n\nUse this on `~onBlockBreak` to implement Fortune-style or Silk-Touch-style behavior. An optional block-type filter limits the mechanic to specific blocks or block tags. Drop amounts can be scaled with a configurable multiplier range, and a chance parameter lets the mechanic fire probabilistically.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+        "attributes": [
+            {
+                "name": [
+                    "exp",
+                    "experience",
+                    "xp"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the block drops XP",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "blocktypes",
+                    "bt",
+                    "blocks"
+                ],
+                "type": "list",
+                "codeType": "StringList",
+                "description": "Comma-separated block tags (`#minecraft:coal_ores`), material names (`NETHER_QUARTZ_ORE`), and/or `nexo:<id>`/`crucible:<id>`/`itemsadder:<id>`/`craftengine:<id>` custom-block ids. Empty means all blocks (including any custom block).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`\"\"` (all blocks)"
+            },
+            {
+                "name": [
+                    "chance"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Probability `[0.0\u20131.0]` that the mechanic produces drops at all. Supports `<math:...>`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`1.0`"
+            },
+            {
+                "name": [
+                    "multiplier",
+                    "mult",
+                    "m"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Drop amount multiplier. Supports `<math:...>` and `min..max` range syntax. When a range is given, a random value in `[min, max)` is picked each cast and the result is rounded to the nearest integer (minimum 1).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "multmin",
+                    "mmin"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Explicit range minimum. Overrides the left side of `mult=min..max`. Supports `<math:...>`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "*(from `mult`)*"
+            },
+            {
+                "name": [
+                    "multmax",
+                    "mmax"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Explicit range maximum. Overrides the right side of `mult=min..max`. Supports `<math:...>`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "*(from `mult`)*"
+            },
+            {
+                "name": [
+                    "savecontainer",
+                    "keepcontainer",
+                    "savecontents"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "When the broken block is a non-shulker container (chest, barrel, furnace, hopper, dispenser, dropper, etc.) with items in it, save those contents onto the dropped container item's PDC instead of spilling them on the ground.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "silkspawner"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "When the broken block is a mob spawner, drop a spawner item that carries the exact spawner `BlockState` (entity type, spawn delay/count/range, potential-spawn table, and any custom PDC) via `BlockStateMeta`. Vanilla spawners never drop themselves \u2014 this is what makes silk-touching one possible at all. `chance` also gates this roll specifically \u2014 see [Silk Spawner](#silk-spawner) below.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "silktouch"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Forces silk-touch-style drops (the block itself, e.g. `STONE` not `COBBLESTONE`) regardless of whether the tool actually carries a vanilla Silk Touch level. Implemented by casting drops against a cloned tool with a real Silk Touch enchant added (Fortune removed from that clone to avoid the vanilla conflict) \u2014 so block-specific silk-touch drop rules (glass, ice, spawners via a normal break, etc.) are handled exactly like vanilla. Combines with `mult`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "spawneruses",
+                    "spawnercharges"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "`spawnerusemode=CHARGES` only: limits how many spawners this `silkspawner` enchant can mine before it removes itself from the tool. `-1` = unlimited.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`-1`"
+            },
+            {
+                "name": [
+                    "spawnerusemode"
+                ],
+                "codeType": "Enum",
+                "description": "`CHARGES` (default) uses the `spawneruses` PDC-counter above. `LEVEL` instead decrements the firing enchantment's own level on the tool by 1 per successful mine, soulbound-style, removing the enchant once its level hits 0. `spawneruses` is ignored in this mode.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BlockDrops",
+                "default_value": "`CHARGES`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "BreakBlockActionMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedLocationSkill"
+        ],
+        "name": [
+            "breakblockaction",
+            "realbreakblock",
+            "breaktargetblock"
+        ],
+        "description": "Breaks the block at the target location \u2014 same parameters and contract as MythicMobs' own `breakBlock`/`blockBreak` mechanic, but spawns drops through the real `BlockDropItemEvent` pipeline instead of a raw `Block.breakNaturally()` call.\n\nUse this as a drop-in replacement for `breakBlock` on any skill line that breaks a block the player didn't directly mine themselves \u2014 most commonly a tunneling/multi-break enchant that fires several breaks off one swing via `@targetblock`.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BreakBlockAction",
+        "attributes": [
+            {
+                "name": [
+                    "dodrops",
+                    "drops",
+                    "d"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to drop items from the broken block",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BreakBlockAction",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "doeffect",
+                    "effect",
+                    "e"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to play the block-break particle/sound effect",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BreakBlockAction",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "usetool",
+                    "tool",
+                    "t"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Use the caster's held main-hand item for Fortune/Silk Touch when computing drops",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BreakBlockAction",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "ignoreblocks",
+                    "ignore",
+                    "ib"
+                ],
+                "type": "list",
+                "codeType": "StringList",
+                "description": "Comma-separated block tags (`#minecraft:...`), materials, and/or `*substring` wildcards to skip entirely \u2014 no break, no drops, no event. Same syntax as `veinminer`'s `t=` filter, plus `*foo` (see [Wildcard Matching](#wildcard-matching)).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/BreakBlockAction",
+                "default_value": "`\"\"` (no filter)"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "CounterMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "addcounter",
+            "counter",
+            "modifycounter",
+            "removecounter"
+        ],
+        "description": "A generic named counter for tracking arbitrary resources/stats \u2014 kill counts, soul shards, ability charges, streaks, anything you'd otherwise need a companion plugin for.\n\nA counter is a persistent value stored under a key derived from the counter's `key=` name, with an optional expiry:\n\n- **`scope=player`** (default) \u2014 stored on the player. Survives a server restart.\n- **`scope=item`** \u2014 stored on the resolved item. Travels with the item: trading, dropping, storing in a container, or moving it between inventories all keep the counter intact.\n\nAn expired counter is deleted the next time anything reads or writes it \u2014 there's no separate cleanup step to run.\n\nFour pieces make up the feature:\n| Piece | Name | Purpose |\n|---|---|---|\n| Mechanic | `addcounter` (aliases `counter`, `modifycounter`, `removecounter`) | Add to / set / remove a counter's value |\n| Condition | `?counter` (aliases `hascounter`, `checkcounter`) | Check a counter's value against a range |\n| PlaceholderAPI | `%mythicenchants_counter_<key>%` / `%mythicenchants_counter_item_<slot>_<key>%` | Read a counter's value into text/GUIs/other plugins |\n| MythicMobs placeholder | `<counter.KEY>` / `<counter.item.SLOT.KEY>` | Read a counter's value directly inside skill lines/config strings |",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+        "attributes": [
+            {
+                "name": [
+                    "key",
+                    "k"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The counter's name. Sanitized to `[a-z0-9/_.-]` when building the storage key, so any casing/characters are safe to pass in. **Required** \u2014 an empty/missing key makes the mechanic no-op (`INVALID_CONFIG`).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "\u2014"
+            },
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a",
+                    "value",
+                    "val",
+                    "v"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Amount to add (mode `add`) or the exact value to write (mode `set`). Supports `<math:...>` and placeholders. Rounded to the nearest `long`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "`add`, `set`, or `remove`. If omitted, the **mechanic name itself** sets the default: `addcounter{...}` defaults to `add`, `removecounter{...}` defaults to `remove`. An explicit `mode=` always overrides the name-based default.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "see above"
+            },
+            {
+                "name": [
+                    "scope",
+                    "sc"
+                ],
+                "codeType": "Enum",
+                "description": "`player` or `item`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "`player`"
+            },
+            {
+                "name": [
+                    "expiry",
+                    "expires",
+                    "duration",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "How long the counter stays valid, as `<n>t` (ticks), `<n>s` (seconds, \u00d720 internally), or `-1`/`never`/`forever` for no expiry. Every `add`/`set` **refreshes** the expiry to this value \u2014 it does not stack with a previous deadline.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "`-1` (never expires)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Equipment slot to target when `scope=item`, or `TRIGGER` for the item that fired the enchant. Ignored when `scope=player`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "`TRIGGER`"
+            },
+            {
+                "name": [
+                    "min"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Optional floor. If the result of an `add`/`set` falls below `min`, it's clamped up to `min` (and the clamped value is what's actually stored).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "none"
+            },
+            {
+                "name": [
+                    "max"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Optional ceiling, same clamping behavior as `min`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Counter",
+                "default_value": "none"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "CureZombieMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "curezombievillager",
+            "cure",
+            "curezone",
+            "curevillager",
+            "cureinfected"
+        ],
+        "description": "Cures a targeted Zombie Villager into a Villager.\n\nThis mechanic supports either an instant conversion, where the Zombie Villager is immediately replaced with a Villager, or a vanilla-style conversion that preserves the Zombie Villager\u2019s trades.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CureZombieVillager",
+        "attributes": [
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "How the Zombie Villager should be cured",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CureZombieVillager",
+                "default_value": "`INSTANT`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "CurseItemMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "curseitem",
+            "markcurse"
+        ],
+        "description": "Applies or removes persistent curse markers (Binding or Vanishing) on the current item. Curse enforcement is handled by MythicEnchants listeners \u2014 Binding prevents unequipping, and Vanishing destroys the item on death.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CurseItem",
+        "attributes": [
+            {
+                "name": [
+                    "type",
+                    "t"
+                ],
+                "codeType": "Enum",
+                "description": "The curse type: `BINDING` or `VANISHING`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CurseItem",
+                "default_value": "`BINDING`"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "Whether to apply or remove the curse",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CurseItem",
+                "default_value": "`APPLY`"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to evaluate instead of the casting item",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/CurseItem",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchSeedMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchseed",
+            "rerollenchseed",
+            "enchantseed"
+        ],
+        "description": "Rerolls the enchanting seed on a player, resulting in new enchantment table offers.  This requires the `custom-table: true` setting in [the plugin config](https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/info/config) enabled for its enchantment handling.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchSeed",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchantAttributeMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchantattribute",
+            "vanillaattribute",
+            "equipattribute"
+        ],
+        "description": "Applies or removes a persistent attribute modifier tied to the active enchant item on the entity. The modifier is keyed to the specific enchantment instance so equipping/unequipping correctly manages the modifier lifecycle.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+        "attributes": [
+            {
+                "name": [
+                    "attribute",
+                    "attr"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The Bukkit attribute name or key (e.g. `SNEAKING_SPEED`, `MINING_EFFICIENCY`, `minecraft:oxygen_bonus`)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "operation",
+                    "op"
+                ],
+                "codeType": "Enum",
+                "description": "The attribute operation: `ADD_NUMBER`, `ADD_SCALAR`, or `MULTIPLY_SCALAR_1`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+                "default_value": "`ADD_NUMBER`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The modifier amount",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "Whether to apply or remove the modifier",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+                "default_value": "`APPLY`"
+            },
+            {
+                "name": [
+                    "key",
+                    "k"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Optional custom modifier key suffix for multiple modifiers on the same attribute",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantAttribute",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchantImmunityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchantimmunity",
+            "enchimmune",
+            "immuneenchants",
+            "enchantimmune"
+        ],
+        "description": "Grants an entity a temporary flag that makes it **immune to MythicEnchants enchantment effects** \u2014 primarily for MythicMobs mob skills, so a boss or elite can shrug off Sharpness/Smite bonus damage, an attacker's on-hit debuff enchants, or (optionally) its own enchanted gear, for a set duration.\n\nWhile an entity carries the flag, [TriggerManager](../../src/main/java/com/stelliusstudio/mythicenchants/trigger/TriggerManager.java) skips every **covered** enchant at exactly the point it checks a mob's `ApplicableEnchants` overrides. Skipped means *nothing* runs for that enchant against the entity \u2014 no skill line, no `?condition`, no `<math:>` evaluation.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantImmunity",
+        "attributes": [
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "`add` (grant/refresh) or `remove` (clear any flag on the entity).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantImmunity",
+                "default_value": "`add`"
+            },
+            {
+                "name": [
+                    "duration",
+                    "dur",
+                    "d",
+                    "ticks",
+                    "expiry",
+                    "expires"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "How long the flag lasts: `<n>t` (ticks), `<n>s` (seconds, \u00d720 internally), or `-1` / `permanent` / `forever` / `never` for a flag that only `mode=remove` clears. A fresh grant **overwrites** any existing flag's expiry, scope and enchant list \u2014 it doesn't merge.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantImmunity",
+                "default_value": "`200t` (10s)"
+            },
+            {
+                "name": [
+                    "scope",
+                    "sc"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Which direction of enchant activity to suppress: `incoming` (enchants used **against** the flagged entity \u2014 it is the skill target), `own` (the flagged entity's **own** equipped-gear enchants \u2014 it is the wielder), or `all` (both).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantImmunity",
+                "default_value": "`incoming`"
+            },
+            {
+                "name": [
+                    "enchants",
+                    "enchant",
+                    "e",
+                    "filter",
+                    "ids"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Comma/space/pipe-separated list of what to make immune to: `*` or `all` (every enchant), `namespace:*` wildcards (e.g. `minecraft:*`, `mythicenchants:*`), and/or exact ids (`mythicenchants:holy_burn`). A bare `key` resolves to `minecraft:key`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantImmunity",
+                "default_value": "`*` (all enchants)"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchantItemAttributeMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchantitemattribute",
+            "itemattribute",
+            "itemattr"
+        ],
+        "description": "Adds, modifies, or removes an AttributeModifier directly on the item's metadata. Unlike `enchantattribute`, this persists on the item itself rather than on the entity, preserving tooltips and surviving across sessions.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+        "attributes": [
+            {
+                "name": [
+                    "attribute",
+                    "attr"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The Bukkit attribute name or key (e.g. `ATTACK_DAMAGE`, `ARMOR`)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "operation",
+                    "op"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The attribute operation: `ADD_NUMBER`, `ADD_SCALAR`, or `MULTIPLY_SCALAR_1`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "`ADD_NUMBER`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The modifier amount",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "How the mechanic adjusts the attribute modifier",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "`ADD`"
+            },
+            {
+                "name": [
+                    "key",
+                    "k"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Custom modifier key for identifying the modifier",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to evaluate instead of the casting item",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "`TRIGGER`"
+            },
+            {
+                "name": [
+                    "equipslot",
+                    "eslot",
+                    "es"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot group the modifier applies to",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ItemAttribute",
+                "default_value": "`any`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchantItemMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchant",
+            "enchantitem",
+            "enchantment",
+            "mythicEnchant",
+            "meenchant"
+        ],
+        "description": "Add/Remove enchantments or enchant levels from an item.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
+        "attributes": [
+            {
+                "name": [
+                    "id",
+                    "enchant",
+                    "enchantment",
+                    "e"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The Enchantment ID to modify",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m",
+                    "function",
+                    "f"
+                ],
+                "codeType": "Enum",
+                "description": "The way the mechanic is adjustment the enchantment's level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
+                "default_value": "`SET`"
+            },
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The enchantment level(s) used for mode adjustment",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to evaluate instead of the casting item",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Enchant",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "EnchantTableMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "enchanttable",
+            "opentable",
+            "enchantingtable",
+            "openenchanting"
+        ],
+        "description": "Opens the MythicEnchants enchanting table for a player, optionally spoofing the bookshelf/power count so the table's offers and level hints behave as if that many shelves surrounded it \u2014 with no real block edits. The spoofed value flows through the normal offer pipeline, so both the math and the visible level hints reflect it.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantTable",
+        "attributes": [
+            {
+                "name": [
+                    "power",
+                    "bookshelves",
+                    "shelves",
+                    "p"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Fake table power. When set, offers are computed from this value instead of a real block scan. Omit to use the normal scan at the player's location.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantTable",
+                "default_value": "*real scan*"
+            },
+            {
+                "name": [
+                    "force",
+                    "f"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Passed to `openEnchanting(loc, force)`. When `true`, the table opens even if the player isn't standing at a real enchanting table",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/EnchantTable",
+                "default_value": "`true`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ExperienceMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "experience",
+            "xp",
+            "exp"
+        ],
+        "description": "Modifies a player's experience levels or points with point-accurate math, so removing points correctly rolls down into the previous level's bar instead of clamping at the current level.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Experience",
+        "attributes": [
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "How the mechanic adjusts the experience",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Experience",
+                "default_value": "`ADD`"
+            },
+            {
+                "name": [
+                    "unit",
+                    "u"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Whether `amount` is measured in points or levels",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Experience",
+                "default_value": "`POINTS`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "amnt",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The integer amount to apply",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Experience",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "FakeDropsMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "fakedrops",
+            "fakedrop",
+            "transformdrop"
+        ],
+        "description": "Spawns a decoy item entity at the break/death location that visually appears as one material (`initial`) but transforms into the real reward (`transform`) after a configurable delay. Supports Fortune-aware block drops, mob Looting drops, MythicMobs loot tables, and flat material rewards. An optional particle loop plays on the decoy while it waits.\n\nWorks on both `~onBlockBreak` and `~onKill` triggers.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+        "attributes": [
+            {
+                "name": [
+                    "initial",
+                    "i"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The decoy material displayed while the item waits",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "*(required)*"
+            },
+            {
+                "name": [
+                    "transform",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "What the item becomes on reveal: a material name, a MythicMobs loot table name, or empty if using `fortune`/`looting`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`\"\"`"
+            },
+            {
+                "name": [
+                    "d",
+                    "revealdelay",
+                    "smeltdelay",
+                    "duration"
+                ],
+                "type": "integer",
+                "codeType": "Long",
+                "description": "Ticks before the item transforms. **Do not use `delay=`** \u2014 that key is reserved by MythicMobs' base `SkillMechanic` as a whole-skill execution delay applied via MM's own scheduler; using it here defers the *entire mechanic call* by N ticks instead of just the reveal, which breaks the synchronous `BlockBreakEvent` context (`cast()` sees a null block-break event)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`20`"
+            },
+            {
+                "name": [
+                    "pickup",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the decoy can be picked up before it transforms",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "fortune",
+                    "f"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Compute real drops with Fortune from the broken block and remap `initial` \u2192 `transform` on reveal",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "looting",
+                    "l"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "On kill, regenerate the victim's loot table respecting the killer's Looting level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "fire",
+                    "flame"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Sets the decoy on fire for the duration of the delay",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Item count when using a flat material `transform` (not used with `fortune` or `looting`)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "glow",
+                    "g"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Makes the decoy glow",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "perdrop",
+                    "perdurability",
+                    "pd"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Damage the tool by 1 durability per revealed drop item spawned",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`false`"
+            },
+            {
+                "name": [
+                    "chanceperdrop",
+                    "chance",
+                    "dc"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "0\u20131 probability per spawned drop to consume 1 durability. Overrides `perdrop` when set (\u2265 0).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`-1` (disabled)"
+            },
+            {
+                "name": [
+                    "respectunbreaking",
+                    "unbreaking",
+                    "ru"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Apply the vanilla Unbreaking negation roll before consuming durability",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "blocktypes",
+                    "bt",
+                    "blocks"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Comma-separated material list \u2014 only fires if the broken block matches. Injected automatically by TriggerManager for `<math:>` lines via `bt=`; static lines can use a `?triggerBlockType` condition instead.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`\"\"` (all blocks)"
+            },
+            {
+                "name": [
+                    "particle",
+                    "par"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Bukkit particle name to loop on the decoy (e.g. `DUST`, `FLAME`, `ENCHANT`)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "*(none)*"
+            },
+            {
+                "name": [
+                    "particlecolor",
+                    "pc"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Color for `DUST` particles \u2014 named color or `R,G,B`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`WHITE`"
+            },
+            {
+                "name": [
+                    "particlesize",
+                    "ps"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Dust particle size",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`1.0`"
+            },
+            {
+                "name": [
+                    "particlecount",
+                    "pn"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Particles spawned per rate tick",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`3`"
+            },
+            {
+                "name": [
+                    "particlespread",
+                    "psp"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Spread radius of each particle burst",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`0.15`"
+            },
+            {
+                "name": [
+                    "particlerate",
+                    "pr"
+                ],
+                "type": "integer",
+                "codeType": "Long",
+                "description": "Ticks between each particle burst",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FakeDrops",
+                "default_value": "`4`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "FireEnchantTriggerMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "fireenchanttrigger",
+            "enchanttrigger",
+            "menchfire"
+        ],
+        "description": "Fires the `onEnchantApply` or `onEnchantRemove` trigger on the caster's held item. Useful for programmatically triggering enchantment lifecycle events from command skills or other mechanics.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FireEnchantTrigger",
+        "attributes": [
+            {
+                "name": [
+                    "id",
+                    "enchant",
+                    "enchantment",
+                    "e"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The enchantment ID to fire the trigger for. If empty, auto-detects changes",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FireEnchantTrigger",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The enchantment level to report in the trigger",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FireEnchantTrigger",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m",
+                    "type",
+                    "t"
+                ],
+                "codeType": "Enum",
+                "description": "Which trigger event to fire",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FireEnchantTrigger",
+                "default_value": "`APPLY`"
+            },
+            {
+                "name": [
+                    "source",
+                    "src"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The source identifier for the trigger event",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FireEnchantTrigger",
+                "default_value": "`SKILL`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "FishingWaitTimeMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "fishingwaittime",
+            "fishingtime",
+            "luretime"
+        ],
+        "description": "Reduces the fishing hook's minimum and maximum wait time by a flat tick amount. Supports a base reduction plus an additional reduction per enchantment level.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FishingWaitTime",
+        "attributes": [
+            {
+                "name": [
+                    "base",
+                    "b"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Base tick reduction to apply to the wait time",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FishingWaitTime",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "per_level",
+                    "perlevel",
+                    "pl"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Additional tick reduction per enchantment level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FishingWaitTime",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "FrostWalkerMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "frostwalker",
+            "freezewater"
+        ],
+        "description": "Freezes nearby surface water into frosted ice around the player. Supports configurable radius scaling per level and vanilla light-dependent melting or forced melt delays.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+        "attributes": [
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Level override for radius calculation. If 0, derives from the current enchant level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "baseradius",
+                    "br"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Base freeze radius in blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "radiusperlevel",
+                    "rpl"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Additional radius per enchantment level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "maxradius",
+                    "mr"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Maximum freeze radius cap",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "16"
+            },
+            {
+                "name": [
+                    "vanilla",
+                    "v"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If true, uses vanilla light-dependent melting. If false, uses a fixed melt delay",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "meltdelay",
+                    "md",
+                    "duration",
+                    "d"
+                ],
+                "type": "integer",
+                "codeType": "Long",
+                "description": "Melt delay in ticks when `vanilla` is false",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/FrostWalker",
+                "default_value": "60"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "LootLuckMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "lootluck",
+            "droploot",
+            "loottabledrop",
+            "bonusloot"
+        ],
+        "description": "Stages loot-context luck and looting modifiers for the current loot event. The vanilla loot table is regenerated with the adjusted values, giving correct Fortune/Looting behavior.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/LootLuck",
+        "attributes": [
+            {
+                "name": [
+                    "table",
+                    "loottable",
+                    "id",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Explicit loot table key, or `AUTO` to detect from the event",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/LootLuck",
+                "default_value": "`AUTO`"
+            },
+            {
+                "name": [
+                    "luck",
+                    "l"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Luck bonus to add to the loot context",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/LootLuck",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "looting",
+                    "modifier",
+                    "m"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Looting modifier to apply to the loot context",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/LootLuck",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "LoyaltyMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "loyalty",
+            "tridentloyalty"
+        ],
+        "description": "Sets the loyalty level on the currently thrown trident, causing it to return to the player after hitting a target or surface.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Loyalty",
+        "attributes": [
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The loyalty level to set. If 0, derives from the current enchant level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Loyalty",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "MendingRepairMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "mendingrepair",
+            "mending",
+            "repairwithxp"
+        ],
+        "description": "Repairs the trigger item using XP from the current experience gain event. The awarded XP is reduced proportionally to the amount of durability repaired, matching vanilla Mending behavior.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/MendingRepair",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ModifyDropsMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "moddrops",
+            "modifydrops",
+            "changedrops"
+        ],
+        "description": "Cancels the original drops from a block break or entity death and replaces them with items pulled from MythicMobs drop tables, specific drop entries, or both. Supports comma-separated lists to mix and match multiple tables and items in a single mechanic call.\n\nWorks on both `~onBlockBreak` (block drops + XP) and `~onKill` (entity drops + XP, via `@target`).",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+        "attributes": [
+            {
+                "name": [
+                    "table",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Comma-separated list of MythicMobs drop table names to roll",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`\"\"`"
+            },
+            {
+                "name": [
+                    "drop",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Comma-separated list of drop entries \u2014 vanilla materials (`DIAMOND`), MythicMobs items, MythicCrucible items, or any registered MM drop type",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`\"\"`"
+            },
+            {
+                "name": [
+                    "quantity",
+                    "q"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "How many times to pull each table/drop. Supports `<math:...>`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "chance",
+                    "c"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Probability `[0.0\u20131.0]` that the replacement happens at all. If the roll fails, original drops are left untouched. Supports `<math:...>`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`1.0`"
+            },
+            {
+                "name": [
+                    "block",
+                    "b"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Inline block-type filter (e.g. `STONE`) \u2014 only applies on `~onBlockBreak`. Convenience shortcut for a MythicMobs condition like `?blockType{t=STONE}`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`\"\"` (no filter)"
+            },
+            {
+                "name": [
+                    "entity",
+                    "e"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Inline entity-type filter (e.g. `ZOMBIE`) \u2014 only applies when the target is an entity.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ModDrops",
+                "default_value": "`\"\"` (no filter)"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PiercingMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "piercing",
+            "projectilepiercing"
+        ],
+        "description": "Sets the pierce level of the projectile currently being fired. Allows arrows or other projectiles to pass through multiple entities.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Piercing",
+        "attributes": [
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The piercing level to set on the projectile. If 0, derives from the current enchant level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Piercing",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PlayerStatMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "playerstat",
+            "modifystat",
+            "statmodifier",
+            "menchstat"
+        ],
+        "description": "Adds or removes a MythicMobs stat modifier on the caster or target entity. This allows enchantments to interact with the MythicMobs stat system for custom stat scaling.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+        "attributes": [
+            {
+                "name": [
+                    "stat",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The MythicMobs stat name to modify",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a",
+                    "value",
+                    "val",
+                    "v"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The modifier amount",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "mode",
+                    "m"
+                ],
+                "codeType": "Enum",
+                "description": "Whether to add or remove the stat modifier",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+                "default_value": "`ADD`"
+            },
+            {
+                "name": [
+                    "type",
+                    "t",
+                    "modifier",
+                    "mod"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The modifier type: `ADDITIVE`, `MULTIPLY_BASE`, or `MULTIPLY_TOTAL`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+                "default_value": "`ADDITIVE`"
+            },
+            {
+                "name": [
+                    "key",
+                    "k",
+                    "source",
+                    "src"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "Unique key for identifying this modifier",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/PlayerStat",
+                "default_value": "`mench_default`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ProjectilePathMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "projectilepath",
+            "trajectory",
+            "aimline",
+            "predictpath"
+        ],
+        "description": "Renders a live, ballistic trajectory preview while a player draws a bow, and optionally fires a skill at any living entity standing in the predicted path. Intended for the `~onUse` trigger: it fires once when the player starts drawing, then self-ticks (recalculating draw power, arc, and collision each tick) until the player releases, cancels, or switches away \u2014 so no `~onStopUse` line is needed. The path simulates real arrow physics (gravity + air drag) and stops at the first block or entity it would hit.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+        "attributes": [
+            {
+                "name": [
+                    "particle",
+                    "p"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Particle type rendered along the path (any Bukkit `Particle` name).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`CRIT`"
+            },
+            {
+                "name": [
+                    "interval",
+                    "i"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Ticks between path redraws.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "step",
+                    "s"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Simulation step size (velocity multiplier per point). Smaller = denser/smoother line at higher cost.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`1.0`"
+            },
+            {
+                "name": [
+                    "maxsteps",
+                    "ms"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Maximum simulation steps before the path stops (effective max range).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`160`"
+            },
+            {
+                "name": [
+                    "points",
+                    "pts"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Particles spawned at each path point.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "mindraw",
+                    "md"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Minimum bow-draw ticks before the path begins showing.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "size"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "DUST particle size (only used when `particle=DUST`).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`1.0`"
+            },
+            {
+                "name": [
+                    "color",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "DUST color as `R,G,B` (only used when `particle=DUST`).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`255,255,255`"
+            },
+            {
+                "name": [
+                    "onpathskill",
+                    "ops",
+                    "skill"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Meta-skill cast when a living entity is detected in the path. Cast by the drawing player, targeted at the detected entity.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`none`"
+            },
+            {
+                "name": [
+                    "onpathcooldown",
+                    "opcd"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Ticks before the path-skill may fire again at the same target.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ProjectilePath",
+                "default_value": "`10`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "RecoverItemMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "recoveritem",
+            "soulbound",
+            "itemrecover",
+            "keepitem"
+        ],
+        "description": "Prevents the targeted item from being dropped on death, implementing Soulbound-style item recovery. Supports limited uses tracked via persistent data containers, with options for deferred or immediate charge decrementing.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+        "attributes": [
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to recover",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "`TRIGGER`"
+            },
+            {
+                "name": [
+                    "limit",
+                    "uses",
+                    "charges"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "Maximum number of recoveries. -1 for unlimited",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "-1"
+            },
+            {
+                "name": [
+                    "removepdc",
+                    "rp",
+                    "cleanpdc"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to remove the PDC tracking data after recovery",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "reequip",
+                    "req",
+                    "equipslot"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to re-equip the item to its original slot after recovery",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "uselevels",
+                    "ul",
+                    "leveluses",
+                    "decrementlevel"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to decrement the enchantment level as a charge instead of a separate counter",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "onrecover",
+                    "or",
+                    "skill",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to recover",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/RecoverItem",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ReduceDamageMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "reducedamage",
+            "protectdamage",
+            "vanillaprotection"
+        ],
+        "description": "Reduces the current live damage event by a flat amount. Optionally filters by damage cause and reduces fire burn ticks. Intended for use with the `~onDamaged` trigger.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDamage",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The flat amount to subtract from incoming damage",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDamage",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "burnreduction",
+                    "burn",
+                    "b"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Amount to reduce fire burn ticks by",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDamage",
+                "default_value": "0"
+            },
+            {
+                "name": [
+                    "cap",
+                    "maxreduction",
+                    "max"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Maximum percentage of damage that can be reduced (0.0\u20131.0)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDamage",
+                "default_value": "0.80"
+            },
+            {
+                "name": [
+                    "cause",
+                    "causes",
+                    "c"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Comma-separated list of `EntityDamageEvent.DamageCause` values to filter by. If empty, applies to all causes",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDamage",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ReduceDurabilityMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "reducedurability",
+            "durabilityreduce",
+            "itemdamage"
+        ],
+        "description": "Damages the caster's item durability by a flat amount or percentage. Can optionally respect the Unbreaking enchantment's negate chance.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDurability",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The durability damage amount (flat, or percentage if `percent` is true)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDurability",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "percent",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "If true, `amount` is treated as a percentage of max durability (0.0\u20131.0)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDurability",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "respectunbreaking",
+                    "unbreaking",
+                    "ru"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to apply unbreaking negate chance before damaging",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/ReduceDurability",
+                "default_value": "true"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "SoulSpeedMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "soulspeed",
+            "soulspeedboost",
+            "blockspeedboost",
+            "blockspeed"
+        ],
+        "description": "Applies a movement speed attribute modifier while the caster stands on configurable block types. By default, emulates vanilla Soul Speed on Soul Sand and Soul Soil.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SoulSpeed",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "amt",
+                    "a"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "The speed modifier amount",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SoulSpeed",
+                "default_value": "0.0405"
+            },
+            {
+                "name": [
+                    "operation",
+                    "op",
+                    "o"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The attribute operation: `ADD_NUMBER`, `ADD_SCALAR`, or `MULTIPLY_SCALAR_1`",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SoulSpeed",
+                "default_value": "`ADD_NUMBER`"
+            },
+            {
+                "name": [
+                    "blocks",
+                    "b"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Comma-separated list of block material names to activate on",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/SoulSpeed",
+                "default_value": "`SOUL_SAND,SOUL_SOIL`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "UnbreakingMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "unbreaking",
+            "unbreakingitem",
+            "durabilityguard"
+        ],
+        "description": "Applies vanilla-style unbreaking rolls to the live durability damage event. Each point of unbreaking level gives a chance to negate the durability loss entirely.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Unbreaking",
+        "attributes": [
+            {
+                "name": [
+                    "chance",
+                    "negatechance",
+                    "c"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Custom negate chance per level (0.0\u20131.0). If -1, uses vanilla formula",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/Unbreaking",
+                "default_value": "-1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "VeinMinerMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill"
+        ],
+        "name": [
+            "veinminer",
+            "vein",
+            "fellblocks"
+        ],
+        "description": "Breaks all blocks within a configurable cube around the skill origin that match a block tag and/or material list. Each block fires a synthetic `BlockBreakEvent` so protection plugins can veto individual breaks. Drops respect Fortune and Silk Touch when `usetool=true`.\n\nOrigin is set automatically by MythicEnchants on `~onBlockBreak` \u2014 point `@self` at the mechanic and it will center on the block that was broken.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+        "attributes": [
+            {
+                "name": [
+                    "rx",
+                    "radiusx",
+                    "r"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Horizontal X radius in blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`2`"
+            },
+            {
+                "name": [
+                    "ry",
+                    "radiusy"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Vertical Y radius in blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`24`"
+            },
+            {
+                "name": [
+                    "rz",
+                    "radiusz"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Horizontal Z radius in blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`2`"
+            },
+            {
+                "name": [
+                    "drops",
+                    "d"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to drop items from broken blocks",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "usetool",
+                    "tool"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Use the player's held tool for drops, enabling Fortune and Silk Touch",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "maxblocks",
+                    "max",
+                    "mb"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Maximum number of blocks to break per cast. `0` = unlimited.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "t",
+                    "type",
+                    "tag",
+                    "types",
+                    "blocks"
+                ],
+                "type": "list",
+                "codeType": "StringList",
+                "description": "Comma-separated list of block tags (`#minecraft:logs`), material names (`COAL_ORE`), and/or `nexo:<id>`/`crucible:<id>`/`itemsadder:<id>`/`craftengine:<id>` custom-block ids. All can be mixed freely.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`#minecraft:logs`"
+            },
+            {
+                "name": [
+                    "perdrop",
+                    "perdurability",
+                    "pd"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Damage the tool by 1 durability per block broken",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "chanceperdrop",
+                    "chance",
+                    "dc"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "0\u20131 probability per block to consume 1 durability. Overrides `perdrop` when set (\u2265 0).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`-1` (disabled)"
+            },
+            {
+                "name": [
+                    "respectunbreaking",
+                    "unbreaking",
+                    "ru"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Apply the vanilla Unbreaking negation roll before consuming durability",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`true`"
+            },
+            {
+                "name": [
+                    "perblock",
+                    "perblockspertick",
+                    "bpt"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Blocks broken per tick, spreading a large vein across multiple ticks instead of one synchronous loop. `0` = instant/unthrottled (old behavior).",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "tickdelay",
+                    "spreaddelay",
+                    "spreadticks"
+                ],
+                "type": "integer",
+                "codeType": "Long",
+                "description": "Ticks to wait between each batch of `perblock` blocks. Only relevant when `perblock > 0`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/VeinMiner",
+                "default_value": "`1`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "WindBurstMechanic",
+        "extends": "SkillMechanic",
+        "implements": [
+            "INoTargetSkill",
+            "ITargetedEntitySkill"
+        ],
+        "name": [
+            "windburst",
+            "windcharge",
+            "windburstmace"
+        ],
+        "description": "Emulates the vanilla Wind Burst mace enchantment. Launches the caster upward and knocks back nearby entities on a smash attack. By default, requires the caster to be falling.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+        "attributes": [
+            {
+                "name": [
+                    "launchbase",
+                    "lb"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Base upward launch velocity",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "0.5"
+            },
+            {
+                "name": [
+                    "launchperlevel",
+                    "lpl"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Additional launch velocity per enchantment level",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "0.5"
+            },
+            {
+                "name": [
+                    "knockbackradius",
+                    "kr"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Radius around the impact point to knock back entities",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "3.5"
+            },
+            {
+                "name": [
+                    "knockbackstrength",
+                    "ks"
+                ],
+                "type": "float",
+                "codeType": "PlaceholderDouble",
+                "description": "Knockback strength applied to nearby entities",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "1.0"
+            },
+            {
+                "name": [
+                    "requirefalling",
+                    "rf"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether the caster must be falling for the mechanic to activate",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "particles",
+                    "p"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to display wind burst particles",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "sound",
+                    "s"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to play the wind burst sound effect",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Mechanics/WindBurst",
+                "default_value": "true"
+            }
+        ]
+    }
+]

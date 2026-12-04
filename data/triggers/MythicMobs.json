@@ -59,7 +59,7 @@
             "onBreakblock",
             "onBreak_Block"
         ],
-        "description": "When the player breaks a custom block or a furniture\n\n\n| [Implemented Placeholders](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Placeholders#variable-placeholders)     |\n|--------------------------------|\n| `<skill.var.block-internalid>` |",
+        "description": "When the player breaks a custom block or a furniture when used as a block or furniture skill. Or when the player breaks a block when used as an item skill.\n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/Targeters/Trigger) is the entity that has been hit\n>\n> The [@Origin](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/Targeters/Origin) is moved to the broken block location\n\n| [Implemented Placeholders](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Placeholders#variable-placeholders) |\n|-----------------------------------------------------------------|\n| `<skill.var.block-internalid>` |",
         "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBlockBreak",
         "attributes": []
     },
@@ -142,6 +142,36 @@
         ],
         "description": "Executes the skill when the caster changes world.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onChangeWorld",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CINEMATIC_END",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onCinematic_End",
+            "onCinematicend",
+            "onOncinematicend"
+        ],
+        "description": "Executes the skill when a [cinematicCamera](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CinematicCamera) path stops playing on a player.\n> The caster of this trigger is the player the cinematic was playing for. There is no separate associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger).\n\nThis fires no matter how the cinematic ended: when the path finishes naturally, when it is interrupted by [cinematicCancel](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CinematicCancel), when the player quits, or when the player dies. It is the reliable place to restore state (UI, effects, control) since it always runs once per cinematic. To run a skill only for one specific cinematic, prefer the mechanic's `onEnd` attribute instead.\n\nBecause the caster is the player, this trigger only runs skills that belong to that player, such as [MythicCrucible](https://git.mythiccraft.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers) item skills or [MythicRPG](https://mythiccraft.io/index.php?resources/mythicrpg-spells-classes-professions-more.129/) skills. It never runs a mob's `Skills`; for those, use the mechanic's `onEnd` attribute.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onCinematicEnd",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "CINEMATIC_START",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onCinematic_Start",
+            "onCinematicstart",
+            "onOncinematicstart"
+        ],
+        "description": "Executes the skill when a [cinematicCamera](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CinematicCamera) path begins playing on a player.\n> The caster of this trigger is the player the cinematic is playing for. There is no separate associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger).\n\nThis trigger fires for every cinematic start, regardless of whether the path was started from a named file or from inline keyframes. To run a skill only for one specific cinematic, prefer the mechanic's `onStart` attribute instead.\n\nBecause the caster is the player, this trigger only runs skills that belong to that player, such as [MythicCrucible](https://git.mythiccraft.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers) item skills or [MythicRPG](https://mythiccraft.io/index.php?resources/mythicrpg-spells-classes-professions-more.129/) skills. It never runs a mob's `Skills`; for those, use the mechanic's `onStart` attribute.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onCinematicStart",
         "attributes": []
     },
     {
@@ -288,6 +318,40 @@
         ],
         "description": "Executes the skill when the mob enters combat.\n\n> **REQUIRES [ThreatTables](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables) to be enabled**  \n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) is the entity that made the caster enter combat",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onEnterCombat",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "ENTER_BOUNDS",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onEnter_Bounds",
+            "onEnterbounds",
+            "onBounds_Enter",
+            "onBoundsenter"
+        ],
+        "description": "This Trigger has a special syntax: `~onEnterBounds{corner1=<location>;corner2=<location>}` for a cuboid, or `~onEnterBounds{shape=<sphere|cylinder>;location=<location>;radius=<number>}` for a sphere or cylinder\n\nExecutes the skill when the mob moves into a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. The mob's position is checked on its timer clock (the same clock that drives [onTimer](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onTimer)), and the skill fires once when the mob crosses into the region, not repeatedly while it stays inside. A mob that spawns already inside the region fires this trigger on its first check.\n\nEach location accepts a location targeter such as `@CasterSpawnLocation`, a pin name, `world,x,y,z`, or `x,y,z` (the world of the mob's location is used for the three-value form). Targeters are resolved again on every check, with the mob as the caster. Coordinate values support placeholders and math expressions (math and placeholders in numbers require MythicMobs Premium). Both corners must be in the same world.\n\nTo run a skill when a player enters a region, use [onPlayerEnter](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerEnter).\n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) is the mob itself",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onEnterBounds",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "EXIT_BOUNDS",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onExit_Bounds",
+            "onExitbounds",
+            "onLeave_Bounds",
+            "onLeavebounds",
+            "onBounds_Exit",
+            "onBoundsexit"
+        ],
+        "description": "This Trigger has a special syntax: `~onExitBounds{corner1=<location>;corner2=<location>}` for a cuboid, or `~onExitBounds{shape=<sphere|cylinder>;location=<location>;radius=<number>}` for a sphere or cylinder\n\nExecutes the skill when the mob moves out of a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. The mob's position is checked on its timer clock (the same clock that drives [onTimer](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onTimer)), and the skill fires once when the mob crosses out of the region, not repeatedly while it stays outside.\n\nEach location accepts a location targeter such as `@CasterSpawnLocation`, a pin name, `world,x,y,z`, or `x,y,z` (the world of the mob's location is used for the three-value form). Targeters are resolved again on every check, with the mob as the caster. Coordinate values support placeholders and math expressions (math and placeholders in numbers require MythicMobs Premium). Both corners must be in the same world.\n\nTo run a skill when a player leaves a region, use [onPlayerExit](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerExit).\n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) is the mob itself",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onExitBounds",
         "attributes": []
     },
     {
@@ -528,7 +592,8 @@
         "plugin": "MythicMobs",
         "class": "KILLPLAYER",
         "implements": [
-            "Mob"
+            "Mob",
+            "Item"
         ],
         "name": [
             "onKillplayer",
@@ -549,6 +614,42 @@
         ],
         "description": "Executes the skill when the mob is loaded after a server restart.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onLoad",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PLAYER_ENTER_BOUNDS",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onPlayer_Enter",
+            "onPlayerenter",
+            "onPlayer_Enter_Bounds",
+            "onPlayerenterbounds"
+        ],
+        "description": "This Trigger has a special syntax: `~onPlayerEnter{corner1=<location>;corner2=<location>}` for a cuboid, or `~onPlayerEnter{shape=<sphere|cylinder>;location=<location>;radius=<number>}` for a sphere or cylinder\n\nExecutes the skill when a player moves into a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. Every player in the mob's world is checked on the mob's timer clock (the same clock that drives [onTimer](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onTimer)), in any game mode, and the skill fires once for each player who crosses into the region. Players who are already inside when the mob spawns fire it on the first check.\n\nEach location accepts a location targeter, a pin name, `world,x,y,z`, or `x,y,z`. Targeters are resolved again on every check, with the mob as the caster, so a region built from `@selfLocation` moves with the mob. Coordinate values support placeholders and math expressions (math and placeholders in numbers require MythicMobs Premium).\n\nA player who leaves the region by logging out, dying, or changing worlds does not fire [onPlayerExit](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerExit), and fires this trigger again when they come back inside.\n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) is the player who entered the region",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerEnter",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "PLAYER_EXIT_BOUNDS",
+        "implements": [
+            "Mob"
+        ],
+        "name": [
+            "onPlayer_Exit",
+            "onPlayerexit",
+            "onPlayer_Leave",
+            "onPlayerleave",
+            "onPlayer_Exit_Bounds",
+            "onPlayerexitbounds",
+            "onPlayer_Leave_Bounds",
+            "onPlayerleavebounds"
+        ],
+        "description": "This Trigger has a special syntax: `~onPlayerExit{corner1=<location>;corner2=<location>}` for a cuboid, or `~onPlayerExit{shape=<sphere|cylinder>;location=<location>;radius=<number>}` for a sphere or cylinder\n\nExecutes the skill when a player moves out of a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. Every player in the mob's world is checked on the mob's timer clock (the same clock that drives [onTimer](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onTimer)), in any game mode, and the skill fires once for each player who crosses out of the region.\n\nEach location accepts a location targeter, a pin name, `world,x,y,z`, or `x,y,z`. Targeters are resolved again on every check, with the mob as the caster, so a region built from `@selfLocation` moves with the mob. Coordinate values support placeholders and math expressions (math and placeholders in numbers require MythicMobs Premium).\n\nLeaving the region by logging out, dying, or changing worlds does not fire this trigger. When the player comes back inside, [onPlayerEnter](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerEnter) fires again.\n\n> The associated [@trigger](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Trigger) is the player who left the region",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onPlayerExit",
         "attributes": []
     },
     {

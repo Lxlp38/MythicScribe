@@ -1,5 +1,56 @@
-npm run check-types
-npm run scripts || exit 1
-npm run lint
+# Re-stages only what this hook changes, so unrelated edits stay out of the commit.
+# A file that also has unstaged edits is never re-staged: that would commit those edits.
 
-git add .
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+unstaged=$(git -c core.quotePath=false diff --name-only)
+
+has_unstaged() {
+    printf '%s\n' "$unstaged" | grep -qxF -- "$1"
+}
+
+npm run check-types
+
+# Regenerate only when a source of the generated files is part of the commit (deletions count).
+if git diff --cached --name-only | grep -qE '^(data/|data-v2/|scripts/|src/common/packageData\.ts$|src/common/fileTypes\.ts$|src/common/datasets/)'; then
+    npm run scripts
+    for file in data-v2/atlas.json package.json generated/enumList/enumList.json generated/enumList/enumList.md generated/enumList/enumList.txt; do
+        if has_unstaged "$file"; then
+            echo "pre-commit: $file has unstaged edits, not re-staged"
+        else
+            git add -- "$file"
+        fi
+    done
+fi
+
+# Lint the staged sources: fix the fully staged ones, only check the partly staged ones.
+set --
+partial=
+while IFS= read -r file; do
+    case $file in
+        src/*.ts)
+            if has_unstaged "$file"; then
+                partial="$partial$file
+"
+            else
+                set -- "$@" "$file"
+            fi
+            ;;
+    esac
+done <<LIST
+$staged
+LIST
+
+if [ $# -gt 0 ]; then
+    npx eslint --fix --cache "$@"
+    git add -- "$@"
+fi
+
+if [ -n "$partial" ]; then
+    set --
+    while IFS= read -r file; do
+        if [ -n "$file" ]; then set -- "$@" "$file"; fi
+    done <<LIST
+$partial
+LIST
+    npx eslint "$@"
+fi

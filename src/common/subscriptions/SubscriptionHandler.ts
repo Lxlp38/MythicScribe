@@ -1,19 +1,10 @@
 import * as vscode from 'vscode';
-import { RandomSpawnSchema } from '@common/schemas/randomSpawnSchema';
-import { ReagentSchema } from '@common/schemas/reagentSchema';
-import { ArchetypeSchema } from '@common/schemas/archetypeSchema';
-import { TalentTreeFileSchema } from '@common/schemas/talentTreeSchema';
-import { MenuSchema } from '@common/schemas/menuSchema';
-import { AchievementSchema } from '@common/schemas/achievementSchema';
-import { EnchantmentSchema } from '@common/schemas/enchantmentSchema';
-import { ExperienceCurveSchema } from '@common/schemas/experienceCurveSchema';
-import { ExperienceSourceSchema } from '@common/schemas/experienceSourceSchema';
-import { PointSchema } from '@common/schemas/pointSchema';
-import { PlaceholderSchema } from '@common/schemas/placeholderSchema';
-import { EquipmentSetSchema } from '@common/schemas/equipmentsetSchema';
+import { getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
+import { fileTypes } from '@common/fileTypes';
 import { commentTagsCompletionProvider } from '@common/completions/component/commentTagsCompletionProvider';
 
-import { keyAliases, registryKey, TriggerType } from '../objectInfos';
+import { FileTypeInfoMap } from '../FileTypeInfoMap';
+import { keyAliases, Schema } from '../objectInfos';
 import { triggerfileCompletionProvider } from '../completions/file/triggerfileCompletionProvider';
 import { mechanicCompletionProvider } from '../completions/component/mechanicsCompletionProvider';
 import { ConfigProvider } from '../providers/configProvider';
@@ -32,13 +23,8 @@ import { targeterCompletionProvider } from '../completions/component/targeterCom
 import { hoverProvider } from '../cursorLocationActions/providers/hoverprovider';
 import { removeBracketsTextListener } from '../textchanges/bracketsremover';
 import { shortcutsProvider } from '../textchanges/shortcuts';
-import { ItemSchema } from '../schemas/itemSchema';
-import { MobSchema } from '../schemas/mobSchema';
-import { MetaskillSchema } from '../schemas/metaskillSchema';
 import { ScribeMechanicHandler } from '../datasets/ScribeMechanic';
 import { genericFileCompletionProvider } from '../completions/file/genericFileCompletionProvider';
-import { DroptableSchema } from '../schemas/droptableSchema';
-import { StatSchema } from '../schemas/statSchema';
 import { definitionProvider } from '../cursorLocationActions/providers/definitionProvider';
 import { placeholderCompletionProvider } from '../completions/component/placeholderCompletion';
 
@@ -126,75 +112,32 @@ export abstract class AbstractScribeSubscription {
     }
 }
 
-class ItemScribeSubscription extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(ItemSchema),
-                () => triggerfileCompletionProvider(TriggerType.ITEM, ['Skills']),
-                () => triggerfileCompletionProvider(TriggerType.FURNITURE, ['FurnitureSkills']),
-                () => triggerfileCompletionProvider(TriggerType.BLOCK, ['CustomBlockSkills']),
-                () => conditionCompletionProvider(['EquipConditions']),
-                () =>
-                    hoverProvider(ItemSchema, {
-                        keys: ['EquipConditions'],
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-            ],
-            []
-        );
-    }
-}
-
-class MobScribeSubscription extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => triggerfileCompletionProvider(TriggerType.MOB, ['Skills']),
-                () => genericFileCompletionProvider(MobSchema),
-                () =>
-                    mechanicCompletionProvider(
-                        ScribeMechanicHandler.registry.aitarget,
-                        keyAliases.AITargetSelectors
-                    ),
-                () =>
-                    mechanicCompletionProvider(
-                        ScribeMechanicHandler.registry.aigoal,
-                        keyAliases.AIGoalSelectors
-                    ),
-                () =>
-                    hoverProvider(
-                        MobSchema,
-                        {
-                            keys: keyAliases.AIGoalSelectors,
-                            registry: ScribeMechanicHandler.registry.aigoal,
-                        },
-                        {
-                            keys: keyAliases.AITargetSelectors,
-                            registry: ScribeMechanicHandler.registry.aitarget,
-                        }
-                    ),
-            ],
-            []
-        );
-    }
-}
-
-class SkillScribeSubscription extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(MetaskillSchema),
-                () => conditionCompletionProvider(),
-                () => commentTagsCompletionProvider(),
-                () =>
-                    hoverProvider(MetaskillSchema, {
-                        keys: keyAliases.Conditions,
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-            ],
-            []
-        );
+/** The completions and hovers of a file type, from its Schema. */
+class SchemaSubscriptionHandler extends AbstractScribeSubscription {
+    constructor(type: string, schema: Schema, ...others: SubscriptionFunction[]) {
+        const name = fileTypes[type].schema ?? type;
+        const registry = ScribeMechanicHandler.registry;
+        const conditions = getLineKeys(name, 'condition');
+        const aiGoals = getLineKeys(name, 'aigoal');
+        const aiTargets = getLineKeys(name, 'aitarget');
+        const consumeEffects = getLineKeys(name, 'consumeeffect');
+        super([
+            () => genericFileCompletionProvider(schema),
+            () =>
+                hoverProvider(
+                    schema,
+                    { keys: conditions, registry: registry.condition },
+                    { keys: aiGoals, registry: registry.aigoal },
+                    { keys: aiTargets, registry: registry.aitarget },
+                    { keys: consumeEffects, registry: registry.consumeeffect }
+                ),
+            () => conditionCompletionProvider(conditions),
+            () => mechanicCompletionProvider(registry.aigoal, aiGoals),
+            () => mechanicCompletionProvider(registry.aitarget, aiTargets),
+            () => mechanicCompletionProvider(registry.consumeeffect, consumeEffects),
+            () => triggerfileCompletionProvider(getTriggerTypes(name)),
+            ...others,
+        ]);
     }
 }
 
@@ -250,219 +193,34 @@ class ShortcutsSubscriptionHandler extends AbstractScribeSubscription {
     }
 }
 
-class DroptableSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(DroptableSchema),
-                () =>
-                    hoverProvider(DroptableSchema, {
-                        keys: keyAliases.DroptableConditions,
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-                () => conditionCompletionProvider(),
-            ],
-            []
-        );
+function createFileTypeSubscription(type: string): AbstractScribeSubscription {
+    const schema = FileTypeInfoMap[type].schema;
+    if (!schema) {
+        return new EmptySubscriptionHandler();
     }
+    const others = type === 'metaskill' ? [() => commentTagsCompletionProvider()] : [];
+    return new SchemaSubscriptionHandler(type, schema, ...others);
 }
 
-class StatSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [() => genericFileCompletionProvider(StatSchema), () => hoverProvider(StatSchema)],
-            []
-        );
-    }
-}
-
-class PinSubscriptionHandler extends AbstractScribeSubscription {
+/** Of a file type that has no Schema. */
+class EmptySubscriptionHandler extends AbstractScribeSubscription {
     constructor() {
         super([], []);
     }
 }
 
-class PlaceholderSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(PlaceholderSchema),
-                () =>
-                    hoverProvider(PlaceholderSchema, {
-                        keys: ['Conditions'],
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-                () => conditionCompletionProvider(['Conditions']),
-            ],
-            []
-        );
-    }
-}
-
-class RandomSpawnSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(RandomSpawnSchema),
-                () =>
-                    hoverProvider(RandomSpawnSchema, {
-                        keys: ['Conditions'],
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-                () => conditionCompletionProvider(),
-            ],
-            []
-        );
-    }
-}
-
-class EquipmentSetSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(EquipmentSetSchema),
-                () => hoverProvider(EquipmentSetSchema),
-            ],
-            []
-        );
-    }
-}
-
-class ArchetypeSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(ArchetypeSchema),
-                () => hoverProvider(ArchetypeSchema),
-                () => triggerfileCompletionProvider(TriggerType.ARCHETYPE, ['Skills']),
-            ],
-            []
-        );
-    }
-}
-
-class ReagentSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(ReagentSchema),
-                () => hoverProvider(ReagentSchema),
-            ],
-            []
-        );
-    }
-}
-
-class MenuSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [() => genericFileCompletionProvider(MenuSchema), () => hoverProvider(MenuSchema)],
-            []
-        );
-    }
-}
-
-class AchievementSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(AchievementSchema),
-                () =>
-                    hoverProvider(AchievementSchema, {
-                        keys: keyAliases.Conditions,
-                        registry: ScribeMechanicHandler.registry.condition,
-                    }),
-                () => conditionCompletionProvider(['Conditions']),
-            ],
-            []
-        );
-    }
-}
-
-class TalentTreeSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(TalentTreeFileSchema),
-                () => hoverProvider(TalentTreeFileSchema),
-            ],
-            []
-        );
-    }
-}
-
-class EnchantmentSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(EnchantmentSchema),
-                () => hoverProvider(EnchantmentSchema),
-                () => triggerfileCompletionProvider(TriggerType.ENCHANTMENT, ['Skills']),
-            ],
-            []
-        );
-    }
-}
-
-class ExperienceCurveSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(ExperienceCurveSchema),
-                () => hoverProvider(ExperienceCurveSchema),
-            ],
-            []
-        );
-    }
-}
-
-class ExperienceSourceSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [
-                () => genericFileCompletionProvider(ExperienceSourceSchema),
-                () => hoverProvider(ExperienceSourceSchema),
-            ],
-            []
-        );
-    }
-}
-
-class PointSubscriptionHandler extends AbstractScribeSubscription {
-    constructor() {
-        super(
-            [() => genericFileCompletionProvider(PointSchema), () => hoverProvider(PointSchema)],
-            []
-        );
-    }
-}
-
 interface ScribeSubscriptionHandler {
-    registry: Record<registryKey | 'global', AbstractScribeSubscription>;
+    /** `global`, and one for each file type. */
+    registry: Record<string, AbstractScribeSubscription>;
     disposeAll(): void;
 }
 
 export const ScribeSubscriptionHandler: ScribeSubscriptionHandler = {
     registry: {
         global: new GlobalSubscriptionHandler(),
-        mob: new MobScribeSubscription(),
-        metaskill: new SkillScribeSubscription(),
-        item: new ItemScribeSubscription(),
-        droptable: new DroptableSubscriptionHandler(),
-        stat: new StatSubscriptionHandler(),
-        pin: new PinSubscriptionHandler(),
-        placeholder: new PlaceholderSubscriptionHandler(),
-        randomspawn: new RandomSpawnSubscriptionHandler(),
-        equipmentset: new EquipmentSetSubscriptionHandler(),
-        archetype: new ArchetypeSubscriptionHandler(),
-        talenttree: new TalentTreeSubscriptionHandler(),
-        reagent: new ReagentSubscriptionHandler(),
-        experiencecurve: new ExperienceCurveSubscriptionHandler(),
-        experiencesource: new ExperienceSourceSubscriptionHandler(),
-        point: new PointSubscriptionHandler(),
-        menu: new MenuSubscriptionHandler(),
-        achievement: new AchievementSubscriptionHandler(),
-        enchantment: new EnchantmentSubscriptionHandler(),
+        ...Object.fromEntries(
+            Object.keys(fileTypes).map((type) => [type, createFileTypeSubscription(type)])
+        ),
     },
 
     disposeAll(): void {

@@ -1,0 +1,2349 @@
+{
+    "DropOptions": {
+        "type": "section",
+        "description": "This is an additional field on the mob config, `DropOptions`, that allows you to determine various behaviors regarding the drops.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#drop-options",
+        "plugin": "MythicMobs",
+        "keys": {
+            "DropMethod": {
+                "type": "enum",
+                "description": "Can be one of two values:\n- `VANILLA`, which keeps all of the \"normal\" drop behaviors\n- `FANCY`, which enables damage tracking, scoreboards and more advanced drop effects. Drops can also be rolled for every participant instead of only once if the relevant config is set to allow it.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#dropmethod",
+                "plugin": "MythicMobs",
+                "enum": "dropmethod"
+            },
+            "ShowDeathChatMessage": {
+                "type": "boolean",
+                "description": "Whether to show the death chat message to the players.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#showdeathchatmessage",
+                "plugin": "MythicMobs"
+            },
+            "ShowDeathHologram": {
+                "type": "boolean",
+                "description": "Whether to show the death hologram to the players.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#showdeathhologram",
+                "plugin": "MythicMobs"
+            },
+            "PerPlayerDrops": {
+                "type": "boolean",
+                "description": "Whether to calculate the drops of the mob separately for each player involved. Essentially, the drops will be rolled one time for each player.\n> **This is a [Paper-Only] feature!**",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#perplayerdrops",
+                "plugin": "MythicMobs"
+            },
+            "ClientSideDrops": {
+                "type": "boolean",
+                "description": "Whether drops should be seen per-player, in a client side manner. In essence, with this enabled, every player will only be able to see the loot that they themselves gained.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#clientsidedrops",
+                "plugin": "MythicMobs"
+            },
+            "Lootsplosion": {
+                "type": "boolean",
+                "description": "Whether the drops should do a lootsplosion effect by default.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#lootsplosion",
+                "plugin": "MythicMobs"
+            },
+            "HologramItemNames": {
+                "type": "boolean",
+                "description": "Whether the items should have a hologram name to display them by default.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#hologramitemnames",
+                "plugin": "MythicMobs"
+            },
+            "ItemGlowByDefault": {
+                "type": "boolean",
+                "description": "Whether items should glow by default.\nUsing this option seems to add an NBT to the dropped items that makes them unstackable with other items not obtained this way.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itemglowbydefault",
+                "plugin": "MythicMobs"
+            },
+            "ItemBeamByDefault": {
+                "type": "boolean",
+                "description": "Whether items should have a beam by default.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itembeambydefault",
+                "plugin": "MythicMobs"
+            },
+            "ItemVFXByDefault": {
+                "type": "boolean",
+                "description": "Whether items should have a vfx by default.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itemvfxbydefault",
+                "plugin": "MythicMobs"
+            },
+            "ItemVFX": {
+                "type": "section",
+                "description": "Options regarding the default VFX of the items",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itemvfx",
+                "plugin": "MythicMobs",
+                "keys": {
+                    "Material": {
+                        "type": "enum",
+                        "description": "The default material of the VFX.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itemvfx",
+                        "plugin": "MythicMobs",
+                        "enum": "material"
+                    },
+                    "Model": {
+                        "type": "integer",
+                        "description": "The default model of the VFX.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#itemvfx",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "RequiredDamagePercent": {
+                "type": "float",
+                "description": "The required amount of damage to inflict on the mob, quantified as percent of its health, in order for the drops to be generated for the specific player.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#requireddamagepercent",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 1,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "HologramTimeout": {
+                "type": "integer",
+                "description": "The amount of time after which the hologram that spawns when the mob dies should disappear\nDefaults to `6000`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#hologramtimeout",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1000,
+                        "to": 10000,
+                        "step": 1000
+                    }
+                ]
+            },
+            "HologramMessage": {
+                "type": "list",
+                "description": "What the hologram that spawns when the mob dies should say. Is able to use specific placeholders.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#hologrammessage",
+                "plugin": "MythicMobs"
+            },
+            "ChatMessage": {
+                "type": "list",
+                "description": "What the message send to the players when the mob dies should say. Is able to use specific placeholders.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/FancyDrops#chatmessage",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "AIGoalSelectors": {
+        "type": "list",
+        "description": "Goal Selectors are used with the AIGoalSelectors field and determine what mobs want to \u201cdo\u201d. Certain custom goals might not work if they're not included in the base AI of the mob you're creating. For example, a zombie won't be able to use the AI goal \u201cEatGrass\u201d because a zombie would never use that goal in the first place. Feel free to experiment to figure out what does and doesn't work!",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Custom-AI#ai-goal-selectors",
+        "plugin": "MythicMobs",
+        "of": "aigoal"
+    },
+    "AITargetSelectors": {
+        "type": "list",
+        "description": "Target Selectors are used with the AITargetSelectors field and determine what mobs try to target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Custom-AI#ai-target-selectors",
+        "plugin": "MythicMobs",
+        "of": "aitarget"
+    },
+    "MannequinOptions": {
+        "type": "section",
+        "description": "All available mannequin entity options. All of these options go under the `MannequinOptions` sections, like so:",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Immovable": {
+                "type": "boolean",
+                "description": "Whether the mannequin should be immovable\nDefaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#immovable",
+                "plugin": "MythicMobs"
+            },
+            "Description": {
+                "type": "string",
+                "description": "The mannequin's description. Will appear below the mannequin's name.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#description",
+                "plugin": "MythicMobs"
+            },
+            "HideDescription": {
+                "type": "boolean",
+                "description": "Whether the hide the mannequin's description\nDefaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#hidedescription",
+                "plugin": "MythicMobs"
+            },
+            "MainHand": {
+                "type": "string",
+                "description": "Which hand should be the main one.\nCan be either LEFT or RIGHT (The possible values of this [MainHand Spigot Enum](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/inventory/MainHand.html))",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#mainhand",
+                "plugin": "MythicMobs",
+                "values": [
+                    "LEFT",
+                    "RIGHT"
+                ]
+            },
+            "Pose": {
+                "type": "enum",
+                "description": "The pose of the mannequin.\nCan be any of the poses available in the [Pose Spigot Enum](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/Pose.html)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#pose",
+                "plugin": "MythicMobs",
+                "enum": "entitypose"
+            },
+            "Player": {
+                "type": "string",
+                "description": "The player whose skin to use for the mannequin's\nDefaults to `Ashijin`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#player",
+                "plugin": "MythicMobs"
+            },
+            "Skin": {
+                "type": "string",
+                "description": "The texture to use for the mannequin's skin\nReference the [minecraft wiki](https://minecraft.wiki/w/Mannequin#Entity_data:~:text=%5BString%5D%C2%A0texture,a%20default%20skin.) to know more",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#skin",
+                "plugin": "MythicMobs"
+            },
+            "Cape": {
+                "type": "string",
+                "description": "The texture to use for the mannequin's cape\nReference the [minecraft wiki](https://minecraft.wiki/w/Mannequin#Entity_data:~:text=%5BString%5D%C2%A0cape,displaying%20no%20cape.) to know more",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#cape",
+                "plugin": "MythicMobs"
+            },
+            "Elytra": {
+                "type": "string",
+                "description": "The texture to use for the mannequin's elytra\nReference the [minecraft wiki](https://minecraft.wiki/w/Mannequin#Entity_data:~:text=%5BString%5D%C2%A0elytra,the%20default%20elytra.) to know more",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#elytra",
+                "plugin": "MythicMobs"
+            },
+            "Model": {
+                "type": "string",
+                "description": "The model type of the mannequin.\nCan be any of the models available in the [SkinModel Spigot Enum](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/profile/PlayerTextures.SkinModel.html)\nDefaults to `CLASSIC`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/MannequinOptions#model",
+                "plugin": "MythicMobs",
+                "values": [
+                    "CLASSIC",
+                    "SLIM"
+                ]
+            }
+        }
+    },
+    "Type": {
+        "type": "enum",
+        "description": "This field determines which entity type your creation will be based upon.\nA complete list of available [entity types] can be found on spigot javadocs, while [here](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Types) you can find a list of types that are explicitly implemented.\n> Several mob options for new entity types that Minecraft adds to the base game will not function until Mythic adds support for said entity types",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#type",
+        "plugin": "MythicMobs",
+        "enum": "mythicentity"
+    },
+    "Display": {
+        "type": "string",
+        "description": "Sets the display name of the mob.\nThis option supports color codes and [placeholders].\n**The mob's name will not change or update on its own, you have to use [setname] mechanic to change or update it.**",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#display",
+        "plugin": "MythicMobs"
+    },
+    "Health": {
+        "type": "float",
+        "description": "Sets the base value of the mob's max health attribute.\nMythic doesn't have any limitations on max health but Spigot, however, caps the max health at `2048`.\nThis can easily be changed in spigot's configuration file, `server_root\\spigot.yml`.\nWhenever the mob is holding or wearing an item with attribute modifiers will also affect the total max health.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#health",
+        "plugin": "MythicMobs"
+    },
+    "Damage": {
+        "type": "float",
+        "description": "Sets the base value of the mob's melee attack damage attribute.\n1 damage equals to 0.5 hearts, so a mob with 6 damage will deal 3 full hearts of damage.\nThis attribute will never affect damage done by ranged attacks, like arrows or potions.\nWhenever the mob is holding or wearing an item with attribute modifiers will also affect the mob's melee damage.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#damage",
+        "plugin": "MythicMobs"
+    },
+    "Armor": {
+        "type": "float",
+        "description": "Sets the base value of the mob's armor attribute.\nMinecraft caps the max armor value to 30.\nWhenever the mob is holding or wearing an item with attribute modifiers will also affect the total armor.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#armor",
+        "plugin": "MythicMobs"
+    },
+    "HealthBar": {
+        "type": "section",
+        "description": "Creates a basic health bar hologram above the mob, once the mob has been damaged.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#healthbar",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Whether the health bar feature is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#healthbar",
+                "plugin": "MythicMobs"
+            },
+            "Offset": {
+                "type": "float",
+                "description": "The vertical offset of the health bar from the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#healthbar",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0.1,
+                        "to": 1.9,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            }
+        }
+    },
+    "ShowHealth": {
+        "type": "boolean",
+        "description": "Displays the health of the mob through messages broadcast within a radius and formatting by `Mobs.ShowHealth.Radius` and `Mobs.ShowHealth.Formatting`, respectively, in `/plugins/MythicMobs/config.yml`\nDefaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#showhealth",
+        "plugin": "MythicMobs"
+    },
+    "BossBar": {
+        "type": "section",
+        "description": "Defines and controls the health bar of the mob.\nLooks like the Ender Dragon's or the Wither's health bar, but is configurable in appearance.\nSee [BossBar](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/BossBar)",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Whether the boss bar feature is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs"
+            },
+            "Title": {
+                "type": "string",
+                "description": "The title of the boss bar.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs"
+            },
+            "Range": {
+                "type": "float",
+                "description": "The range at which the boss bar is visible to players.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 10,
+                        "to": 100,
+                        "step": 10,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Color": {
+                "type": "enum",
+                "description": "The color of the boss bar.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs",
+                "enum": "barcolor"
+            },
+            "Style": {
+                "type": "enum",
+                "description": "The style of the boss bar.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs",
+                "enum": "barstyle"
+            },
+            "CreateFog": {
+                "type": "boolean",
+                "description": "Whether to create fog when the boss bar is active.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs"
+            },
+            "DarkenSky": {
+                "type": "boolean",
+                "description": "Whether to darken the sky when the boss bar is active.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs"
+            },
+            "PlayMusic": {
+                "type": "boolean",
+                "description": "Whether to play music when the boss bar is active.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#bossbar",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Faction": {
+        "type": "string",
+        "description": "Sets the mob's faction, which can be used for advanced [Custom AI] configurations or [targeter filtering].\nFaction is case-sensitive, so be careful when using faction conditions.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#faction",
+        "plugin": "MythicMobs"
+    },
+    "Mount": {
+        "type": "enum",
+        "description": "Sets the mount of your mob.\nMust be another MythicMob.\nThe mob will automatically ride on the defined mount when it spawns.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#mount",
+        "plugin": "MythicMobs",
+        "enum": "mob"
+    },
+    "DisplayOptions": {
+        "type": "section",
+        "description": "Sets the display entity options.\nA list of available display options can be found in the [Display Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions) page",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#display-options",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ViewRange": {
+                "type": "float",
+                "description": "The maximum view range/distance. [When the distance is more than `viewRange x entityDistanceScaling x 64`, the entity is not rendered](https://minecraft.wiki/w/Display#Entity_data). Defaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#viewrange",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0.1,
+                        "to": 10,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Width": {
+                "type": "float",
+                "description": "The display width. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#width",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 10,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Height": {
+                "type": "float",
+                "description": "The display height. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#height",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 10,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "ShadowRadius": {
+                "type": "float",
+                "description": "The display's shadow radius. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#shadowradius",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 10,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "ShadowStrength": {
+                "type": "float",
+                "description": "The opacity of the display entity's shadow. Defaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#shadowstrength",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 1,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Billboard": {
+                "type": "enum",
+                "description": "Controls where the display entity pivots when rendered to the player. Defaults to `FIXED`.\\\nAvailable constraints:",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#billboard",
+                "plugin": "MythicMobs",
+                "enum": "billboard"
+            },
+            "TeleportDuration": {
+                "type": "integer",
+                "description": "Set the teleport duration in ticks. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#teleportduration",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 100,
+                        "step": 1
+                    }
+                ]
+            },
+            "InterpolationDelay": {
+                "type": "integer",
+                "description": "Set the delay before starting interpolation. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#interpolationdelay",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 100,
+                        "step": 1
+                    }
+                ]
+            },
+            "InterpolationDuration": {
+                "type": "integer",
+                "description": "Set the interpolation duration in ticks. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#interpolationduration",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 100,
+                        "step": 1
+                    }
+                ]
+            },
+            "ColorOverride": {
+                "type": "string",
+                "description": "Set the glow border color. If `0`, it uses the color of the team the display team is in. Defaults to `0`.\\\n**Formats**: `a,r,g,b` or an integer equivalent.\nHere are sites that you can use: [color-hex](https://www.color-hex.com/), [arg-int-calculator](https://argb-int-calculator.netlify.app/)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#coloroverride",
+                "plugin": "MythicMobs"
+            },
+            "BlockLight": {
+                "type": "integer",
+                "description": "Both blocklight and skylight must be set to override brightness. Values must be in range of `0` to `15`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#brightness",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 15,
+                        "step": 1
+                    }
+                ]
+            },
+            "SkyLight": {
+                "type": "integer",
+                "description": "Both blocklight and skylight must be set to override brightness. Values must be in range of `0` to `15`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#brightness",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 15,
+                        "step": 1
+                    }
+                ]
+            },
+            "Translation": {
+                "type": "vector",
+                "description": "Set the display entity translation. Defaults to `0,0,0`.\n**Format**: x,y,z",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#translation",
+                "plugin": "MythicMobs",
+                "values": [
+                    "0,0,0"
+                ]
+            },
+            "Scale": {
+                "type": "vector",
+                "description": "Set the scale of the display entity. Scales the model centered on the origin. Defaults to `1,1,1`.\n**Format**: x,y,z",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#scale",
+                "plugin": "MythicMobs",
+                "values": [
+                    "1,1,1"
+                ]
+            },
+            "LeftRotation": {
+                "type": "vector",
+                "description": "Set the left rotation using [quaternions](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation) if 4 values are provided (x,y,z,w).\nUses euler if 3 are provided (x,y,z).\nDefaults to `0,0,0,1` (no rotation).\n**Format**: x,y,z,w",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#leftrotation",
+                "plugin": "MythicMobs",
+                "values": [
+                    "0,0,0,1"
+                ]
+            },
+            "RightRotation": {
+                "type": "vector",
+                "description": "Set the right rotation using [quaternions](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation) if 4 values are provided (x,y,z,w).\nUses eular if 3 are provided (x,y,z).\nDefaults to `0,0,0,1` (no rotation).\n**Format**: x,y,z,w",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#rightrotation",
+                "plugin": "MythicMobs",
+                "values": [
+                    "0,0,0,1"
+                ]
+            },
+            "Block": {
+                "type": "enum",
+                "description": "The block state to use.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#block",
+                "plugin": "MythicMobs",
+                "enum": "material"
+            },
+            "Item": {
+                "type": "string",
+                "description": "The item to use. Supports mythic items.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#item",
+                "plugin": "MythicMobs"
+            },
+            "Transform": {
+                "type": "enum",
+                "description": "The model transform applied to the item. Defaults to `NONE`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#transform",
+                "plugin": "MythicMobs",
+                "enum": "itemdisplaytransform"
+            },
+            "Text": {
+                "type": "string",
+                "description": "Set the text to show. Defaults to `Give This Poor Dude A Text To Display`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#text",
+                "plugin": "MythicMobs"
+            },
+            "Opacity": {
+                "type": "integer",
+                "description": "Set the text opacity, ranging from `0` to `255`. Defaults to `255`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#opacity",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 255,
+                        "step": 1
+                    }
+                ]
+            },
+            "DefaultBackground": {
+                "type": "boolean",
+                "description": "Set whether to render using the default text background color (same as in chat),\noverriding the [BackgroundColor](#BackgroundColor) option.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#defaultbackground",
+                "plugin": "MythicMobs"
+            },
+            "BackgroundColor": {
+                "type": "string",
+                "description": "Set the text background color.\nDefaults to `1073741824`.\\\n**Formats**: `a,r,g,b` or an integer equivalent.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#backgroundcolor",
+                "plugin": "MythicMobs"
+            },
+            "Alignment": {
+                "type": "enum",
+                "description": "Set the text alignment. Defaults to `CENTER`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#alignment",
+                "plugin": "MythicMobs",
+                "enum": "textalignment"
+            },
+            "LineWidth": {
+                "type": "integer",
+                "description": "The maximum line width used to split lines. Can also use `\\n` characters to split to another line. Defaults to `200`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#linewidth",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 500,
+                        "step": 10
+                    }
+                ]
+            },
+            "Shadowed": {
+                "type": "boolean",
+                "description": "Set whether the text should be displayed with a shadow. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#shadowed",
+                "plugin": "MythicMobs"
+            },
+            "SeeThrough": {
+                "type": "boolean",
+                "description": "Set whether the text should be visible through blocks. Defaults to `false`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DisplayOptions#seethrough",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Hidden": {
+        "type": "boolean",
+        "description": "If true the mob will be left out of command suggestions and the mob browser menu, useful for template mobs\nand internal utility mobs. Defaults to `false`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#hidden",
+        "plugin": "MythicMobs"
+    },
+    "Options": {
+        "type": "section",
+        "description": "This is a special field which comes with numerous sub-options, like determining if the mob should despawn,\nsetting knockback resistance, follow range, movement speed and many more.\nA list of available mob options can be found in the [Mob Options](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options) page",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#options",
+        "plugin": "MythicMobs",
+        "keys": {
+            "AlwaysShowName": {
+                "type": "boolean",
+                "description": "Whether the name-tag is always displayed.\nEquivalent to the NBT-tag `CustomNameVisible`.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#alwaysshowname",
+                "plugin": "MythicMobs"
+            },
+            "AttackSpeed": {
+                "type": "float",
+                "description": "The attack speed of the mob\nDefaults to vanilla attack speed of the respective mobs",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#attackspeed",
+                "plugin": "MythicMobs"
+            },
+            "VisibleByDefault": {
+                "type": "boolean",
+                "description": "Sets whether the mob is visible by default when the mobs spawns or when the mob gets loaded.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#visiblebydefault",
+                "plugin": "MythicMobs"
+            },
+            "Invisible": {
+                "type": "boolean",
+                "description": "Sets the permanent invisibility effect on the mob; no need to apply invisibility potion with `~onSpawn` trigger.\nOn armor stands, sets whether the armor stand itself is invisible.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#invisible",
+                "plugin": "MythicMobs"
+            },
+            "Collidable": {
+                "type": "boolean",
+                "description": "Whether the mob has collisions. Collisions in Minecraft are bidirectional, so this would need to be set to `false` on both\nthe entity colliders to ensure that no collisions takes place but will also stop the player from pushing the mob. Defaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#collidable",
+                "plugin": "MythicMobs"
+            },
+            "DigOutOfGround": {
+                "type": "boolean",
+                "description": "Teleports the mob two blocks up if it takes `SUFFOCATION` damage. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#digoutofground",
+                "plugin": "MythicMobs"
+            },
+            "Despawn": {
+                "type": "enum",
+                "description": "Determines how the mob will despawn.\nThis option should be turned on if you're using a lot of mob spawners or entities will overwhelm your server, or the entity you are making requires some special behavior regarding its despawn policy (Npcs, Bosses etc.)\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#despawn",
+                "plugin": "MythicMobs",
+                "enum": "despawnmode"
+            },
+            "FollowRange": {
+                "type": "float",
+                "description": "The range in blocks within which a mob will target to attack or track an entity.\nDefaults to vanilla follow range - `32`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#followrange",
+                "plugin": "MythicMobs"
+            },
+            "Glowing": {
+                "type": "boolean",
+                "description": "Sets whether the mob is permanently glowing. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#glowing",
+                "plugin": "MythicMobs"
+            },
+            "HealOnReload": {
+                "type": "boolean",
+                "description": "Allows non-despawning mobs to heal once the chunk they are in gets reloaded. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#healonreload",
+                "plugin": "MythicMobs"
+            },
+            "Invincible": {
+                "type": "boolean",
+                "description": "Makes the mob completely invincible to all types of damage. This option cannot be changed by command skills.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#invincible",
+                "plugin": "MythicMobs"
+            },
+            "Interactable": {
+                "type": "boolean",
+                "description": "Sets whether the mob can be interacted with. If the mob is an armor stand, it will deny any interaction with the equipments.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#interactable",
+                "plugin": "MythicMobs"
+            },
+            "LockPitch": {
+                "type": "boolean",
+                "description": "Keeps the mob's head from looking up/down.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#lockpitch",
+                "plugin": "MythicMobs"
+            },
+            "KnockbackResistance": {
+                "type": "float",
+                "description": "A percentage of knockback resisted from attacks. This option can be anywhere between `0` and `1`.\nBut a mob with 100% knockback resistance can still be knocked back by a bow's enchantment: `ARROW_KNOCKBACK` (punch enchantment).\nFor true knockback resistance, see the [velocity](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/mechanics/velocity) mechanic page. Defaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#knockbackresistance",
+                "plugin": "MythicMobs"
+            },
+            "MaxCombatDistance": {
+                "type": "integer",
+                "description": "Prevents players that are a number of blocks away from damaging the mob.\nSetting this option to a number less than the distance of a certain mob skill or attack will ensure that the mob can damage the player and will not be as easy to exploit.\nDefaults to `256`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#maxcombatdistance",
+                "plugin": "MythicMobs"
+            },
+            "MovementSpeed": {
+                "type": "float",
+                "description": "The movement speed of the mob.\nMost mobs has a default move speed of `0.2` and any value higher than `1` tends to make a mob difficult or impossible to fight.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#movementspeed",
+                "plugin": "MythicMobs"
+            },
+            "NoAI": {
+                "type": "boolean",
+                "description": "Whether the mob should have AI. This option overrides any AI goals specified in [AIGoalSelectors](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#aigoalselectors).\nAs opposed to AIGoalSelectors, this will work on entities that have hardcoded AI. And if this is set to `true`, the mob will never cast any skills.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#noai",
+                "plugin": "MythicMobs"
+            },
+            "NoDamageTicks": {
+                "type": "integer",
+                "description": "Defines how long in ticks the mob is invulnerable after taking damage.\nIf [ImmunityTables](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ImmunityTables) is enabled for the mob, then `NoDamageTicks` will be per player instead of global.\nDefaults to `10`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#nodamageticks",
+                "plugin": "MythicMobs"
+            },
+            "NoGravity": {
+                "type": "boolean",
+                "description": "Whether the mob should not have gravity. If set to `true`, the mob **CANNOT** have the [velocity](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/mechanics/velocity) mechanic used on it.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#nogravity",
+                "plugin": "MythicMobs"
+            },
+            "PassthroughDamage": {
+                "type": "boolean",
+                "description": "Causes all damage taken to be redirected to the mob's parent, if one exists. A mob's parent is the entity that initially summoned the mob.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#passthroughdamage",
+                "plugin": "MythicMobs"
+            },
+            "PreventEquipmentDrops": {
+                "type": "boolean",
+                "description": "Prevents the items Mythic equips on the mob, through its [Equipment](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Equipment) section or the [equip](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/equip) and [equipCopy](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/EquipCopy) mechanics, from dropping on death. Set it to `false` to let them drop like vanilla equipment: an 8.5% chance per item when a player kills the mob, plus 1% per level of Looting. If [PreventOtherDrops](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventotherdrops) is enabled, no equipment drops regardless of this option.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventequipmentdrops",
+                "plugin": "MythicMobs"
+            },
+            "PreventItemPickup": {
+                "type": "boolean",
+                "description": "Prevent mobs from picking up items;\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventitempickup",
+                "plugin": "MythicMobs"
+            },
+            "PreventLeashing": {
+                "type": "boolean",
+                "description": "Whether to prevent a leash from being placed on the mob.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventleashing",
+                "plugin": "MythicMobs"
+            },
+            "PreventMobKillDrops": {
+                "type": "boolean",
+                "description": "Prevents a MythicMob's target from dropping loot.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventmobkilldrops",
+                "plugin": "MythicMobs"
+            },
+            "PreventOtherDrops": {
+                "type": "boolean",
+                "description": "Prevents the mob from dropping its vanilla loot table.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventotherdrops",
+                "plugin": "MythicMobs"
+            },
+            "PreventRandomEquipment": {
+                "type": "boolean",
+                "description": "Prevents the mob from spawning with random equipment.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventrandomequipment",
+                "plugin": "MythicMobs"
+            },
+            "PreventRenaming": {
+                "type": "boolean",
+                "description": "Prevents the mob from being renamed using a nametag.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventrenaming",
+                "plugin": "MythicMobs"
+            },
+            "PreventSunburn": {
+                "type": "boolean",
+                "description": "Prevents the mob from burning in the sun.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventsunburn",
+                "plugin": "MythicMobs"
+            },
+            "PreventTransformation": {
+                "type": "boolean",
+                "description": "Sets whether the mob should be prevented from being turned into other entities.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventtransformation",
+                "plugin": "MythicMobs"
+            },
+            "PreventVanillaDamage": {
+                "type": "boolean",
+                "description": "Cancels every instance of the mob dealing \"regular\" vanilla damage, canceling it.\nSkills that triggers onAttack will still be executed.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventvanilladamage",
+                "plugin": "MythicMobs"
+            },
+            "RepeatAllSkills": {
+                "type": "boolean",
+                "description": "Whether to repeat HP based skills if a mob heals back above the health threshold.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#repeatallskills",
+                "plugin": "MythicMobs"
+            },
+            "ReviveHealth": {
+                "type": "float",
+                "description": "When the mob's death event gets cancelled (via a [Cancelevent](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/cancelevent) mechanic [~onDeath](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onDeath)) the one specified is the amount of health the mob's will be set to. If the value is `-1`, the mob will heal to its own max health value.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#revivehealth",
+                "plugin": "MythicMobs"
+            },
+            "Scale": {
+                "type": "float",
+                "description": "The scale of the mob.\nIf set to -1, the option is ignored.\nDefaults to `-1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#scale",
+                "plugin": "MythicMobs"
+            },
+            "Silent": {
+                "type": "boolean",
+                "description": "Whether a mob should use vanilla sound effects.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#silent",
+                "plugin": "MythicMobs"
+            },
+            "UseThreatTable": {
+                "type": "boolean",
+                "description": "Whether the mob should have [Threat Tables](https://git.mythiccraft.io/mythiccraft/MythicMobs/-/wikis/Mobs/ThreatTables) enabled",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#usethreattable",
+                "plugin": "MythicMobs"
+            },
+            "RandomizeProperties": {
+                "type": "boolean",
+                "description": "RandomizeProperties is the vanilla feature in charge of giving variations to mobs when they spawn, such as equipment, zombie leader status, animal variations, zombie/spider jockey, mob size, chance of spawning as baby, etc\nThis is ideal if you are heavily overriding entity behaviors and don't want the natural randomization\nDefaults to `true`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#randomizeproperties",
+                "plugin": "MythicMobs"
+            },
+            "Age": {
+                "type": "integer",
+                "description": "The age of the mob. Use `-1` for Baby and `1` for Adults.\nUsable on any mob that can age. For example: Sheep, Pigs, Cows...\nWhen above 0, represents the number of ticks before this mob can breed again.\nEquivalent to the `Age` NBT.\nUse very low negative numbers to mess with the mobs model (not supported).\nMay not be working properly under some situations.\nDefaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#age",
+                "plugin": "MythicMobs"
+            },
+            "AgeLock": {
+                "type": "boolean",
+                "description": "Whether the mobs age should be locked in place.\nUseful for keeping a baby mob from growing up over time.\nThis is required if you want Age option to work over time.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#agelock",
+                "plugin": "MythicMobs"
+            },
+            "Adult": {
+                "type": "boolean",
+                "description": "Sets adult status of mob.\nUse if `Age` does not work.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#adult",
+                "plugin": "MythicMobs"
+            },
+            "Baby": {
+                "type": "boolean",
+                "description": "Sets baby/adult status of mob.\nUse if `Age` does not work.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#baby",
+                "plugin": "MythicMobs"
+            },
+            "Color": {
+                "type": "string",
+                "description": "Sets the color of the mob: the wool of sheep, or the collar of wolves and cats.\n- Llamas: any of the [Spigot Llama colors](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Llama.Color.html), in uppercase. Defaults to `WHITE`.\n- Horses: any of the [Spigot Horse colors](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Horse.Color.html).\n- Parrots: any of the [variants](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Parrot.Variant.html) of the parrot.\n- The others: any of these [Colors](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/DyeColor.html). Defaults to `WHITE`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#color",
+                "plugin": "MythicMobs",
+                "values": [
+                    "WHITE",
+                    "ORANGE",
+                    "MAGENTA",
+                    "LIGHT_BLUE",
+                    "YELLOW",
+                    "LIME",
+                    "PINK",
+                    "GRAY",
+                    "LIGHT_GRAY",
+                    "CYAN",
+                    "PURPLE",
+                    "BLUE",
+                    "BROWN",
+                    "GREEN",
+                    "RED",
+                    "BLACK",
+                    "CREAMY",
+                    "CHESTNUT",
+                    "DARK_BROWN"
+                ]
+            },
+            "Angry": {
+                "type": "boolean",
+                "description": "Whether the mob will spawn angry or not.\n> Note: Due to a Bukkit/Spigot bug wolves can not be spawned angry with this option.\n> Use AIGoalSelectors and AITargetSelectors if you want to spawn angry wolves.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#angry",
+                "plugin": "MythicMobs"
+            },
+            "CarryingChest": {
+                "type": "boolean",
+                "description": "Whether the donkey, mule or llama is carrying a chest or not.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#carryingchest",
+                "plugin": "MythicMobs"
+            },
+            "FuseTicks": {
+                "type": "integer",
+                "description": "Sets the number of ticks it takes for the creeper or the TNT to explode.\n- Creepers: negative values are ignored, and the time it takes remains the creeper's default one. Defaults to `-1`.\n- TNT: defaults to `-1` (instantly).",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#fuseticks",
+                "plugin": "MythicMobs"
+            },
+            "ImmuneToZombification": {
+                "type": "boolean",
+                "description": "Whether or not the hoglin, piglin or piglin brute is immune to being zombified.\nDefaults to `false` for hoglins, and to `true` for piglins and piglin brutes.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#immunetozombification",
+                "plugin": "MythicMobs"
+            },
+            "PreventConversion": {
+                "type": "boolean",
+                "description": "Prevents the zombie or skeleton from being converted into other types of zombies or skeletons.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventconversion",
+                "plugin": "MythicMobs"
+            },
+            "Profession": {
+                "type": "enum",
+                "description": "Specifies the [Profession](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Villager.Profession.html) of the villager or zombie villager.\n- Villagers: without this option they will roll a random profession on their initial spawn.\n- Zombie villagers: this option will also make the zombie turn into the respective villager type when being cured using potions. Defaults to `FARMER`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#profession",
+                "plugin": "MythicMobs",
+                "enum": "villagerprofession"
+            },
+            "Saddled": {
+                "type": "boolean",
+                "description": "Whether the camel, horse, donkey, mule or pig is saddled or not.\nDefaults to `true` for horses if [HorseArmor](#horsearmor) is set, or `false` otherwise.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#saddled",
+                "plugin": "MythicMobs"
+            },
+            "Tamed": {
+                "type": "boolean",
+                "description": "Whether the camel, cat, horse, donkey, mule or llama is tamed or not.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#tamed",
+                "plugin": "MythicMobs"
+            },
+            "Type": {
+                "type": "string",
+                "description": "The type of the boat, frog or villager.\n- Boats: the [type of the boat entity](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Boat.Type.html). Alias is `BoatType`. Defaults to `OAK`.\n- Frogs: `WARM`, `COLD` or `TEMPERATE`. Alias is `Variant`. Defaults to `WARM`.\n- Villagers and zombie villagers: the [Villager type](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Villager.Type.html), usually corresponding to what biome they spawn in. Defaults to `PLAINS`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#type",
+                "plugin": "MythicMobs",
+                "values": [
+                    "OAK",
+                    "SPRUCE",
+                    "BIRCH",
+                    "JUNGLE",
+                    "ACACIA",
+                    "CHERRY",
+                    "DARK_OAK",
+                    "MANGROVE",
+                    "BAMBOO",
+                    "WARM",
+                    "COLD",
+                    "TEMPERATE",
+                    "DESERT",
+                    "PLAINS",
+                    "SAVANNA",
+                    "SNOW",
+                    "SWAMP",
+                    "TAIGA"
+                ]
+            },
+            "Variant": {
+                "type": "string",
+                "description": "The variant of the cow, chicken, pig, parrot or wolf.\n- Cows: accepts a namespace, if there is a datapack adding more variants. Read more on the subject on the Minecraft Wiki [here](https://minecraft.wiki/w/Cow#Variants) and [here](https://minecraft.wiki/w/Mob_variant_definitions#Cow).\n- Chickens: accepts a namespace too. Read more [here](https://minecraft.wiki/w/Chicken#Variants) and [here](https://minecraft.wiki/w/Mob_variant_definitions#Chicken).\n- Pigs: accepts a namespace too. Read more [here](https://minecraft.wiki/w/Pig#Variants) and [here](https://minecraft.wiki/w/Mob_variant_definitions#Pig).\n- Parrots: the [variant](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Parrot.Variant.html) of the parrot.\n- Wolves: the [Wolf Variant](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Wolf.Variant.html).",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#variant",
+                "plugin": "MythicMobs",
+                "values": [
+                    "WARM",
+                    "TEMPERATE",
+                    "COLD",
+                    "RED",
+                    "BLUE",
+                    "GREEN",
+                    "CYAN",
+                    "GRAY",
+                    "PALE",
+                    "ASHEN",
+                    "BLACK",
+                    "CHESTNUT",
+                    "RUSTY",
+                    "SNOWY",
+                    "SPOTTED",
+                    "STRIPED",
+                    "WOODS"
+                ]
+            },
+            "PreventSlimeSplit": {
+                "type": "boolean",
+                "description": "Prevents slimes and magmacubes from splitting.\nDefault to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventslimesplit",
+                "plugin": "MythicMobs"
+            },
+            "Size": {
+                "type": "integer",
+                "description": "Sets the size of slimes, magma cubes, and phantoms.\nCan get VERY big and get exponentially larger with each increase.\nExtremely high size will cause server lag and possibly crashes.\nDefault to `1to8` (Phantoms is `1`)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#size",
+                "plugin": "MythicMobs"
+            },
+            "CanJoinRaid": {
+                "type": "boolean",
+                "description": "Whether the entity can join a raid.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#canjoinraid",
+                "plugin": "MythicMobs"
+            },
+            "PatrolLeader": {
+                "type": "boolean",
+                "description": "Whether the entity is the leader of a patrol.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#patrolleader",
+                "plugin": "MythicMobs"
+            },
+            "PatrolSpawnPoint": {
+                "type": "boolean",
+                "description": "Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#patrolspawnpoint",
+                "plugin": "MythicMobs"
+            },
+            "Tameable": {
+                "type": "boolean",
+                "description": "Whether players are able to tame the mob. Used for wolves, cats and horses.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#tameable",
+                "plugin": "MythicMobs"
+            },
+            "PreventJockeyMounts": {
+                "type": "boolean",
+                "description": "Sets whether the zombie will be prevented from spawning as a jockey.\nOnly works for Zombies.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventjockeymounts",
+                "plugin": "MythicMobs"
+            },
+            "ReinforcementsChance": {
+                "type": "float",
+                "description": "Chance for zombies to spawn reinforcements on taking damage.\nShould be a number between 0 and 1 (0% and 100% chance).\nOnly works for Zombies.\nDefaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#reinforcementschance",
+                "plugin": "MythicMobs"
+            },
+            "CanMove": {
+                "type": "boolean",
+                "description": "Sets whether an armor stand can move. Defaults to `true` and requires PaperSpigot",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#canmove",
+                "plugin": "MythicMobs"
+            },
+            "CanTick": {
+                "type": "boolean",
+                "description": "Sets whether an armor stand can tick. Defaults to `true` and requires PaperSpigot",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#cantick",
+                "plugin": "MythicMobs"
+            },
+            "HasArms": {
+                "type": "boolean",
+                "description": "Sets whether an armor stand has arms. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hasarms",
+                "plugin": "MythicMobs"
+            },
+            "HasBasePlate": {
+                "type": "boolean",
+                "description": "Sets whether an armor stand has a baseplate. Defaults to `true`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hasbaseplate",
+                "plugin": "MythicMobs"
+            },
+            "HasGravity": {
+                "type": "boolean",
+                "description": "Sets whether the armor stand is affected by gravity. Defaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hasgravity",
+                "plugin": "MythicMobs"
+            },
+            "ItemBody": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the body/chest slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itembody",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "ItemFeet": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the feet slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itemfeet",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "ItemHand": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the main hand slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itemhand",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "ItemOffhand": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the off hand slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itemoffhand",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "ItemHead": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the helmet slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itemhead",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "ItemLegs": {
+                "type": "enum",
+                "description": "Designates the [Mythic Item](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items) that should go in the leggings slot of an armor stand.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#itemlegs",
+                "plugin": "MythicMobs",
+                "enum": "mythicitem"
+            },
+            "Marker": {
+                "type": "boolean",
+                "description": "Sets the armor stand as a marker. This option prevents the armor stand from being destroyed in game,\nmaking it completely non-interactable. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#marker",
+                "plugin": "MythicMobs"
+            },
+            "Small": {
+                "type": "boolean",
+                "description": "Sets the armor stand to small variant. Defaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#small",
+                "plugin": "MythicMobs"
+            },
+            "Anger": {
+                "type": "integer",
+                "description": "Sets the time in ticks until bee anger ends.\nIf set to 0 the bee will not be angry.\nDefaults to `0`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#anger",
+                "plugin": "MythicMobs"
+            },
+            "HasNectar": {
+                "type": "boolean",
+                "description": "Whether the bee is carrying pollen.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hasnectar",
+                "plugin": "MythicMobs"
+            },
+            "HasStung": {
+                "type": "boolean",
+                "description": "Whether the bee has stung an entity.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hasstung",
+                "plugin": "MythicMobs"
+            },
+            "PreventStingerLoss": {
+                "type": "boolean",
+                "description": "Whether to prevent the bee from losing its stinger once it hits an entity.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventstingerloss",
+                "plugin": "MythicMobs"
+            },
+            "CatType": {
+                "type": "string",
+                "description": "Sets the type of cat.\nTypes can be ALL_BLACK, BLACK, BRITISH_SHORTHAIR, CALICO, PERSIAN, JELLIE, RAGDOLL, RED, SIAMESE, TABBY or WHITE.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#cattype",
+                "plugin": "MythicMobs",
+                "values": [
+                    "ALL_BLACK",
+                    "BLACK",
+                    "BRITISH_SHORTHAIR",
+                    "CALICO",
+                    "JELLIE",
+                    "PERSIAN",
+                    "RAGDOLL",
+                    "RED",
+                    "SIAMESE",
+                    "TABBY",
+                    "WHITE"
+                ]
+            },
+            "CollarColor": {
+                "type": "enum",
+                "description": "Sets the color of the cat's collar.\nAvailable colors are: BLACK, BLUE, BROWN, CYAN, GRAY, GREEN, LIGHT_BLUE, LIGHT_GRAY, LIME, MAGENTA, ORANGE, PINK, PURPLE, RED, WHITE, or YELLOW.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#collarcolor",
+                "plugin": "MythicMobs",
+                "enum": "dye"
+            },
+            "Jockey": {
+                "type": "boolean",
+                "description": "Whether or not the chicken has the `IsChickenJockey` NBT set to 1.\nIf true, the chicken can naturally despawn, drops 10 experience upon death instead of 1-3 and cannot lay eggs.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#jockey",
+                "plugin": "MythicMobs"
+            },
+            "ExplosionRadius": {
+                "type": "integer",
+                "description": "Sets the radius/power of the creepers explosion.\nNegative values are ignored, and the explosion radius remains the creeper's default one.\nDefaults to `-1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#explosionradius",
+                "plugin": "MythicMobs"
+            },
+            "SuperCharged": {
+                "type": "boolean",
+                "description": "Whether the creeper should spawn as a super charged creeper.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#supercharged",
+                "plugin": "MythicMobs"
+            },
+            "PreventSuicide": {
+                "type": "boolean",
+                "description": "Prevents creepers from dying upon exploding. Set `mobGriefing` gamerule to true for this option to work.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventsuicide",
+                "plugin": "MythicMobs"
+            },
+            "WeatheringState": {
+                "type": "enum",
+                "description": "The weathering state of the golem. Can be any of [these values](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/CopperGolem.CopperWeatherState.html)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#weatheringstate",
+                "plugin": "MythicMobs",
+                "values": [
+                    "UNAFFECTED",
+                    "EXPOSED",
+                    "WEATHERED",
+                    "OXIDIZED"
+                ]
+            },
+            "Waxed": {
+                "type": "boolean",
+                "description": "Whether the copper golem is waxed.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#waxed",
+                "plugin": "MythicMobs"
+            },
+            "PreventTeleport": {
+                "type": "boolean",
+                "description": "Meant for Endermen but //might// work on other mobs. May break teleport skills!\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventteleport",
+                "plugin": "MythicMobs"
+            },
+            "HeldBlock": {
+                "type": "enum",
+                "description": "Sets the block that the Enderman is carrying.\nDefaults to `AIR`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#heldblock",
+                "plugin": "MythicMobs",
+                "enum": "material"
+            },
+            "Experience": {
+                "type": "string",
+                "description": "Sets the amount of experience give by the experience orb mob.\nDefaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#experience",
+                "plugin": "MythicMobs"
+            },
+            "Block": {
+                "type": "enum",
+                "description": "Determines the [type of the block](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html).\nDefaults to `STONE`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#block",
+                "plugin": "MythicMobs",
+                "enum": "material"
+            },
+            "DropsItem": {
+                "type": "boolean",
+                "description": "Should the entity be able to drops the falling block's item.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#dropsitem",
+                "plugin": "MythicMobs"
+            },
+            "HurtsEntities": {
+                "type": "boolean",
+                "description": "Damages entities on impact.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hurtsentities",
+                "plugin": "MythicMobs"
+            },
+            "ReplaceSpawnLocationBlock": {
+                "type": "boolean",
+                "description": "If the entity should replace the block at its spawn location.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#replacespawnlocationblock",
+                "plugin": "MythicMobs"
+            },
+            "UseSpawnLocationType": {
+                "type": "boolean",
+                "description": "If the type of the falling block should be the one at the spawn location.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#usespawnlocationtype",
+                "plugin": "MythicMobs"
+            },
+            "FoxType": {
+                "type": "enum",
+                "description": "Determines the type of the fox.\nCan be `RED` or `SNOW`.\nDefaults to `RED`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#foxtype",
+                "plugin": "MythicMobs",
+                "values": [
+                    "RED",
+                    "SNOW"
+                ]
+            },
+            "Screaming": {
+                "type": "boolean",
+                "description": "Sets if this is a screaming goat. A screaming goat makes screaming sounds and rams more often.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#screaming",
+                "plugin": "MythicMobs"
+            },
+            "Huntable": {
+                "type": "boolean",
+                "description": "Whether the hoglin is able to be hunted by piglins.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#huntable",
+                "plugin": "MythicMobs"
+            },
+            "HorseArmor": {
+                "type": "string",
+                "description": "Used for horses to set the type of armor they have on.\nCan be `iron`, `gold`, or `diamond`\n[armor_type] must be in lower case",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#horsearmor",
+                "plugin": "MythicMobs",
+                "values": [
+                    "iron",
+                    "gold",
+                    "diamond"
+                ]
+            },
+            "HorseColor": {
+                "type": "enum",
+                "description": "Sets color of the horse.\nColors must be uppercase,can be any of the [Spigot Horse colors](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Horse.Color.html).",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#horsecolor",
+                "plugin": "MythicMobs",
+                "values": [
+                    "WHITE",
+                    "CREAMY",
+                    "CHESTNUT",
+                    "BROWN",
+                    "BLACK",
+                    "GRAY",
+                    "DARK_BROWN"
+                ]
+            },
+            "HorseStyle": {
+                "type": "enum",
+                "description": "Sets the style of the horse.\nStyles can be any of the [Spigot Horse Style](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Horse.Style.html)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#horsestyle",
+                "plugin": "MythicMobs",
+                "values": [
+                    "NONE",
+                    "WHITE",
+                    "WHITEFIELD",
+                    "WHITE_DOTS",
+                    "BLACK_DOTS"
+                ]
+            },
+            "HorseType": {
+                "type": "string",
+                "description": "Defines the type of horse\nCan be any of the [Spigot Horse variants](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Horse.Variant.html)\nDefaults to `HORSE`\n**Removed in MC 1.11+, use[Type](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#type) instead.**",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#horsetype",
+                "plugin": "MythicMobs"
+            },
+            "Height": {
+                "type": "float",
+                "description": "The Height of the Interaction entity.\nDefaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#height",
+                "plugin": "MythicMobs"
+            },
+            "Width": {
+                "type": "float",
+                "description": "The Width of the Interaction entity.\nDefaults to the value of the `Height` option.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#width",
+                "plugin": "MythicMobs"
+            },
+            "Responsive": {
+                "type": "boolean",
+                "description": "If the Interaction entity is responsive.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#responsive",
+                "plugin": "MythicMobs"
+            },
+            "PlayerCreated": {
+                "type": "boolean",
+                "description": "Acts as if the player built the mob.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#playercreated",
+                "plugin": "MythicMobs"
+            },
+            "Item": {
+                "type": "enum",
+                "description": "The material of the item entity.\nDefaults to `STONE`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#item",
+                "plugin": "MythicMobs",
+                "enum": "material"
+            },
+            "Amount": {
+                "type": "integer",
+                "description": "The amount of items in the itemstack.\nDefaults to `1`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#amount",
+                "plugin": "MythicMobs"
+            },
+            "CanPickup": {
+                "type": "boolean",
+                "description": "If the itemstack can be picked up.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#canpickup",
+                "plugin": "MythicMobs"
+            },
+            "ChestContents": {
+                "type": "enum",
+                "description": "The [droptable] that will be put inside the chest.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#chestcontents",
+                "plugin": "MythicMobs",
+                "enum": "droptable"
+            },
+            "MainGene": {
+                "type": "enum",
+                "description": "Sets the main [gene](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Panda.Gene.html) that the panda can pass on to its offspring.\nCan be NORMAL, AGGRESSIVE, LAZY, WORRIED, PLAYFUL, WEAK, BROWN.\nDefaults to `NORMAL`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#maingene",
+                "plugin": "MythicMobs",
+                "values": [
+                    "NORMAL",
+                    "LAZY",
+                    "WORRIED",
+                    "PLAYFUL",
+                    "BROWN",
+                    "WEAK",
+                    "AGGRESSIVE"
+                ]
+            },
+            "HiddenGene": {
+                "type": "enum",
+                "description": "Sets the hidden [gene](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Panda.Gene.html) that the panda can pass on to its offspring.\nCan be NORMAL, AGGRESSIVE, LAZY, WORRIED, PLAYFUL, WEAK, BROWN.\nDefaults to `NORMAL`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hiddengene",
+                "plugin": "MythicMobs",
+                "values": [
+                    "NORMAL",
+                    "LAZY",
+                    "WORRIED",
+                    "PLAYFUL",
+                    "BROWN",
+                    "WEAK",
+                    "AGGRESSIVE"
+                ]
+            },
+            "FlyingSpeed": {
+                "type": "float",
+                "description": "The flying speed of the parrot.\nDefaults to `-1` (The option is not applied)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#flyingspeed",
+                "plugin": "MythicMobs"
+            },
+            "AbleToHunt": {
+                "type": "boolean",
+                "description": "Whether or not the piglin is able to hunt.\nDefaults to `true`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#abletohunt",
+                "plugin": "MythicMobs"
+            },
+            "IsKillerBunny": {
+                "type": "boolean",
+                "description": "Alias: `Angry`.\nSets the rabbit as the Killer Bunny.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#iskillerbunny",
+                "plugin": "MythicMobs"
+            },
+            "RabbitType": {
+                "type": "enum",
+                "description": "Sets the [type](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/Rabbit.Type.html) of rabbit.\nTypes can be BLACK, BLACK_AND_WHITE, BROWN, GOLD, SALT_AND_PEPPER, THE_KILLER_BUNNY or WHITE",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#rabbittype",
+                "plugin": "MythicMobs",
+                "values": [
+                    "BROWN",
+                    "WHITE",
+                    "BLACK",
+                    "BLACK_AND_WHITE",
+                    "GOLD",
+                    "SALT_AND_PEPPER",
+                    "THE_KILLER_BUNNY"
+                ]
+            },
+            "Sheared": {
+                "type": "boolean",
+                "description": "Whether the Sheep is already sheared.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#sheared",
+                "plugin": "MythicMobs"
+            },
+            "PreventBlockInfection": {
+                "type": "boolean",
+                "description": "Prevent silverfish from infecting blocks.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventblockinfection",
+                "plugin": "MythicMobs"
+            },
+            "Derp": {
+                "type": "boolean",
+                "description": "Whether the Snow Golem has its pumpkin already sheared.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#derp",
+                "plugin": "MythicMobs"
+            },
+            "PreventSnowFormation": {
+                "type": "boolean",
+                "description": "Prevent the Snow Golem from creating snow.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#preventsnowformation",
+                "plugin": "MythicMobs"
+            },
+            "Archetype": {
+                "type": "string",
+                "description": "The archetype of the sulfur cube: `bouncy`, `explosive`, `sticky`, `hot` or `slow_flat`.\nThe cube spawns with that archetype's block inside, for example TNT for `explosive`.\nDoes nothing on baby sulfur cubes, since they can't hold a block.\nUse the [setSulfurCubeArchetype](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/setSulfurCubeArchetype) mechanic to change it later.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#archetype",
+                "plugin": "MythicMobs",
+                "values": [
+                    "bouncy",
+                    "explosive",
+                    "sticky",
+                    "hot",
+                    "slow_flat"
+                ]
+            },
+            "ExplosionYield": {
+                "type": "integer",
+                "description": "Determines the strength of the explosion.\nDefaults to `-1` (The normal TNT Explosion Yield is used).",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#explosionyield",
+                "plugin": "MythicMobs"
+            },
+            "Incendiary": {
+                "type": "boolean",
+                "description": "Whether the explosion is capable of starting fires.\nDefaults to `false`.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#incendiary",
+                "plugin": "MythicMobs"
+            },
+            "Pattern": {
+                "type": "enum",
+                "description": "Sets the [Shape/Pattern](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/TropicalFish.Pattern.html) of the fish.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#pattern",
+                "plugin": "MythicMobs",
+                "values": [
+                    "KOB",
+                    "SUNSTREAK",
+                    "SNOOPER",
+                    "DASHER",
+                    "BRINELY",
+                    "SPOTTY",
+                    "FLOPPER",
+                    "STRIPEY",
+                    "GLITTER",
+                    "BLOCKFISH",
+                    "BETTY",
+                    "CLAYFISH"
+                ]
+            },
+            "BodyColor": {
+                "type": "enum",
+                "description": "Sets the [Primary Color](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/DyeColor.html) of the fish.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#bodycolor",
+                "plugin": "MythicMobs",
+                "enum": "dye"
+            },
+            "PatternColor": {
+                "type": "enum",
+                "description": "Sets the [Secondary Color](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/DyeColor.html) of the fish",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#patterncolor",
+                "plugin": "MythicMobs",
+                "enum": "dye"
+            },
+            "HasTrades": {
+                "type": "boolean",
+                "description": "Whether the villager can be traded with.\nDefaults to `true`.\n> Check out [Trades](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades)",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#hastrades",
+                "plugin": "MythicMobs"
+            },
+            "Level": {
+                "type": "integer",
+                "description": "Villager profession level, levels 1 - 5.\nLevel 1 villagers might switch professions. If you want a villager to hold its profession, give them a level of 2 or higher.\nRequired if setting villager professions.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#level",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 5,
+                        "step": 1
+                    }
+                ]
+            },
+            "AsyncPathfinding": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "Aware": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "MaxAttackRange": {
+                "type": "integer",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "MaxThreatDistance": {
+                "type": "integer",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "ShowNameOnDamaged": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "PreventKnockback": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "PreventTeleporting": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "HorseCarryingChest": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "Ocelot": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Modules": {
+        "type": "section",
+        "description": "This field allows you to enable or disable modules, like [Threat Tables] and/or [Immunity Tables]",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#modules",
+        "plugin": "MythicMobs",
+        "keys": {
+            "ThreatTable": {
+                "type": "boolean",
+                "description": "Whether the threat table module is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#modules",
+                "plugin": "MythicMobs"
+            },
+            "ImmunityTable": {
+                "type": "boolean",
+                "description": "Whether the immunity table module is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#modules",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "AIPathfindingMalus": {
+        "type": "list",
+        "description": "Overrides the mob's pathfinding malus for specific path types, changing how its navigation weighs those blocks when calculating paths. Each entry is a path type name followed by the value.\nSee [AI Pathfinding Malus](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Custom-AI#ai-pathfinding-malus) for value semantics and the list of valid path types.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#aipathfindingmalus",
+        "plugin": "MythicMobs"
+    },
+    "Drops": {
+        "type": "list",
+        "description": "Add or completely modify the mob loot drops.\nCan be vanilla items, mythic items, experience points, cross-plugin items (if supported), or even custom drop tables with their own condition system.\nSee [Drops & DropTables](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/drops/Drops) for more information.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#drops",
+        "plugin": "MythicMobs",
+        "parts": [
+            {
+                "type": "enum",
+                "description": "The item to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#drops",
+                "plugin": "MythicMobs",
+                "enum": "item"
+            },
+            {
+                "type": "integer",
+                "description": "The amount of items to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#drops",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 1,
+                        "to": 64,
+                        "step": 1
+                    }
+                ]
+            },
+            {
+                "type": "float",
+                "description": "The chance of the item to drop.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#drops",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 0.95,
+                        "step": 0.05,
+                        "decimals": 2
+                    }
+                ]
+            }
+        ]
+    },
+    "DamageModifiers": {
+        "type": "list",
+        "description": "Modify how much damage the mob will take from different damage causes.\nFor example, DamageModifiers can be used to make the mob immune to melee attacks, but weak to ranged attacks.\nSee [Damage Modifiers](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/DamageModifiers) for more information.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#damagemodifiers",
+        "plugin": "MythicMobs",
+        "parts": [
+            {
+                "type": "enum",
+                "description": "The type of damage cause to modify.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#damagemodifiers",
+                "plugin": "MythicMobs",
+                "enum": "damagecause"
+            },
+            {
+                "type": "float",
+                "description": "The multiplier of the inbound damage of the same type.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#damagemodifiers",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": -1,
+                        "to": 1.9,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            }
+        ]
+    },
+    "Equipment": {
+        "type": "list",
+        "description": "Equips the mob with vanilla items or mythic items when it first spawns.\nSee [Equipment](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Equipment) for more information.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#equipment",
+        "plugin": "MythicMobs",
+        "parts": [
+            {
+                "type": "enum",
+                "description": "The item to equip the mob with.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#equipment",
+                "plugin": "MythicMobs",
+                "enum": "item"
+            },
+            {
+                "type": "enum",
+                "description": "The equipment slot to place the item in.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#equipment",
+                "plugin": "MythicMobs",
+                "enum": "equipslot"
+            }
+        ]
+    },
+    "KillMessages": {
+        "type": "list",
+        "description": "Customize the [kill messages] that appears when the mob kills a player.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#killmessages",
+        "plugin": "MythicMobs"
+    },
+    "Level": {
+        "type": "string",
+        "description": "Sets the mob's default [level](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Levels).\nAccepts a fixed number or a range like `3to7`, which rolls a random level each time the mob spawns.\nThis level is used whenever the mob is spawned without a level being specified.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#level",
+        "plugin": "MythicMobs"
+    },
+    "LevelModifiers": {
+        "type": "section",
+        "description": "MythicMobs can have [levels](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Levels) and this field is used to determine which kinds of statistics they should gain on when their levels change.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Health": {
+                "type": "float",
+                "description": "The health level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs"
+            },
+            "Damage": {
+                "type": "float",
+                "description": "The damage level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs"
+            },
+            "Armor": {
+                "type": "float",
+                "description": "The armor level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs"
+            },
+            "KnockbackResistance": {
+                "type": "float",
+                "description": "The knockback resistance level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 1,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Power": {
+                "type": "float",
+                "description": "The power level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs"
+            },
+            "MovementSpeed": {
+                "type": "float",
+                "description": "The movement speed level modifier of the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#levelmodifiers",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0,
+                        "to": 0.4,
+                        "step": 0.05,
+                        "decimals": 2
+                    }
+                ]
+            }
+        }
+    },
+    "Disguise": {
+        "type": "tuple",
+        "description": "Changes the appearance of the mob to be like other entity types.\nRequires the plugin [LibsDisguises](https://www.spigotmc.org/resources/libs-disguises-free.81/) to be installed and functioning on your server.\nSee [Add-on: Disguises](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Disguises) for more information.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#disguise",
+        "plugin": "MythicMobs",
+        "parts": [
+            {
+                "type": "enum",
+                "description": "The entity type of the disguise.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#disguise",
+                "plugin": "MythicMobs",
+                "enum": "entitytype"
+            },
+            {
+                "type": "tuple",
+                "description": "Any number of disguise options, separated by spaces",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#disguise",
+                "plugin": "MythicMobs"
+            }
+        ]
+    },
+    "Skills": {
+        "type": "list",
+        "description": "Skills are an integral feature of Mythic. All mobs are able to have skills of various types that can be triggered under different circumstances with varying\nconditions. The Mythic skill system is quite intuitive once you get used to it, and can be used to create anything from simple mobs to incredibly complex bosses.\nSee [Skills](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Skills) to get started on making your own skills.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#skills",
+        "plugin": "MythicMobs",
+        "of": "mechanic",
+        "triggers": [
+            "Mob"
+        ]
+    },
+    "Nameplate": {
+        "type": "section",
+        "description": "Forces the usage of Mythic nameplates on the mob, if the `Enabled: true` option is used.\nThis makes display names like `Display: \"Hello\\nWorld!\"` be displayed on two separate lines.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#nameplate",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Whether the nameplate is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#nameplate",
+                "plugin": "MythicMobs"
+            },
+            "Offset": {
+                "type": "float",
+                "description": "The vertical offset of the nameplate from the mob.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#nameplate",
+                "plugin": "MythicMobs",
+                "values": [
+                    {
+                        "from": 0.1,
+                        "to": 1.9,
+                        "step": 0.1,
+                        "decimals": 2
+                    }
+                ]
+            },
+            "Scale": {
+                "type": "vector",
+                "description": "The scale of the nameplate.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#nameplate",
+                "plugin": "MythicMobs",
+                "values": [
+                    "1,1,1"
+                ]
+            },
+            "Mounted": {
+                "type": "boolean",
+                "description": "If set, forces the nameplate to work with modeled entities from the ModelEngine plugin.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#nameplate",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Hearing": {
+        "type": "section",
+        "description": "Allows the mob to \"hear\" sounds like a warden would.\nTurning this on enables the new [~onHear](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Triggers/onHear) trigger.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#hearing",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Enabled": {
+                "type": "boolean",
+                "description": "Whether the hearing feature is enabled or not.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#hearing",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Totem": {
+        "type": "section",
+        "description": "Allows you to configure a custom structure that, once built, will summon a mob",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+        "plugin": "MythicMobs",
+        "keys": {
+            "Head": {
+                "type": "enum",
+                "description": "The block that once placed will prompt the plugin to check for a totem",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                "plugin": "MythicMobs",
+                "enum": "block"
+            },
+            "Pattern": {
+                "type": "list",
+                "description": "A list of offset vectors and materials that define what the totem should look like",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                "plugin": "MythicMobs",
+                "parts": [
+                    {
+                        "type": "vector",
+                        "description": "The offset vector for the totem block",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                        "plugin": "MythicMobs",
+                        "values": [
+                            {
+                                "from": -1,
+                                "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    {
+                        "type": "enum",
+                        "description": "The block type for the totem block",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                        "plugin": "MythicMobs",
+                        "enum": "block"
+                    }
+                ]
+            },
+            "Replacement": {
+                "type": "list",
+                "description": "Optional list of replacements blocks for the pattern",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                "plugin": "MythicMobs",
+                "parts": [
+                    {
+                        "type": "vector",
+                        "description": "The offset vector for the replacement block",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                        "plugin": "MythicMobs",
+                        "values": [
+                            {
+                                "from": -1,
+                                "to": 1,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    {
+                        "type": "enum",
+                        "description": "The block type for the replacement block",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#totem",
+                        "plugin": "MythicMobs",
+                        "enum": "block"
+                    }
+                ]
+            }
+        }
+    },
+    "Variables": {
+        "type": "section",
+        "description": "Instead of using a lot of `setvariable` mechanics `~onSpawn`, you can make a mob spawn with already set [variables](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables) via the use the of Variables mob field.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#variables",
+        "plugin": "MythicMobs",
+        "extends": "mobvariables",
+        "maxDepth": true,
+        "keys": {}
+    },
+    "Trades": {
+        "type": "section",
+        "description": "Customizes the villager trades.\nVillagers must have a profession and a profession level of 2 to be able to keep its custom trades.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+        "plugin": "MythicMobs",
+        "keys": {
+            "<name>": {
+                "type": "section",
+                "description": "The internal name of the trade.",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                "plugin": "MythicMobs",
+                "display": "Insert Trade Internal Name",
+                "keys": {
+                    "Item1": {
+                        "type": "tuple",
+                        "description": "The first item in the trade.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                        "plugin": "MythicMobs",
+                        "parts": [
+                            {
+                                "type": "integer",
+                                "description": "The quantity of the first item in the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "values": [
+                                    {
+                                        "from": 1,
+                                        "to": 64,
+                                        "step": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "enum",
+                                "description": "The type of the first item in the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "enum": "item"
+                            }
+                        ]
+                    },
+                    "Item2": {
+                        "type": "tuple",
+                        "description": "The second item in the trade.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                        "plugin": "MythicMobs",
+                        "parts": [
+                            {
+                                "type": "integer",
+                                "description": "The quantity of the second item in the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "values": [
+                                    {
+                                        "from": 1,
+                                        "to": 64,
+                                        "step": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "enum",
+                                "description": "The type of the second item in the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "enum": "item"
+                            }
+                        ]
+                    },
+                    "MaxUses": {
+                        "type": "integer",
+                        "description": "The maximum number of uses for the trade.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                        "plugin": "MythicMobs",
+                        "values": [
+                            {
+                                "from": 1,
+                                "to": 100,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    "Result": {
+                        "type": "tuple",
+                        "description": "The resulting item of the trade.",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                        "plugin": "MythicMobs",
+                        "parts": [
+                            {
+                                "type": "integer",
+                                "description": "The quantity of the resulting item of the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "values": [
+                                    {
+                                        "from": 1,
+                                        "to": 64,
+                                        "step": 1
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "enum",
+                                "description": "The type of the resulting item of the trade. If there is only one value, it is the item and the quantity is 1.",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs#trades",
+                                "plugin": "MythicMobs",
+                                "enum": "item"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "Despawn": {
+        "type": "enum",
+        "description": "Determines how the mob will despawn.\nThis option should be turned on if you're using a lot of mob spawners or entities will overwhelm your server, or the entity you are making requires some special behavior regarding its despawn policy (Npcs, Bosses etc.)\nDefaults to `true`.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Options#despawn",
+        "plugin": "MythicMobs",
+        "enum": "despawnmode"
+    },
+    "Template": {
+        "type": "csv",
+        "description": "Templates are a functionality that allows a mob to \"inherit\" the characteristics of one or more other mobs.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Templates",
+        "plugin": "MythicMobs",
+        "of": "mob"
+    },
+    "Exclude": {
+        "type": "list",
+        "description": "It is possible to stop a Mob from inheriting unwanted elements from its Template using the following syntax",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Templates#excluding-elements",
+        "plugin": "MythicMobs",
+        "of": "mobschema"
+    },
+    "Model": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Type": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "Stats": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "StepHeight": {
+        "type": "float",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "Egg": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Display": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "Model": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "MobName": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "Lore": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "MythicEggDisplay": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "Rider": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "Persistent": {
+        "type": "boolean",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "Speech": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Offset": {
+                "type": "float",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "ExecutionAudience": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "ThreatTable": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "UseDamageTaken": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "DecayUnreachable": {
+                "type": "boolean",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "DropUnreachableSeconds": {
+                "type": "integer",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "AINavigator": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "AIGoals": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "AITargets": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "EntityDamageModifiers": {
+        "type": "list",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "SpawnModifiers": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "VelocityX": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "VelocityY": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "VelocityZ": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "MetaSkills": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "Pose": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Head": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "Body": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "LeftArm": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "RightArm": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "LeftLeg": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            },
+            "RightLeg": {
+                "type": "string",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+                "plugin": "MythicMobs"
+            }
+        }
+    },
+    "color": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    },
+    "DynamicTrades": {
+        "type": "string",
+        "description": "",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/Mobs",
+        "plugin": "MythicMobs"
+    }
+}

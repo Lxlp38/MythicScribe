@@ -3,9 +3,27 @@
     "SNOWBALL": {},
     "EGG": {},
     "ENDERPEARL": {},
-    "POTION": {},
-    "LINGERING_POTION": {},
+    "POTION": {
+        "name": [
+            "SPLASH_POTION",
+            "LINGERING_POTION"
+        ]
+    },
     "ITEM": {},
-    "BLOCK": {},
-    "TRIDENT": {}
+    "BLOCK": {
+        "name": [
+            "FALLING_BLOCK"
+        ]
+    },
+    "TRIDENT": {},
+    "WIND_CHARGE": {
+        "name": [
+            "WINDCHARGE"
+        ]
+    },
+    "BREEZE_WIND_CHARGE": {
+        "name": [
+            "BREEZEWINDCHARGE"
+        ]
+    }
 }

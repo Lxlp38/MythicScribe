@@ -1,0 +1,29 @@
+{
+    "ARROW": {},
+    "SNOWBALL": {},
+    "EGG": {},
+    "ENDERPEARL": {},
+    "POTION": {
+        "name": [
+            "SPLASH_POTION",
+            "LINGERING_POTION"
+        ]
+    },
+    "ITEM": {},
+    "BLOCK": {
+        "name": [
+            "FALLING_BLOCK"
+        ]
+    },
+    "TRIDENT": {},
+    "WIND_CHARGE": {
+        "name": [
+            "WINDCHARGE"
+        ]
+    },
+    "BREEZE_WIND_CHARGE": {
+        "name": [
+            "BREEZEWINDCHARGE"
+        ]
+    }
+}

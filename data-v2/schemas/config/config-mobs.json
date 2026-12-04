@@ -1,0 +1,405 @@
+{
+    "Configuration": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "Mobs": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "CancelDamageIfZero": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "KillMessagePrefix": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "MobDrops": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "DefaultDropMethod": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoPerPlayerDropsByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoLootsplosionByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoClientsideDropsByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoHologramNameByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoItemGlowByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoItemBeamByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DoItemVFXByDefault": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DefaultItemVFX": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Material": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Model": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Generation": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "DefaultDeathHologram": {
+                        "type": "list",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DefaultLeaderboardTimeout": {
+                        "type": "integer",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DefaultDeathChatMessage": {
+                        "type": "list",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "MinimumDamagePercentForDrops": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "DefaultMobOptions": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "Despawn": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventOtherDrops": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventVanillaDamage": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "NoDamageTicks": {
+                        "type": "integer",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventJockeyMounts": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventConversion": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventLeashing": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "PreventItemPickup": {
+                        "type": "boolean",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "MobEggs": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "DefaultDisplay": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "Material": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "Model": {
+                        "type": "string",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "DefaultLore": {
+                        "type": "list",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            },
+            "Holograms": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "GlobalOffset": {
+                        "type": "float",
+                        "description": "",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "CastBar": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "InfoBackground": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "InfoBillboarding": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "InfoOffset": {
+                                "type": "float",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "CastBackground": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "CastBillboarding": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "CastOffset": {
+                                "type": "float",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "HealthBar": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Background": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Billboarding": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Offset": {
+                                "type": "float",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Length": {
+                                "type": "integer",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Scale": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "Nameplate": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Background": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Billboarding": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Offset": {
+                                "type": "float",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Scale": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "Speech": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Background": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Billboarding": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Offset": {
+                                "type": "float",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "LinePrefix": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    }
+                }
+            },
+            "MobLeveling": {
+                "type": "section",
+                "description": "",
+                "keys": {
+                    "ScalingEquations": {
+                        "type": "section",
+                        "description": "",
+                        "keys": {
+                            "Damage": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Health": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            },
+                            "Scale": {
+                                "type": "string",
+                                "description": "",
+                                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                                "plugin": "MythicMobs"
+                            }
+                        }
+                    },
+                    "DefaultLevelModifiers": {
+                        "type": "string",
+                        "description": "Alternate legacy method of scaling mobs attributes",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs"
+                    },
+                    "WorldScaling": {
+                        "type": "section",
+                        "description": "Per-world scaling options",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/config/config-mobs",
+                        "plugin": "MythicMobs",
+                        "keys": {}
+                    }
+                }
+            }
+        }
+    }
+}

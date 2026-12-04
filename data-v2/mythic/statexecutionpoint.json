@@ -1,0 +1,11 @@
+{
+    "NONE": {
+        "description": "No stat hook execution."
+    },
+    "PRE": {
+        "description": "Run before mechanics execute."
+    },
+    "POST": {
+        "description": "Run after mechanics execute."
+    }
+}

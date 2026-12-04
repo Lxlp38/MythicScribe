@@ -1,0 +1,107 @@
+[
+    {
+        "plugin": "MythicEnchants",
+        "class": "BOW_MISS",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onBowMiss",
+            "onBow_Miss"
+        ],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onbowmiss",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ENCHANT_APPLY",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onEnchantApply",
+            "onEnchant_Apply",
+            "onEnchant",
+            "onEnchanting",
+            "onEnchantment",
+            "onEnchantingApply",
+            "onEnchanting_Apply",
+            "onEnchantmentApply",
+            "onEnchantment_Apply",
+            "onEnchantapply"
+        ],
+        "description": "When the enchantment's wielder enchants via the vanilla enchanting table.\n> If using [MythicCrucible](https://mythiccraft.io/index.php?resources/crucible-custom-items-armor-furniture-blocks-more.2/), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onEnchant",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PET_TICK",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onPetTick",
+            "onPet_Tick"
+        ],
+        "description": "A repeating heartbeat trigger for non-player companions (wolves, horses, and anything else `Tameable`) wearing enchanted `BODY`/`SADDLE` gear. The mob-side counterpart of `~onTimer:<ticks>` \u2014 `TIMER` only ever iterates online players, so it can never fire for a mob.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onPet_Tick",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "SHIELD_BLOCK",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onShieldBlock",
+            "onShield_Block"
+        ],
+        "description": "When the enchantment's wielder blocks an attack with a shield.\n\n> If using [MythicCrucible](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onShieldBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "TRAMPLE",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onTrample"
+        ],
+        "description": "When the enchantment's wielder Tramples farmland or turtle eggs.\n\n> If using [MythicCrucible](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onTrample",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "TRAMPLE_EGG",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onTrampleEgg",
+            "onTrample_Egg"
+        ],
+        "description": "When the enchantment's wielder Tramples farmland or turtle eggs.\n\n> If using [MythicCrucible](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onTrample",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "TRAMPLE_FARMLAND",
+        "implements": [
+            "Enchantment"
+        ],
+        "name": [
+            "onTrampleFarmland",
+            "onTrample_Farmland"
+        ],
+        "description": "When the enchantment's wielder Tramples farmland or turtle eggs.\n\n> If using [MythicCrucible](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers), MythicEnchants also enables this trigger within item Skills.\\\n> This trigger may also be utilized within player skills powered by [MythicRPG](https://git.lumine.io/mythiccraft/mythicrpg/-/wikis/Skills/Triggers)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Triggers/onTrample",
+        "attributes": []
+    }
+]

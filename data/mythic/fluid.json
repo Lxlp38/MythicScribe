@@ -1,4 +1,8 @@
 {
-    "WATER": {},
-    "LAVA": {}
+    "WATER": {
+        "description": "Water"
+    },
+    "LAVA": {
+        "description": "Lava"
+    }
 }

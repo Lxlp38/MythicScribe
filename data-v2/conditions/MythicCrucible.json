@@ -1,0 +1,485 @@
+[
+    {
+        "plugin": "MythicCrucible",
+        "class": "AttackOnCooldownCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "attackOnCooldown",
+            "heldItemOnCooldown"
+        ],
+        "description": "Checks if the player has an active [attack cooldown](https://minecraft.wiki/w/Damage#Attack_cooldown)",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/AttackOnCooldown",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "BlockHardnessCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ILocationCondition"
+        ],
+        "name": [
+            "blockhardness"
+        ],
+        "description": "Checks the hardness of the block at the targeted location against a range. If the block is a Crucible [custom block](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/WorldData/Custom-Blocks), its configured hardness is used; otherwise the vanilla material hardness is used.\n\nThis is a location condition, so it needs a location target.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/BlockHardness",
+        "attributes": [
+            {
+                "name": [
+                    "hardness",
+                    "h"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The hardness to compare against. Supports range syntax (e.g. `>1.5`, `1to5`)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/BlockHardness",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ContainerTypeCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "containerType",
+            "inventoryType",
+            "container"
+        ],
+        "description": "Checks the vanilla `InventoryType` (e.g. `CHEST`, `DISPENSER`, `HOPPER`, `BARREL`) of the container involved in the triggering event. It is designed for the inventory item triggers (`~onInventoryPlace`, `~onInventoryTake`, `~onInventoryMove`, `~onDragDrop`), which expose the container the item is being moved through.\n\nAccepts one or more types, separated by commas or pipes. The condition passes if the container matches any of them.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ContainerType",
+        "attributes": [
+            {
+                "name": [
+                    "type",
+                    "t"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "One or more InventoryTypes to match, comma or pipe separated",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ContainerType",
+                "default_value": "the inline argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "EnchantLevelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "enchantmentLevel",
+            "enchantLevel"
+        ],
+        "description": "Checks the enchantment level exposed by the skill's `enchant-level` variable against a range.\n\n> **Note:** This condition reads the `enchant-level` skill variable. That variable must be supplied by the triggering context; no built-in Crucible trigger currently populates it, so the condition is only useful when the variable is set by the invoking skill.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/EnchantmentLevel",
+        "attributes": [
+            {
+                "name": [
+                    "level",
+                    "l",
+                    "range",
+                    "r"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The level to compare against. Supports range syntax (e.g. `>3`, `1to5`)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/EnchantmentLevel",
+                "default_value": "the inline argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "EquipSlotCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "equipmentSlot",
+            "equipSlot",
+            "wornSlot"
+        ],
+        "description": "This condition checks if the player has the Crucible item equipped in a particular slot. This condition does not work for other materials, only the item running the skill. for a skill to check for materials for more complex checks, see the [wearing](https://git.mythiccraft.io/mythiccraft/MythicMobs/-/wikis/skills/conditions/wearing) condition.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/EquipSlot",
+        "attributes": [
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The item slot to check",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/EquipSlot",
+                "default_value": "HAND"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FurnitureDirectionCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition",
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "furnitureDirection"
+        ],
+        "description": "Checks if the targeted Furniture entity has a specific direction",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/FurnitureDirection",
+        "attributes": [
+            {
+                "name": [
+                    "direction",
+                    "dir",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The direction to check for",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/FurnitureDirection",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FurnitureStateCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition",
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "furnitureState"
+        ],
+        "description": "Checks if the target Furniture's [State](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Furniture#furniture-states) is the specified one",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/furnitureState",
+        "attributes": [
+            {
+                "name": [
+                    "state",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The state to check for",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/furnitureState",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "FurnitureTypeCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition",
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "furnitureType"
+        ],
+        "description": "Checks if the target furniture is of the specified type",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/FurnitureType",
+        "attributes": [
+            {
+                "name": [
+                    "type",
+                    "t"
+                ],
+                "type": "enum",
+                "enum": "furniture",
+                "codeType": "String",
+                "description": "The type to check for",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/FurnitureType",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "HasSetPiecesCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasSetPieces"
+        ],
+        "description": "Checks whether the target player has at least a given number of pieces of an equipment [set](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets) equipped. Only players are matched.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/HasSetPieces",
+        "attributes": [
+            {
+                "name": [
+                    "set",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment set to check",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/HasSetPieces",
+                "default_value": "the inline argument"
+            },
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The minimum number of equipped set pieces required",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/HasSetPieces",
+                "default_value": "1"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "InventorySpaceCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasInventorySpace"
+        ],
+        "description": "Checks how many empty slots the target player's inventory has, against a range. Only players are matched.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/HasInventorySpace",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The number of empty inventory slots to require. Supports range syntax (e.g. `>0`, `>=5`, `2to10`)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/HasInventorySpace",
+                "default_value": ">0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "IsChargedCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "isCrossbowCharged",
+            "crossbowCharged",
+            "isCharged"
+        ],
+        "description": "Checks whether the triggering crossbow item has charged (loaded) projectiles. It reads the item that triggered the skill (the `equip-item`), so it is meant to be used from item skills. Returns false if the triggering item is not a crossbow.\n\nThis condition takes no attributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/IsCrossbowCharged",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "IsFurnitureCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition",
+            "ILocationCondition"
+        ],
+        "name": [
+            "isFurniture"
+        ],
+        "description": "Checks if the targeted entity is a Furniture or if there is a Furniture entity at the targeted location",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/IsFurniture",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ItemAmmoCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "itemAmmo"
+        ],
+        "description": "Checks the target player's current [ammo](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo) count against a number expression. The count comes from the active ammo tracker of the weapon the player is using. Only players are matched; if the player has no active ammo tracker, the count is treated as `0` and is still evaluated against the expression.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemAmmo",
+        "attributes": [
+            {
+                "name": [
+                    "ammo",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The ammo amount to match. Supports number expressions (e.g. `>0`, `5`, `<10`)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemAmmo",
+                "default_value": "the inline argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ItemAmmoReloadingCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "itemReloading",
+            "itemIsReloading",
+            "itemAmmoReloading",
+            "isReloadingAmmo"
+        ],
+        "description": "Checks whether the target player's [ammo](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Ammo) weapon is currently reloading. Only players are matched, and the condition is false if the player has no active ammo tracker.\n\nThis condition takes no attributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemReloading",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ItemCustomModelDataCondition",
+        "extends": "ItemCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "itemCustomModelData",
+            "customModelData"
+        ],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/custommodeldata",
+        "attributes": [
+            {
+                "name": [
+                    "model",
+                    "m"
+                ],
+                "type": "integer",
+                "codeType": "PlaceholderInteger",
+                "description": "The custom model data to check for",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/custommodeldata",
+                "default_value": "0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ItemDurabilityCondition",
+        "extends": "ItemCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "itemDurability"
+        ],
+        "description": "Checks the remaining durability of the item that triggered the skill against a range. Remaining durability is the item's max durability minus its current damage, and Crucible [custom durability](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Durability) is respected.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemDurability",
+        "attributes": [
+            {
+                "name": [
+                    "durability",
+                    "d"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The remaining durability to compare against. Supports range syntax (e.g. `<50`, `>=1`, `10to100`)",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemDurability",
+                "default_value": "the inline argument"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "ItemUpgradeLevelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "itemUpgradeLevel"
+        ],
+        "description": "Checks the [level](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Levels) of the item in the specified slot. If not slot is specified, the used item will be checked instead",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemUpgradeLevel",
+        "attributes": [
+            {
+                "name": [
+                    "checkUpgrade",
+                    "upgrade",
+                    "upgr",
+                    "u"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to only check the difference between the current level and the default one",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemUpgradeLevel",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "minimumLevel",
+                    "minlevel",
+                    "minlvl",
+                    "lvl",
+                    "l"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "The minimum level the item must have",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemUpgradeLevel",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "enum",
+                "enum": "equipslot",
+                "codeType": "String",
+                "description": "The [equipment slot](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/../../../MythicMobs/-/wikis/Skills/EquipSlot) to target",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/ItemUpgradeLevel",
+                "default_value": "NONE"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "MatchesTriggerBlock",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaLocationComparisonCondition"
+        ],
+        "name": [
+            "matchesTriggerBlock",
+            "matchesTriggeringBlock"
+        ],
+        "description": "A comparison condition that compares the block that triggered the skill with the block at the targeted location. It passes when both blocks share the same block data.\n\nThe trigger block is provided by block triggers such as [onBlockBreak](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBlockBreak), [onStartDestroyBlock](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStartDestroyBlock) and [onStopDestroyBlock](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStopDestroyBlock). Because it is a comparison condition, it needs a location target.\n\nThis condition takes no attributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/MatchesTriggerBlock",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicCrucible",
+        "class": "MatchesTriggerBlockBreakingSpeedCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaLocationComparisonCondition"
+        ],
+        "name": [
+            "matchesTriggerBlockBreakingSpeed",
+            "matchesTriggeringBlockBreakingSpeed"
+        ],
+        "description": "A comparison condition that compares the caster's block-breaking speed on the block that triggered the skill with their breaking speed on the block at the targeted location. It passes when the targeted block is broken at least as fast as the trigger block.\n\nThe trigger block is provided by block triggers such as [onBlockBreak](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onBlockBreak), [onStartDestroyBlock](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStartDestroyBlock) and [onStopDestroyBlock](https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Triggers/onStopDestroyBlock). Because it is a comparison condition, it needs a location target, and the caster must be a player.\n\nThis condition takes no attributes.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Conditions/MatchesTriggerBlockBreakingSpeed",
+        "attributes": []
+    }
+]

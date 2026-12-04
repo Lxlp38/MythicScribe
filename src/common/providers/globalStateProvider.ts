@@ -4,11 +4,11 @@ export const GlobalStateKeys: {
         type: 'string' | 'number' | 'boolean';
     };
 } = {
-    latestCommitHash: {
+    latestDataV2CommitHash: {
         description: 'The latest commit hash of the extension.',
         type: 'string' as const,
     },
-    savedCommitHash: {
+    savedDataV2CommitHash: {
         description: 'The saved commit hash of the extension.',
         type: 'string' as const,
     },

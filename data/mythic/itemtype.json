@@ -1,8 +1,10 @@
 {
     "ITEM": {},
     "FURNITURE": {},
-    "BLOCK": {},
     "BAG": {},
+    "BLOCK": {},
     "PAINT_BRUSH": {},
-    "HAT": {}
+    "HAT": {},
+    "GEM": {},
+    "PAINTING": {}
 }

@@ -109,12 +109,10 @@ suite('Logger', () => {
             const message = 'Test error message';
             logger.error(error, message);
 
-            sinon.assert.calledThrice(appendLineStub); // Called for message, error.message, and error.stack
+            sinon.assert.calledTwice(appendLineStub); // Called for the error, and for the message shown
+            sinon.assert.calledWithMatch(appendLineStub, JSON.stringify(error.message));
             sinon.assert.calledOnce(showErrorMessageStub);
-            sinon.assert.calledWith(
-                showErrorMessageStub,
-                `${message}\n${error.message}\n${error.stack}`
-            );
+            sinon.assert.calledWith(showErrorMessageStub, message);
         });
 
         test('should log an error message and show an error message for non-Error objects', () => {
@@ -122,9 +120,10 @@ suite('Logger', () => {
             const message = 'Test error message';
             logger.error(error, message);
 
-            sinon.assert.calledOnce(appendLineStub);
+            sinon.assert.calledTwice(appendLineStub); // Called for the error, and for the message shown
+            sinon.assert.calledWithMatch(appendLineStub, JSON.stringify(`${message}\n${error}`));
             sinon.assert.calledOnce(showErrorMessageStub);
-            sinon.assert.calledWith(showErrorMessageStub, `${message}\n${error}`);
+            sinon.assert.calledWith(showErrorMessageStub, message);
         });
     });
 

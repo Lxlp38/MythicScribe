@@ -8,4 +8,5 @@ export enum ObjectType {
     TRIGGER = 'Trigger',
     AITARGET = 'AITarget',
     AIGOAL = 'AIGoal',
+    CONSUMEEFFECT = 'Consume Effect',
 }

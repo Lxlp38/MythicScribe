@@ -24,7 +24,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnSave')) {
                 return;
             }
-            const type = checkFileType(document.uri)?.key;
+            const type = checkFileType(document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(document);
 
@@ -94,7 +94,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnModification')) {
                 return;
             }
-            const type = checkFileType(event.document.uri)?.key;
+            const type = checkFileType(event.document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(event.document);
             }
@@ -106,8 +106,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidRenameFiles(
         async (event) => {
             for (const { oldUri, newUri } of event.files) {
-                const oldType = checkFileType(oldUri)?.key;
-                const newType = checkFileType(newUri)?.key;
+                const oldType = checkFileType(oldUri)?.registry;
+                const newType = checkFileType(newUri)?.registry;
 
                 if (oldType) {
                     MythicNodeHandler.registry[oldType].clearDocument(oldUri);
@@ -132,7 +132,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!document) {
                 continue;
             }
-            const type = checkFileType(document.uri)?.key;
+            const type = checkFileType(document.uri)?.registry;
             if (type) {
                 MythicNodeHandler.registry[type].updateDocument(document);
             }
@@ -142,7 +142,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidDeleteFiles(
         async (event) => {
             for (const file of event.files) {
-                const type = checkFileType(file)?.key;
+                const type = checkFileType(file)?.registry;
                 if (type) {
                     MythicNodeHandler.registry[type].clearDocument(file);
                 }

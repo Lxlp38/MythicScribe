@@ -7,7 +7,6 @@ import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
 import { EnumDatasetValue } from './types/Enum';
-import { Attribute } from './types/Attribute';
 
 interface MetaKeyword {
     keyword: string;
@@ -18,7 +17,7 @@ interface MetaKeyword {
 
 class PlaceholderSegment {
     public identifier: string;
-    public attributes: Attribute[] = [];
+    public attributes: { name: string; value: string }[] = [];
     constructor(identifier: string) {
         if (identifier.indexOf('{') !== -1 || identifier.indexOf('}') !== -1) {
             const attributeSubstring = identifier.substring(
@@ -29,12 +28,7 @@ class PlaceholderSegment {
             attributePairs.forEach((pair) => {
                 const [key, value] = pair.split('=');
                 if (key && value) {
-                    this.attributes.push({
-                        name: [key.trim()],
-                        type: value.trim(),
-                        description: '',
-                        default_value: '',
-                    });
+                    this.attributes.push({ name: key.trim(), value: value.trim() });
                 }
             });
             identifier = identifier.replace(/\{.*\}/, '');
@@ -49,7 +43,7 @@ class PlaceholderSegment {
     }
     getAttributesString(): string {
         return this.attributes.length > 0
-            ? `{${this.attributes.map((attr) => `${attr.name[0]}=${attr.type}`).join(';')}}`
+            ? `{${this.attributes.map((attr) => `${attr.name}=${attr.value}`).join(';')}}`
             : '';
     }
     toString(): string {

@@ -33,7 +33,7 @@
                 "description": "A list of furniture types to check against",
                 "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Skills/Targeters/FurnitureInRadius",
                 "default_value": "",
-                "enum": "Furniture"
+                "enum": "furniture"
             }
         ]
     },

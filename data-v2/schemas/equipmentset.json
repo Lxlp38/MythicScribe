@@ -1,0 +1,51 @@
+{
+    "Enabled": {
+        "type": "boolean",
+        "description": "If the equipment set is enabled.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+        "plugin": "MythicCrucible"
+    },
+    "Display": {
+        "type": "string",
+        "description": "The name of the equipment set.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+        "plugin": "MythicCrucible"
+    },
+    "Lore": {
+        "type": "list",
+        "description": "The lore of the equipment set",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+        "plugin": "MythicCrucible"
+    },
+    "Bonuses": {
+        "type": "sections",
+        "description": "The list of bonuses granted by the equipment set, where each entry is one bonus.",
+        "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+        "plugin": "MythicCrucible",
+        "keys": {
+            "Pieces": {
+                "type": "integer",
+                "description": "How many pieces of the set must be equipped for the bonus to apply.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+                "plugin": "MythicCrucible"
+            },
+            "Stats": {
+                "type": "list",
+                "description": "The stats granted by the bonus. Each line is `<stat> <amount> [operation]`. The operation is `ADDITIVE` by default.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+                "plugin": "MythicCrucible",
+                "of": "stat"
+            },
+            "Skills": {
+                "type": "list",
+                "description": "The skills granted by the bonus.",
+                "link": "https://git.lumine.io/mythiccraft/mythiccrucible/-/wikis/Items/Sets#creating-a-set",
+                "plugin": "MythicCrucible",
+                "of": "mechanic",
+                "triggers": [
+                    "Item"
+                ]
+            }
+        }
+    }
+}

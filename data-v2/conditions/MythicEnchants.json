@@ -1,0 +1,487 @@
+[
+    {
+        "plugin": "MythicEnchants",
+        "class": "BatchedChanceCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition"
+        ],
+        "name": [
+            "batchedchance",
+            "linkedchance",
+            "sharedchance",
+            "batchchance"
+        ],
+        "description": "A chance that is rolled **once** and shared across multiple skill lines, so effects on different triggers (and different ticks) fire together \u2014 or not at all \u2014 on the same probability. A normal per-line `[chance]` rolls independently on every line, so two different-time events can never be linked to one decision; this condition fixes that. The roll is cached per **caster + key** and reused until it has been read `consume` times, then it resets so the next round re-rolls.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/BatchedChance",
+        "attributes": [
+            {
+                "name": [
+                    "key",
+                    "k",
+                    "id"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Identifier linking the lines that share one roll.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/BatchedChance",
+                "default_value": "*auto: firing enchant ID*"
+            },
+            {
+                "name": [
+                    "chance",
+                    "c"
+                ],
+                "type": "float",
+                "codeType": "Double",
+                "description": "Probability `0.0`\u2013`1.0` used on the first (deciding) check.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/BatchedChance",
+                "default_value": "`0.5`"
+            },
+            {
+                "name": [
+                    "consume",
+                    "uses",
+                    "n"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "How many checks share the cached roll before it resets. Set to the number of lines sharing the key.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/BatchedChance",
+                "default_value": "`2`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "CheckRecoverItemCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "checkrecoveritem",
+            "recoveruses",
+            "soulbounduses",
+            "recovercharges"
+        ],
+        "description": "Checks the remaining `recoveritem` uses/charges on the trigger item. Used to conditionally execute skills based on how many soulbound charges remain.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/soulbounduses",
+        "attributes": [
+            {
+                "name": [
+                    "uses",
+                    "u",
+                    "charges",
+                    "c",
+                    "value",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Remaining uses to check against",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/soulbounduses",
+                "default_value": "`>0` (has charges)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/soulbounduses",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "CustomBlockInRangeCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ILocationCondition"
+        ],
+        "name": [
+            "customblockinrange",
+            "custombir",
+            "cbr"
+        ],
+        "description": "Checks whether Nexo, MythicCrucible, and/or ItemsAdder custom blocks are present within enchanting-table range, using the same scan pattern uses (vanilla's 30-cell bookshelf layout, or a chebyshev-cuboid radius). Intended for the `Enchanting.Conditions` block of an enchantment definition \u2014 it evaluates against the enchanting table's block location, not the caster.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+        "attributes": [
+            {
+                "name": [
+                    "addon",
+                    "a",
+                    "source"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Restrict matching to one addon",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "*(any addon)*"
+            },
+            {
+                "name": [
+                    "blocktypes",
+                    "bt",
+                    "id",
+                    "ids"
+                ],
+                "type": "list",
+                "codeType": "StringList",
+                "description": "Comma-separated `nexo:<id>` / `crucible:<id>` / `itemsadder:<id>` entries. Each entry is checked independently against `Count` \u2014 `Require=all` means every listed id must independently reach `Count` somewhere in range, not that a single block matches all of them",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "*(any custom block)*"
+            },
+            {
+                "name": [
+                    "require",
+                    "mode"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "`all` \u2014 every `BlockTypes` entry must reach `Count`; `any` \u2014 at least one must. Ignored when `BlockTypes` is empty",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "`all`"
+            },
+            {
+                "name": [
+                    "count",
+                    "c",
+                    "min",
+                    "amount"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Minimum number of matching blocks required. Values below 1 are treated as 1",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "`1`"
+            },
+            {
+                "name": [
+                    "radius",
+                    "r"
+                ],
+                "type": "integer",
+                "codeType": "Integer",
+                "description": "Chebyshev radius (XZ) of the scan. `0` uses the vanilla 30-cell bookshelf pattern instead of a cuboid",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "`0`"
+            },
+            {
+                "name": [
+                    "los",
+                    "lineofsight"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether an air gap is required between the table and each candidate block (vanilla's line-of-sight rule)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/custombir",
+                "default_value": "`true`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "HasExperienceCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasexperience",
+            "hasxp",
+            "experiencecheck",
+            "xpcheck"
+        ],
+        "description": "Checks total XP orb points using the same accurate math as the [ExperienceMechanic](Mechanics/Experience).",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/HasExperience",
+        "attributes": [
+            {
+                "name": [
+                    "amount",
+                    "a",
+                    "value",
+                    "v"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Range of experience to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/HasExperience",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "unit",
+                    "u"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The Type of experience to check",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/HasExperience",
+                "default_value": "POINTS"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "HasMenchCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "mench",
+            "enchant",
+            "enchantment"
+        ],
+        "description": "Checks whether a player's item slot has a specific enchantment at the given level. Supports vanilla, datapack, and MythicEnchants custom enchantments. When slot is `TRIGGER`, it scopes the condition to the enchanted item that fired the skill, with fallback to mainhand.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/mench",
+        "attributes": [
+            {
+                "name": [
+                    "id",
+                    "enchant",
+                    "enchantment",
+                    "e"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The enchantment ID to check (namespaced or bare)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/mench",
+                "default_value": "*REQUIRED*"
+            },
+            {
+                "name": [
+                    "level",
+                    "lvl",
+                    "l"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Level or range to match",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/mench",
+                "default_value": "`>0` (any level)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot to evaluate",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/mench",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "IsCustomBlockCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "customblock",
+            "custblock",
+            "iscustomblock"
+        ],
+        "description": null,
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/customblock",
+        "attributes": [
+            {
+                "name": [
+                    "addon",
+                    "a",
+                    "source"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Restrict to one addon: `nexo`, `crucible`, or `itemsadder`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/customblock",
+                "default_value": "`\"\"` (any addon)"
+            },
+            {
+                "name": [
+                    "blocktypes",
+                    "bt",
+                    "id",
+                    "ids"
+                ],
+                "type": "list",
+                "codeType": "StringList",
+                "description": "Comma-separated `nexo:<id>`/`crucible:<id>`/`itemsadder:<id>` entries \u2014 matches a specific custom block by id, same syntax as `blockdrops{bt=...}`.",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/customblock",
+                "default_value": "`\"\"` (any custom block)"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ItemDurabilityCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "itemdurability",
+            "durability",
+            "remainingdurability"
+        ],
+        "description": "Evaluates the remaining durability available on the enchanted item. Returns the number of durability points left before the item breaks.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurability",
+        "attributes": [
+            {
+                "name": [
+                    "value",
+                    "v",
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Remaining durability to check against",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurability",
+                "default_value": "`>0` (has durability)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot to evaluate",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurability",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ItemDurabilityPercentCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "itemdurabilitypercent",
+            "durabilitypercent",
+            "durabilitypercentage",
+            "durabilitypct"
+        ],
+        "description": "Evaluates the remaining durability percentage on the enchanted item. Returns a value from 0 to 100, where 100 means full durability and 0 means about to break.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurabilityPercent",
+        "attributes": [
+            {
+                "name": [
+                    "value",
+                    "v",
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Remaining durability percentage to check against (0\u2013100)",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurabilityPercent",
+                "default_value": "`>0` (has durability)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot to evaluate",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemDurabilityPercent",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ItemUsedDurabilityCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "itemuseddurability",
+            "useddurability",
+            "lostdurability",
+            "itemdamaged"
+        ],
+        "description": "Evaluates the amount of lost durability on the enchanted item. Returns the number of durability points that have been consumed (damage dealt to the item).",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemUsedDurability",
+        "attributes": [
+            {
+                "name": [
+                    "value",
+                    "v",
+                    "amount",
+                    "a"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "Used durability to check against",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemUsedDurability",
+                "default_value": "`>0` (has taken damage)"
+            },
+            {
+                "name": [
+                    "slot",
+                    "s"
+                ],
+                "type": "string",
+                "codeType": "String",
+                "description": "The equipment slot to evaluate",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/itemUsedDurability",
+                "default_value": "`TRIGGER`"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "LethalCheckCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaComparisonCondition",
+            "IEntityCondition"
+        ],
+        "name": [
+            "lethalcheck",
+            "islethal",
+            "wouldkill",
+            "lethal"
+        ],
+        "description": "Evaluates whether the current damage event would kill the target entity. Returns true when the incoming damage exceeds the target's current health plus absorption. Can optionally account for Totem of Undying protection.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/lethalcheck",
+        "attributes": [
+            {
+                "name": [
+                    "checktotems",
+                    "ct",
+                    "totemsafe",
+                    "totemcheck"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Whether to check if the target has a Totem of Undying before determining lethality",
+                "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Conditions/lethalcheck",
+                "default_value": "true"
+            }
+        ]
+    }
+]

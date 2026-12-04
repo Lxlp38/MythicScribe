@@ -78,7 +78,7 @@ ${mechanic.description}
             const attributeAliases = attribute.name.slice(1).join(', ') || ''; // Remaining names as aliases
             const attributeDescription = attribute.description || 'No description provided.';
             const defaultValue = attribute.default_value || 'None'; // Assuming there's a defaultValue field
-            const attributeType = attribute.type || ''; // Default to "Unknown" if type is missing
+            const attributeType = attribute.displayType || '';
 
             // Append the attribute details as a row in the table
             hoverContent.appendMarkdown(
@@ -120,7 +120,7 @@ async function getHoverForAttribute(attribute: MythicAttribute): Promise<vscode.
 ## [Attribute](${attribute.link})
 ### [\`${attributeNames}\`](${attribute.link})
 
-#### Type \`${attribute.type}\`
+#### Type \`${attribute.displayType ?? 'Unknown'}\`
 #### Default \`${attribute.default_value}\`
 ### Description\n\n${attribute.description}
 `);

@@ -1,14 +1,42 @@
 {
     "ADDITIVE": {
+        "name": [
+            "0",
+            "ADD",
+            "ADD_NUMBER"
+        ],
         "description": "Adds to the base value of a stat"
     },
     "ADDITIVE_MULTIPLIER": {
+        "name": [
+            "1",
+            "MULTIPLY",
+            "MULTIPLY_BASE",
+            "MULTIPLY_ADD",
+            "MULTIPLY_ADDITIVE",
+            "ADD_SCALAR",
+            "ADD_MULTIPLY",
+            "ADD_MULTIPLIER",
+            "ADDITIVE_MULTIPLY"
+        ],
         "description": "Adds a multiplier the base value of a stat"
     },
     "COMPOUND_MULTIPLIER": {
+        "name": [
+            "2",
+            "COMPOUND",
+            "MULTIPLY_SCALAR",
+            "MULTIPLY_COMPOUND",
+            "COMPOUND_MULTIPLY"
+        ],
         "description": "Multiplies the base value of a stat, then adds it to the base value"
     },
     "SETTER": {
+        "name": [
+            "3",
+            "SET",
+            "OVERRIDE"
+        ],
         "description": "Overrides all modifiers and base values, and forces the stat to be what is defined"
     }
 }

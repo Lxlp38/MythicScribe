@@ -1,0 +1,139 @@
+{
+    "Display": {
+        "type": "string",
+        "description": "The title of the menu",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+        "plugin": "MythicMobs"
+    },
+    "Size": {
+        "type": "integer",
+        "description": "The size of the menu",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+        "plugin": "MythicMobs",
+        "values": [
+            {
+                "from": 9,
+                "to": 54,
+                "step": 9
+            }
+        ]
+    },
+    "Shared": {
+        "type": "boolean",
+        "description": "Whether the menu should be cached and shared across players",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+        "plugin": "MythicMobs"
+    },
+    "Icons": {
+        "type": "section",
+        "description": "The icons of the menu",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+        "plugin": "MythicMobs",
+        "keys": {
+            "<name>": {
+                "type": "section",
+                "description": "An icon of the menu",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                "plugin": "MythicMobs",
+                "display": "Icon",
+                "keys": {
+                    "Mapping": {
+                        "type": "string",
+                        "description": "a letter or number used to map the icon to the schema",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Material": {
+                        "type": "enum",
+                        "description": "the Material of the icon",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs",
+                        "enum": "material"
+                    },
+                    "Model": {
+                        "type": "integer",
+                        "description": "the CustomModelData of the icon",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Display": {
+                        "type": "string",
+                        "description": "the Display Name of the icon",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Lore": {
+                        "type": "list",
+                        "description": "a list of lines of lore. If a line's placeholders return several lines, such as `<mythicitem.[MythicItem].lore>`, each one becomes its own lore line",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Skills": {
+                        "type": "list",
+                        "description": "Skills executed when the button is pressed",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs",
+                        "of": "mechanic"
+                    },
+                    "HideFlags": {
+                        "type": "boolean",
+                        "description": "Whether to hide all item flags, making things like attributes or enchantments not visible in the icon's tooltip. Defaults to `true`, or to `false` when a `Hide` list is present",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Hide": {
+                        "type": "list",
+                        "description": "A list of specific tooltip sections to hide, using the same [syntax as items](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#hide). Setting it makes it the icon's flag list, so setting `HideFlags: true` alongside it still hides everything",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs",
+                        "of": "itemflag"
+                    },
+                    "Glint": {
+                        "type": "boolean",
+                        "description": "Whether the icon has the enchantment glint visual effect, like the [item option](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Options#glint). Defaults to `false`",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    },
+                    "Enchantments": {
+                        "type": "list",
+                        "description": "A list of enchantments applied to the icon, using the same [syntax as items](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Enchantments)",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs",
+                        "of": "enchantment",
+                        "values": [
+                            {
+                                "from": 1,
+                                "to": 5,
+                                "step": 1
+                            }
+                        ]
+                    },
+                    "TooltipStyle": {
+                        "type": "string",
+                        "description": "The resource location of the icon's custom tooltip sprites, like the [item component](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Items#tooltipstyle). Requires Paper 1.21.3 or newer",
+                        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+                        "plugin": "MythicMobs"
+                    }
+                }
+            }
+        }
+    },
+    "Schema": {
+        "type": "list",
+        "description": "The `Schema` defines how the menu looks - it's basically a `9 x height` grid representing the menu's icons. Each letter/number is mapped to one of the icons defined under the `Icons` section.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus#creating-menus",
+        "plugin": "MythicMobs"
+    },
+    "Menu": {
+        "type": "section",
+        "description": "",
+        "keys": {
+            "UIElements": {
+                "type": "list",
+                "description": "",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Custom-Menus",
+                "plugin": "MythicMobs"
+            }
+        }
+    }
+}

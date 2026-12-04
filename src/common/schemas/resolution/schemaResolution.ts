@@ -11,6 +11,7 @@ import {
     Schema,
 } from '../../objectInfos';
 import { isPluginEnabled } from '../../providers/configProvider';
+import { isWholeFile } from '../../datasets/schemaDatasets';
 import { filterSchemaWithEnabledPlugins, getSchemaElement } from '../../utils/schemautils';
 import {
     isEmptyLine,
@@ -34,15 +35,16 @@ export async function generateFileCompletion(
     schema: Schema
 ): Promise<vscode.CompletionItem[] | undefined> {
     const filteredSchema = filterSchemaWithEnabledPlugins(schema);
+    const wholeFile = isWholeFile(schema);
 
     // 1. Structure Completion (New Lines)
     if (isEmptyLine(document, position.line)) {
-        return resolveStructureCompletion(document, position, filteredSchema);
+        return resolveStructureCompletion(document, position, filteredSchema, wholeFile);
     }
 
     // 2. Value Completion (Invocation)
     if (context.triggerKind === vscode.CompletionTriggerKind.Invoke) {
-        return resolveValueCompletion(document, position, context, filteredSchema);
+        return resolveValueCompletion(document, position, context, filteredSchema, wholeFile);
     }
 
     return undefined;
@@ -67,18 +69,17 @@ export async function generateFileCompletion(
 function resolveStructureCompletion(
     document: vscode.TextDocument,
     position: vscode.Position,
-    schema: Schema
+    schema: Schema,
+    wholeFile: boolean
 ): vscode.CompletionItem[] | undefined {
     const keys = getParentKeys(document, position).reverse();
     if (keys.length === 0) {
-        return undefined;
+        return wholeFile ? generateSchemaKeysCompletion(schema, '') : undefined;
     }
     const keyNames = getKeyNameFromYamlKey(keys);
-    // A root wildcard represents named objects in multi-entry files such as
-    // MythicRPG's talents.yml. Preserve that object key so completion can
-    // descend into the wildcard's child schema after `TreeId:`.
-    const schemaPath = SchemaElementSpecialKeys.WILDKEY in schema ? keyNames : keyNames.slice(1);
-    const result = fileCompletionFindNodesOnLevel(schema, schemaPath, 1);
+    // The top-level keys of most files are names that the user chose.
+    const schemaPath = wholeFile ? keyNames : keyNames.slice(1);
+    const result = fileCompletionFindNodesOnLevel(schema, schemaPath, wholeFile ? 0 : 1);
     if (!result) {
         return undefined;
     }
@@ -166,25 +167,12 @@ async function resolveValueCompletion(
     document: vscode.TextDocument,
     position: vscode.Position,
     context: vscode.CompletionContext,
-    rootSchema: Schema
+    lookupSchema: Schema,
+    wholeFile: boolean
 ): Promise<vscode.CompletionItem[] | undefined> {
     const parentKeys = getParentKeys(document, position, true).reverse();
-    const cleanKeys = getKeyNameFromYamlKey(parentKeys).slice(1);
-
-    // File schemas whose top-level keys are user-defined names are represented
-    // by a single root wildcard. The YAML path already omits that user-defined
-    // name here, so resolve the remaining path against the wildcard's child
-    // schema instead of returning the wildcard itself.
-    let lookupSchema = rootSchema;
-    const rootSchemaKeys = Object.keys(rootSchema);
-    const rootWildcard = rootSchema[SchemaElementSpecialKeys.WILDKEY];
-    if (
-        rootSchemaKeys.length === 1 &&
-        rootWildcard?.type === SchemaElementTypes.KEY &&
-        rootWildcard.keys
-    ) {
-        lookupSchema = getKeySchema(rootWildcard.keys);
-    }
+    const keyNames = getKeyNameFromYamlKey(parentKeys);
+    const cleanKeys = wholeFile ? keyNames : keyNames.slice(1);
 
     let object: SchemaElement | undefined;
     let extractor: ((text: string) => string) | undefined;
@@ -248,6 +236,9 @@ function fileCompletionFindNodesOnLevel(
                         level + 1
                     );
                 }
+                return [wildcardObject, level];
+            }
+            if (!wildcardObject.keys) {
                 return [wildcardObject, level];
             }
             const result = fileCompletionFindNodesOnLevel(

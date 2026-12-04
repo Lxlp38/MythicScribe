@@ -1,0 +1,107 @@
+[
+    {
+        "plugin": "MythicEnchants",
+        "class": "CastingItemTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [
+            "castingItem",
+            "enchantmentItem"
+        ],
+        "description": "Targets the item casting the enchantment skill.\n> Targeter may only be utilized within a skill tree triggered by an enchantment.\\\n> If using [MythicCrucible](https://mythiccraft.io/index.php?resources/crucible-custom-items-armor-furniture-blocks-more.2/), MythicEnchants also enables this targeter within skills triggered by MythicCrucible item skills.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/EnchantmentItem",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PetOwnerTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [
+            "petOwner",
+            "owner"
+        ],
+        "description": "For skills cast **from a companion's own gear** (wolf armor, horse armor, saddles \u2014 `ValidSlots: [BODY]`/`[SADDLE]`), where the caster is the pet or mount itself.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PetTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [
+            "pet",
+            "mount"
+        ],
+        "description": "For skills cast **from player-worn gear** (the caster is the player), where the effect should apply to their companion(s) instead of the wearer",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "PetsNearTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [
+            "petsnear",
+            "packnear"
+        ],
+        "description": "For skills cast **from a companion's own gear** \u2014 the caster is the pet or mount itself, not the player \u2014 that need to reach the *rest of the pack*.",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ProjectileDestinationTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "ILocationTargeter"
+        ],
+        "name": [
+            "projectileDestination",
+            "onShootProjectileDestination"
+        ],
+        "description": "Returns the projectile's **destination location** \u2014 on impact, the hit point; on shoot/launch, a ray-trace forward along velocity (up to 64 blocks)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ProjectileOriginTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "ILocationTargeter"
+        ],
+        "name": [
+            "projectileOrigin",
+            "onShootProjectileOrigin"
+        ],
+        "description": "Returns the projectile's **launch location** (spawn/muzzle point; on a hit event, the impact point)",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicEnchants",
+        "class": "ShotProjectileTargeter",
+        "extends": "SkillTargeter",
+        "implements": [
+            "IEntityTargeter"
+        ],
+        "name": [
+            "shotProjectile",
+            "onShootProjectile"
+        ],
+        "description": "Returns the **projectile entity** of the in-flight shoot/launch/hit event",
+        "link": "https://git.lumine.io/mythiccraft/mythicenchants/-/wikis/Targeters/Targeters",
+        "attributes": []
+    }
+]

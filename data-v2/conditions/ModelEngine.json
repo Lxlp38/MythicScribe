@@ -1,0 +1,277 @@
+[
+    {
+        "plugin": "ModelEngine",
+        "class": "HasModelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasmodel"
+        ],
+        "description": "Checks if the target entity currently has a model applied, optionally playing a specific state",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the model to check for. If omitted, any active model is accepted",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "s",
+                    "state"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The name of the state the model should be playing. If omitted, only the model presence is checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HasModel",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "HitboxCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "hitbox"
+        ],
+        "description": "Checks which hitbox was damaged or interacted with for multi-hitbox models",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/Hitbox",
+        "attributes": [
+            {
+                "name": [
+                    "hitbox",
+                    "hb",
+                    "h",
+                    "ob"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The hitbox to check against",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/Hitbox",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "HitboxIsSubHitboxCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "hitboxissubhitbox",
+            "issubhitbox"
+        ],
+        "description": "Checks if a hitbox other than the main hitbox was what triggered the skill",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HitboxIsSubHitbox",
+        "attributes": [
+            {
+                "name": [
+                    "hitbox",
+                    "hb",
+                    "h",
+                    "ob"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The hitbox to check against",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/HitboxIsSubHitbox",
+                "default_value": ""
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "IsDrivingModelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "drivingmodel"
+        ],
+        "description": "Checks if the target entity is the driver of a model",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/DrivingModel",
+        "attributes": []
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "IsRidingModelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "ridingmodel"
+        ],
+        "description": "Checks if the target entity is a passenger of a model",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/RidingModel",
+        "attributes": []
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "ModelHasDriverCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "modelhasdriver",
+            "modeldriver"
+        ],
+        "description": "Checks if the target modeled entity has a driver",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasDriver",
+        "attributes": []
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "ModelHasPassengerCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "modelhaspassengers",
+            "modelhaspassenger",
+            "modelpassengers",
+            "modelpassenger"
+        ],
+        "description": "Checks if the target modeled entity has passengers",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasPassengers",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the model of the modeled entity to check against",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasPassengers",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pbone",
+                    "seat"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The name of the seat(s) to check for",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasPassengers",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mode"
+                ],
+                "type": "enum",
+                "values": [
+                    "AND",
+                    "OR"
+                ],
+                "codeType": "String",
+                "description": "The mode of the search. Can be either `AND` or `OR`",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/ModelHasPassengers",
+                "default_value": "AND"
+            }
+        ]
+    },
+    {
+        "plugin": "ModelEngine",
+        "class": "PartVisibilityCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "partvisibility",
+            "partvis"
+        ],
+        "description": "Checks the visibility of the parts of the target entity's model, as set by the [PartVisibility](https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Mechanics/PartVisibility) mechanic",
+        "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+        "attributes": [
+            {
+                "name": [
+                    "m",
+                    "mid",
+                    "model",
+                    "modelid"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The id of the model to check. If omitted, the parts of all active models are checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "p",
+                    "pid",
+                    "part",
+                    "partid"
+                ],
+                "type": "string",
+                "codeType": "PlaceholderString",
+                "description": "The part to check. If empty, all parts are checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "Empty String"
+            },
+            {
+                "name": [
+                    "v",
+                    "visible",
+                    "visibility"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "The visibility the parts should have",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "em",
+                    "exact",
+                    "match",
+                    "exactmatch"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Should the part id match the bone name completely. If false, every bone whose name contains the part id is checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "true"
+            },
+            {
+                "name": [
+                    "c",
+                    "ch",
+                    "child"
+                ],
+                "type": "boolean",
+                "codeType": "Boolean",
+                "description": "Should the child bones of the checked parts also be checked",
+                "link": "https://git.lumine.io/mythiccraft/model-engine-4/-/wikis/Skills/Conditions/PartVisibility",
+                "default_value": "false"
+            }
+        ]
+    }
+]

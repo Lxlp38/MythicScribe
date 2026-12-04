@@ -70,7 +70,9 @@
                 "type": "String",
                 "description": "A list of biomes to check",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/biome",
-                "default_value": "minecraft:plains"
+                "default_value": "minecraft:plains",
+                "enum": "biome",
+                "list": true
             }
         ]
     },
@@ -140,7 +142,7 @@
                 "description": "A list of materials or MMOItem's block name to check. Does also support wildcards and block tags",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/blocktype",
                 "default_value": "DIRT",
-                "enum": "Block",
+                "enum": "block",
                 "list": true
             }
         ]
@@ -193,7 +195,7 @@
                 "description": "A list of [materials](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/BlockTypeInRadius",
                 "default_value": "DIRT",
-                "enum": "Block",
+                "enum": "block",
                 "list": true
             }
         ]
@@ -391,7 +393,7 @@
                 "description": "The [operator](#operator-attribute) to use",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/CompareValues",
                 "default_value": "EQUALS",
-                "enum": "CompareValues_Operator"
+                "enum": "comparevalues_operator"
             },
             {
                 "name": [
@@ -402,7 +404,7 @@
                 "description": "The (optional) type of the comparison. If not set, will try every available type from more stringent to less stringent. If set, the comparison will only happen assuming the values are of the specified type. Accepts any [Variable Type](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables#variable-types)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/CompareValues",
                 "default_value": "",
-                "enum": "VariableType"
+                "enum": "variabletype"
             },
             {
                 "name": [
@@ -562,7 +564,7 @@
                 "description": "The damage cause to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/DamageCause",
                 "default_value": "ENTITY_ATTACK",
-                "enum": "DamageCause"
+                "enum": "damagecause"
             }
         ]
     },
@@ -659,7 +661,7 @@
                 "description": "A list of dimensions to check",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/dimension",
                 "default_value": "THE_END",
-                "enum": "WorldEnviroment",
+                "enum": "worldenvironment",
                 "list": true
             }
         ]
@@ -871,7 +873,7 @@
                 "description": "The pin to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/DistanceFromPin",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             },
             {
                 "name": [
@@ -1073,7 +1075,7 @@
                 "description": "The item to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/EntityItemIsSimilar",
                 "default_value": "DIRT",
-                "enum": "Item"
+                "enum": "item"
             }
         ]
     },
@@ -1103,7 +1105,7 @@
                 "description": "A list of items to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/EntityItemType",
                 "default_value": "",
-                "enum": "Item",
+                "enum": "item",
                 "list": true
             }
         ]
@@ -1134,7 +1136,7 @@
                 "description": "A list of materials to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/EntityMaterialType",
                 "default_value": "",
-                "enum": "Material",
+                "enum": "material",
                 "list": true
             }
         ]
@@ -1163,7 +1165,7 @@
                 "description": "A list of entity types to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/EntityType",
                 "default_value": "",
-                "enum": "EntityType",
+                "enum": "entitytype",
                 "list": true
             }
         ]
@@ -1355,7 +1357,7 @@
                 "description": "The gamemode to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/Gamemode",
                 "default_value": "SURVIVAL",
-                "enum": "Gamemode"
+                "enum": "gamemode"
             }
         ]
     },
@@ -1529,6 +1531,21 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "HasDialogOpenCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "hasDialogOpen",
+            "dialogOpen"
+        ],
+        "description": "Checks if the target player has a MythicMobs [dialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs) open. [showDialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/ShowDialog) makes it true until:\n- a button or [clickable text](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#clickable-text) click, with `AfterAction: CLOSE`\n- a click running no skills, with `AfterAction: WAIT_FOR_RESPONSE`\n- an `ExitButton` click\n- [closeDialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CloseDialog) runs\n- the player leaves the server\n\nUnless `CanClose: false`, Escape closes the dialog on screen and [clicks a button](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#closing-with-escape). Escape clicks nothing on a [multi-action dialog](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Dialogs#buttons) without an `ExitButton`. If no click from the list above happens, the condition stays true until `closeDialog` runs, the player leaves the server, or a later dialog closes.\n\n> **This is a [Paper-Only](https://papermc.io/downloads/all) condition!**\n\n> **This is a [Premium-Only](Premium-Features) condition!**",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/HasDialogOpen",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "HasEnchantmentCondition",
         "extends": "SkillCondition",
         "implements": [
@@ -1636,7 +1653,7 @@
                 "description": "The item to check for",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/hasItem",
                 "default_value": "DIRT",
-                "enum": "Item"
+                "enum": "item"
             },
             {
                 "name": [
@@ -1658,43 +1675,6 @@
                 "description": "Whether the matched item can only be a vanilla one",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/hasItem",
                 "default_value": "false"
-            },
-            {
-                "name": [
-                    "strict",
-                    "exact",
-                    "e"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matcher should more strictly match the target item",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "vanillaonly",
-                    "vanilla"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matched item can only be a vanilla one",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "types",
-                    "type",
-                    "t",
-                    "material",
-                    "mat",
-                    "m",
-                    "item",
-                    "i"
-                ],
-                "type": "StringList",
-                "description": "The items to match. Can be a list",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "DIRT"
             }
         ]
     },
@@ -1723,7 +1703,7 @@
         "name": [
             "hasOwner"
         ],
-        "description": "This condition checks if the target mob has an owner.",
+        "description": "This condition checks if the target mob has an owner. If the target is a dropped item, it checks if the item has an owner, see [DropItem](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/dropitem#item-owner).",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/hasowner",
         "attributes": []
     },
@@ -1804,7 +1784,7 @@
                 "description": "The potion effect type",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/haspotioneffect",
                 "default_value": "ANY",
-                "enum": "PotionEffectType"
+                "enum": "potioneffecttype"
             },
             {
                 "name": [
@@ -1938,6 +1918,7 @@
         "class": "HeightAboveCondition",
         "extends": "SkillCondition",
         "implements": [
+            "ISkillMetaLocationComparisonCondition",
             "ILocationCondition"
         ],
         "name": [
@@ -1951,7 +1932,7 @@
                     "height",
                     "h"
                 ],
-                "type": "Integer",
+                "type": "PlaceholderDouble",
                 "description": "The height they must be above",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/heightabove",
                 "default_value": ""
@@ -1963,6 +1944,7 @@
         "class": "HeightBelowCondition",
         "extends": "SkillCondition",
         "implements": [
+            "ISkillMetaLocationComparisonCondition",
             "ILocationCondition"
         ],
         "name": [
@@ -1976,7 +1958,7 @@
                     "height",
                     "h"
                 ],
-                "type": "Integer",
+                "type": "PlaceholderDouble",
                 "description": "The height they must be below",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/heightbelow",
                 "default_value": ""
@@ -2034,10 +2016,10 @@
                     "i"
                 ],
                 "type": "PlaceholderString",
-                "description": "A material, MythicItem or MMOItems internal id to check for",
+                "description": "A material or MythicItem to check for",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/holding",
                 "default_value": "",
-                "enum": "Item"
+                "enum": "item"
             },
             {
                 "name": [
@@ -2059,45 +2041,25 @@
                 "description": "Whether the matched item can only be a vanilla one",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/holding",
                 "default_value": "false"
-            },
-            {
-                "name": [
-                    "strict",
-                    "exact",
-                    "e"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matcher should more strictly match the target item",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "vanillaonly",
-                    "vanilla"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matched item can only be a vanilla one",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "types",
-                    "type",
-                    "t",
-                    "material",
-                    "mat",
-                    "m",
-                    "item",
-                    "i"
-                ],
-                "type": "StringList",
-                "description": "The items to match. Can be a list",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "DIRT"
             }
         ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "InBoundsCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition",
+            "ILocationCondition"
+        ],
+        "name": [
+            "inBounds",
+            "withinBounds",
+            "insideBounds"
+        ],
+        "description": "Tests whether the target is inside a region: a cuboid between two opposite corners (the default), a sphere, or an upright cylinder. Coordinate values support placeholders and math expressions (math and placeholders in numbers require MythicMobs Premium).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/inBounds",
+        "attributes": []
     },
     {
         "plugin": "MythicMobs",
@@ -2110,7 +2072,7 @@
             "inClaim",
             "inclaim"
         ],
-        "description": "Checks if the target location is inside a supported Land Protection claim.  \n\nSupported Plugins:\n- GriefPrevention\n- Lands\n- CrashClaim",
+        "description": "Checks if the target location is inside a supported Land Protection claim.  \n\nSupported Plugins:\n- GriefPrevention\n- Lands\n- CrashClaim\n- PlotSquared\n- Residence",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/InClaim",
         "attributes": []
     },
@@ -2124,9 +2086,20 @@
         "name": [
             "incombat"
         ],
-        "description": "If the target mob is considered in combat",
+        "description": "If the target entity is considered in combat.  A player is considered in combat for a short window after dealing or receiving damage from another entity (or a projectile owned by another).  Environmental damage, such as falling, lava, or suffocation, does not count.\n> [!TIP]\n> Several mobs, such as zombies and skeletons, visually change while \"in combat\", such as raising their arms.  That is the \"in combat\" state this condition checks for on mobs.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/incombat",
-        "attributes": []
+        "attributes": [
+            {
+                "name": [
+                    "timeout",
+                    "t"
+                ],
+                "type": "Integer",
+                "description": "Combat-tag window for players, in ticks",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/incombat",
+                "default_value": "200"
+            }
+        ]
     },
     {
         "plugin": "MythicMobs",
@@ -2150,7 +2123,7 @@
                 "description": "The first [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/InPinRegion",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             },
             {
                 "name": [
@@ -2161,7 +2134,7 @@
                 "description": "The second [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/InPinRegion",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             }
         ]
     },
@@ -2207,6 +2180,38 @@
         "description": "Checks if the target entity is a baby (e.g. baby cow)",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/isbaby",
         "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "IsCancelledCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ISkillMetaCondition"
+        ],
+        "name": [
+            "isCancelled",
+            "isCanceled",
+            "cancelled",
+            "canceled"
+        ],
+        "description": "Checks whether the triggering event is currently cancelled.\n\nThis is true when a prior mechanic in the skill chain has cancelled the event (for example via `cancelevent`), or when the underlying Bukkit event reports itself as cancelled. It is most useful for mid-chain checks in trigger flows such as `~onDamaged`, after another mechanic may have cancelled the event.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/IsCancelled",
+        "attributes": [
+            {
+                "name": [
+                    "value",
+                    "val",
+                    "v",
+                    "boolean",
+                    "bool",
+                    "b"
+                ],
+                "type": "Boolean",
+                "description": "The cancelled state to match against",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/IsCancelled",
+                "default_value": "true"
+            }
+        ]
     },
     {
         "plugin": "MythicMobs",
@@ -2295,6 +2300,23 @@
         ],
         "description": "Checks if the target entity is frozen",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/isfrozen",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "IsInCinematicCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "IEntityCondition"
+        ],
+        "name": [
+            "isInCinematic",
+            "incinematic",
+            "incine",
+            "cinematicactive"
+        ],
+        "description": "Checks if the target player is currently in an active cinematic camera path.\n\nReturns true while the player is being moved by a [cinematicCamera](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/CinematicCamera) mechanic, and false once the cinematic has ended or been cancelled.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/IsInCinematic",
         "attributes": []
     },
     {
@@ -2564,7 +2586,7 @@
                 "description": "The inventory slot to check for. Accepts 0 to 35, or equipment slots",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/itemissimilar",
                 "default_value": "HAND",
-                "enum": "EquipSlot"
+                "enum": "equipslot"
             },
             {
                 "name": [
@@ -2579,7 +2601,7 @@
                 "description": "The item to check for",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/itemissimilar",
                 "default_value": "DIRT",
-                "enum": "Item"
+                "enum": "item"
             }
         ]
     },
@@ -2626,7 +2648,7 @@
                 "description": "A list of [materials](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/ItemType",
                 "default_value": "DIRT",
-                "enum": "Item",
+                "enum": "item",
                 "list": true
             },
             {
@@ -2649,43 +2671,6 @@
                 "description": "Whether the matched item can only be a vanilla one",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/ItemType",
                 "default_value": "false"
-            },
-            {
-                "name": [
-                    "strict",
-                    "exact",
-                    "e"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matcher should more strictly match the target item",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "vanillaonly",
-                    "vanilla"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matched item can only be a vanilla one",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "types",
-                    "type",
-                    "t",
-                    "material",
-                    "mat",
-                    "m",
-                    "item",
-                    "i"
-                ],
-                "type": "StringList",
-                "description": "The items to match. Can be a list",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "DIRT"
             }
         ]
     },
@@ -2712,7 +2697,7 @@
                 "description": "The damage cause to match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/lastdamagecause",
                 "default_value": "ENTITY_ATTACK",
-                "enum": "DamageCause"
+                "enum": "damagecause"
             }
         ]
     },
@@ -3002,14 +2987,14 @@
                 "description": "The material to check for",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/MaterialIsOnCooldown",
                 "default_value": "enderpearl",
-                "enum": "Material"
+                "enum": "material"
             }
         ]
     },
     {
         "plugin": "MythicMobs",
         "class": "MetaSkillCondition",
-        "extends": "SkillCondition",
+        "extends": "mechanic:metaskillmechanic",
         "implements": [
             "ISkillMetaComparisonCondition",
             "ISkillMetaLocationComparisonCondition",
@@ -3071,16 +3056,6 @@
                 "description": "The range of mobs to check for. The caster is not counted",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/mobsinradius",
                 "default_value": "1"
-            },
-            {
-                "name": [
-                    "radius",
-                    "r"
-                ],
-                "type": "PlaceholderDouble",
-                "description": "The radius to check",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/mobsinradius",
-                "default_value": "5"
             },
             {
                 "name": [
@@ -3163,7 +3138,7 @@
                 "description": "The mob types to match. Can be a list",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/MobsNearOrigin",
                 "default_value": "",
-                "enum": "Mob",
+                "enum": "mob",
                 "list": true
             }
         ]
@@ -3613,8 +3588,8 @@
                 "type": "StringList",
                 "description": "A list of materials. The condition will match if one is found. Does also support wildcards and block tags",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/onblock",
-                "default_value": "STONE",
-                "enum": "Block",
+                "default_value": "",
+                "enum": "block",
                 "list": true
             }
         ]
@@ -3656,7 +3631,7 @@
                 "description": "The pin to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/OriginDistanceFromPin",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             },
             {
                 "name": [
@@ -3759,7 +3734,7 @@
             "owner",
             "isOwner"
         ],
-        "description": "Checks if the target entity is the owner of the caster. \n\n- If the caster is a tamable mob, if will check if the target entity is the mob's \"vanilla\" owner\n- If the caster is not a tamable mob, then to match the target entity must have been set as the owner via the [SetOwner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/setowner) mechanic",
+        "description": "Checks if the target entity is the owner of the caster. \n\n- If the caster is a tamable mob, if will check if the target entity is the mob's \"vanilla\" owner\n- If the caster is not a tamable mob, then to match the target entity must have been set as the owner via the [SetOwner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/skills/mechanics/setowner) mechanic\n- If the caster is a dropped item, it checks if the target entity is the item's owner, see [DropItem](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/dropitem#item-owner)",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/owner",
         "attributes": []
     },
@@ -3773,7 +3748,7 @@
         "name": [
             "ownerIsOnline"
         ],
-        "description": "Checks if the owner of the target mob is online",
+        "description": "Checks if the owner of the target mob or dropped item is online",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/ownerisonline",
         "attributes": []
     },
@@ -4361,7 +4336,7 @@
                 "description": "The Metaskill to call if this condition does not check",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             },
             {
                 "name": [
@@ -4372,7 +4347,7 @@
                 "description": "The Metaskill to call if this condition does check",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions",
                 "default_value": "",
-                "enum": "Metaskill"
+                "enum": "metaskill"
             }
         ]
     },
@@ -4399,7 +4374,32 @@
                 "description": "The metaskill to check",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/skilloncooldown",
                 "default_value": "",
-                "enum": "MetaSkill"
+                "enum": "metaskill"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "SkyLightLevelCondition",
+        "extends": "SkillCondition",
+        "implements": [
+            "ILocationCondition"
+        ],
+        "name": [
+            "skyLightLevel"
+        ],
+        "description": "Tests the sky light level at the target location. This is the light coming from the sky only, unlike `lightlevel` (total light) or `lightlevelfromblocks` (block light).",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/skylightlevel",
+        "attributes": [
+            {
+                "name": [
+                    "level",
+                    "l"
+                ],
+                "type": "String",
+                "description": "The sky light level range to match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/skylightlevel",
+                "default_value": "0"
             }
         ]
     },
@@ -4425,7 +4425,7 @@
                 "description": "The reason to check for. Can be any of the [Bukkit](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/event/entity/CreatureSpawnEvent.SpawnReason.html) ones",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/SpawnReason",
                 "default_value": "",
-                "enum": "SpawnReason"
+                "enum": "spawnreason"
             }
         ]
     },
@@ -4698,7 +4698,7 @@
         "name": [
             "targetnotwithin"
         ],
-        "description": "Tests if the target's vanilla target is not within a certain distance.",
+        "description": "Tests if the target's AI target is not within a certain distance.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/targetnotwithin",
         "attributes": [
             {
@@ -4723,7 +4723,7 @@
         "name": [
             "targetWithin"
         ],
-        "description": "Tests if the target's vanilla target is within a certain distance.",
+        "description": "Tests if the target's AI target is within a certain distance.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/targetwithin",
         "attributes": [
             {
@@ -4769,7 +4769,7 @@
                 "description": "If provided, this condition will check against the targets of the given targeter instead",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/targets",
                 "default_value": "",
-                "enum": "Targeter"
+                "enum": "targeter"
             }
         ]
     },
@@ -4847,7 +4847,7 @@
                 "description": "A list of [materials](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/TriggerBlockType",
                 "default_value": "DIRT",
-                "enum": "Block"
+                "enum": "block"
             }
         ]
     },
@@ -4881,7 +4881,7 @@
                 "description": "A list of [materials](https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html) to check against",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/TriggerItemType",
                 "default_value": "DIRT",
-                "enum": "Material",
+                "enum": "material",
                 "list": true
             }
         ]
@@ -4924,7 +4924,7 @@
                     "comp"
                 ],
                 "type": "String",
-                "description": "The comparison type to use. Can be `ALL`, `ANY`, `STARTS_WITH` or `ENDS_WITH`.",
+                "description": "The comparison type to use. Can be `ALL`, `ANY`, `EXACT_ENTRY`, `STARTS_WITH` or `ENDS_WITH`.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/VariableContains",
                 "default_value": "ALL"
             },
@@ -4951,7 +4951,7 @@
                 "description": "The [scope](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables#variable-scopes) of the variable, e.g. where the variable is located",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/VariableContains",
                 "default_value": "",
-                "enum": "VariableScope"
+                "enum": "variablescope"
             }
         ]
     },
@@ -5008,7 +5008,7 @@
                 "description": "The [scope](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables#variable-scopes) of the variable, e.g. where the variable is located",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/variableequals",
                 "default_value": "",
-                "enum": "VariableScope"
+                "enum": "variablescope"
             }
         ]
     },
@@ -5027,7 +5027,7 @@
             "varinrange",
             "varrange"
         ],
-        "description": "Checks if the given numeric variable is within a certain range.",
+        "description": "Checks if the given numeric variable is within a certain range.\n\nUse `<skill.var.index>` to get the current index of the target (starting at 0).",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/variableinrange",
         "attributes": [
             {
@@ -5066,7 +5066,7 @@
                 "description": "The [scope](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables#variable-scopes) of the variable, e.g. where the variable is located",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/variableinrange",
                 "default_value": "",
-                "enum": "VariableScope"
+                "enum": "variablescope"
             }
         ]
     },
@@ -5110,7 +5110,7 @@
                 "description": "The [scope](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Variables#variable-scopes) of the variable, e.g. where the variable is located",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/variableisset",
                 "default_value": "",
-                "enum": "VariableScope"
+                "enum": "variablescope"
             }
         ]
     },
@@ -5180,7 +5180,7 @@
                 "description": "The [item slot](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/EquipSlot) to check.",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/wearing",
                 "default_value": "HEAD",
-                "enum": "EquipSlot"
+                "enum": "equipslot"
             },
             {
                 "name": [
@@ -5197,7 +5197,7 @@
                 "description": "A material or MythicItem name to check for. Also supports MMOItems in the format mmoitems.TYPE.ID",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/wearing",
                 "default_value": "DIRT ",
-                "enum": "Item"
+                "enum": "item"
             },
             {
                 "name": [
@@ -5219,43 +5219,6 @@
                 "description": "Whether the matched item can only be a vanilla one",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/wearing",
                 "default_value": "false"
-            },
-            {
-                "name": [
-                    "strict",
-                    "exact",
-                    "e"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matcher should more strictly match the target item",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "vanillaonly",
-                    "vanilla"
-                ],
-                "type": "Boolean",
-                "description": "Whether the matched item can only be a vanilla one",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "false"
-            },
-            {
-                "name": [
-                    "types",
-                    "type",
-                    "t",
-                    "material",
-                    "mat",
-                    "m",
-                    "item",
-                    "i"
-                ],
-                "type": "StringList",
-                "description": "The items to match. Can be a list",
-                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Items/Item-Matcher",
-                "default_value": "DIRT"
             }
         ]
     },

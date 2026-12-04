@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-const dataDir = path.join(__dirname, '../../data');
+const dataDirs = ['data-v2', 'data'].map((folder) => path.join(__dirname, '../..', folder));
 
 type Score = {
     valid: number;
@@ -32,12 +32,12 @@ function checkJsons(dir: string, score: Score) {
 }
 
 export function checkJsonFiles() {
-    console.log('Checking JSON files in data directory:', dataDir);
+    console.log('Checking JSON files in data directories:', dataDirs.join(', '));
     const score = {
         valid: 0,
         invalid: 0
     }
-    checkJsons(dataDir, score);
+    dataDirs.forEach((dir) => checkJsons(dir, score));
     
     console.log(`Summary: ${score.valid} valid JSON files, ${score.invalid} invalid JSON files.`);
     if (score.invalid > 0) {

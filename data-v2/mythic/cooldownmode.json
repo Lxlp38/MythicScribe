@@ -1,0 +1,17 @@
+{
+    "SEQUENTIAL": {
+        "description": "Each missing charge waits for the previous missing charge to finish recharging before its own timer completes."
+    },
+    "PARALLEL": {
+        "description": "Each spent charge begins its own recharge timer immediately."
+    },
+    "REFILL_ON_EMPTY": {
+        "description": "No recharge begins until the last available charge is spent, then one timer restores the full pool at once."
+    },
+    "REFILL": {
+        "description": "The first spent charge starts one timer. When that timer completes, all currently missing charges are restored together."
+    },
+    "NONE": {
+        "description": "Charges never recharge automatically."
+    }
+}

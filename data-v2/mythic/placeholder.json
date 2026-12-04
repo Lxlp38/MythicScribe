@@ -1,0 +1,1930 @@
+{
+    "caster.absorption": {
+        "description": "Returns the entity's current absorption (golden) health, or 0 if it has none. Alias: `absorb`",
+        "returnType": "Double"
+    },
+    "target.absorption": {
+        "description": "Returns the entity's current absorption (golden) health, or 0 if it has none. Alias: `absorb`",
+        "returnType": "Double"
+    },
+    "trigger.absorption": {
+        "description": "Returns the entity's current absorption (golden) health, or 0 if it has none. Alias: `absorb`",
+        "returnType": "Double"
+    },
+    "parent.absorption": {
+        "description": "Returns the entity's current absorption (golden) health, or 0 if it has none. Alias: `absorb`",
+        "returnType": "Double"
+    },
+    "owner.absorption": {
+        "description": "Returns the entity's current absorption (golden) health, or 0 if it has none. Alias: `absorb`",
+        "returnType": "Double"
+    },
+    "caster.armor": {
+        "description": "Returns the entity's armor value",
+        "returnType": "Double"
+    },
+    "target.armor": {
+        "description": "Returns the entity's armor value",
+        "returnType": "Double"
+    },
+    "trigger.armor": {
+        "description": "Returns the entity's armor value",
+        "returnType": "Double"
+    },
+    "parent.armor": {
+        "description": "Returns the entity's armor value",
+        "returnType": "Double"
+    },
+    "owner.armor": {
+        "description": "Returns the entity's armor value",
+        "returnType": "Double"
+    },
+    "caster.attack_cooldown": {
+        "description": "Returns the attack cooldown of the player's equipped item. The value will be a double between 0 (maximum cooldown for the item) and 1 (no cooldown)",
+        "returnType": "Double"
+    },
+    "target.attack_cooldown": {
+        "description": "Returns the attack cooldown of the player's equipped item. The value will be a double between 0 (maximum cooldown for the item) and 1 (no cooldown)",
+        "returnType": "Double"
+    },
+    "trigger.attack_cooldown": {
+        "description": "Returns the attack cooldown of the player's equipped item. The value will be a double between 0 (maximum cooldown for the item) and 1 (no cooldown)",
+        "returnType": "Double"
+    },
+    "parent.attack_cooldown": {
+        "description": "Returns the attack cooldown of the player's equipped item. The value will be a double between 0 (maximum cooldown for the item) and 1 (no cooldown)",
+        "returnType": "Double"
+    },
+    "owner.attack_cooldown": {
+        "description": "Returns the attack cooldown of the player's equipped item. The value will be a double between 0 (maximum cooldown for the item) and 1 (no cooldown)",
+        "returnType": "Double"
+    },
+    "caster.aura.`{auraName}`.stacks": {
+        "description": "Returns the entity's amount of stacks for the specified aura",
+        "returnType": "Integer"
+    },
+    "target.aura.`{auraName}`.stacks": {
+        "description": "Returns the entity's amount of stacks for the specified aura",
+        "returnType": "Integer"
+    },
+    "trigger.aura.`{auraName}`.stacks": {
+        "description": "Returns the entity's amount of stacks for the specified aura",
+        "returnType": "Integer"
+    },
+    "parent.aura.`{auraName}`.stacks": {
+        "description": "Returns the entity's amount of stacks for the specified aura",
+        "returnType": "Integer"
+    },
+    "owner.aura.`{auraName}`.stacks": {
+        "description": "Returns the entity's amount of stacks for the specified aura",
+        "returnType": "Integer"
+    },
+    "caster.block.data": {
+        "description": "Returns the location block's data",
+        "returnType": "String"
+    },
+    "target.block.data": {
+        "description": "Returns the location block's data",
+        "returnType": "String"
+    },
+    "trigger.block.data": {
+        "description": "Returns the location block's data",
+        "returnType": "String"
+    },
+    "parent.block.data": {
+        "description": "Returns the location block's data",
+        "returnType": "String"
+    },
+    "owner.block.data": {
+        "description": "Returns the location block's data",
+        "returnType": "String"
+    },
+    "caster.block.hardness": {
+        "description": "Returns the location block's hardness",
+        "returnType": "Float"
+    },
+    "target.block.hardness": {
+        "description": "Returns the location block's hardness",
+        "returnType": "Float"
+    },
+    "trigger.block.hardness": {
+        "description": "Returns the location block's hardness",
+        "returnType": "Float"
+    },
+    "parent.block.hardness": {
+        "description": "Returns the location block's hardness",
+        "returnType": "Float"
+    },
+    "owner.block.hardness": {
+        "description": "Returns the location block's hardness",
+        "returnType": "Float"
+    },
+    "caster.block.type": {
+        "description": "Returns the location block's type",
+        "returnType": "String"
+    },
+    "target.block.type": {
+        "description": "Returns the location block's type",
+        "returnType": "String"
+    },
+    "trigger.block.type": {
+        "description": "Returns the location block's type",
+        "returnType": "String"
+    },
+    "parent.block.type": {
+        "description": "Returns the location block's type",
+        "returnType": "String"
+    },
+    "owner.block.type": {
+        "description": "Returns the location block's type",
+        "returnType": "String"
+    },
+    "caster.children": {
+        "description": "Returns a list of the entity children's uuids",
+        "returnType": "List"
+    },
+    "target.children": {
+        "description": "Returns a list of the entity children's uuids",
+        "returnType": "List"
+    },
+    "trigger.children": {
+        "description": "Returns a list of the entity children's uuids",
+        "returnType": "List"
+    },
+    "parent.children": {
+        "description": "Returns a list of the entity children's uuids",
+        "returnType": "List"
+    },
+    "owner.children": {
+        "description": "Returns a list of the entity children's uuids",
+        "returnType": "List"
+    },
+    "caster.children.size": {
+        "description": "Returns the amount of children the entity has",
+        "returnType": "Integer"
+    },
+    "target.children.size": {
+        "description": "Returns the amount of children the entity has",
+        "returnType": "Integer"
+    },
+    "trigger.children.size": {
+        "description": "Returns the amount of children the entity has",
+        "returnType": "Integer"
+    },
+    "parent.children.size": {
+        "description": "Returns the amount of children the entity has",
+        "returnType": "Integer"
+    },
+    "owner.children.size": {
+        "description": "Returns the amount of children the entity has",
+        "returnType": "Integer"
+    },
+    "caster.cinematic.active": {
+        "description": "Returns whether the player is in an active cinematic camera (`true`/`false`)",
+        "returnType": "String"
+    },
+    "target.cinematic.active": {
+        "description": "Returns whether the player is in an active cinematic camera (`true`/`false`)",
+        "returnType": "String"
+    },
+    "trigger.cinematic.active": {
+        "description": "Returns whether the player is in an active cinematic camera (`true`/`false`)",
+        "returnType": "String"
+    },
+    "parent.cinematic.active": {
+        "description": "Returns whether the player is in an active cinematic camera (`true`/`false`)",
+        "returnType": "String"
+    },
+    "owner.cinematic.active": {
+        "description": "Returns whether the player is in an active cinematic camera (`true`/`false`)",
+        "returnType": "String"
+    },
+    "caster.cinematic.frame": {
+        "description": "Returns the ticks played since the active cinematic started, or `-1` if none",
+        "returnType": "Integer"
+    },
+    "target.cinematic.frame": {
+        "description": "Returns the ticks played since the active cinematic started, or `-1` if none",
+        "returnType": "Integer"
+    },
+    "trigger.cinematic.frame": {
+        "description": "Returns the ticks played since the active cinematic started, or `-1` if none",
+        "returnType": "Integer"
+    },
+    "parent.cinematic.frame": {
+        "description": "Returns the ticks played since the active cinematic started, or `-1` if none",
+        "returnType": "Integer"
+    },
+    "owner.cinematic.frame": {
+        "description": "Returns the ticks played since the active cinematic started, or `-1` if none",
+        "returnType": "Integer"
+    },
+    "caster.cinematic.progress": {
+        "description": "Returns the progress of the active cinematic from `0.0` to `1.0`, or `0.0` if none",
+        "returnType": "Double"
+    },
+    "target.cinematic.progress": {
+        "description": "Returns the progress of the active cinematic from `0.0` to `1.0`, or `0.0` if none",
+        "returnType": "Double"
+    },
+    "trigger.cinematic.progress": {
+        "description": "Returns the progress of the active cinematic from `0.0` to `1.0`, or `0.0` if none",
+        "returnType": "Double"
+    },
+    "parent.cinematic.progress": {
+        "description": "Returns the progress of the active cinematic from `0.0` to `1.0`, or `0.0` if none",
+        "returnType": "Double"
+    },
+    "owner.cinematic.progress": {
+        "description": "Returns the progress of the active cinematic from `0.0` to `1.0`, or `0.0` if none",
+        "returnType": "Double"
+    },
+    "caster.damage": {
+        "description": "Returns the entity's Attack_Damage attribute value",
+        "returnType": "Double"
+    },
+    "target.damage": {
+        "description": "Returns the entity's Attack_Damage attribute value",
+        "returnType": "Double"
+    },
+    "trigger.damage": {
+        "description": "Returns the entity's Attack_Damage attribute value",
+        "returnType": "Double"
+    },
+    "parent.damage": {
+        "description": "Returns the entity's Attack_Damage attribute value",
+        "returnType": "Double"
+    },
+    "owner.damage": {
+        "description": "Returns the entity's Attack_Damage attribute value",
+        "returnType": "Double"
+    },
+    "caster.display": {
+        "description": "Returns the entity's displayed name",
+        "returnType": "String"
+    },
+    "target.display": {
+        "description": "Returns the entity's displayed name",
+        "returnType": "String"
+    },
+    "trigger.display": {
+        "description": "Returns the entity's displayed name",
+        "returnType": "String"
+    },
+    "parent.display": {
+        "description": "Returns the entity's displayed name",
+        "returnType": "String"
+    },
+    "owner.display": {
+        "description": "Returns the entity's displayed name",
+        "returnType": "String"
+    },
+    "caster.distance": {
+        "description": "Returns the distance between the entity and the caster",
+        "returnType": "Double"
+    },
+    "target.distance": {
+        "description": "Returns the distance between the entity and the caster",
+        "returnType": "Double"
+    },
+    "trigger.distance": {
+        "description": "Returns the distance between the entity and the caster",
+        "returnType": "Double"
+    },
+    "parent.distance": {
+        "description": "Returns the distance between the entity and the caster",
+        "returnType": "Double"
+    },
+    "owner.distance": {
+        "description": "Returns the distance between the entity and the caster",
+        "returnType": "Double"
+    },
+    "caster.distancesquared": {
+        "description": "Returns the distance between the entity and the caster, squared.<br>Realistically speaking, you should never need this.",
+        "returnType": "Double"
+    },
+    "target.distancesquared": {
+        "description": "Returns the distance between the entity and the caster, squared.<br>Realistically speaking, you should never need this.",
+        "returnType": "Double"
+    },
+    "trigger.distancesquared": {
+        "description": "Returns the distance between the entity and the caster, squared.<br>Realistically speaking, you should never need this.",
+        "returnType": "Double"
+    },
+    "parent.distancesquared": {
+        "description": "Returns the distance between the entity and the caster, squared.<br>Realistically speaking, you should never need this.",
+        "returnType": "Double"
+    },
+    "owner.distancesquared": {
+        "description": "Returns the distance between the entity and the caster, squared.<br>Realistically speaking, you should never need this.",
+        "returnType": "Double"
+    },
+    "caster.enchantlevel.`{enchantname}`": {
+        "description": "Returns the total amount of levels the entity has for the specified enchant. (the levels on all slots are summed)",
+        "returnType": "Integer"
+    },
+    "target.enchantlevel.`{enchantname}`": {
+        "description": "Returns the total amount of levels the entity has for the specified enchant. (the levels on all slots are summed)",
+        "returnType": "Integer"
+    },
+    "trigger.enchantlevel.`{enchantname}`": {
+        "description": "Returns the total amount of levels the entity has for the specified enchant. (the levels on all slots are summed)",
+        "returnType": "Integer"
+    },
+    "parent.enchantlevel.`{enchantname}`": {
+        "description": "Returns the total amount of levels the entity has for the specified enchant. (the levels on all slots are summed)",
+        "returnType": "Integer"
+    },
+    "owner.enchantlevel.`{enchantname}`": {
+        "description": "Returns the total amount of levels the entity has for the specified enchant. (the levels on all slots are summed)",
+        "returnType": "Integer"
+    },
+    "caster.item": {
+        "description": "For Item entities, returns its item",
+        "returnType": "Item"
+    },
+    "target.item": {
+        "description": "For Item entities, returns its item",
+        "returnType": "Item"
+    },
+    "trigger.item": {
+        "description": "For Item entities, returns its item",
+        "returnType": "Item"
+    },
+    "parent.item": {
+        "description": "For Item entities, returns its item",
+        "returnType": "Item"
+    },
+    "owner.item": {
+        "description": "For Item entities, returns its item",
+        "returnType": "Item"
+    },
+    "caster.item.amount": {
+        "description": "For Item entities, returns the item's amount. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "target.item.amount": {
+        "description": "For Item entities, returns the item's amount. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "trigger.item.amount": {
+        "description": "For Item entities, returns the item's amount. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "parent.item.amount": {
+        "description": "For Item entities, returns the item's amount. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "owner.item.amount": {
+        "description": "For Item entities, returns the item's amount. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "caster.item.model": {
+        "description": "For Item entities, returns the item's custom model data. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "target.item.model": {
+        "description": "For Item entities, returns the item's custom model data. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "trigger.item.model": {
+        "description": "For Item entities, returns the item's custom model data. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "parent.item.model": {
+        "description": "For Item entities, returns the item's custom model data. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "owner.item.model": {
+        "description": "For Item entities, returns the item's custom model data. Otherwise, returns 0",
+        "returnType": "Integer"
+    },
+    "caster.item.itemstack.`{slot}`": {
+        "description": "Returns the itemstack of the item in the entity's `slot`",
+        "returnType": "String"
+    },
+    "target.item.itemstack.`{slot}`": {
+        "description": "Returns the itemstack of the item in the entity's `slot`",
+        "returnType": "String"
+    },
+    "trigger.item.itemstack.`{slot}`": {
+        "description": "Returns the itemstack of the item in the entity's `slot`",
+        "returnType": "String"
+    },
+    "parent.item.itemstack.`{slot}`": {
+        "description": "Returns the itemstack of the item in the entity's `slot`",
+        "returnType": "String"
+    },
+    "owner.item.itemstack.`{slot}`": {
+        "description": "Returns the itemstack of the item in the entity's `slot`",
+        "returnType": "String"
+    },
+    "caster.item.type": {
+        "description": "For Item entities, returns the item's type. Otherwise, returns AIR",
+        "returnType": "String"
+    },
+    "target.item.type": {
+        "description": "For Item entities, returns the item's type. Otherwise, returns AIR",
+        "returnType": "String"
+    },
+    "trigger.item.type": {
+        "description": "For Item entities, returns the item's type. Otherwise, returns AIR",
+        "returnType": "String"
+    },
+    "parent.item.type": {
+        "description": "For Item entities, returns the item's type. Otherwise, returns AIR",
+        "returnType": "String"
+    },
+    "owner.item.type": {
+        "description": "For Item entities, returns the item's type. Otherwise, returns AIR",
+        "returnType": "String"
+    },
+    "caster.itemcount.`{material/item}`": {
+        "description": "Returns how many of the given vanilla material or Mythic item id the player has in their inventory",
+        "returnType": "Integer"
+    },
+    "target.itemcount.`{material/item}`": {
+        "description": "Returns how many of the given vanilla material or Mythic item id the player has in their inventory",
+        "returnType": "Integer"
+    },
+    "trigger.itemcount.`{material/item}`": {
+        "description": "Returns how many of the given vanilla material or Mythic item id the player has in their inventory",
+        "returnType": "Integer"
+    },
+    "parent.itemcount.`{material/item}`": {
+        "description": "Returns how many of the given vanilla material or Mythic item id the player has in their inventory",
+        "returnType": "Integer"
+    },
+    "owner.itemcount.`{material/item}`": {
+        "description": "Returns how many of the given vanilla material or Mythic item id the player has in their inventory",
+        "returnType": "Integer"
+    },
+    "caster.entity_type": {
+        "description": "Returns the type of the entity",
+        "returnType": "String"
+    },
+    "target.entity_type": {
+        "description": "Returns the type of the entity",
+        "returnType": "String"
+    },
+    "trigger.entity_type": {
+        "description": "Returns the type of the entity",
+        "returnType": "String"
+    },
+    "parent.entity_type": {
+        "description": "Returns the type of the entity",
+        "returnType": "String"
+    },
+    "owner.entity_type": {
+        "description": "Returns the type of the entity",
+        "returnType": "String"
+    },
+    "caster.faction": {
+        "description": "Returns entity's faction",
+        "returnType": "String"
+    },
+    "target.faction": {
+        "description": "Returns entity's faction",
+        "returnType": "String"
+    },
+    "trigger.faction": {
+        "description": "Returns entity's faction",
+        "returnType": "String"
+    },
+    "parent.faction": {
+        "description": "Returns entity's faction",
+        "returnType": "String"
+    },
+    "owner.faction": {
+        "description": "Returns entity's faction",
+        "returnType": "String"
+    },
+    "caster.fovoffset{rotation=0;absolute=true}": {
+        "description": "Returns the angular offset (in degrees) between the direction the caster is looking and the direction from the caster to the target entity. This offset can be used to determine how far the target is from the caster's center of view",
+        "returnType": "Double"
+    },
+    "target.fovoffset{rotation=0;absolute=true}": {
+        "description": "Returns the angular offset (in degrees) between the direction the caster is looking and the direction from the caster to the target entity. This offset can be used to determine how far the target is from the caster's center of view",
+        "returnType": "Double"
+    },
+    "trigger.fovoffset{rotation=0;absolute=true}": {
+        "description": "Returns the angular offset (in degrees) between the direction the caster is looking and the direction from the caster to the target entity. This offset can be used to determine how far the target is from the caster's center of view",
+        "returnType": "Double"
+    },
+    "parent.fovoffset{rotation=0;absolute=true}": {
+        "description": "Returns the angular offset (in degrees) between the direction the caster is looking and the direction from the caster to the target entity. This offset can be used to determine how far the target is from the caster's center of view",
+        "returnType": "Double"
+    },
+    "owner.fovoffset{rotation=0;absolute=true}": {
+        "description": "Returns the angular offset (in degrees) between the direction the caster is looking and the direction from the caster to the target entity. This offset can be used to determine how far the target is from the caster's center of view",
+        "returnType": "Double"
+    },
+    "caster.globalcooldown": {
+        "description": "Returns the entity's global cooldown",
+        "returnType": "Integer"
+    },
+    "target.globalcooldown": {
+        "description": "Returns the entity's global cooldown",
+        "returnType": "Integer"
+    },
+    "trigger.globalcooldown": {
+        "description": "Returns the entity's global cooldown",
+        "returnType": "Integer"
+    },
+    "parent.globalcooldown": {
+        "description": "Returns the entity's global cooldown",
+        "returnType": "Integer"
+    },
+    "owner.globalcooldown": {
+        "description": "Returns the entity's global cooldown",
+        "returnType": "Integer"
+    },
+    "caster.hp": {
+        "description": "Returns the entity's health",
+        "returnType": "Double"
+    },
+    "target.hp": {
+        "description": "Returns the entity's health",
+        "returnType": "Double"
+    },
+    "trigger.hp": {
+        "description": "Returns the entity's health",
+        "returnType": "Double"
+    },
+    "parent.hp": {
+        "description": "Returns the entity's health",
+        "returnType": "Double"
+    },
+    "owner.hp": {
+        "description": "Returns the entity's health",
+        "returnType": "Double"
+    },
+    "caster.php": {
+        "description": "Returns the entity's health percent",
+        "returnType": "Double"
+    },
+    "target.php": {
+        "description": "Returns the entity's health percent",
+        "returnType": "Double"
+    },
+    "trigger.php": {
+        "description": "Returns the entity's health percent",
+        "returnType": "Double"
+    },
+    "parent.php": {
+        "description": "Returns the entity's health percent",
+        "returnType": "Double"
+    },
+    "owner.php": {
+        "description": "Returns the entity's health percent",
+        "returnType": "Double"
+    },
+    "caster.mhp": {
+        "description": "Returns the entity's max health",
+        "returnType": "Double"
+    },
+    "target.mhp": {
+        "description": "Returns the entity's max health",
+        "returnType": "Double"
+    },
+    "trigger.mhp": {
+        "description": "Returns the entity's max health",
+        "returnType": "Double"
+    },
+    "parent.mhp": {
+        "description": "Returns the entity's max health",
+        "returnType": "Double"
+    },
+    "owner.mhp": {
+        "description": "Returns the entity's max health",
+        "returnType": "Double"
+    },
+    "caster.heldenchantlevel.`{enchantname}`": {
+        "description": "Returns the levels the entity has for the specified enchant in the HAND slot",
+        "returnType": "Integer"
+    },
+    "target.heldenchantlevel.`{enchantname}`": {
+        "description": "Returns the levels the entity has for the specified enchant in the HAND slot",
+        "returnType": "Integer"
+    },
+    "trigger.heldenchantlevel.`{enchantname}`": {
+        "description": "Returns the levels the entity has for the specified enchant in the HAND slot",
+        "returnType": "Integer"
+    },
+    "parent.heldenchantlevel.`{enchantname}`": {
+        "description": "Returns the levels the entity has for the specified enchant in the HAND slot",
+        "returnType": "Integer"
+    },
+    "owner.heldenchantlevel.`{enchantname}`": {
+        "description": "Returns the levels the entity has for the specified enchant in the HAND slot",
+        "returnType": "Integer"
+    },
+    "caster.held.item": {
+        "description": "Returns the entity's held item",
+        "returnType": "Item"
+    },
+    "target.held.item": {
+        "description": "Returns the entity's held item",
+        "returnType": "Item"
+    },
+    "trigger.held.item": {
+        "description": "Returns the entity's held item",
+        "returnType": "Item"
+    },
+    "parent.held.item": {
+        "description": "Returns the entity's held item",
+        "returnType": "Item"
+    },
+    "owner.held.item": {
+        "description": "Returns the entity's held item",
+        "returnType": "Item"
+    },
+    "caster.input.`{inputType key}`": {
+        "description": "Returns whether the player entity is pressing the specified `{inputType key}`.<br> Available keys are `forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`.<br>In case the key is being pressed, returns `1`, otherwise `0`",
+        "returnType": "Integer"
+    },
+    "target.input.`{inputType key}`": {
+        "description": "Returns whether the player entity is pressing the specified `{inputType key}`.<br> Available keys are `forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`.<br>In case the key is being pressed, returns `1`, otherwise `0`",
+        "returnType": "Integer"
+    },
+    "trigger.input.`{inputType key}`": {
+        "description": "Returns whether the player entity is pressing the specified `{inputType key}`.<br> Available keys are `forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`.<br>In case the key is being pressed, returns `1`, otherwise `0`",
+        "returnType": "Integer"
+    },
+    "parent.input.`{inputType key}`": {
+        "description": "Returns whether the player entity is pressing the specified `{inputType key}`.<br> Available keys are `forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`.<br>In case the key is being pressed, returns `1`, otherwise `0`",
+        "returnType": "Integer"
+    },
+    "owner.input.`{inputType key}`": {
+        "description": "Returns whether the player entity is pressing the specified `{inputType key}`.<br> Available keys are `forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`.<br>In case the key is being pressed, returns `1`, otherwise `0`",
+        "returnType": "Integer"
+    },
+    "caster.lastsignal": {
+        "description": "Returns the entity's last received signal",
+        "returnType": "String"
+    },
+    "target.lastsignal": {
+        "description": "Returns the entity's last received signal",
+        "returnType": "String"
+    },
+    "trigger.lastsignal": {
+        "description": "Returns the entity's last received signal",
+        "returnType": "String"
+    },
+    "parent.lastsignal": {
+        "description": "Returns the entity's last received signal",
+        "returnType": "String"
+    },
+    "owner.lastsignal": {
+        "description": "Returns the entity's last received signal",
+        "returnType": "String"
+    },
+    "caster.level": {
+        "description": "Returns the entity's (mythic) level",
+        "returnType": "Double"
+    },
+    "target.level": {
+        "description": "Returns the entity's (mythic) level",
+        "returnType": "Double"
+    },
+    "trigger.level": {
+        "description": "Returns the entity's (mythic) level",
+        "returnType": "Double"
+    },
+    "parent.level": {
+        "description": "Returns the entity's (mythic) level",
+        "returnType": "Double"
+    },
+    "owner.level": {
+        "description": "Returns the entity's (mythic) level",
+        "returnType": "Double"
+    },
+    "caster.l.pitch": {
+        "description": "Returns the location's pitch",
+        "returnType": "Double"
+    },
+    "target.l.pitch": {
+        "description": "Returns the location's pitch",
+        "returnType": "Double"
+    },
+    "trigger.l.pitch": {
+        "description": "Returns the location's pitch",
+        "returnType": "Double"
+    },
+    "parent.l.pitch": {
+        "description": "Returns the location's pitch",
+        "returnType": "Double"
+    },
+    "owner.l.pitch": {
+        "description": "Returns the location's pitch",
+        "returnType": "Double"
+    },
+    "caster.l.yaw": {
+        "description": "Returns the location's yaw",
+        "returnType": "Double"
+    },
+    "target.l.yaw": {
+        "description": "Returns the location's yaw",
+        "returnType": "Double"
+    },
+    "trigger.l.yaw": {
+        "description": "Returns the location's yaw",
+        "returnType": "Double"
+    },
+    "parent.l.yaw": {
+        "description": "Returns the location's yaw",
+        "returnType": "Double"
+    },
+    "owner.l.yaw": {
+        "description": "Returns the location's yaw",
+        "returnType": "Double"
+    },
+    "caster.l.w": {
+        "description": "Returns the location's world",
+        "returnType": "String"
+    },
+    "target.l.w": {
+        "description": "Returns the location's world",
+        "returnType": "String"
+    },
+    "trigger.l.w": {
+        "description": "Returns the location's world",
+        "returnType": "String"
+    },
+    "parent.l.w": {
+        "description": "Returns the location's world",
+        "returnType": "String"
+    },
+    "owner.l.w": {
+        "description": "Returns the location's world",
+        "returnType": "String"
+    },
+    "caster.l.x": {
+        "description": "Returns the location's centered x coordinate",
+        "returnType": "Double"
+    },
+    "target.l.x": {
+        "description": "Returns the location's centered x coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.x": {
+        "description": "Returns the location's centered x coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.x": {
+        "description": "Returns the location's centered x coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.x": {
+        "description": "Returns the location's centered x coordinate",
+        "returnType": "Double"
+    },
+    "caster.l.x.double": {
+        "description": "Returns the location's precise x coordinate",
+        "returnType": "Double"
+    },
+    "target.l.x.double": {
+        "description": "Returns the location's precise x coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.x.double": {
+        "description": "Returns the location's precise x coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.x.double": {
+        "description": "Returns the location's precise x coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.x.double": {
+        "description": "Returns the location's precise x coordinate",
+        "returnType": "Double"
+    },
+    "caster.l.y": {
+        "description": "Returns the location's centered y coordinate",
+        "returnType": "Double"
+    },
+    "target.l.y": {
+        "description": "Returns the location's centered y coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.y": {
+        "description": "Returns the location's centered y coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.y": {
+        "description": "Returns the location's centered y coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.y": {
+        "description": "Returns the location's centered y coordinate",
+        "returnType": "Double"
+    },
+    "caster.l.y.double": {
+        "description": "Returns the location's precise y coordinate",
+        "returnType": "Double"
+    },
+    "target.l.y.double": {
+        "description": "Returns the location's precise y coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.y.double": {
+        "description": "Returns the location's precise y coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.y.double": {
+        "description": "Returns the location's precise y coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.y.double": {
+        "description": "Returns the location's precise y coordinate",
+        "returnType": "Double"
+    },
+    "caster.l.z": {
+        "description": "Returns the location's centered z coordinate",
+        "returnType": "Double"
+    },
+    "target.l.z": {
+        "description": "Returns the location's centered z coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.z": {
+        "description": "Returns the location's centered z coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.z": {
+        "description": "Returns the location's centered z coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.z": {
+        "description": "Returns the location's centered z coordinate",
+        "returnType": "Double"
+    },
+    "caster.l.z.double": {
+        "description": "Returns the location's precise z coordinate",
+        "returnType": "Double"
+    },
+    "target.l.z.double": {
+        "description": "Returns the location's precise z coordinate",
+        "returnType": "Double"
+    },
+    "trigger.l.z.double": {
+        "description": "Returns the location's precise z coordinate",
+        "returnType": "Double"
+    },
+    "parent.l.z.double": {
+        "description": "Returns the location's precise z coordinate",
+        "returnType": "Double"
+    },
+    "owner.l.z.double": {
+        "description": "Returns the location's precise z coordinate",
+        "returnType": "Double"
+    },
+    "caster.luck": {
+        "description": "Returns the entity's luck",
+        "returnType": "Double"
+    },
+    "target.luck": {
+        "description": "Returns the entity's luck",
+        "returnType": "Double"
+    },
+    "trigger.luck": {
+        "description": "Returns the entity's luck",
+        "returnType": "Double"
+    },
+    "parent.luck": {
+        "description": "Returns the entity's luck",
+        "returnType": "Double"
+    },
+    "owner.luck": {
+        "description": "Returns the entity's luck",
+        "returnType": "Double"
+    },
+    "caster.mythic_type": {
+        "description": "Returns the entity's mythic type (internal mythic id)",
+        "returnType": "String"
+    },
+    "target.mythic_type": {
+        "description": "Returns the entity's mythic type (internal mythic id)",
+        "returnType": "String"
+    },
+    "trigger.mythic_type": {
+        "description": "Returns the entity's mythic type (internal mythic id)",
+        "returnType": "String"
+    },
+    "parent.mythic_type": {
+        "description": "Returns the entity's mythic type (internal mythic id)",
+        "returnType": "String"
+    },
+    "owner.mythic_type": {
+        "description": "Returns the entity's mythic type (internal mythic id)",
+        "returnType": "String"
+    },
+    "caster.name": {
+        "description": "Returns the entity's name",
+        "returnType": "String"
+    },
+    "target.name": {
+        "description": "Returns the entity's name",
+        "returnType": "String"
+    },
+    "trigger.name": {
+        "description": "Returns the entity's name",
+        "returnType": "String"
+    },
+    "parent.name": {
+        "description": "Returns the entity's name",
+        "returnType": "String"
+    },
+    "owner.name": {
+        "description": "Returns the entity's name",
+        "returnType": "String"
+    },
+    "caster.pity.`{category}`": {
+        "description": "Returns the entity's pity for the given category",
+        "returnType": "Double"
+    },
+    "target.pity.`{category}`": {
+        "description": "Returns the entity's pity for the given category",
+        "returnType": "Double"
+    },
+    "trigger.pity.`{category}`": {
+        "description": "Returns the entity's pity for the given category",
+        "returnType": "Double"
+    },
+    "parent.pity.`{category}`": {
+        "description": "Returns the entity's pity for the given category",
+        "returnType": "Double"
+    },
+    "owner.pity.`{category}`": {
+        "description": "Returns the entity's pity for the given category",
+        "returnType": "Double"
+    },
+    "caster.raytrace{maxdistance=4.5}": {
+        "description": "Returns the name of the block being looked at by the entity if within `maxdistance` range (defaults to `4.5`),. If no block is found, `AIR` is returned.",
+        "returnType": "ALL"
+    },
+    "target.raytrace{maxdistance=4.5}": {
+        "description": "Returns the name of the block being looked at by the entity if within `maxdistance` range (defaults to `4.5`),. If no block is found, `AIR` is returned.",
+        "returnType": "ALL"
+    },
+    "trigger.raytrace{maxdistance=4.5}": {
+        "description": "Returns the name of the block being looked at by the entity if within `maxdistance` range (defaults to `4.5`),. If no block is found, `AIR` is returned.",
+        "returnType": "ALL"
+    },
+    "parent.raytrace{maxdistance=4.5}": {
+        "description": "Returns the name of the block being looked at by the entity if within `maxdistance` range (defaults to `4.5`),. If no block is found, `AIR` is returned.",
+        "returnType": "ALL"
+    },
+    "owner.raytrace{maxdistance=4.5}": {
+        "description": "Returns the name of the block being looked at by the entity if within `maxdistance` range (defaults to `4.5`),. If no block is found, `AIR` is returned.",
+        "returnType": "ALL"
+    },
+    "caster.skill.`{Metaskill}`.cooldown": {
+        "description": "Returns the entity's current cooldown of the give skill as a float number",
+        "returnType": "Float"
+    },
+    "target.skill.`{Metaskill}`.cooldown": {
+        "description": "Returns the entity's current cooldown of the give skill as a float number",
+        "returnType": "Float"
+    },
+    "trigger.skill.`{Metaskill}`.cooldown": {
+        "description": "Returns the entity's current cooldown of the give skill as a float number",
+        "returnType": "Float"
+    },
+    "parent.skill.`{Metaskill}`.cooldown": {
+        "description": "Returns the entity's current cooldown of the give skill as a float number",
+        "returnType": "Float"
+    },
+    "owner.skill.`{Metaskill}`.cooldown": {
+        "description": "Returns the entity's current cooldown of the give skill as a float number",
+        "returnType": "Float"
+    },
+    "caster.stance": {
+        "description": "Returns the current stance of the entity",
+        "returnType": "String"
+    },
+    "target.stance": {
+        "description": "Returns the current stance of the entity",
+        "returnType": "String"
+    },
+    "trigger.stance": {
+        "description": "Returns the current stance of the entity",
+        "returnType": "String"
+    },
+    "parent.stance": {
+        "description": "Returns the current stance of the entity",
+        "returnType": "String"
+    },
+    "owner.stance": {
+        "description": "Returns the current stance of the entity",
+        "returnType": "String"
+    },
+    "caster.stat.[Stat]": {
+        "description": "Returns the value of the specified {Stat} on the entity",
+        "returnType": "Float"
+    },
+    "target.stat.[Stat]": {
+        "description": "Returns the value of the specified {Stat} on the entity",
+        "returnType": "Float"
+    },
+    "trigger.stat.[Stat]": {
+        "description": "Returns the value of the specified {Stat} on the entity",
+        "returnType": "Float"
+    },
+    "parent.stat.[Stat]": {
+        "description": "Returns the value of the specified {Stat} on the entity",
+        "returnType": "Float"
+    },
+    "owner.stat.[Stat]": {
+        "description": "Returns the value of the specified {Stat} on the entity",
+        "returnType": "Float"
+    },
+    "caster.threat": {
+        "description": "Returns the amount of threat the caster has towards the entity",
+        "returnType": "Double"
+    },
+    "target.threat": {
+        "description": "Returns the amount of threat the caster has towards the entity",
+        "returnType": "Double"
+    },
+    "trigger.threat": {
+        "description": "Returns the amount of threat the caster has towards the entity",
+        "returnType": "Double"
+    },
+    "parent.threat": {
+        "description": "Returns the amount of threat the caster has towards the entity",
+        "returnType": "Double"
+    },
+    "owner.threat": {
+        "description": "Returns the amount of threat the caster has towards the entity",
+        "returnType": "Double"
+    },
+    "caster.throwstrength.`{component}`": {
+        "description": "Returns the throw strength in a throw context. `{component}`: `horizontal`, `vertical`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "target.throwstrength.`{component}`": {
+        "description": "Returns the throw strength in a throw context. `{component}`: `horizontal`, `vertical`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "trigger.throwstrength.`{component}`": {
+        "description": "Returns the throw strength in a throw context. `{component}`: `horizontal`, `vertical`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "parent.throwstrength.`{component}`": {
+        "description": "Returns the throw strength in a throw context. `{component}`: `horizontal`, `vertical`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "owner.throwstrength.`{component}`": {
+        "description": "Returns the throw strength in a throw context. `{component}`: `horizontal`, `vertical`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "caster.tt.top": {
+        "description": "Returns the name of the top threat holder of the entity",
+        "returnType": "String"
+    },
+    "target.tt.top": {
+        "description": "Returns the name of the top threat holder of the entity",
+        "returnType": "String"
+    },
+    "trigger.tt.top": {
+        "description": "Returns the name of the top threat holder of the entity",
+        "returnType": "String"
+    },
+    "parent.tt.top": {
+        "description": "Returns the name of the top threat holder of the entity",
+        "returnType": "String"
+    },
+    "owner.tt.top": {
+        "description": "Returns the name of the top threat holder of the entity",
+        "returnType": "String"
+    },
+    "caster.tt.size": {
+        "description": "Returns how many entities are on the entity's threat table",
+        "returnType": "Integer"
+    },
+    "target.tt.size": {
+        "description": "Returns how many entities are on the entity's threat table",
+        "returnType": "Integer"
+    },
+    "trigger.tt.size": {
+        "description": "Returns how many entities are on the entity's threat table",
+        "returnType": "Integer"
+    },
+    "parent.tt.size": {
+        "description": "Returns how many entities are on the entity's threat table",
+        "returnType": "Integer"
+    },
+    "owner.tt.size": {
+        "description": "Returns how many entities are on the entity's threat table",
+        "returnType": "Integer"
+    },
+    "caster.type": {
+        "description": "Returns the internal id of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "target.type": {
+        "description": "Returns the internal id of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "trigger.type": {
+        "description": "Returns the internal id of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "parent.type": {
+        "description": "Returns the internal id of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "owner.type": {
+        "description": "Returns the internal id of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "caster.type.name": {
+        "description": "Returns the display name of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "target.type.name": {
+        "description": "Returns the display name of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "trigger.type.name": {
+        "description": "Returns the display name of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "parent.type.name": {
+        "description": "Returns the display name of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "owner.type.name": {
+        "description": "Returns the display name of a MythicMob or the entity name otherwise",
+        "returnType": "String"
+    },
+    "caster.uuid": {
+        "description": "Returns the UUID of the entity",
+        "returnType": "String"
+    },
+    "target.uuid": {
+        "description": "Returns the UUID of the entity",
+        "returnType": "String"
+    },
+    "trigger.uuid": {
+        "description": "Returns the UUID of the entity",
+        "returnType": "String"
+    },
+    "parent.uuid": {
+        "description": "Returns the UUID of the entity",
+        "returnType": "String"
+    },
+    "owner.uuid": {
+        "description": "Returns the UUID of the entity",
+        "returnType": "String"
+    },
+    "caster.velocity": {
+        "description": "Returns the entity's velocity",
+        "returnType": "Double"
+    },
+    "target.velocity": {
+        "description": "Returns the entity's velocity",
+        "returnType": "Double"
+    },
+    "trigger.velocity": {
+        "description": "Returns the entity's velocity",
+        "returnType": "Double"
+    },
+    "parent.velocity": {
+        "description": "Returns the entity's velocity",
+        "returnType": "Double"
+    },
+    "owner.velocity": {
+        "description": "Returns the entity's velocity",
+        "returnType": "Double"
+    },
+    "caster.velocity.global.`{component}`": {
+        "description": "Returns the entity's velocity in world space. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "target.velocity.global.`{component}`": {
+        "description": "Returns the entity's velocity in world space. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "trigger.velocity.global.`{component}`": {
+        "description": "Returns the entity's velocity in world space. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "parent.velocity.global.`{component}`": {
+        "description": "Returns the entity's velocity in world space. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "owner.velocity.global.`{component}`": {
+        "description": "Returns the entity's velocity in world space. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "caster.velocity.relative.`{component}`": {
+        "description": "Returns the entity's velocity in its local frame. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "target.velocity.relative.`{component}`": {
+        "description": "Returns the entity's velocity in its local frame. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "trigger.velocity.relative.`{component}`": {
+        "description": "Returns the entity's velocity in its local frame. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "parent.velocity.relative.`{component}`": {
+        "description": "Returns the entity's velocity in its local frame. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "owner.velocity.relative.`{component}`": {
+        "description": "Returns the entity's velocity in its local frame. `{component}`: `x`, `y`, `z`, or `total` (default)",
+        "returnType": "Double"
+    },
+    "caster.ydiff": {
+        "description": "Returns the difference in the y value between the caster and the location",
+        "returnType": "Double"
+    },
+    "target.ydiff": {
+        "description": "Returns the difference in the y value between the caster and the location",
+        "returnType": "Double"
+    },
+    "trigger.ydiff": {
+        "description": "Returns the difference in the y value between the caster and the location",
+        "returnType": "Double"
+    },
+    "parent.ydiff": {
+        "description": "Returns the difference in the y value between the caster and the location",
+        "returnType": "Double"
+    },
+    "owner.ydiff": {
+        "description": "Returns the difference in the y value between the caster and the location",
+        "returnType": "Double"
+    },
+    "drop.amount": {
+        "description": "Returns the amount dropped while used in specific drop types",
+        "returnType": "ALL"
+    },
+    "drops.xp": {
+        "description": "Returns the xp dropped via specific drop types",
+        "returnType": "ALL"
+    },
+    "drops.money": {
+        "description": "Returns the money dropped through the vault plug-in",
+        "returnType": "ALL"
+    },
+    "echo.[text]": {
+        "description": "Returns the given text after the placeholders inside it are parsed",
+        "returnType": "String"
+    },
+    "random.#to#": {
+        "description": "Returns a random integer in the specified range",
+        "returnType": "ALL"
+    },
+    "random.float.#to#": {
+        "description": "Returns a random float number in the specified range",
+        "returnType": "ALL"
+    },
+    "random.float.rounded.#to#": {
+        "description": "Returns a random float in the specified range, rounded to 2 decimals",
+        "returnType": "String"
+    },
+    "random.uuid": {
+        "description": "Returns a random uuid",
+        "returnType": "String"
+    },
+    "utils.epoch": {
+        "description": "Returns the current epoch",
+        "returnType": "Long"
+    },
+    "utils.epoch.seconds": {
+        "description": "Returns the current epoch",
+        "returnType": "Long"
+    },
+    "utils.epoch.timestamp": {
+        "description": "Returns the amount of milliseconds elapsed since the epoch",
+        "returnType": "Long"
+    },
+    "utils.epoch.millis": {
+        "description": "Returns the amount of milliseconds of the current epoch",
+        "returnType": "Long"
+    },
+    "utils.epoch.ticks": {
+        "description": "Returns the current epoch, converted in ticks. Assumes that the server always maintains 20 ticks per second. Accounts for milliseconds. <br>While unorthodox, since time within Minecraft (and by extension Mythic) is measured in ticks, this may be of some help streamlining some processes where converting the normal epoch time to accomodate for ticks may be burdensome if done at scale",
+        "returnType": "Long"
+    },
+    "skill.[skill].charges": {
+        "description": "Returns the available charges of the given skill for the caster",
+        "returnType": "Integer"
+    },
+    "skill.[skill].maxcharges": {
+        "description": "Returns the maximum charges configured for the given skill",
+        "returnType": "Integer"
+    },
+    "skill.[skill].overflowcharges": {
+        "description": "Returns the overflow charges of the given skill for the caster",
+        "returnType": "Integer"
+    },
+    "skill.power": {
+        "description": "Returns the [power](/Mobs/Power) of the metaskill in which the placeholder is evaluated",
+        "returnType": "Float"
+    },
+    "skill.targets": {
+        "description": "Returns the amount of inherited targets",
+        "returnType": "Integer"
+    },
+    "spawner.pir": {
+        "description": "Returns the amount of players in the spawner's radius",
+        "returnType": "Integer"
+    },
+    "char.[code]": {
+        "description": "Returns the character with the given Unicode code (without `U+`): `<char.007B>` returns `{`. Codes above FFFF work too, such as `<char.1F600>`. The code can start with `\\u`, but not inside YAML double quotes<br>[Special characters](#special-characters) such as `<&lc>` are replaced before all other placeholders. Inside another placeholder, use `<char>` instead, because it is replaced later<br>For a [MythicCrucible font image](https://git.mythiccraft.io/mythiccraft/mythiccrucible/-/wikis/ResourcePack/ResourcePack-Generator#fonts), use `<fontimage.NAME>` instead of its code",
+        "returnType": "String"
+    },
+    "item.amount": {
+        "description": "The item's stack size",
+        "returnType": "ALL"
+    },
+    "item.droplevel": {
+        "description": "Returns the drop level of the item, if this is a drop. Otherwise, behaves like `<item.amount>`",
+        "returnType": "Integer"
+    },
+    "caster.slot.item.[slot]": {
+        "description": "Returns the item in the entity's `[slot]` as a drillable item that supports item meta keywords, e.g. `<caster.slot.item.HAND.amount>`. `[slot]` is an equipment slot name (`HAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`) or, for players, an inventory slot index. Returns AIR if the slot is empty",
+        "returnType": "Item"
+    },
+    "target.slot.item.[slot]": {
+        "description": "Returns the item in the entity's `[slot]` as a drillable item that supports item meta keywords, e.g. `<caster.slot.item.HAND.amount>`. `[slot]` is an equipment slot name (`HAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`) or, for players, an inventory slot index. Returns AIR if the slot is empty",
+        "returnType": "Item"
+    },
+    "trigger.slot.item.[slot]": {
+        "description": "Returns the item in the entity's `[slot]` as a drillable item that supports item meta keywords, e.g. `<caster.slot.item.HAND.amount>`. `[slot]` is an equipment slot name (`HAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`) or, for players, an inventory slot index. Returns AIR if the slot is empty",
+        "returnType": "Item"
+    },
+    "parent.slot.item.[slot]": {
+        "description": "Returns the item in the entity's `[slot]` as a drillable item that supports item meta keywords, e.g. `<caster.slot.item.HAND.amount>`. `[slot]` is an equipment slot name (`HAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`) or, for players, an inventory slot index. Returns AIR if the slot is empty",
+        "returnType": "Item"
+    },
+    "owner.slot.item.[slot]": {
+        "description": "Returns the item in the entity's `[slot]` as a drillable item that supports item meta keywords, e.g. `<caster.slot.item.HAND.amount>`. `[slot]` is an equipment slot name (`HAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`) or, for players, an inventory slot index. Returns AIR if the slot is empty",
+        "returnType": "Item"
+    },
+    "mythicitem.[MythicItem].material": {
+        "description": "Returns the material of the specified mythic item",
+        "returnType": "String"
+    },
+    "mythicitem.[MythicItem].model": {
+        "description": "Returns the custommodeldata of the specified mythic item",
+        "returnType": "String"
+    },
+    "mythicitem.[MythicItem].display": {
+        "description": "Returns the display name of the specified mythic item",
+        "returnType": "String"
+    },
+    "mythicitem.[MythicItem].lore": {
+        "description": "Returns the lore of the specified mythic item, one line per lore line. Placeholders in the lore are parsed",
+        "returnType": "String"
+    },
+    "mythicitem.[MythicItem].itemstack": {
+        "description": "Returns the itemstack of the specified mythic item",
+        "returnType": "String"
+    },
+    "caster.score.[Objective]": {
+        "description": "Returns the score of the scoped entity from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "target.score.[Objective]": {
+        "description": "Returns the score of the scoped entity from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "trigger.score.[Objective]": {
+        "description": "Returns the score of the scoped entity from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "parent.score.[Objective]": {
+        "description": "Returns the score of the scoped entity from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "owner.score.[Objective]": {
+        "description": "Returns the score of the scoped entity from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "global.score.[Objective]": {
+        "description": "Returns the score of fake player: \\_\\_GLOBAL\\_\\_ score from \"{Objective}\"",
+        "returnType": "Integer"
+    },
+    "score.objective.player": {
+        "description": "Returns the score of the defined player from \"objective\"",
+        "returnType": "Integer"
+    },
+    "score.objective.dummyname": {
+        "description": "Returns the score of \"dummyname\" (fake player) from \"objective\"",
+        "returnType": "Integer"
+    },
+    "bar{value=0;maxValue=100;length=100;remainingSymbol=\"#\";progressSymbol=\"#\";remainingPrefix=<gray>;progressPrefix=<green>}": {
+        "description": "Returns a formatted bar with the specified values",
+        "returnType": "String"
+    },
+    "centertext{value=The text to center;pixelwidth=100;singlepixelunicodes= , , , ;bold=false}": {
+        "description": "Centers the given text. The attributes are:<br>`value/v/text/line`: The text to center<br>`pixelwidth/width/w/pw`: The total pixels (integer) to account for (will center at half the width)<br>`bold/b`: Whether the provided value is bolded<br>`singlepixelunicodes/spus`: A list of unicodes of 1-3 pixels to use for extra precision. Defaults to `\" , , , \"`",
+        "returnType": "String"
+    },
+    "dialog.[key]": {
+        "description": "Returns the skill variable `dialog.[key]`: an input's value by its `Key`, a [clickable text](/Dialogs#clickable-text) argument, or a value passed to the dialog<br>`<dialog.button>`: the clicked button's number from 0, `-1` for the `ExitButton`, `-2` for clickable text<br>`<dialog.page>`, `<dialog.pages>`: page and page count, only in dialogs with `PageSize`",
+        "returnType": "String"
+    },
+    "caster.var.[VariableName]": {
+        "description": "Returns the value of the variable {VariableName} on the variable registry of the caster of the mechanic",
+        "returnType": "ALL"
+    },
+    "target.var.[VariableName]": {
+        "description": "Returns the value of the variable {VariableName} on the variable registry of the target of the mechanic",
+        "returnType": "ALL"
+    },
+    "world.var.[VariableName]": {
+        "description": "Returns the value of the variable {VariableName} on the variable registry of the world the mechanic is used in",
+        "returnType": "ALL"
+    },
+    "global.var.[VariableName]": {
+        "description": "Returns the value of the variable {VariableName} on the variable registry of the whole server",
+        "returnType": "ALL"
+    },
+    "skill.var.[VariableName]": {
+        "description": "Returns the value of the variable {VariableName} on the current [skill tree](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/SkillTrees)",
+        "returnType": "ALL"
+    },
+    "skill.var.damage-amount": {
+        "description": "Returns the amount of damage taken or done",
+        "returnType": "ALL"
+    },
+    "skill.var.damage-type": {
+        "description": "Returns the type of damage taken or done, if any. When the damage has no element, returns the comma-separated damage tags instead, or `SKILL` if there are none. Also populated on the onDamaged path",
+        "returnType": "ALL"
+    },
+    "skill.var.damage-tags": {
+        "description": "Returns the comma-separated list of the damage's tags, if any",
+        "returnType": "ALL"
+    },
+    "skill.var.damage-cause": {
+        "description": "Returns the cause of damage taken/done",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-name": {
+        "description": "Returns the name of the aura",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-type": {
+        "description": "Returns the type of the aura",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-charges": {
+        "description": "Returns the amount of charges the aura has left",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-duration": {
+        "description": "Returns the remaining duration of the aura",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-duration-millis": {
+        "description": "Returns the remaining duration of the aura, in milliseconds",
+        "returnType": "ALL"
+    },
+    "skill.var.aura-stacks": {
+        "description": "Returns the amount of stacks the aura has left",
+        "returnType": "ALL"
+    },
+    "skill.var.input": {
+        "description": "Returns the chat input",
+        "returnType": "ALL"
+    },
+    "skill.var.interval": {
+        "description": "Returns the current iteration",
+        "returnType": "ALL"
+    },
+    "skill.var.itr": {
+        "description": "Returns the current iteration",
+        "returnType": "ALL"
+    },
+    "skill.var.volume": {
+        "description": "Returns a float value between 1 and 15 representing the intensity of the sound. Directly proportional to the distance (the further away the source, the higher this value)",
+        "returnType": "ALL"
+    },
+    "skill.var.sound-type": {
+        "description": "Returns the type of the sound",
+        "returnType": "ALL"
+    },
+    "skill.var.hit-block-type": {
+        "description": "Returns the block that was hit, or AIR if none",
+        "returnType": "ALL"
+    },
+    "skill.var.bow-tension": {
+        "description": "Returns the force with which the projectile has been shot",
+        "returnType": "ALL"
+    },
+    "skill.var.click-type": {
+        "description": "The type of the click used to interact with a [menu button](/Custom-Menus#button-skills). Returns `1` if rightclick was used, `0` otherwise",
+        "returnType": "ALL"
+    },
+    "caster.item.nbt.KEY": {
+        "description": "If no slot is specified, this checks the caster's item that called the skill.",
+        "returnType": "ALL"
+    },
+    "caster.item.hand.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's hand item.",
+        "returnType": "ALL"
+    },
+    "caster.item.offhand.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's offhand item.",
+        "returnType": "ALL"
+    },
+    "caster.item.head.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's head item.",
+        "returnType": "ALL"
+    },
+    "caster.item.chest.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's head item.",
+        "returnType": "ALL"
+    },
+    "caster.item.legs.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's head item.",
+        "returnType": "ALL"
+    },
+    "caster.item.feet.nbt.KEY": {
+        "description": "Returns the specified NBT key of the caster's feet item.",
+        "returnType": "ALL"
+    },
+    "skill.var.crafts": {
+        "description": "[CraftSkills](Recipes#craftskills)",
+        "returnType": "Returns the amount of items crafted"
+    },
+    "skill.var.equip-item": {
+        "description": "",
+        "returnType": "Returns the Itemstack of the item being used"
+    },
+    "skill.var.equip-slot": {
+        "description": "",
+        "returnType": "Returns the slot of the item being used"
+    },
+    "skill.var.block-internalid": {
+        "description": "[onBlockBreak](/Skills/Triggers/onBlockBreak)<br>[onBlockPlace](/Skills/Triggers/onBlockPlace)",
+        "returnType": "Returns the internal name of the custom block being placed/broken, if used inside CustomBlockSkills"
+    },
+    "trigger.item.hand.nbt.KEY": {
+        "description": "Returns the specified NBT key of the trigger's hand item.",
+        "returnType": "ALL"
+    },
+    "item.name": {
+        "description": "The item's custom display name, or its material name if it has none",
+        "returnType": "ALL"
+    },
+    "item.type": {
+        "description": "The Mythic internal name for Crucible items, otherwise the vanilla material name",
+        "returnType": "ALL"
+    },
+    "item.crucibleid": {
+        "description": "The Crucible internal ID of the item (empty if it is not a Crucible item)",
+        "returnType": "ALL"
+    },
+    "item.group": {
+        "description": "The Crucible item's configured Group",
+        "returnType": "ALL"
+    },
+    "item.durability": {
+        "description": "The item's remaining durability (max durability minus damage)",
+        "returnType": "ALL"
+    },
+    "item.maxdurability": {
+        "description": "The item's maximum durability (Crucible config value, or the material's)",
+        "returnType": "ALL"
+    },
+    "item.custommodeldata": {
+        "description": "The item's CustomModelData integer (0 if unset)",
+        "returnType": "ALL"
+    },
+    "item.unbreakable": {
+        "description": "`true` or `false`, whether the item is unbreakable",
+        "returnType": "ALL"
+    },
+    "item.enchants": {
+        "description": "Comma-separated list of enchantments as `key:level`",
+        "returnType": "ALL"
+    },
+    "item.color.hex": {
+        "description": "The hex color of a dyed leather item or custom potion (`#FFFFFF` if none)",
+        "returnType": "ALL"
+    },
+    "item.equip.slot": {
+        "description": "The equip slot the skill was triggered from",
+        "returnType": "ALL"
+    },
+    "item.slot": {
+        "description": "The inventory slot the skill was triggered from",
+        "returnType": "ALL"
+    },
+    "item.lore": {
+        "description": "The item's current lore, joined by newlines",
+        "returnType": "ALL"
+    },
+    "item.lore.{key}": {
+        "description": "The `Lore.<key>` line from the item's Crucible config",
+        "returnType": "ALL"
+    },
+    "item.data.{key}": {
+        "description": "The value of the item-data key `{key}` (supports `lowercase`, `uppercase`, `capitalize`, `pretty`, `wrap` options)",
+        "returnType": "ALL"
+    },
+    "caster.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "target.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "trigger.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "parent.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "owner.item.nbt.{key}": {
+        "description": "The value at an NBT/data-component path on the item. Supports a `\\|default` fallback",
+        "returnType": "ALL"
+    },
+    "caster.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "target.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "trigger.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "parent.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "owner.item.{slot}.nbt.{key}": {
+        "description": "The NBT value of the item in the given equip slot (`hand`, `offhand`, `head`, `chest`, `legs`, `feet`)",
+        "returnType": "ALL"
+    },
+    "item.stat.{Stat}": {
+        "description": "The numeric value of the given stat on the item",
+        "returnType": "ALL"
+    },
+    "item.stat.{Stat}.{StatModifier}": {
+        "description": "The numeric value of the given stat modifier",
+        "returnType": "ALL"
+    },
+    "item.stat.display.{Stat}": {
+        "description": "The formatted display value of the given stat",
+        "returnType": "ALL"
+    },
+    "item.stat.display.{Stat}.{StatModifier}": {
+        "description": "The formatted display value of the given stat modifier",
+        "returnType": "ALL"
+    },
+    "item.augment.icon.{type}.{slot}": {
+        "description": "The configured augment icon for the given augment type and slot",
+        "returnType": "ALL"
+    },
+    "item.upgrade.description": {
+        "description": "The item's upgrade description, with `<lvl>` replaced by the current upgrade level",
+        "returnType": "ALL"
+    },
+    "item.level.description": {
+        "description": "The item's level description, with `<lvl>` replaced by the current level",
+        "returnType": "ALL"
+    },
+    "caster.helditem.ammo.current": {
+        "description": "The current ammo count of the player's tracked weapon (0 if none)",
+        "returnType": "ALL"
+    },
+    "caster.helditem.ammo.max": {
+        "description": "The maximum ammo capacity of the player's tracked weapon (0 if none)",
+        "returnType": "ALL"
+    },
+    "container.type": {
+        "description": "The `InventoryType` of the container involved in an inventory trigger",
+        "returnType": "ALL"
+    },
+    "target.container.size": {
+        "description": "The number of slots in the container at the target",
+        "returnType": "ALL"
+    },
+    "target.container.count.{itemId}": {
+        "description": "How many of `{itemId}` are in the target container. `{itemId}` may be a Mythic id, a material, or `air`/`empty`. Optional `from`/`to` slot range",
+        "returnType": "ALL"
+    },
+    "target.container.slot.{index}.amount": {
+        "description": "The stack size of the item in slot `{index}`",
+        "returnType": "ALL"
+    },
+    "target.container.slot.{index}.type": {
+        "description": "The id/type of the item in slot `{index}` (`AIR` if empty; add `namespaced=true` for a namespaced id)",
+        "returnType": "ALL"
+    },
+    "open.container.size": {
+        "description": "The number of slots in the caster's currently open container",
+        "returnType": "ALL"
+    },
+    "open.container.count.{itemId}": {
+        "description": "How many of `{itemId}` are in the open container (same rules as above)",
+        "returnType": "ALL"
+    },
+    "open.container.slot.{index}.amount": {
+        "description": "The stack size of the item in the open container's slot `{index}`",
+        "returnType": "ALL"
+    },
+    "open.container.slot.{index}.type": {
+        "description": "The id/type of the item in the open container's slot `{index}`",
+        "returnType": "ALL"
+    },
+    "caster.set.{SetName}": {
+        "description": "How many pieces of the equipment [set](/Items/Sets) `{SetName}` the player has equipped",
+        "returnType": "ALL"
+    },
+    "caster.set.{SetName}.pieces": {
+        "description": "Same as above (the trailing `.pieces` is optional)",
+        "returnType": "ALL"
+    },
+    "furniture.var.{VariableName}": {
+        "description": "Fetched the variable by the given name on the target furniture entity. Can use [Meta Keywords](/../../../MythicMobs/-/wikis/Skills/Placeholders/meta-variable-placeholders). Also usable as `<target.furniture.var.{VariableName}>`",
+        "returnType": "ALL"
+    },
+    "caster.furniture.var.{VariableName}": {
+        "description": "Fetches the variable by the given name on the furniture the caster **is** (for skills cast by a furniture). Supports a `\\|default` suffix",
+        "returnType": "ALL"
+    },
+    "fontimage.{name}": {
+        "description": "Returns the character associated with the registered font image `{name}`. Aliases: `<glyph.{name}>`, `<emoji.{name}>`. Optional `row`/`col` args select a cell of the image",
+        "returnType": "ALL"
+    },
+    "shift.{pixels}": {
+        "description": "Moves the text and font images after it by `{pixels}` pixels: left when negative, right when positive. Like font images, use it outside `<font>` tags. Bold adds 1 pixel, so keep it out of bold text",
+        "returnType": "ALL"
+    },
+    "crucible.pack.hash": {
+        "description": "The SHA-1 hash of the pack sent to players. Available once the pack is deployed or `AutoSend` is enabled",
+        "returnType": "ALL"
+    },
+    "crucible.pack.size": {
+        "description": "The size of the generated pack zip, for example `12.4 MB`",
+        "returnType": "ALL"
+    },
+    "crucible.pack.id": {
+        "description": "The id the pack is sent with. It stays the same between generations",
+        "returnType": "ALL"
+    },
+    "caster.archetype.[group]": {
+        "description": "Caster's archetype id in the given group. Returns `NONE` if no archetype is held.",
+        "returnType": "ALL"
+    },
+    "caster.archetype.level.[group]": {
+        "description": "Caster's archetype level in the given group.",
+        "returnType": "ALL"
+    },
+    "caster.archetype.exp.[group]": {
+        "description": "Caster's current experience in the given group.",
+        "returnType": "ALL"
+    },
+    "caster.archetype.exp.goal.[group]": {
+        "description": "Caster's experience needed to reach the next level in the given group.",
+        "returnType": "ALL"
+    },
+    "caster.archetype.display.[group]": {
+        "description": "Caster's archetype *display name* in the given group. Accepts `<group>\\|<fallback>`; the fallback is returned when no archetype is held.",
+        "returnType": "ALL"
+    },
+    "caster.archetype.byid.display.[id]": {
+        "description": "Display name of the archetype with the given id (not tied to any player). Accepts `<id>\\|<fallback>`; the fallback is returned when the id is blank or unknown.",
+        "returnType": "ALL"
+    },
+    "caster.points.available.[type]": {
+        "description": "Available (unspent) points of the given type.",
+        "returnType": "ALL"
+    },
+    "caster.points.earned.[type]": {
+        "description": "Total points the caster has ever earned of the given type.",
+        "returnType": "ALL"
+    },
+    "caster.points.spent.[type]": {
+        "description": "Total points the caster has spent of the given type.",
+        "returnType": "ALL"
+    },
+    "caster.points.archetype.[type].[key]": {
+        "description": "Points the caster has *invested* in the talent tree named by `<key>` (a talent tree id, or an archetype id whose tree is used), counted for point type `<type>`. Returns `0` if the tree's own point type differs from `<type>`. Aliases: `tree`, `talenttree`.",
+        "returnType": "ALL"
+    },
+    "caster.points.archetypeearned.[type].[archetype]": {
+        "description": "Points the caster has *earned* via the given archetype, for point type `<type>`. Alias: `earnedarchetype`.",
+        "returnType": "ALL"
+    },
+    "caster.reagent.[name]": {
+        "description": "Current amount of the named [reagent](/Spells/Reagents), rounded to the nearest whole number.",
+        "returnType": "ALL"
+    },
+    "caster.reagent.max.[name]": {
+        "description": "The named reagent's max value for the scoped player, rounded to the nearest whole number. Follows a `stat.` max.",
+        "returnType": "ALL"
+    },
+    "caster.spell.level": {
+        "description": "Level of the spell currently being cast (only meaningful inside spell skill execution).",
+        "returnType": "ALL"
+    },
+    "caster.spell.level{class=<spellId>}": {
+        "description": "Caster's level in a specific learned spell.",
+        "returnType": "ALL"
+    },
+    "caster.spell.levels": {
+        "description": "List form of `spell.level` for spells with stacked sources.",
+        "returnType": "ALL"
+    },
+    "caster.spell.mod{m=<key>}": {
+        "description": "The current spell's [modifier](/Spells#modifiers) value at the caster's spell level.",
+        "returnType": "ALL"
+    },
+    "caster.spell.mod{m=<key>;c=<spellId>}": {
+        "description": "A specific learned spell's modifier value, evaluated at that spell's level.",
+        "returnType": "ALL"
+    },
+    "caster.talent.invested_points": {
+        "description": "Points the caster has currently invested in the talent in scope.",
+        "returnType": "ALL"
+    },
+    "caster.talent.max_points": {
+        "description": "The talent's `MaxPoints` value.",
+        "returnType": "ALL"
+    },
+    "caster.talent.pointed_needed": {
+        "description": "Points the caster still needs to invest in the *tree* before the talent unlocks.",
+        "returnType": "ALL"
+    },
+    "caster.talent.mod{m=<key>}": {
+        "description": "The scoped talent's modifier value, evaluated at the caster's invested rank. Returns the default (`0`, or the value after `\\|` in the key) when the talent, modifier key, or rank is missing.",
+        "returnType": "ALL"
+    },
+    "caster.cast.active": {
+        "description": "`true` while the entity is casting; `false` otherwise.",
+        "returnType": "ALL"
+    },
+    "caster.cast.spell": {
+        "description": "Internal id of the spell being cast.",
+        "returnType": "ALL"
+    },
+    "caster.cast.display": {
+        "description": "Display name of the spell being cast.",
+        "returnType": "ALL"
+    },
+    "caster.cast.remaining": {
+        "description": "Remaining cast time in seconds (e.g. `1.34`).",
+        "returnType": "ALL"
+    },
+    "caster.cast.total": {
+        "description": "Total cast time in seconds.",
+        "returnType": "ALL"
+    },
+    "caster.cast.progress": {
+        "description": "Cast progress as a `0.00`\u2013`1.00` value.",
+        "returnType": "ALL"
+    },
+    "caster.cast.interruptible": {
+        "description": "`true` if the active cast is interruptible.",
+        "returnType": "ALL"
+    },
+    "caster.friends.online": {
+        "description": "Number of the scoped player's friends who are currently online.",
+        "returnType": "ALL"
+    },
+    "caster.friends.total": {
+        "description": "Total number of friends the scoped player has.",
+        "returnType": "ALL"
+    },
+    "caster.friends.names": {
+        "description": "Comma-separated names of the scoped player's friends.",
+        "returnType": "ALL"
+    },
+    "target.isfriend": {
+        "description": "`1` if the scoped entity is a friend of the caster, otherwise `0`.",
+        "returnType": "ALL"
+    },
+    "caster.party.leader": {
+        "description": "Name of the scoped player's party leader (empty if not in a party).",
+        "returnType": "ALL"
+    },
+    "caster.party.size": {
+        "description": "Number of members in the scoped player's party (`0` if not in a party).",
+        "returnType": "ALL"
+    },
+    "caster.party.members": {
+        "description": "Comma-separated names of the scoped player's party members.",
+        "returnType": "ALL"
+    },
+    "caster.party.isleader": {
+        "description": "`1` if the scoped player leads their party, otherwise `0`.",
+        "returnType": "ALL"
+    }
+}

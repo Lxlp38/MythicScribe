@@ -1,6 +1,47 @@
 [
     {
         "plugin": "MythicMobs",
+        "class": "ArrowAttackConditionalGoal",
+        "extends": "ArrowAttackGoal",
+        "name": [
+            "arrowAttackConditional",
+            "rangedAttackConditional",
+            "arrowAttackCond",
+            "rangedAttackCond"
+        ],
+        "description": "Works like [rangedAttack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "ArrowAttackGoal",
         "extends": "WrappedPathfindingGoal",
         "implements": [
@@ -53,6 +94,48 @@
                 "description": "The attack radius of this ai goal",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/arrowattack",
                 "default_value": "15"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BowAttackConditionalGoal",
+        "extends": "BowAttackGoal",
+        "name": [
+            "bowAttackConditional",
+            "skeletonBowAttackConditional",
+            "bowshootConditional",
+            "bowmasterConditional",
+            "bowAttackCond"
+        ],
+        "description": "Works like [bowattack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/bowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
             }
         ]
     },
@@ -174,6 +257,45 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "CrossbowAttackConditionalGoal",
+        "extends": "CrossbowAttackGoal",
+        "name": [
+            "crossbowAttackConditional",
+            "crossbowAttackCond"
+        ],
+        "description": "Works like [crossbowAttack](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack), but the mob only shoots while the target and the mob match the given conditions. When the conditions stop matching, the mob stops shooting and keeps its target. Only Piglins and Pillagers can use it.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "The conditions the target must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "CrossbowAttackGoal",
         "extends": "WrappedPathfindingGoal",
         "implements": [
@@ -184,7 +306,29 @@
         ],
         "description": "Attack with a crossbow. Only Piglins and Pillagers can use crossbowAttack goal as long as they're holding a crossbow.",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
-        "attributes": []
+        "attributes": [
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "Double",
+                "description": "Movement speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "attackradius",
+                    "radius",
+                    "r"
+                ],
+                "type": "Float",
+                "description": "The distance from which the mob starts shooting",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/crossbowattack",
+                "default_value": "8"
+            }
+        ]
     },
     {
         "plugin": "MythicMobs",
@@ -274,13 +418,26 @@
             },
             {
                 "name": [
+                    "targetconditions",
                     "fleeconditions",
                     "conditions",
                     "cond",
                     "c"
                 ],
                 "type": "String",
-                "description": "The conditions to use",
+                "description": "The conditions an entity must match for the mob to flee from it",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for it to flee",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/fleeConditional",
                 "default_value": ""
             }
@@ -613,6 +770,95 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "GoToLocationConditionalGoal",
+        "extends": "Pathfinder",
+        "implements": [
+            "PathfindingGoal"
+        ],
+        "name": [
+            "goToLocationConditional",
+            "gotoConditional",
+            "goToLocationCond",
+            "gotoCond"
+        ],
+        "description": "Makes the mob go to a location, but only while the location and the mob match the given conditions. The location can use placeholders, such as a location variable, and the mob follows the new location when the value changes. The mob stops when it gets within `minrange` of the location, when a condition stops matching, or when the location can no longer be read.\n\nA location written as `x,y,z` is in the world the mob is currently in. A location written as `world,x,y,z` only applies while the mob is in that world; in any other world the mob does not move toward it. If a location written directly in the config cannot be read, for example because the world does not exist, the console shows a warning.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+        "attributes": [
+            {
+                "name": [
+                    "location",
+                    "loc",
+                    "l"
+                ],
+                "type": "PlaceholderString",
+                "description": "The location to go to, as `x,y,z` or `world,x,y,z`. Supports placeholders",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "speed",
+                    "s"
+                ],
+                "type": "Float",
+                "description": "The speed modifier",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "cooldown",
+                    "cd",
+                    "interval",
+                    "i"
+                ],
+                "type": "Integer",
+                "description": "How often, in ticks, the mob recalculates its path while moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "minrange",
+                    "minr",
+                    "mr"
+                ],
+                "type": "Double",
+                "description": "The mob stops moving once it is within this distance of the location",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "2"
+            },
+            {
+                "name": [
+                    "locationconditions",
+                    "locconditions",
+                    "lconditions",
+                    "lcond",
+                    "lc"
+                ],
+                "type": "String",
+                "description": "The conditions the location must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/goToLocationConditional",
+                "default_value": "",
+                "enum": "conditions"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "GoToLocationGoal",
         "extends": "Pathfinder",
         "implements": [
@@ -936,6 +1182,69 @@
     },
     {
         "plugin": "MythicMobs",
+        "class": "MeleeAttackConditionalGoal",
+        "extends": "WrappedPathfindingGoal",
+        "implements": [
+            "PathfinderHolder"
+        ],
+        "name": [
+            "meleeAttackConditional",
+            "meleeAttackCond"
+        ],
+        "description": "Causes the mob to move to and melee attack its target, but only while the target matches the given conditions. Pair it with [MoveTowardsTargetConditional](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional) and its `minrange` to make a mob keep its distance until the target comes close.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+        "attributes": [
+            {
+                "name": [
+                    "speedmodifier",
+                    "speed",
+                    "s"
+                ],
+                "type": "Double",
+                "description": "The speed modifier for the mob while this action is being taken",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "1"
+            },
+            {
+                "name": [
+                    "followUnseen",
+                    "fu"
+                ],
+                "type": "Boolean",
+                "description": "Should the target be followed even if it is hidden from view",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "false"
+            },
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "The conditions the target entity must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for the attack to start and continue",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/meleeAttackConditional",
+                "default_value": "",
+                "enum": "conditions"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
         "class": "MeleeAttackGoal",
         "extends": "WrappedPathfindingGoal",
         "implements": [
@@ -1019,7 +1328,7 @@
                 "description": "The block type to target",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/movetoblock",
                 "default_value": "IRON_ORE",
-                "enum": "Block"
+                "enum": "block"
             },
             {
                 "name": [
@@ -1137,6 +1446,17 @@
             },
             {
                 "name": [
+                    "minrange",
+                    "minr",
+                    "mr"
+                ],
+                "type": "Float",
+                "description": "The minimum range from the target entity. The mob stops moving once it is within this distance",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": "0"
+            },
+            {
+                "name": [
                     "maxrange",
                     "range",
                     "r"
@@ -1157,7 +1477,20 @@
                 "description": "The conditions the target entity must match",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
                 "default_value": "",
-                "enum": "Conditions"
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTargetConditional",
+                "default_value": "",
+                "enum": "conditions"
             }
         ]
     },
@@ -1208,6 +1541,47 @@
                 "description": "The max range in which to engage this behavior",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveTowardsTarget",
                 "default_value": "32.0"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "MoveWithinConditionalGoal",
+        "extends": "MoveWithinGoal",
+        "name": [
+            "moveWithinDistanceOfTargetConditional",
+            "moveWithinConditional",
+            "moveWithinDistanceOfTargetCond",
+            "moveWithinCond"
+        ],
+        "description": "Works like [MoveWithinDistanceOfTarget](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTarget), but the mob only moves while the target and the mob match the given conditions.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+        "attributes": [
+            {
+                "name": [
+                    "targetconditions",
+                    "conditions",
+                    "cond",
+                    "c"
+                ],
+                "type": "String",
+                "description": "The conditions the target must match for the mob to start and keep moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+                "default_value": "",
+                "enum": "conditions"
+            },
+            {
+                "name": [
+                    "mobconditions",
+                    "mconditions",
+                    "mcond",
+                    "mc"
+                ],
+                "type": "String",
+                "description": "The conditions the mob itself must match for it to start and keep moving",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Mobs/ai/goals/MoveWithinDistanceOfTargetConditional",
+                "default_value": "",
+                "enum": "conditions"
             }
         ]
     },

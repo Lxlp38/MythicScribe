@@ -1,0 +1,17 @@
+{
+    "LAND": {
+        "description": "Point is on land with solid support and usable headroom."
+    },
+    "SEA": {
+        "description": "Point is in or on water."
+    },
+    "AIR": {
+        "description": "Point is in open air without solid support directly below."
+    },
+    "LAVA": {
+        "description": "Point is in or on lava."
+    },
+    "GROUND": {
+        "description": "Point is inside an occluding/solid block."
+    }
+}

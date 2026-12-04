@@ -1,11 +1,11 @@
 {
-    "SET": {
-        "description": "Sets the value."
+    "MULTIPLY": {
+        "description": "Multiplies the value."
     },
     "ADD": {
         "description": "Adds the value."
     },
-    "MULTIPLY": {
-        "description": "Multiplies the value."
+    "SET": {
+        "description": "Sets the value."
     }
 }

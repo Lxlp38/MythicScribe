@@ -1,26 +1,28 @@
 {
     "ITEM_FRAME": {
-        "description": "The furniture will be handled as an item frame",
         "name": [
             "ITEMFRAME",
             "FRAME"
-        ]
-    }
-    ,
+        ],
+        "description": "The furniture will be handled as an item frame"
+    },
     "ARMOR_STAND": {
-        "description": "The furniture will be handled as an armor stand",
         "name": [
             "ARMORSTAND",
             "STAND"
-        ]
+        ],
+        "description": "The furniture will be handled as an armor stand"
     },
     "MODEL_ENGINE": {
-        "description": "The furniture will be handled as a model engine",
         "name": [
             "ME",
             "MEG",
             "MODEL",
             "MODELENGINE"
-        ]
+        ],
+        "description": "The furniture will be handled as a Model Engine model"
+    },
+    "DISPLAY": {
+        "description": "The furniture will be handled as an item display"
     }
 }

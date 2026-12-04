@@ -21,3 +21,10 @@ esbuild.js
 qodana.yaml
 scripts/**
 generated/**
+.scratch/**
+docs/**
+CLAUDE.md
+GLOSSARY.md
+.gitattributes
+data/**
+.mythicchecker/**

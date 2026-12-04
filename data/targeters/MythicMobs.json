@@ -115,7 +115,7 @@
                 "description": "The first [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInPinRegion",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             },
             {
                 "name": [
@@ -126,7 +126,7 @@
                 "description": "The second [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInPinRegion",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             }
         ]
     },
@@ -182,7 +182,7 @@
                 "description": "The shape of the selected blocks. Can be `SPHERE`, `CUBE`",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksInRadius",
                 "default_value": "SPHERE",
-                "enum": "Shape"
+                "enum": "shape"
             },
             {
                 "name": [
@@ -268,7 +268,7 @@
                 "description": "The shape of the selected blocks. Can be `SPHERE`, `CUBE`",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
                 "default_value": "SPHERE",
-                "enum": "Shape"
+                "enum": "shape"
             },
             {
                 "name": [
@@ -289,6 +289,65 @@
                 "description": "Whether only air should be targeted",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BlocksNearOrigin",
                 "default_value": "false"
+            }
+        ]
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BoundTargeter",
+        "extends": "IEntitySelector",
+        "name": [
+            "bound",
+            "bounds"
+        ],
+        "description": "Targets the living entities inside a region: a cuboid between two corners (the default), a sphere, or an upright cylinder. It takes the same options as the [inBounds](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Conditions/inBounds) condition, and location targeters inside it are resolved with the caster of the skill. Every living entity in the caster's world is checked.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Bound",
+        "attributes": []
+    },
+    {
+        "plugin": "MythicMobs",
+        "class": "BuildPlaceTargeter",
+        "extends": "ILocationSelector",
+        "name": [
+            "buildPlace",
+            "build",
+            "place"
+        ],
+        "description": "Targets the block position where the casting player would place a block. If the block they are looking at can be built into, such as short grass or a single layer of snow, that block is targeted. Otherwise the block next to the face they are looking at is targeted.\n\nNothing is targeted if the caster is not a player, if there is no block within `maxdistance`, if the position is taken by a block that cannot be built into, or if the position is outside the world's height limits. Use [fallback](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#all-targeters) to target something else in those cases.\n\nThe face the player is looking at is stored in the `<skill.var.blockface>` skill variable as `UP`, `DOWN`, `NORTH`, `SOUTH`, `EAST` or `WEST`. It is `UNDEFINED` when nothing is targeted.",
+        "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+        "attributes": [
+            {
+                "name": [
+                    "maxdistance",
+                    "max",
+                    "distance",
+                    "d"
+                ],
+                "type": "PlaceholderDouble",
+                "description": "The maximum distance to look for a block",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": "5"
+            },
+            {
+                "name": [
+                    "fluids",
+                    "fluid",
+                    "f"
+                ],
+                "type": "String",
+                "description": "Which fluids stop the search: `NEVER` looks through fluids, `ALWAYS` stops at any fluid, `SOURCE_ONLY` stops only at fluid source blocks, like an empty bucket",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": "NEVER"
+            },
+            {
+                "name": [
+                    "fallback",
+                    "fb"
+                ],
+                "type": "String",
+                "description": "What to target when nothing is found: `CASTER` for the caster's location, `EYES` for their eye location, `MAX` for the point `maxdistance` blocks along their view, or any targeter, such as `@selfLocation`",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/BuildPlace",
+                "default_value": ""
             }
         ]
     },
@@ -604,7 +663,7 @@
                 "description": "The \"shape\" in which to fetch entities. Can be any [shape](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Enum/Shape)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/EntitiesInRadius",
                 "default_value": "SPHERE",
-                "enum": "ShapeAdv"
+                "enum": "shapeadv"
             },
             {
                 "name": [
@@ -916,6 +975,15 @@
             },
             {
                 "name": [
+                    "targetinvulnerable"
+                ],
+                "type": "Boolean",
+                "description": "Whether to target invulnerable entities",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
                     "targetarmorstands"
                 ],
                 "type": "Boolean",
@@ -929,6 +997,46 @@
                 ],
                 "type": "Boolean",
                 "description": "Whether to target markers",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targettextdisplays",
+                    "targettextdisplay"
+                ],
+                "type": "Boolean",
+                "description": "Whether to target text displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetitemdisplays",
+                    "targetitemdisplay"
+                ],
+                "type": "Boolean",
+                "description": "Whether to target item displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetblockdisplays",
+                    "targetblockdisplay"
+                ],
+                "type": "Boolean",
+                "description": "Whether to target block displays",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "targetinteractions",
+                    "targetinteraction"
+                ],
+                "type": "Boolean",
+                "description": "Whether to target interaction entities",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-entity-targeters-attributes",
                 "default_value": ""
             },
@@ -1210,6 +1318,26 @@
                 ],
                 "type": "PlaceholderDouble",
                 "description": "Sets the z axis coordinate",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinateyaw",
+                    "cyaw"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Sets the yaw value",
+                "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
+                "default_value": ""
+            },
+            {
+                "name": [
+                    "coordinatepitch",
+                    "cpitch"
+                ],
+                "type": "PlaceholderFloat",
+                "description": "Sets the pitch value",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-location-targeters-attributes",
                 "default_value": ""
             },
@@ -1791,7 +1919,7 @@
         "name": [
             "ownerlocation"
         ],
-        "description": "Targets the location of the [owner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner) of the casting mob",
+        "description": "Targets the location of the [owner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner) of the casting mob or dropped item",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Ownerlocation",
         "attributes": []
     },
@@ -1802,7 +1930,7 @@
         "name": [
             "owner"
         ],
-        "description": "Targets the Owner of the casting mob.  \nThe Owner can be set via the [SetOwner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/mechanics/setowner) mechanic.",
+        "description": "Targets the Owner of the casting mob.  \nThe Owner can be set via the [SetOwner](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/mechanics/setowner) mechanic.  \nIf the caster is a dropped item, targets the player who owns the item while that player is online, see [DropItem](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Mechanics/dropitem#item-owner).",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Owner",
         "attributes": []
     },
@@ -1865,7 +1993,7 @@
                 "description": "The name of the [pin](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Pins) to target",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/Pin",
                 "default_value": "",
-                "enum": "Pin"
+                "enum": "pin"
             },
             {
                 "name": [
@@ -2891,7 +3019,7 @@
                 "description": "[Inline Target Conditions](https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Inline-Conditions#targetconditions)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
                 "default_value": "",
-                "enum": "Conditions"
+                "enum": "conditions"
             },
             {
                 "name": [
@@ -2941,7 +3069,7 @@
                 "description": "The fallback targeter to use, if this one returns no target",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters#common-attributes",
                 "default_value": "",
-                "enum": "Targeter"
+                "enum": "targeter"
             }
         ]
     },
@@ -3290,7 +3418,7 @@
             "UniqueIdentifier",
             "uuid"
         ],
-        "description": "Targets a specific entity by their UUID. Can be a placeholder.  \nThis targeter will target anything, regardless of targeter filters",
+        "description": "Targets a specific entity by their UUID. Can be a placeholder.  \nThe uuid option also accepts a comma-separated list of UUIDs to target multiple entities at once. Entries that are not valid UUIDs are silently skipped.  \nThis targeter will target anything, regardless of targeter filters",
         "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/UniqueIdentifier",
         "attributes": [
             {
@@ -3299,7 +3427,7 @@
                     "u"
                 ],
                 "type": "PlaceholderString",
-                "description": "The uuid of the entity",
+                "description": "The uuid, or comma-separated list of uuids, of the entity(s)",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/UniqueIdentifier",
                 "default_value": "0"
             }
@@ -3338,7 +3466,8 @@
                 "type": "String",
                 "description": "The scope of the variable. Can optionally be set in the name, using the scope.name syntax",
                 "link": "https://git.lumine.io/mythiccraft/MythicMobs/-/wikis/Skills/Targeters/VariableLocation",
-                "default_value": ""
+                "default_value": "",
+                "enum": "variablescope"
             }
         ]
     },

@@ -1,4 +1,5 @@
 import { Mechanic } from '@common/datasets/types/Mechanic';
+import { readEnumText } from '@common/datasets/attributeValues';
 import * as vscode from 'vscode';
 
 import * as commentParser from 'comment-parser';
@@ -50,8 +51,8 @@ export function getMechanicFromComment(
                 name: [paramTag.name],
                 description: paramTag.description,
                 default_value: paramTag.default || '',
-                type: 'String',
-                enum: paramTag.type,
+                ...readEnumText(paramTag.type),
+                codeType: 'String',
             };
         }),
         link: tags.link[0]?.name || '',
