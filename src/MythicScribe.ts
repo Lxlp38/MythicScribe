@@ -76,7 +76,7 @@ export async function activate(context: vscode.ExtensionContext) {
             CustomDatasetsHandling.handleCreateBundleDataset(context)
         ),
         vscode.commands.registerCommand('MythicScribe.openLogs', openLogs),
-        vscode.commands.registerCommand('MythicScribe.loadDatasets', loadDatasets),
+        vscode.commands.registerCommand('MythicScribe.loadDatasets', () => loadDatasets(context)),
         vscode.commands.registerCommand('MythicScribe.showNodeGraph', () => showNodeGraph(context)),
         vscode.commands.registerCommand(
             'MythicScribe.putSelectionInsideInlineMetaskill',
@@ -130,7 +130,7 @@ export function checkExtensionVersion(context: vscode.ExtensionContext): boolean
     if (version && version !== savedVersion) {
         const checkExtensionVersionOptions: Parameters<typeof showInfoMessageWithOptions>[1] = {
             'Check Changelogs': {
-                target: 'https://github.com/Lxlp38/MythicScribe/blob/master/CHANGEgetLogger().md',
+                target: 'https://github.com/Lxlp38/MythicScribe/blob/master/CHANGELOG.md',
                 type: 'external',
             },
         };

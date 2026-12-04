@@ -196,7 +196,7 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
             {
                 'Reload Datasets Now': {
                     type: 'command',
-                    target: 'mythicscribe.loadDatasets',
+                    target: 'MythicScribe.loadDatasets',
                 },
             }
         );

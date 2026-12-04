@@ -55,6 +55,8 @@ ExampleMetaskill:
 - Targeters (`@`) and triggers (`~`) being suggested after a condition on a mechanic line
 - Attribute completions failing on a mechanic with no key above it
 - A Custom Dataset Enum with the name of an existing Enum not adding its values to it
+- The `Reload Datasets` command failing, and the `Reload Datasets Now` button of the dataset update message doing nothing
+- The `Check Changelogs` link of the update message pointing to a page that does not exist
 
 ## [1.7.8]
 
