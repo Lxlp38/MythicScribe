@@ -292,8 +292,12 @@ function formatMythicScript(par: FormatterParameters): string {
         }
 
         // Fix indentation for YAML-like arrays under specific keys
+        //  AugmentationSlots:
+        //    - Type: WEAPON_GEM
+        //      Amount: 0to1
+        //      MaxAmount: 3
         else if (
-            (formattedText.match(/^\s*-\s/) && !formattedText.match(/^\s*-\s\w+\s*:/)) ||
+            (formattedText.match(/^\s*-\s/) && !formattedText.match(/^\s*-\s\w+\s*:(?![^\s])/)) ||
             insideInline !== 0
         ) {
             if (lineIndentation !== lastKeyIndent) {

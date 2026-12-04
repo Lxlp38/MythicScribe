@@ -316,7 +316,7 @@ export function getIndentation(line: string): number {
  */
 export function getDefaultIndentation(): number {
     return vscode.window.activeTextEditor
-        ? (vscode.window.activeTextEditor.options.tabSize as number)
+        ? (vscode.window.activeTextEditor.options.indentSize as number)
         : 2;
 }
 
