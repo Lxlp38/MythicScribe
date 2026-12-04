@@ -41,6 +41,8 @@ ExampleMetaskill:
 - A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
 - Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
 - In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, the lines under `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects` now get suggestions, as those under `Skills` already did. In a file with a file type, only its Schema says which keys hold such lines
+- A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
+- Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
@@ -75,6 +77,13 @@ ExampleMetaskill:
 - `# @model: x` and `# @iteration: x` comments being read as naming a mob and an item
 - Go to Definition on `recast Name` in a condition jumping as if it were `cast Name`
 - An `Unresolved reagent` warning on a reagent that MythicRPG knows, such as `modifyresource{resource=HEALTH}`
+- With two files that define the same name, renaming it in one making the name unknown, though the other file still defines it
+- Saving a file with `skill{s=Bar}` failing when `fileParsingPolicy.parseOnStartup` is off, and sound buttons missing until all files were scanned
+- The node graph going to the wrong line for a `# @mob:` comment or a stat's `ParentStats` in a node that is not the first of its file
+- The warning about a template, or a random spawn's type, named twice being on the wrong line in a node that is not the first of its file
+- The warnings, marks and CodeLenses of a file staying after it was deleted or renamed, or after the datasets were reloaded
+- The variables of a mob not being offered to the mobs that take it as a template, when `Variables` was its last key and another node followed it
+- Two items that are templates of each other breaking the lists of furniture and custom blocks
 
 ## [1.7.8]
 

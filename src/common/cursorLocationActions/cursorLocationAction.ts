@@ -4,7 +4,8 @@ import { findLinkAt, kindsOf, LinkFileType } from '@common/links';
 
 import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
 import { Schema, SchemaElement } from '../objectInfos';
-import { MythicNode, MythicNodeHandler } from '../mythicnodes/MythicNode';
+import { MythicNode } from '../mythicnodes/MythicNode';
+import { nodeStore } from '../mythicnodes/nodeStore';
 import { findElement } from '../schemas/schemaElement';
 import { keysOfLines, LinesOfKey, readMechanicLine } from '../mechanicLine';
 
@@ -46,7 +47,7 @@ export namespace CursorLocationAction {
 
     /**
      * On a Link: the Node it names, and where the Link is. The Link is found in the text on
-     * screen, the Node in the last scan.
+     * screen, the Node in the document store.
      */
     export function forNode<T>(
         document: vscode.TextDocument,
@@ -58,7 +59,7 @@ export namespace CursorLocationAction {
         const node =
             link &&
             kindsOf(link)
-                .map((kind) => MythicNodeHandler.registry[kind].getNode(link.name))
+                .map((kind) => nodeStore.getNode(kind, link.name))
                 .find((found) => found !== undefined);
         if (!link || !node) {
             return undefined;

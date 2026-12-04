@@ -100,6 +100,21 @@ suite('Links in the editor', () => {
         );
     }
 
+    /** Writes a new file, as the user would from the explorer. */
+    async function createFile(file: string, text: string): Promise<vscode.Uri> {
+        const uri = vscode.Uri.file(path.join(root, file));
+        const edit = new vscode.WorkspaceEdit();
+        edit.createFile(uri, { overwrite: true, contents: Buffer.from(text) });
+        await vscode.workspace.applyEdit(edit);
+        return uri;
+    }
+
+    async function deleteFile(uri: vscode.Uri): Promise<void> {
+        const edit = new vscode.WorkspaceEdit();
+        edit.deleteFile(uri, { ignoreIfNotExists: true });
+        await vscode.workspace.applyEdit(edit);
+    }
+
     suiteSetup(async function () {
         this.timeout(60000);
         await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
@@ -171,6 +186,22 @@ suite('Links in the editor', () => {
             assert.ok(found.length > 0, 'the scan gave no warnings');
             return found;
         }
+
+        test('deleting a file takes its warnings away (B10)', async () => {
+            const uri = await createFile('mobs/deletedmob.yml', 'a:\n  Mount: NoSuchNode\n');
+            const shown = await eventually(
+                async () => warnings(await vscode.workspace.openTextDocument(uri)),
+                (messages) => messages.length > 0
+            );
+            assert.deepStrictEqual(shown, ['Unresolved mob at a -> NoSuchNode']);
+
+            await deleteFile(uri);
+            const left = await eventually(
+                async () => vscode.languages.getDiagnostics(uri).map(({ message }) => message),
+                (messages) => messages.length === 0
+            );
+            assert.deepStrictEqual(left, []);
+        });
 
         test('a comment that only looks like a Link gives none (B15)', async () => {
             const found = await warningsOf(

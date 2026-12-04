@@ -19,7 +19,7 @@ function definitionCallback(
     return [
         {
             originSelectionRange: range,
-            targetUri: skill.document.uri,
+            targetUri: skill.uri,
             targetRange: skill.name.range,
             targetSelectionRange: skill.name.range,
         },

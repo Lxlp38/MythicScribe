@@ -3,7 +3,7 @@ import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import { keysOfLinesIn } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { MythicNodeHandler } from '@common/mythicnodes/MythicNode';
+import { nodeStore } from '@common/mythicnodes/nodeStore';
 import { getCharBefore } from '@common/schemas/resolution/helpers';
 
 export function inlineMetaskillCompletionProvider() {
@@ -72,7 +72,7 @@ export function addMetaskillsToConditionLine(
     completionItems: vscode.CompletionItem[],
     string: string = ' $0'
 ) {
-    MythicNodeHandler.registry.metaskill.getNodes().forEach((node) => {
+    nodeStore.namedNodesOf('metaskill').forEach((node) => {
         const completionItem = new vscode.CompletionItem(
             node.name.text,
             vscode.CompletionItemKind.Function

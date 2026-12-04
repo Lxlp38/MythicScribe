@@ -1,4 +1,5 @@
-import { MythicNodeHandler, MobMythicNode } from '@common/mythicnodes/MythicNode';
+import { MobMythicNode } from '@common/mythicnodes/MythicNode';
+import { nodeStore } from '@common/mythicnodes/nodeStore';
 import { Schema, SchemaElementTypes } from '@common/objectInfos';
 
 /** The variables that a mob takes from its templates and does not set, as options. */
@@ -6,11 +7,11 @@ export function getMobVariables(mob?: string): Schema {
     if (!mob) {
         return {};
     }
-    const mobNode = MythicNodeHandler.registry.mob.getNode(mob);
-    if (!mobNode) {
+    const mobNode = nodeStore.getNode('mob', mob);
+    if (!(mobNode instanceof MobMythicNode)) {
         return {};
     }
-    const variables = (mobNode as MobMythicNode).missingVariables;
+    const variables = mobNode.missingVariables(nodeStore);
 
     const ret: Schema = {};
     variables.forEach((value) => {

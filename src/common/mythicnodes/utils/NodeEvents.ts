@@ -1,15 +1,56 @@
 import * as vscode from 'vscode';
+import pLimit from 'p-limit';
 import { getFileType } from '@common/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
+import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
-import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
+import { timeCounter } from '@common/utils/timeUtils';
 
-import { MythicNodeHandler } from '../MythicNode';
-import { nodeDecorations, updateActiveEditorDecorations } from './NodeDecorations';
+import { nodeStore } from '../nodeStore';
+import type { NodeFileType } from '../readNodes';
+import { drawMarks } from './NodeDecorations';
 
 let eventsLoaded = false;
 
 const disposables: vscode.Disposable[] = [];
+
+/** The file type of a document whose Nodes are read, if it has one. */
+function nodeFileTypeOf(uri: vscode.Uri): NodeFileType | undefined {
+    const fileType = getFileType(uri);
+    return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;
+}
+
+/** Reads the document into the store again, if its Nodes are read. */
+function readDocument(document: vscode.TextDocument): void {
+    const fileType = nodeFileTypeOf(document.uri);
+    if (fileType) {
+        nodeStore.replaceDocument(document.uri, fileType, document.getText());
+    }
+}
+
+/** Until the document is read again, takes away the marks that an edit moved. */
+function dropMovedMarks(event: vscode.TextDocumentChangeEvent): boolean {
+    let dropped = false;
+    let firstLine: number | undefined;
+    for (const change of event.contentChanges) {
+        const line = change.range.start.line;
+        if (change.text.includes('\n')) {
+            firstLine = Math.min(firstLine ?? line, line);
+        } else {
+            dropped =
+                nodeStore.dropMarks(
+                    event.document.uri,
+                    ({ kind, range }) => kind === 'delayTracking' && range.start.line === line
+                ) || dropped;
+        }
+    }
+    if (firstLine !== undefined) {
+        dropped =
+            nodeStore.dropMarks(event.document.uri, ({ range }) => range.end.line >= firstLine) ||
+            dropped;
+    }
+    return dropped;
+}
 
 export function loadNodeEvents(context: vscode.ExtensionContext) {
     if (eventsLoaded) {
@@ -24,18 +65,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnSave')) {
                 return;
             }
-            const type = getFileType(document.uri)?.registry;
-            if (type) {
-                MythicNodeHandler.registry[type].updateDocument(document);
-
-                const activeEditor = vscode.window.activeTextEditor;
-                if (
-                    activeEditor &&
-                    activeEditor.document.uri.toString() === document.uri.toString()
-                ) {
-                    updateActiveEditorDecorations();
-                }
-            }
+            readDocument(document);
+            drawMarks();
         },
         undefined,
         disposables
@@ -46,58 +77,13 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (event.contentChanges.length === 0) {
                 return;
             }
-            if (
-                event.document.uri === vscode.window.activeTextEditor?.document.uri &&
-                event.document.uri !== undefined
-            ) {
-                const documentWideChanges = {
-                    firstLine: undefined as number | undefined,
-                    shouldDoDocumentWideChange: false,
-                };
-
-                for (const change of event.contentChanges) {
-                    const startLine = change.range.start.line;
-
-                    if (change.text.includes('\n')) {
-                        documentWideChanges.shouldDoDocumentWideChange = true;
-                        if (
-                            documentWideChanges.firstLine === undefined ||
-                            startLine < documentWideChanges.firstLine
-                        ) {
-                            documentWideChanges.firstLine = startLine;
-                        }
-                    } else {
-                        nodeDecorations.removeDecorationsOnLine(
-                            vscode.window.activeTextEditor,
-                            startLine,
-                            'delayTracking'
-                        );
-                    }
-                }
-
-                if (documentWideChanges.shouldDoDocumentWideChange) {
-                    nodeDecorations.removeDecorationsConditionally(
-                        ['delayTracking', 'soundPlayback', 'specificSoundPlayback'],
-                        vscode.window.activeTextEditor,
-                        (option) => option.range.start.line >= documentWideChanges.firstLine!
-                    );
-
-                    const range = new vscode.Range(
-                        new vscode.Position(documentWideChanges.firstLine!, 0),
-                        event.document.lineAt(event.document.lineCount - 1).range.end
-                    );
-
-                    scribeCodeLensProvider.removeCodeLensAtRange(event.document.uri, range, true);
-                }
-            }
-
-            if (!ConfigProvider.registry.fileParsingPolicy.get('parseOnModification')) {
+            const dropped = dropMovedMarks(event);
+            if (ConfigProvider.registry.fileParsingPolicy.get('parseOnModification')) {
+                readDocument(event.document);
+            } else if (!dropped) {
                 return;
             }
-            const type = getFileType(event.document.uri)?.registry;
-            if (type) {
-                MythicNodeHandler.registry[type].updateDocument(event.document);
-            }
+            drawMarks();
         },
         undefined,
         disposables
@@ -106,45 +92,29 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidRenameFiles(
         async (event) => {
             for (const { oldUri, newUri } of event.files) {
-                const oldType = getFileType(oldUri)?.registry;
-                const newType = getFileType(newUri)?.registry;
-
-                if (oldType) {
-                    MythicNodeHandler.registry[oldType].clearDocument(oldUri);
-                }
-
-                if (newType) {
+                nodeStore.forgetDocument(oldUri);
+                if (nodeFileTypeOf(newUri)) {
                     const newDocument = await openDocumentTactfully(newUri);
-                    if (!newDocument) {
-                        continue;
+                    if (newDocument) {
+                        readDocument(newDocument);
                     }
-                    MythicNodeHandler.registry[newType].updateDocument(newDocument);
                 }
             }
+            drawMarks();
         },
         undefined,
         disposables
     );
 
-    vscode.workspace.onDidCreateFiles(async (event) => {
-        for (const file of event.files) {
-            const document = await openDocumentTactfully(file);
-            if (!document) {
-                continue;
-            }
-            const type = getFileType(document.uri)?.registry;
-            if (type) {
-                MythicNodeHandler.registry[type].updateDocument(document);
-            }
-        }
-    });
-
-    vscode.workspace.onDidDeleteFiles(
+    vscode.workspace.onDidCreateFiles(
         async (event) => {
             for (const file of event.files) {
-                const type = getFileType(file)?.registry;
-                if (type) {
-                    MythicNodeHandler.registry[type].clearDocument(file);
+                if (!nodeFileTypeOf(file)) {
+                    continue;
+                }
+                const document = await openDocumentTactfully(file);
+                if (document) {
+                    readDocument(document);
                 }
             }
         },
@@ -152,13 +122,95 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
         disposables
     );
 
-    vscode.window.onDidChangeVisibleTextEditors(
-        () => {
-            updateActiveEditorDecorations();
+    vscode.workspace.onDidDeleteFiles(
+        (event) => {
+            for (const file of event.files) {
+                nodeStore.forgetDocument(file);
+            }
+            drawMarks();
         },
         undefined,
         disposables
     );
 
+    vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
+
     context.subscriptions.push(...disposables);
+}
+
+type OpenedFile = [NodeFileType, vscode.TextDocument] | null;
+async function openFile(uri: vscode.Uri): Promise<OpenedFile> {
+    const fileType = nodeFileTypeOf(uri);
+    if (!fileType) {
+        return null;
+    }
+    return [fileType, await vscode.workspace.openTextDocument(uri)];
+}
+
+/** Reads every file of the workspace into the store, in place of what it had. */
+export async function scanAllDocuments(): Promise<void> {
+    const time = timeCounter();
+    getLogger().debug('Scanning all documents');
+
+    // Find the relevant documents
+    const include =
+        (ConfigProvider.registry.fileParsingPolicy.get('parsingGlobPattern') as
+            string | undefined) || '**/*.{yaml,yml}';
+
+    const exclude = ConfigProvider.registry.fileParsingPolicy.get('excludeGlobPattern') as
+        string | undefined;
+
+    getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
+
+    time.step();
+    const files = await vscode.workspace.findFiles(
+        include,
+        exclude && exclude !== '' ? exclude : undefined
+    );
+    getLogger().log(`Document Find Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
+
+    // Process all files, filtering out those that are not relevant and opening up the rest
+    const limitAmount = ConfigProvider.registry.fileParsingPolicy.get(
+        'parallelParsingLimit'
+    ) as number;
+    if (limitAmount <= 0) {
+        getLogger().warn('File Parsing disabled because parallelParsingLimit is set to <=0');
+        nodeStore.forgetAll();
+        drawMarks();
+        return;
+    }
+    const limit = pLimit(limitAmount);
+
+    const results = await Promise.allSettled(files.map((file) => limit(() => openFile(file))));
+    getLogger().debug(`Found ${results.length} files`);
+    const openedFiles = results
+        .filter((result) => result.status === 'fulfilled')
+        .map((result) => result.value)
+        .filter((result) => result !== null);
+    getLogger().debug(`Opened ${openedFiles.length} files`);
+    const rejected = results.filter((result) => result.status === 'rejected');
+    if (rejected.length > 0) {
+        getLogger().debug(`Failed to open ${rejected.length} files`);
+        rejected.forEach((rejection, index) =>
+            getLogger().debug(`Reason ${index}: ${rejection.reason}`)
+        );
+    }
+    getLogger().log(`Document Open Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
+
+    nodeStore.replaceAll(
+        openedFiles.map(([fileType, document]) => ({
+            uri: document.uri,
+            fileType,
+            text: document.getText(),
+        }))
+    );
+    getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
+
+    getLogger().log(
+        `Total Time for File Parsing: ${time.stop()}`,
+        vscode.LogLevel.Debug,
+        'Time Report'
+    );
+    getLogger().debug('Finished scanning all documents');
+    drawMarks();
 }

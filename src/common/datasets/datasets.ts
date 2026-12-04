@@ -13,7 +13,7 @@ import {
     loadCustomDatasets,
     removeCustomDataset,
 } from './customDatasets';
-import { MythicNodeHandler } from '../mythicnodes/MythicNode';
+import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
 import { edcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
 import { loadConditionActions } from './conditionActions';
@@ -136,7 +136,7 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     // Updates the plugins list based on newly found ones in datasets
     finallySetEnabledPlugins();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
-        await MythicNodeHandler.scanAllDocuments();
+        await scanAllDocuments();
     }
     datasetsLoadedEventEmitter.fire();
 }

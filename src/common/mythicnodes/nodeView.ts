@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
 
-import { MockMythicNode, MythicNode, MythicNodeHandler } from './MythicNode';
+import { MockMythicNode, MythicNode } from './MythicNode';
+import { nodeStore } from './nodeStore';
 import { extendedRegistryKey, registryKey } from '../objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
@@ -128,7 +129,7 @@ const NodeSpecialTypeToAdditionalData: Partial<
     Record<registryKey, (node: MythicNode) => NodeAdditionalData | undefined>
 > = {
     item: (node: MythicNode) => {
-        switch (node.getTemplatedMetadata<string>('type')) {
+        switch (node.getTemplatedMetadata<string>('type', nodeStore)) {
             case 'furniture':
                 return { image: 'furniture' };
             case 'block':
@@ -218,7 +219,7 @@ function getIdName(id: registryKey | MythicNode, name?: string): string {
     if (typeof id === 'string') {
         return `${id}_${name}`;
     }
-    return `${id.registry.type}_${id.name.text}`;
+    return `${id.type}_${id.name.text}`;
 }
 
 function fetchSelectedElements(selectedElements: selectedElementsType) {
@@ -283,7 +284,7 @@ function buildCytoscapeElements(
     let iterableNodes = startingNodes || [];
     if (!startingNodes) {
         for (const type of iterableKeys) {
-            const nodes = MythicNodeHandler.registry[type].getNodeValues();
+            const nodes = nodeStore.nodesOf(type);
             iterableNodes.push(...nodes);
         }
     }
@@ -296,9 +297,7 @@ function buildCytoscapeElements(
                 edges: [],
             };
         }
-        iterableNodes = iterableNodes.filter((node) =>
-            openUris.includes(node.document.uri.toString())
-        );
+        iterableNodes = iterableNodes.filter((node) => openUris.includes(node.uri.toString()));
     }
 
     buildCytoscapeElements_CollectElements(iterableKeys, iterableNodes, cyNodesMap, cyEdges);
@@ -331,13 +330,12 @@ function buildCytoscapeElements_CollectElements(
     for (const node of iterableNodes) {
         cyNodesMap.found.set(node.hash, node);
 
-        const templateProvider = MythicNodeHandler.registry[node.registry.type];
         for (const [template] of node.templates) {
-            let templateNode = templateProvider.getNode(template);
+            let templateNode = nodeStore.getNode(node.type, template);
             if (templateNode) {
                 cyNodesMap.unknown.set(templateNode.hash, templateNode);
             } else {
-                templateNode = new MockMythicNode(node.registry, template, node);
+                templateNode = new MockMythicNode(node.type, template, node);
                 cyNodesMap.outOfScope.set(templateNode.hash, templateNode);
             }
             cyEdges.push({
@@ -352,7 +350,7 @@ function buildCytoscapeElements_CollectElements(
 
         for (const subtype of iterableKeys) {
             for (const [name] of node.links[subtype] ?? []) {
-                const edgeNode = MythicNodeHandler.registry[subtype].getNode(name);
+                const edgeNode = nodeStore.getNode(subtype, name);
                 if (!edgeNode) {
                     continue;
                 }
@@ -399,9 +397,9 @@ function cycleNodes(
             data: {
                 id: getIdName(node),
                 label: node.name.text,
-                registry: node.registry.type,
-                ...NodeTypeToAdditionalData[node.registry.type],
-                ...NodeSpecialTypeToAdditionalData[node.registry.type]?.(node),
+                registry: node.type,
+                ...NodeTypeToAdditionalData[node.type],
+                ...NodeSpecialTypeToAdditionalData[node.type]?.(node),
                 ...data,
             },
         });
@@ -465,13 +463,14 @@ function processMessage(
         (message) => {
             switch (message.type) {
                 case 'goToNode':
-                    const node = MythicNodeHandler.registry[
-                        message.data.registry as registryKey
-                    ].getNode(message.data.label as string);
+                    const node = nodeStore.getNode(
+                        message.data.registry as registryKey,
+                        message.data.label as string
+                    );
                     if (!node) {
                         return;
                     }
-                    vscode.window.showTextDocument(node.document, {
+                    vscode.window.showTextDocument(node.uri, {
                         selection: new vscode.Range(node.name.range.start, node.name.range.start),
                     });
                     break;
@@ -490,15 +489,13 @@ function processMessage(
                     const target = getData('target');
 
                     if (type === 'inheritance') {
-                        const sourceNode = MythicNodeHandler.registry[source.registry].getNode(
-                            source.name
-                        );
+                        const sourceNode = nodeStore.getNode(source.registry, source.name);
                         if (!sourceNode) {
                             return;
                         }
                         const edge = sourceNode.templates.get(target.name);
                         if (edge) {
-                            vscode.window.showTextDocument(sourceNode.document, {
+                            vscode.window.showTextDocument(sourceNode.uri, {
                                 selection: Array.isArray(edge) ? edge[0] : edge,
                             });
                             return;
@@ -506,23 +503,22 @@ function processMessage(
                         return;
                     }
 
-                    const targetNode = MythicNodeHandler.registry[target.registry].getNode(
-                        target.name
-                    );
+                    const targetNode = nodeStore.getNode(target.registry, target.name);
                     if (!targetNode) {
                         return;
                     }
                     const edge = targetNode.links[source.registry]?.get(source.name);
                     if (edge) {
-                        vscode.window.showTextDocument(targetNode.document, {
+                        vscode.window.showTextDocument(targetNode.uri, {
                             selection: Array.isArray(edge) ? edge[0] : edge,
                         });
                     }
                     break;
                 case 'discoverNode':
-                    const newNode = MythicNodeHandler.registry[
-                        message.data.registry as registryKey
-                    ].getNode(message.data.label as string);
+                    const newNode = nodeStore.getNode(
+                        message.data.registry as registryKey,
+                        message.data.label as string
+                    );
                     if (!newNode) {
                         return;
                     }
