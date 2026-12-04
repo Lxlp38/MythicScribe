@@ -53,6 +53,7 @@ ExampleMetaskill:
   - For instance, if you wrote and then deleted a metaskill, its name would still pop up inside of completions until the extension was restarted 
 - Targeters (`@`) and triggers (`~`) being suggested after a condition on a mechanic line
 - Attribute completions failing on a mechanic with no key above it
+- A Custom Dataset Enum with the name of an existing Enum not adding its values to it
 
 ## [1.7.8]
 

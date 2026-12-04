@@ -71,8 +71,7 @@ export abstract class AbstractScribeEnum {
     expandDataset(data: Map<string, EnumDatasetValue>): void {
         getLogger().debug(`Expanding Enum ${this.identifier} with ${data.size} entries`);
         this.loaded = false;
-        const newDataset = new Map(Object.entries(data));
-        newDataset.forEach((value, key) => {
+        data.forEach((value, key) => {
             this.dataset.set(key, value);
         });
         this.finalizeDataset();

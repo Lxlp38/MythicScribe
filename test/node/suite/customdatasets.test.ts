@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
 import { loadCustomDatasets } from '../../../src/common/datasets/customDatasets';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+import { getScribeEnumHandler, onEnumLoaded } from '../../../src/common/datasets/ScribeEnum';
 import {
     MythicAttribute,
     ScribeMechanicHandler,
@@ -360,6 +360,27 @@ suite('Custom Datasets', () => {
             sinon.assert.notCalled(errors);
         });
     }
+
+    test('an Enum with the name of an existing Enum adds its values to it', async () => {
+        write('material.json', { version: 2, data: { GRASS: { description: '' } } });
+        const expanded = new Promise<void>((resolve) => {
+            const listener = onEnumLoaded((loadedEnum) => {
+                if (loadedEnum === getScribeEnumHandler().getEnum('material')) {
+                    listener.dispose();
+                    resolve();
+                }
+            });
+        });
+        await load({
+            elementType: 'Enum',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', 'material.json'),
+        });
+        await expanded;
+        const dataset = getScribeEnumHandler().getEnum('material')!.getDataset();
+        assert.deepStrictEqual(Array.from(dataset.keys()), ['STONE', 'DIRT', 'GRASS']);
+        sinon.assert.notCalled(errors);
+    });
 
     test('an Enum with an unknown version is reported, and is empty', async () => {
         write('unknownenum.json', { version: 3, data: enumValues([]) });
