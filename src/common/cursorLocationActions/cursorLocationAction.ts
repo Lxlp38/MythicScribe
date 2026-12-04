@@ -8,9 +8,7 @@ import {
     registryKey,
     specialAttributeEnumToRegistryKey,
 } from '../objectInfos';
-import * as yamlutils from '../utils/yamlutils';
 import { MythicNode, MythicNodeHandler } from '../mythicnodes/MythicNode';
-import { searchForLinkedAttribute } from '../completions/component/attributeCompletionProvider';
 import {
     fromPlaceholderNodeIdentifierToRegistryKey,
     getLastNodeFromPlaceholder,
@@ -18,7 +16,7 @@ import {
 } from '../datasets/ScribePlaceholder';
 import { getMetaskillActions } from '../datasets/conditionActions';
 import { findElement } from '../schemas/schemaElement';
-import { LinesOfKey, readMechanicLine } from '../mechanicLine';
+import { LinesOfKey, readMechanicLine, readMechanicLineAt } from '../mechanicLine';
 
 type SchemaCallbacks<T> = {
     /** On the name of a key: the key and its element. */
@@ -166,8 +164,8 @@ function handleLinkedAttribute<T>(
     wordRange: vscode.Range,
     callback: (node: MythicNode, range: vscode.Range) => vscode.ProviderResult<T>
 ) {
-    const keys = yamlutils.getParentKeys(document, position);
-    const attribute = searchForLinkedAttribute(document, position, keys);
+    const line = readMechanicLineAt(document, position);
+    const attribute = line?.on === 'value' ? line.attribute?.attribute : undefined;
     if (!attribute?.enum) {
         return undefined;
     }

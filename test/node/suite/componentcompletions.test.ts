@@ -5,7 +5,30 @@ import * as sinon from 'sinon';
 
 import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
 import { mechaniclineCompletionProvider } from '../../../src/common/completions/component/mechaniclineCompletionProvider';
+import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
+import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
+
+/** Adds an object to a registry, with attributes of these names. */
+function addObject(
+    registry: keyof typeof ScribeMechanicHandler.registry,
+    name: string,
+    attributes: { name: string[]; enum?: string }[] = []
+) {
+    return ScribeMechanicHandler.registry[registry].addMechanic({
+        plugin: 'MythicMobs',
+        class: name,
+        name: [name],
+        description: '',
+        link: '',
+        attributes: attributes.map((attribute) => ({
+            description: '',
+            default_value: '',
+            ...attribute,
+            ...(attribute.enum ? { type: 'enum' as const } : {}),
+        })),
+    });
+}
 
 /** The provider that a function registers, caught instead of registered. */
 function providerOf(register: () => vscode.Disposable): vscode.CompletionItemProvider {
@@ -62,8 +85,53 @@ async function labelsAtEnd(
 
 suite('Component Completions', () => {
     suite('Attributes', () => {
+        suiteSetup(async () => {
+            keyAliases.Skills.push('Skills');
+            ScribeMechanicHandler.emptyDatasets();
+            await addObject('mechanic', 'damage', [{ name: ['amount', 'a'] }]);
+        });
+        suiteTeardown(() => {
+            keyAliases.Skills.splice(keyAliases.Skills.indexOf('Skills'), 1);
+            ScribeMechanicHandler.emptyDatasets();
+        });
+
         test('a mechanic with no key above it gives no suggestions', async () => {
             assert.ok(!(await labelsAtEnd(attributeCompletionProvider, '- damage{', '{')));
+        });
+
+        test('the attributes of the mechanic before the brace are offered', async () => {
+            assert.deepStrictEqual(
+                await labelsAtEnd(
+                    attributeCompletionProvider,
+                    'test:\n  Skills:\n  - damage{\n      amount=1;',
+                    ';'
+                ),
+                ['amount, a']
+            );
+        });
+    });
+
+    suite('Mechanics', () => {
+        suiteSetup(async () => {
+            keyAliases.Skills.push('Skills');
+            ScribeMechanicHandler.emptyDatasets();
+            await addObject('mechanic', 'skill', [{ name: ['conditions'], enum: 'conditions' }]);
+            await addObject('condition', 'incombat');
+        });
+        suiteTeardown(() => {
+            keyAliases.Skills.splice(keyAliases.Skills.indexOf('Skills'), 1);
+            ScribeMechanicHandler.emptyDatasets();
+        });
+
+        test('in a list of conditions, conditions are offered', async () => {
+            assert.deepStrictEqual(
+                await labelsAtEnd(
+                    () => mechanicCompletionProvider('mechanic', () => keyAliases.Skills),
+                    'test:\n  Skills:\n  - skill{conditions=[\n    - ',
+                    ' '
+                ),
+                ['incombat']
+            );
         });
     });
 

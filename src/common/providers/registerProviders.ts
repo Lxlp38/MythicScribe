@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import { getFileType, isMythicFile } from '@common/fileType';
 import { keyAliases } from '@common/objectInfos';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import type { LineObjectType } from '@common/datasets/types/Schema';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
@@ -31,14 +30,13 @@ import { shortcutsProvider } from '@common/textchanges/shortcuts';
  * of the document it is given.
  */
 export function registerProviders(): vscode.Disposable[] {
-    const registry = ScribeMechanicHandler.registry;
     return [
         genericFileCompletionProvider(),
         hoverProvider(),
         conditionCompletionProvider(),
-        mechanicCompletionProvider(registry.aigoal, lineKeys('aigoal')),
-        mechanicCompletionProvider(registry.aitarget, lineKeys('aitarget')),
-        mechanicCompletionProvider(registry.consumeeffect, lineKeys('consumeeffect')),
+        mechanicCompletionProvider('aigoal', lineKeys('aigoal')),
+        mechanicCompletionProvider('aitarget', lineKeys('aitarget')),
+        mechanicCompletionProvider('consumeeffect', lineKeys('consumeeffect')),
         triggerfileCompletionProvider(),
         commentTagsCompletionProvider(),
 
@@ -47,7 +45,7 @@ export function registerProviders(): vscode.Disposable[] {
         inlineConditionCompletionProvider(),
         inlineMetaskillCompletionProvider(),
         mechaniclineCompletionProvider(),
-        mechanicCompletionProvider(registry.mechanic, () => keyAliases.Skills),
+        mechanicCompletionProvider('mechanic', () => keyAliases.Skills),
         targeterCompletionProvider(),
         definitionProvider(),
         metaskillCompletionProvider(),

@@ -10,7 +10,8 @@ import {
     ScribeMechanicHandler,
 } from '@common/datasets/ScribeMechanic';
 import { lineObjectTypes, type LineObjectType } from '@common/datasets/types/Schema';
-import type { FileTypeInfo } from '@common/fileType';
+import type * as vscode from 'vscode';
+import { getFileType, type FileTypeInfo } from '@common/fileType';
 import { keyAliases } from '@common/objectInfos';
 import { keyOfLine } from '@common/schemas/schemaElement';
 
@@ -104,6 +105,18 @@ export function readMechanicLine(
     const reader = new Reader(text, key ? endOfRow(text, key.at) : 0, lines);
     reader.readTo(endOfWord(text, offset));
     return { key: key?.name, lines, ...reader.here(offset) };
+}
+
+/** What is at the position of a mechanic line of the document, by the keys of its file type. */
+export function readMechanicLineAt(
+    document: vscode.TextDocument,
+    position: vscode.Position
+): MechanicLineHere | undefined {
+    return readMechanicLine(
+        document.getText(),
+        document.offsetAt(position),
+        linesOfKeys(getFileType(document.uri))
+    );
 }
 
 function endOfRow(text: string, offset: number): number {

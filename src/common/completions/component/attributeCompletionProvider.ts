@@ -1,23 +1,15 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { keyAliases } from '@common/objectInfos';
-import {
-    MythicAttribute,
-    MythicMechanic,
-    ScribeMechanicHandler,
-} from '@common/datasets/ScribeMechanic';
+import { MythicAttribute } from '@common/datasets/ScribeMechanic';
 import type { EnumDatasetValue } from '@common/datasets/types/Enum';
 import { retriggerCompletionsCommand } from '@common/constants';
-import * as yamlutils from '@common/utils/yamlutils';
-import * as cursorutils from '@common/utils/cursorutils';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { getObjectLinkedToAttribute } from '@common/utils/cursorutils';
 import {
     checkShouldPrefixComplete,
     getCharBefore,
     getEnumCompletion,
 } from '@common/schemas/resolution/helpers';
-import { attributeSpecialValues } from '@common/datasets/enumSources';
+import { readMechanicLineAt } from '@common/mechanicLine';
 
 export function attributeCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
@@ -46,17 +38,8 @@ export function attributeCompletionProvider() {
                     return undefined;
                 }
 
-                const keys = yamlutils.getParentKeys(document, position);
-                if (keys.length === 0) {
-                    return undefined;
-                }
-
-                const mechanic = searchForLinkedMythicMechanic(
-                    document,
-                    position,
-                    yamlutils.getKeyNameFromYamlKey(keys),
-                    keys[0].line
-                );
+                const line = readMechanicLineAt(document, position);
+                const mechanic = line?.on === 'attribute' ? line.object?.mechanic : undefined;
                 if (!mechanic) {
                     return null;
                 }
@@ -141,9 +124,8 @@ export function attributeValueCompletionProvider() {
                     return undefined;
                 }
 
-                const keys = yamlutils.getParentKeys(document, position);
-
-                const attributeInfo = searchForLinkedAttribute(document, position, keys);
+                const line = readMechanicLineAt(document, position);
+                const attributeInfo = line?.on === 'value' ? line.attribute?.attribute : undefined;
 
                 if (!attributeInfo || !attributeInfo.enum) {
                     return undefined;
@@ -161,135 +143,4 @@ export function attributeValueCompletionProvider() {
         ','
     );
     return attributeValueCompletionProvider;
-}
-
-function searchForLinkedMythicMechanic(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    keys: string[],
-    maxSearchLine: number
-): MythicMechanic | null {
-    let mechanic: MythicMechanic | undefined;
-
-    const object = getObjectLinkedToAttribute(document, position, maxSearchLine);
-    if (!object) {
-        return null;
-    }
-    if (object.startsWith('@')) {
-        const type = ScribeMechanicHandler.registry.targeter;
-        mechanic = type.getMechanicByName(object.replace('@', ''));
-    } else if (object.startsWith('?')) {
-        const type = ScribeMechanicHandler.registry.condition;
-        mechanic = type.getMechanicByName(
-            object.replace('?', '').replace('!', '').replace('~', '')
-        );
-    } else if (keyAliases.Conditions.includes(keys[0])) {
-        const type = ScribeMechanicHandler.registry.condition;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.AITargetSelectors.includes(keys[0])) {
-        const type = ScribeMechanicHandler.registry.aitarget;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.AIGoalSelectors.includes(keys[0])) {
-        const type = ScribeMechanicHandler.registry.aigoal;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.ConsumeEffects.includes(keys[0])) {
-        const type = ScribeMechanicHandler.registry.consumeeffect;
-        mechanic = type.getMechanicByName(object);
-    } else {
-        const type = ScribeMechanicHandler.registry.mechanic;
-        mechanic = type.getMechanicByName(object);
-
-        if (!mechanic && object.startsWith('skill:')) {
-            mechanic = type.getMechanicByName('skill');
-        }
-    }
-    if (
-        !mechanic &&
-        cursorutils.isInsideInlineConditionList(
-            document,
-            position,
-            ScribeMechanicHandler.registry.mechanic,
-            ScribeMechanicHandler.registry.aigoal,
-            ScribeMechanicHandler.registry.aitarget
-        )
-    ) {
-        mechanic = ScribeMechanicHandler.registry.condition.getMechanicByName(object);
-    } else if (
-        !mechanic &&
-        cursorutils.isInsideInlineMechanicList(
-            document,
-            position,
-            attributeSpecialValues.auracomponents,
-            ScribeMechanicHandler.registry.mechanic
-        )
-    ) {
-        mechanic = ScribeMechanicHandler.registry.auracomponent.getMechanicByName(object);
-    }
-
-    return mechanic ? mechanic : null;
-}
-
-export function matchLinkedObject(object: string, key: string) {
-    if (!object) {
-        return undefined;
-    }
-    let mechanic: MythicMechanic | undefined;
-    if (object.startsWith('@')) {
-        const type = ScribeMechanicHandler.registry.targeter;
-        mechanic = type.getMechanicByName(object.replace('@', ''));
-    } else if (object.startsWith('?')) {
-        const type = ScribeMechanicHandler.registry.condition;
-        mechanic = type.getMechanicByName(
-            object.replace('?', '').replace('!', '').replace('~', '')
-        );
-    } else if (keyAliases.Conditions.includes(key)) {
-        const type = ScribeMechanicHandler.registry.condition;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.AITargetSelectors.includes(key)) {
-        const type = ScribeMechanicHandler.registry.aitarget;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.AIGoalSelectors.includes(key)) {
-        const type = ScribeMechanicHandler.registry.aigoal;
-        mechanic = type.getMechanicByName(object);
-    } else if (keyAliases.ConsumeEffects.includes(key)) {
-        const type = ScribeMechanicHandler.registry.consumeeffect;
-        mechanic = type.getMechanicByName(object);
-    } else {
-        const type = ScribeMechanicHandler.registry.mechanic;
-        mechanic = type.getMechanicByName(object);
-
-        if (!mechanic && object.startsWith('skill:')) {
-            mechanic = type.getMechanicByName('skill');
-        }
-    }
-    return mechanic;
-}
-
-export function searchForLinkedAttribute(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    keys: yamlutils.YamlKey[]
-): MythicAttribute | undefined {
-    if (keys.length === 0) {
-        return undefined;
-    }
-    const mechanic = searchForLinkedMythicMechanic(
-        document,
-        position,
-        yamlutils.getKeyNameFromYamlKey(keys),
-        keys[0].line
-    );
-    if (!mechanic) {
-        return undefined;
-    }
-    const attribute = document
-        .getText(new vscode.Range(new vscode.Position(keys[0].line, 0), position))
-        .match(MythicAttribute.regex)
-        ?.pop();
-
-    if (!attribute) {
-        return undefined;
-    }
-
-    return mechanic.getAttributeByName(attribute);
 }

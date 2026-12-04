@@ -1,18 +1,15 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import {
-    AbstractScribeMechanicRegistry,
-    ScribeMechanicHandler,
-} from '@common/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import type { LineObjectType } from '@common/datasets/types/Schema';
+import { readMechanicLine } from '@common/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,
 } from '@common/schemas/resolution/helpers';
-import { isInsideInlineConditionList, isInsideInlineMechanicList } from '@common/utils/cursorutils';
-import { attributeSpecialValues } from '@common/datasets/enumSources';
 
 export function mechanicCompletionProvider(
-    registry: AbstractScribeMechanicRegistry,
+    lines: LineObjectType,
     /** The keys whose lines are of the registry, in a document. */
     keysOf: (document: vscode.TextDocument) => string[] | undefined
 ) {
@@ -42,20 +39,14 @@ export function mechanicCompletionProvider(
                     vscode.commands.executeCommand('editor.action.triggerSuggest');
                 }
 
-                if (isInsideInlineConditionList(document, position, registry)) {
-                    return ScribeMechanicHandler.registry.condition.mechanicCompletions;
-                }
-                if (
-                    isInsideInlineMechanicList(
-                        document,
-                        position,
-                        attributeSpecialValues.auracomponents,
-                        ScribeMechanicHandler.registry.mechanic
-                    )
-                ) {
-                    return ScribeMechanicHandler.registry.auracomponent.mechanicCompletions;
-                }
-                return registry.mechanicCompletions;
+                // In a list in a value, such as `conditions=[ - `, the list says what goes.
+                const line = readMechanicLine(
+                    document.getText(),
+                    document.offsetAt(position),
+                    () => lines
+                );
+                const type = (line?.on === 'object' && line.object?.type) || lines;
+                return ScribeMechanicHandler.registry[type].mechanicCompletions;
             },
         },
         '-',
