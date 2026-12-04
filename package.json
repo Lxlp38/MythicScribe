@@ -758,7 +758,7 @@
   },
   "dependencies": {
     "comment-parser": "^1.4.1",
-    "cytoscape": "^3.31.1",
+    "cytoscape": "^3.35.0",
     "cytoscape-context-menus": "^4.2.1",
     "cytoscape-fcose": "^2.2.0",
     "p-limit": "^3.1.0",
