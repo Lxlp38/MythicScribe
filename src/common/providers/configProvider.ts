@@ -38,7 +38,8 @@ class ConfigCache<
             this.configChangeEvent.dispose();
         }
 
-        const section = this.plugin + (this.prefix ? '.' + this.prefix : '');
+        // The prefix ends with a dot, which no section name has.
+        const section = this.plugin + (this.prefix ? '.' + this.prefix.slice(0, -1) : '');
         this.configChangeEvent = vscode.workspace.onDidChangeConfiguration((e) => {
             if (e.affectsConfiguration(section)) {
                 getLogger().trace(`${section} configuration changed`);
