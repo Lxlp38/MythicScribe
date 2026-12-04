@@ -7,6 +7,6 @@ export default defineConfig({
     mocha: {
         ui: 'tdd',
         timeout: 10000,
-        preload: 'dist/node/test/index.js',
+        preload: './dist/node/test/index.js',
     },
 });
