@@ -45,28 +45,74 @@ export function rowAt(text: string, offset: number): string {
     return text.substring(rowStart(text, offset), text[end - 1] === '\r' ? end - 1 : end);
 }
 
+/** Rows of a text that follow each other, with their line breaks, and where the first starts. */
+export interface Rows {
+    text: string;
+    start: number;
+}
+
 /**
- * The rows under the key in the row that holds the offset, and where they start: the blank and
- * comment rows, the rows indented deeper, and the entries of a list at the key's indent.
+ * Which rows under a key are its own:
+ * - `block`: the blank and comment rows, the rows indented deeper, and the entries of a list at
+ *   the key's indent.
+ * - `list`: the rows of spaces and tabs only, and the rows that start with `-` at any indent.
  */
-export function rowsUnder(text: string, offset: number): Word {
+type Under = 'block' | 'list';
+
+/** A row of a `list`: spaces and tabs, then an entry or nothing. */
+const LIST_ROW = /^[ \t]*(?:-.*)?$/;
+
+/**
+ * The rows under each row that holds `key:` and nothing else but its indent, in the order of the
+ * text. In a `block` the key may be followed by any blank, in a `list` by spaces and tabs only.
+ */
+export function keyRows(text: string, key: string, under: Under = 'block'): Rows[] {
+    const found: Rows[] = [];
+    const written = `${key}:`;
+    let lastListEnd = -1;
+    for (let at = text.indexOf(written); at !== -1; at = text.indexOf(written, at + 1)) {
+        const start = rowStart(text, at);
+        const row = rowAt(text, at);
+        const indent = at - start;
+        const rest = row.substring(indent + written.length);
+        const keyAlone =
+            indentOf(row) === indent &&
+            (under === 'block' ? rest.trim() === '' : /^[ \t]*$/.test(rest));
+        // The regex that read the lists of `Bindings` ate the indent of the row after a list, so an
+        // indented key on that row opened no list.
+        if (!keyAlone || (under === 'list' && start === lastListEnd && indent > 0)) {
+            continue;
+        }
+        const rows = rowsUnder(text, at, under);
+        found.push(rows);
+        lastListEnd = rows.start + rows.text.length;
+    }
+    return found;
+}
+
+/** The rows under the key in the row that holds the offset, and where they start. */
+function rowsUnder(text: string, offset: number, under: Under): Rows {
     const indent = indentOf(rowAt(text, offset));
     const start = Math.min(rowEnd(text, offset) + 1, text.length);
     let end = start;
-    while (end < text.length) {
-        const row = rowAt(text, end);
-        const rowIndent = indentOf(row);
-        const under =
-            row.trim() === '' ||
-            isCommentRow(row) ||
-            rowIndent > indent ||
-            (rowIndent === indent && row[rowIndent] === '-');
-        if (!under) {
-            break;
-        }
+    while (end < text.length && isUnder(rowAt(text, end), indent, under)) {
         end = Math.min(rowEnd(text, end) + 1, text.length);
     }
     return { text: text.substring(start, end), start };
+}
+
+/** Whether a row is under a key of the indent. */
+function isUnder(row: string, indent: number, under: Under): boolean {
+    if (under === 'list') {
+        return LIST_ROW.test(row);
+    }
+    const rowIndent = indentOf(row);
+    return (
+        row.trim() === '' ||
+        isCommentRow(row) ||
+        rowIndent > indent ||
+        (rowIndent === indent && row[rowIndent] === '-')
+    );
 }
 
 /** How many spaces and tabs a row starts with. */

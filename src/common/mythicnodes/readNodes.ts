@@ -12,10 +12,10 @@ import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
 import {
     blankComments,
+    keyRows,
     nodeKeys,
     rangesOf,
     rowAt,
-    rowsUnder,
     rowStart,
     startsComment,
     uncommentRows,
@@ -435,13 +435,10 @@ const variableEntryRegex = /^\s*(?<variable>[\w\-_]+)\s*:/gm;
 
 /** The names under the first `Variables` key. */
 function readVariables(body: string): Set<string> | undefined {
-    const key = [...body.matchAll(/^[ \t]*Variables:/gm)].find(
-        ({ index }) => rowAt(body, index).trim() === 'Variables:'
-    );
-    if (!key) {
+    const variables = keyRows(body, 'Variables')[0]?.text;
+    if (variables === undefined) {
         return undefined;
     }
-    const variables = rowsUnder(body, key.index).text;
     return new Set(
         [...variables.matchAll(variableEntryRegex)].map((match) => match.groups!.variable)
     );

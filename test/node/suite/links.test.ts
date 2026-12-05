@@ -216,6 +216,42 @@ suite('Links', () => {
                 ['option metaskill Fireball', 'option metaskill Frost']
             );
         });
+
+        test('the list of Bindings holds blank rows and entries at any indent, and nothing else', () => {
+            const archetype = fileType('archetype');
+            // A blank row, a comment row and an entry at a lesser indent stay in the list.
+            assert.deepStrictEqual(
+                links(
+                    archetype,
+                    'Mage:',
+                    '  Bindings: # the spells',
+                    '  - 1 Fireball',
+                    ' \t',
+                    '- 2 Outer',
+                    '  # - 3 Hidden',
+                    '  - 4 AfterComment'
+                ),
+                [
+                    'option metaskill Fireball',
+                    'option metaskill Outer',
+                    'option metaskill AfterComment',
+                ]
+            );
+            // A deeper row that is not an entry ends it.
+            assert.deepStrictEqual(
+                links(archetype, 'Mage:', '  Bindings:', '  - 1 Fireball', '    a: b', '  - 2 X'),
+                ['option metaskill Fireball']
+            );
+            // The key row holds nothing else, and an indented key just after a list opens none.
+            assert.deepStrictEqual(
+                links(archetype, 'Mage:', '  Bindings: x', '  - 1 Fireball'),
+                []
+            );
+            assert.deepStrictEqual(
+                links(archetype, 'a:', '  Bindings:', '  - 1 F', '  Bindings:', '  - 2 G'),
+                ['option metaskill F']
+            );
+        });
     });
 
     suite('Mechanic lines', () => {

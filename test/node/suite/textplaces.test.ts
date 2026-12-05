@@ -3,11 +3,11 @@ import * as assert from 'assert';
 import {
     blankComments,
     isInComment,
+    keyRows,
     nodeKeys,
     opensCommentRow,
     rowAt,
     rowStart,
-    rowsUnder,
     uncommentRows,
 } from '../../../src/common/textPlaces';
 
@@ -28,14 +28,73 @@ suite('Places in a text', () => {
             assert.strictEqual(rowAt('a\r\nb', 2), 'a');
             assert.strictEqual(rowStart('\nb', 0), 0);
         });
+    });
 
-        test('the rows under a key end at the first row that is not deeper', () => {
+    suite('The rows under a key', () => {
+        test('a block ends at the first row that is not deeper', () => {
             const text = 'a:\n  K:\n    x: 1\n\n    # c\n  - y\n  b: 2\n';
-            assert.deepStrictEqual(rowsUnder(text, text.indexOf('K')), {
-                text: '    x: 1\n\n    # c\n  - y\n',
-                start: text.indexOf('    x'),
-            });
-            assert.deepStrictEqual(rowsUnder('K:', 0), { text: '', start: 2 });
+            assert.deepStrictEqual(keyRows(text, 'K'), [
+                { text: '    x: 1\n\n    # c\n  - y\n', start: text.indexOf('    x') },
+            ]);
+        });
+
+        test('a block keeps the line breaks of CRLF rows', () => {
+            const text = 'a:\r\n  K:\r\n    x: 1\r\n\r\n    # c\r\n  - y\r\n  b: 2\r\n';
+            assert.deepStrictEqual(keyRows(text, 'K'), [
+                { text: '    x: 1\r\n\r\n    # c\r\n  - y\r\n', start: text.indexOf('    x') },
+            ]);
+        });
+
+        test('a block reads tab indents', () => {
+            const text = '\tK:\n\t\tx: 1\n\ty: 2';
+            assert.deepStrictEqual(keyRows(text, 'K'), [{ text: '\t\tx: 1\n', start: 4 }]);
+        });
+
+        test('a key in the first row, at the end of the text, or in no text', () => {
+            assert.deepStrictEqual(keyRows('K:\n  x: 1', 'K'), [{ text: '  x: 1', start: 3 }]);
+            assert.deepStrictEqual(keyRows('K:', 'K'), [{ text: '', start: 2 }]);
+            assert.deepStrictEqual(keyRows('', 'K'), []);
+        });
+
+        test('a key counts only alone on its row, after its indent', () => {
+            const text = 'K: v\nxK:\nK: "a # b"\nK: # c\n  K:  \n  - y\n';
+            assert.deepStrictEqual(keyRows(text, 'K'), [
+                { text: '  - y\n', start: text.indexOf('  - y') },
+            ]);
+        });
+
+        test('a block takes a key followed by any blank, a list by spaces and tabs only', () => {
+            assert.strictEqual(keyRows('K:\u00a0\n  x', 'K').length, 1);
+            assert.strictEqual(keyRows('K:\u00a0\n  x', 'K', 'list').length, 0);
+            assert.strictEqual(keyRows('K: \t\r\n- x', 'K', 'list').length, 1);
+        });
+
+        test('a list holds blank rows and entries at any indent, and nothing else', () => {
+            const text = '  K:\r\n  - a\r\n \t\r\n- b\r\n    - c\r\n  # - d\r\n  - e\r\n';
+            assert.deepStrictEqual(keyRows(text, 'K', 'list'), [
+                {
+                    text: '  - a\r\n \t\r\n- b\r\n    - c\r\n',
+                    start: text.indexOf('  - a'),
+                },
+            ]);
+            const deeper = 'K:\n- a\n  x: 1\n- b';
+            assert.deepStrictEqual(keyRows(deeper, 'K', 'list'), [{ text: '- a\n', start: 3 }]);
+        });
+
+        test('a list ends at a comment row, not at a # in a quoted value', () => {
+            const text = 'K:\n  - message{m="a # b"}\n# c\n- x';
+            assert.deepStrictEqual(keyRows(text, 'K', 'list'), [
+                { text: '  - message{m="a # b"}\n', start: 3 },
+            ]);
+        });
+
+        test('an indented key just after a list opens no list, as the old regex read it', () => {
+            const text = 'K:\n- a\n  K:\n- b\nK:\n- c';
+            assert.deepStrictEqual(
+                keyRows(text, 'K', 'list').map((rows) => rows.text),
+                ['- a\n', '- c']
+            );
+            assert.strictEqual(keyRows(text, 'K').length, 3);
         });
     });
 
@@ -70,10 +129,7 @@ suite('Places in a text', () => {
 
         test('blanking the comments keeps every place where it is', () => {
             const text = '# top\r\na: 1 # one\n  b: c#d\n\t# tab\n';
-            assert.strictEqual(
-                blankComments(text),
-                '     \r\na: 1      \n  b: c#d\n\t     \n'
-            );
+            assert.strictEqual(blankComments(text), '     \r\na: 1      \n  b: c#d\n\t     \n');
         });
     });
 

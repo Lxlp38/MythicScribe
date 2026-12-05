@@ -18,12 +18,11 @@ import {
 import { findKeys } from '@common/schemas/schemaElement';
 import {
     blankComments,
+    keyRows,
     lineStarts,
     nodeKeys,
     opensCommentRow,
-    rowAt,
     rowsOf,
-    rowsUnder,
     type Word,
 } from '@common/textPlaces';
 
@@ -340,11 +339,7 @@ function findSpecialOptionLinks(text: string, fileType: string): Link[] {
     if (fileType === 'archetype') {
         // `Bindings:` and lines of `- <slot> <spell>`
         const links: Link[] = [];
-        for (const key of text.matchAll(/^[ \t]*Bindings:/gm)) {
-            if (rowAt(text, key.index).trim() !== 'Bindings:') {
-                continue;
-            }
-            const list = rowsUnder(text, key.index);
+        for (const list of keyRows(text, 'Bindings', 'list')) {
             for (const entry of list.text.matchAll(/^[ \t]*-[ \t]+\S+[ \t]+([\w-]+)/gm)) {
                 const at = list.start + entry.index + entry[0].length - entry[1].length;
                 links.push(link('metaskill', 'Bindings', entry[1], at));
