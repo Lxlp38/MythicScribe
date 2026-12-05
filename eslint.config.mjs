@@ -10,7 +10,7 @@ const LINE_RULE_MESSAGE =
 
 export default [
     {
-        files: ['src/**/*.ts'],
+        files: ['src/**/*.ts', 'test/**/*.ts', 'scripts/**/*.ts'],
     },
 
     // Runs Prettier as a rule and turns off the core rules that would disagree with it
@@ -107,6 +107,13 @@ export default [
             '@typescript-eslint/no-floating-promises': 'error',
             // An async function where a void callback is expected: same, inside forEach and APIs.
             '@typescript-eslint/no-misused-promises': 'error',
+        },
+    },
+    // The scripts run from the command line, where the console is their output.
+    {
+        files: ['scripts/**/*.ts'],
+        rules: {
+            'no-console': 'off',
         },
     },
     // Where comments and rows are is answered in one module. A regex that finds a `#` or a line
