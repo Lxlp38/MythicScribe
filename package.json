@@ -766,7 +766,7 @@
     "cytoscape": "^3.35.0",
     "cytoscape-context-menus": "^4.2.1",
     "cytoscape-fcose": "^2.2.0",
-    "p-limit": "^3.1.0",
+    "p-limit": "^7.3.3",
     "path-browserify": "^1.0.1",
     "yaml": "^2.7.0"
   }
