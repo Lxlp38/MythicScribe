@@ -1,0 +1,920 @@
+[
+    {
+        "keyword": "cache",
+        "originType": "ALL",
+        "returnType": "ALL",
+        "returnValue": "Given the input value and the keywords used after it, this keyword will cache the result the first time the placeholder is parsed, and directly return the cached value each subsequent parsing"
+    },
+    {
+        "keyword": "formatted",
+        "originType": "ALL",
+        "returnType": "STRING",
+        "returnValue": "Returns a more human-readable version of the input value"
+    },
+    {
+        "keyword": "typename",
+        "originType": "ALL",
+        "returnType": "STRING",
+        "returnValue": "Returns the type name of the previous value's return type"
+    },
+    {
+        "keyword": "toInteger",
+        "originType": "ALL",
+        "returnType": "INTEGER",
+        "returnValue": "Converts the value to an Integer without doing any specific operation, allowing chaining for Integer meta keywords"
+    },
+    {
+        "keyword": "toFloat",
+        "originType": "ALL",
+        "returnType": "FLOAT",
+        "returnValue": "Converts the value to a Float without doing any specific operation, allowing chaining for Float meta keywords"
+    },
+    {
+        "keyword": "toLong",
+        "originType": "ALL",
+        "returnType": "LONG",
+        "returnValue": "Converts the value to a Long without doing any specific operation, allowing chaining for Long meta keywords"
+    },
+    {
+        "keyword": "toDouble",
+        "originType": "ALL",
+        "returnType": "DOUBLE",
+        "returnValue": "Converts the value to a Double without doing any specific operation, allowing chaining for Double meta keywords"
+    },
+    {
+        "keyword": "toBoolean",
+        "originType": "ALL",
+        "returnType": "BOOLEAN",
+        "returnValue": "Converts the value to a Boolean without doing any specific operation, allowing chaining for Boolean meta keywords"
+    },
+    {
+        "keyword": "toString",
+        "originType": "ALL",
+        "returnType": "STRING",
+        "returnValue": "Converts the value to a String without doing any specific operation, allowing chaining for String meta keywords"
+    },
+    {
+        "keyword": "toLocation",
+        "originType": "ALL",
+        "returnType": "LOCATION",
+        "returnValue": "Converts the value to a Location without doing any specific operation, allowing chaining for Location meta keywords"
+    },
+    {
+        "keyword": "toVector",
+        "originType": "ALL",
+        "returnType": "VECTOR",
+        "returnValue": "Converts the value to a Vector without doing any specific operation, allowing chaining for Vector meta keywords"
+    },
+    {
+        "keyword": "toList",
+        "originType": "ALL",
+        "returnType": "LIST",
+        "returnValue": "Converts the value to a List without doing any specific operation, allowing chaining for List meta keywords"
+    },
+    {
+        "keyword": "toSet",
+        "originType": "ALL",
+        "returnType": "SET",
+        "returnValue": "Converts the value to a Set without doing any specific operation, allowing chaining for Set meta keywords"
+    },
+    {
+        "keyword": "toMap",
+        "originType": "ALL",
+        "returnType": "MAP",
+        "returnValue": "Converts the value to a Map without doing any specific operation, allowing chaining for Map meta keywords"
+    },
+    {
+        "keyword": "toTime",
+        "originType": "ALL",
+        "returnType": "TIME",
+        "returnValue": "Converts the value to a Time without doing any specific operation, allowing chaining for Time meta keywords"
+    },
+    {
+        "keyword": "add{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "The addition between the value and the specified Integer"
+    },
+    {
+        "keyword": "sub{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "The subtraction between the value and the specified Integer"
+    },
+    {
+        "keyword": "mul{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "The multiplication between the value and the specified Integer"
+    },
+    {
+        "keyword": "div{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "The division between the value and the specified Integer"
+    },
+    {
+        "keyword": "abs",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "The absolute value of the value"
+    },
+    {
+        "keyword": "min{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "Returns the larger of the value and `amount`, so `amount` acts as a lower bound"
+    },
+    {
+        "keyword": "max{amount=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "Returns the smaller of the value and `amount`, so `amount` acts as an upper bound"
+    },
+    {
+        "keyword": "clamp{min=[Integer];max=[Integer]}",
+        "originType": "INTEGER",
+        "returnType": "INTEGER",
+        "returnValue": "Constrains the value between `min` and `max`. Either bound may be omitted, defaulting to the lowest and highest Integer values. Example: `<caster.var.spawn_chance.clamp{min=0;max=100}>`"
+    },
+    {
+        "keyword": "add{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "The addition between the value and the specified Float"
+    },
+    {
+        "keyword": "sub{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "The subtraction between the value and the specified Float"
+    },
+    {
+        "keyword": "mul{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "The multiplication between the value and the specified Float"
+    },
+    {
+        "keyword": "div{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "The division between the value and the specified Float"
+    },
+    {
+        "keyword": "abs",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "The absolute value of the value"
+    },
+    {
+        "keyword": "min{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "Returns the larger of the value and `amount`, so `amount` acts as a lower bound"
+    },
+    {
+        "keyword": "max{amount=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "Returns the smaller of the value and `amount`, so `amount` acts as an upper bound"
+    },
+    {
+        "keyword": "clamp{min=[Float];max=[Float]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "Constrains the value between `min` and `max`. Either bound may be omitted, defaulting to the lowest and highest Float values. Example: `<caster.var.spawn_chance.clamp{min=0;max=100}>`"
+    },
+    {
+        "keyword": "round",
+        "originType": "FLOAT",
+        "returnType": "INTEGER",
+        "returnValue": "Rounds the value to the nearest Integer"
+    },
+    {
+        "keyword": "precision{amount=[Integer]}",
+        "originType": "FLOAT",
+        "returnType": "FLOAT",
+        "returnValue": "Returns the same float value, but with a given maximum precision. Extra precision is rounded using the HALF_UP rounding mode"
+    },
+    {
+        "keyword": "add{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "The addition between the value and the specified Long"
+    },
+    {
+        "keyword": "sub{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "The subtraction between the value and the specified Long"
+    },
+    {
+        "keyword": "mul{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "The multiplication between the value and the specified Long"
+    },
+    {
+        "keyword": "div{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "The division between the value and the specified Long"
+    },
+    {
+        "keyword": "abs",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "The absolute value of the value"
+    },
+    {
+        "keyword": "min{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "Returns the larger of the value and `amount`, so `amount` acts as a lower bound"
+    },
+    {
+        "keyword": "max{amount=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "Returns the smaller of the value and `amount`, so `amount` acts as an upper bound"
+    },
+    {
+        "keyword": "clamp{min=[Long];max=[Long]}",
+        "originType": "LONG",
+        "returnType": "LONG",
+        "returnValue": "Constrains the value between `min` and `max`. Either bound may be omitted, defaulting to the lowest and highest Long values. Example: `<caster.var.spawn_chance.clamp{min=0;max=100}>`"
+    },
+    {
+        "keyword": "add{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "The addition between the value and the specified Double"
+    },
+    {
+        "keyword": "sub{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "The subtraction between the value and the specified Double"
+    },
+    {
+        "keyword": "mul{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "The multiplication between the value and the specified Double"
+    },
+    {
+        "keyword": "div{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "The division between the value and the specified Double"
+    },
+    {
+        "keyword": "abs",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "The absolute value of the value"
+    },
+    {
+        "keyword": "min{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "Returns the larger of the value and `amount`, so `amount` acts as a lower bound"
+    },
+    {
+        "keyword": "max{amount=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "Returns the smaller of the value and `amount`, so `amount` acts as an upper bound"
+    },
+    {
+        "keyword": "clamp{min=[Double];max=[Double]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "Constrains the value between `min` and `max`. Either bound may be omitted, defaulting to the lowest and highest Double values. Example: `<caster.var.spawn_chance.clamp{min=0;max=100}>`"
+    },
+    {
+        "keyword": "round",
+        "originType": "DOUBLE",
+        "returnType": "LONG",
+        "returnValue": "Rounds the value to the nearest Long"
+    },
+    {
+        "keyword": "precision{amount=[Integer]}",
+        "originType": "DOUBLE",
+        "returnType": "DOUBLE",
+        "returnValue": "Returns the same float value, but with a given maximum precision. Extra precision is rounded using the HALF_UP rounding mode"
+    },
+    {
+        "keyword": "inverse",
+        "originType": "BOOLEAN",
+        "returnType": "BOOLEAN",
+        "returnValue": "The inverse of the value"
+    },
+    {
+        "keyword": "number",
+        "originType": "BOOLEAN",
+        "returnType": "INTEGER",
+        "returnValue": "The value as either a 0 (false) or 1 (true)"
+    },
+    {
+        "keyword": "yesno",
+        "originType": "BOOLEAN",
+        "returnType": "STRING",
+        "returnValue": "The value as either a no (false) or yes (true)"
+    },
+    {
+        "keyword": "union.{Boolean}",
+        "originType": "BOOLEAN",
+        "returnType": "BOOLEAN",
+        "returnValue": "Logical OR with specified Boolean"
+    },
+    {
+        "keyword": "intersection.{Boolean}",
+        "originType": "BOOLEAN",
+        "returnType": "BOOLEAN",
+        "returnValue": "Logical AND with specified Boolean"
+    },
+    {
+        "keyword": "difference.{Boolean}",
+        "originType": "BOOLEAN",
+        "returnType": "BOOLEAN",
+        "returnValue": "True if value is true and argument is false"
+    },
+    {
+        "keyword": "size",
+        "originType": "STRING",
+        "returnType": "INTEGER",
+        "returnValue": "The length of the string"
+    },
+    {
+        "keyword": "uppercase",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string in uppercase"
+    },
+    {
+        "keyword": "lowercase",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string in lowercase"
+    },
+    {
+        "keyword": "capitalize",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string with the first character in uppercase"
+    },
+    {
+        "keyword": "trim",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string with leading and trailing spaces removed"
+    },
+    {
+        "keyword": "replace{from=old;to=new}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string with occurrences of `old` replaced by `new`"
+    },
+    {
+        "keyword": "remove{value=text}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The string with occurrences of `text` removed"
+    },
+    {
+        "keyword": "contains{value=text}",
+        "originType": "STRING",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the string contains `text`"
+    },
+    {
+        "keyword": "substring{from=[Integer];to=[Integer]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "A substring from the `from` index to the `to` index"
+    },
+    {
+        "keyword": "shift{amount=[Integer]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Removes the first `Integer` characters"
+    },
+    {
+        "keyword": "split{regex=[String];with=[String]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Splits the string by `regex`, then joins it with the `with` string"
+    },
+    {
+        "keyword": "indexof{value=[String]}",
+        "originType": "STRING",
+        "returnType": "INTEGER",
+        "returnValue": "The index of the first occurrence of the `value` text"
+    },
+    {
+        "keyword": "lastindexof{value=[String]}",
+        "originType": "STRING",
+        "returnType": "INTEGER",
+        "returnValue": "The index of the last occurrence of the `value` text"
+    },
+    {
+        "keyword": "startswith{value=[String]}",
+        "originType": "STRING",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the string starts with `value`"
+    },
+    {
+        "keyword": "endswith{value=[String]}",
+        "originType": "STRING",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the string ends with `value`"
+    },
+    {
+        "keyword": "append{value=[String]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Appends `value` to the end of the string"
+    },
+    {
+        "keyword": "prepend{value=[String]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Prepends `value` to the beginning of the string"
+    },
+    {
+        "keyword": "insert{index=[Integer];value=[String]}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Inserts `value` at the specified `index`"
+    },
+    {
+        "keyword": "regex{regex=[String]}",
+        "originType": "STRING",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the string matches the `regex` pattern"
+    },
+    {
+        "keyword": "toPlayerName",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "The name of the online player whose UUID is the string, or `UNDEFINED` if the string is not a UUID or that player is offline. Example: `<global.var.last_winner.toPlayerName>`"
+    },
+    {
+        "keyword": "{index}",
+        "originType": "STRING",
+        "returnType": "STRING",
+        "returnValue": "Returns the character at the specified `index`"
+    },
+    {
+        "keyword": "size",
+        "originType": "SET",
+        "returnType": "INTEGER",
+        "returnValue": "The number of elements in the set"
+    },
+    {
+        "keyword": "join{with=[String]}",
+        "originType": "SET",
+        "returnType": "STRING",
+        "returnValue": "Joins all elements using the `with` delimiter"
+    },
+    {
+        "keyword": "contains{value=[String]}",
+        "originType": "SET",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the set contains the given `value`"
+    },
+    {
+        "keyword": "x",
+        "originType": "LOCATION",
+        "returnType": "DOUBLE",
+        "returnValue": "The X coordinate"
+    },
+    {
+        "keyword": "y",
+        "originType": "LOCATION",
+        "returnType": "DOUBLE",
+        "returnValue": "The Y coordinate"
+    },
+    {
+        "keyword": "z",
+        "originType": "LOCATION",
+        "returnType": "DOUBLE",
+        "returnValue": "The Z coordinate"
+    },
+    {
+        "keyword": "world",
+        "originType": "LOCATION",
+        "returnType": "STRING",
+        "returnValue": "The world name"
+    },
+    {
+        "keyword": "yaw",
+        "originType": "LOCATION",
+        "returnType": "DOUBLE",
+        "returnValue": "The yaw"
+    },
+    {
+        "keyword": "pitch",
+        "originType": "LOCATION",
+        "returnType": "DOUBLE",
+        "returnValue": "The pitch"
+    },
+    {
+        "keyword": "coords",
+        "originType": "LOCATION",
+        "returnType": "LIST",
+        "returnValue": "A list with the X, Y, and Z coordinates. Also useful if you want to call .toVector on it"
+    },
+    {
+        "keyword": "x",
+        "originType": "VECTOR",
+        "returnType": "DOUBLE",
+        "returnValue": "The X component"
+    },
+    {
+        "keyword": "y",
+        "originType": "VECTOR",
+        "returnType": "DOUBLE",
+        "returnValue": "The Y component"
+    },
+    {
+        "keyword": "z",
+        "originType": "VECTOR",
+        "returnType": "DOUBLE",
+        "returnValue": "The Z component"
+    },
+    {
+        "keyword": "normalized",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "The normalized vector"
+    },
+    {
+        "keyword": "length",
+        "originType": "VECTOR",
+        "returnType": "DOUBLE",
+        "returnValue": "The length (magnitude) of the vector"
+    },
+    {
+        "keyword": "add{amount=[Vector]}",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "Adds another vector"
+    },
+    {
+        "keyword": "sub{amount=[Vector]}",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "Subtracts another vector"
+    },
+    {
+        "keyword": "mul{amount=[Vector]}",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "Multiplies the vector by another vector"
+    },
+    {
+        "keyword": "div{amount=[Vector]}",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "Divides the vector by another vector"
+    },
+    {
+        "keyword": "rotate{axis=[String];angle=[Double]}",
+        "originType": "VECTOR",
+        "returnType": "VECTOR",
+        "returnValue": "Rotates the vector around `axis` by `angle` radians"
+    },
+    {
+        "keyword": "size",
+        "originType": "LIST",
+        "returnType": "INTEGER",
+        "returnValue": "Number of elements in the list"
+    },
+    {
+        "keyword": "first",
+        "originType": "LIST",
+        "returnType": "STRING",
+        "returnValue": "First element in the list"
+    },
+    {
+        "keyword": "last",
+        "originType": "LIST",
+        "returnType": "STRING",
+        "returnValue": "Last element in the list"
+    },
+    {
+        "keyword": "reverse",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "The list reversed"
+    },
+    {
+        "keyword": "sort",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "The list sorted alphabetically"
+    },
+    {
+        "keyword": "sortnum",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "This list sorted numerically. Each element of the list needs to be a number"
+    },
+    {
+        "keyword": "shuffle",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Shuffles the list, randomizing its elements"
+    },
+    {
+        "keyword": "get{index=[Integer]}",
+        "originType": "LIST",
+        "returnType": "STRING",
+        "returnValue": "Element at specified `index`"
+    },
+    {
+        "keyword": "join{with=[String]}",
+        "originType": "LIST",
+        "returnType": "STRING",
+        "returnValue": "Joins elements using the `with` delimiter"
+    },
+    {
+        "keyword": "contains{value=[String]}",
+        "originType": "LIST",
+        "returnType": "BOOLEAN",
+        "returnValue": "Whether the list contains `value`"
+    },
+    {
+        "keyword": "maxnumber",
+        "originType": "LIST",
+        "returnType": "DOUBLE",
+        "returnValue": "Maximum numerical value in list"
+    },
+    {
+        "keyword": "minnumber",
+        "originType": "LIST",
+        "returnType": "DOUBLE",
+        "returnValue": "Minimum numerical value in list"
+    },
+    {
+        "keyword": "indexof{value=[String]}",
+        "originType": "LIST",
+        "returnType": "INTEGER",
+        "returnValue": "Index of first occurrence of `value`"
+    },
+    {
+        "keyword": "lastindexof{value=[String]}",
+        "originType": "LIST",
+        "returnType": "INTEGER",
+        "returnValue": "Index of last occurrence of `value`"
+    },
+    {
+        "keyword": "slice{from=[Integer];to=[Integer]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Slice of list from `from` to `to`"
+    },
+    {
+        "keyword": "slicefrom{from=[Integer]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Slice of list from `from` to end"
+    },
+    {
+        "keyword": "sliceto{to=[Integer]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Slice of list from start to `to`"
+    },
+    {
+        "keyword": "append{value=[String]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Adds `value` to the end of the list"
+    },
+    {
+        "keyword": "prepend{value=[String]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Adds `value` to the start of the list"
+    },
+    {
+        "keyword": "insert{index=[Integer];value=[String]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Inserts `value` at the given `index`"
+    },
+    {
+        "keyword": "remove{index=[Integer]}",
+        "originType": "LIST",
+        "returnType": "LIST",
+        "returnValue": "Removes value at given `index`"
+    },
+    {
+        "keyword": "{index}",
+        "originType": "LIST",
+        "returnType": "STRING",
+        "returnValue": "Element at specified `index`"
+    },
+    {
+        "keyword": "size",
+        "originType": "MAP",
+        "returnType": "INTEGER",
+        "returnValue": "Number of key-value pairs"
+    },
+    {
+        "keyword": "keys",
+        "originType": "MAP",
+        "returnType": "LIST",
+        "returnValue": "List of all keys"
+    },
+    {
+        "keyword": "values",
+        "originType": "MAP",
+        "returnType": "LIST",
+        "returnValue": "List of all values"
+    },
+    {
+        "keyword": "get{key=[String]}",
+        "originType": "MAP",
+        "returnType": "STRING",
+        "returnValue": "Value associated with the specified `key`"
+    },
+    {
+        "keyword": "{key}",
+        "originType": "MAP",
+        "returnType": "STRING",
+        "returnValue": "Value associated with the specified `key`"
+    },
+    {
+        "keyword": "sortByValue",
+        "originType": "MAP",
+        "returnType": "LIST",
+        "returnValue": "List of keys sorted by their associated values (numerically if every value is a number, otherwise alphabetically)"
+    },
+    {
+        "keyword": "delta{value=[Long]}",
+        "originType": "TIME",
+        "returnType": "INTEGER",
+        "returnValue": "Difference between the value's time and the and given `value` timestamp"
+    },
+    {
+        "keyword": "formatted{value=[String]}",
+        "originType": "TIME",
+        "returnType": "STRING",
+        "returnValue": "Formatted date/time using the specified pattern. The pattern can be anything the Java function [ZoneOffset.of](https://docs.oracle.com/javase/8/docs/api/java/time/ZoneOffset.html#of-java.lang.String-) accepts"
+    },
+    {
+        "keyword": "duration",
+        "originType": "TIME",
+        "returnType": "STRING",
+        "returnValue": "Interprets the Time as a raw \"amount of milliseconds\" and displays the total amount of Seconds, Minutes, Hours, Days, Months and Years. Can be useful for countdowns and the likes, especially if paired with the `.delta` meta keywords"
+    },
+    {
+        "keyword": "withType{type=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its type set to the specified `type` material (case-insensitive, must match a valid `Material` enum)"
+    },
+    {
+        "keyword": "withDurability{durability=[Integer]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its durability set to the specified integer `durability`"
+    },
+    {
+        "keyword": "withMaxDurability{durability=[Integer]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its maximum durability set to the specified integer `durability`"
+    },
+    {
+        "keyword": "withLore{lore=[List]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its lore set to the specified list of strings."
+    },
+    {
+        "keyword": "withName{name=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its display name set to `name`"
+    },
+    {
+        "keyword": "withMythicType{type=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its persistent \"Mythic Type\" set to `type`, allowing you to make Mythic believe the modified item is the `type` mythic item"
+    },
+    {
+        "keyword": "withEnchants{enchant=[Map]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with enchantments replaced by those provided in the map. Removes all previous enchantments before applying the new ones"
+    },
+    {
+        "keyword": "withCustomData{namespace=[String];key=[String];value=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with custom persistent data (`value` stored under `namespace:key`)"
+    },
+    {
+        "keyword": "withAmount{amount=[Integer]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its stack amount set to `value`"
+    },
+    {
+        "keyword": "withUUID{uuid=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its UUID nbt set to the specified value"
+    },
+    {
+        "keyword": "withTimestamp{timestamp=[Long]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its timestamp nbt set to the specified integer value"
+    },
+    {
+        "keyword": "withCustomModelData{value=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its Custom Model Data set to `value`"
+    },
+    {
+        "keyword": "withModel{namespace=[String];value=[String]}",
+        "originType": "ITEM",
+        "returnType": "ITEM",
+        "returnValue": "Returns the same item but with its item model set to `{namespace}:{path}`"
+    },
+    {
+        "keyword": "type",
+        "originType": "ITEM",
+        "returnType": "STRING",
+        "returnValue": "The item's type as a string (Material name)"
+    },
+    {
+        "keyword": "durability",
+        "originType": "ITEM",
+        "returnType": "INTEGER",
+        "returnValue": "The current durability value of the item"
+    },
+    {
+        "keyword": "maxDurability",
+        "originType": "ITEM",
+        "returnType": "INTEGER",
+        "returnValue": "The maximum durability value of the item"
+    },
+    {
+        "keyword": "lore",
+        "originType": "ITEM",
+        "returnType": "LIST",
+        "returnValue": "The item's lore as a list of strings"
+    },
+    {
+        "keyword": "name",
+        "originType": "ITEM",
+        "returnType": "STRING",
+        "returnValue": "The display name of the item"
+    },
+    {
+        "keyword": "mythicType",
+        "originType": "ITEM",
+        "returnType": "STRING",
+        "returnValue": "The persistent \"Mythic Type\" value of the item, if set"
+    },
+    {
+        "keyword": "enchants",
+        "originType": "ITEM",
+        "returnType": "MAP",
+        "returnValue": "A map of all enchantments on the item"
+    },
+    {
+        "keyword": "getCustomData{namespace=[String];key=[String]}",
+        "originType": "ITEM",
+        "returnType": "STRING",
+        "returnValue": "The string value stored in the item's custom persistent data under `{namespace}:{key}`"
+    },
+    {
+        "keyword": "customModelData",
+        "originType": "ITEM",
+        "returnType": "INTEGER",
+        "returnValue": "The item's Custom Model Data value"
+    },
+    {
+        "keyword": "model",
+        "originType": "ITEM",
+        "returnType": "STRING",
+        "returnValue": "The item's model identifier in `namespace:path` format"
+    },
+    {
+        "keyword": "amount",
+        "originType": "ITEM",
+        "returnType": "INTEGER",
+        "returnValue": "The stack amount of the item"
+    }
+]
