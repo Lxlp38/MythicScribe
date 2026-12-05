@@ -34,7 +34,7 @@ The list of checks is the steps of [.github/workflows/ci.yml](.github/workflows/
 
 If you change data under `data-v2/` or the setting definitions, run `pnpm run scripts` to regenerate `data-v2/atlas.json`, the contributions in `package.json` and `generated/enumList/`. CI fails if they are out of date.
 
-Follow [CODING_STANDARDS.md](CODING_STANDARDS.md). A change a user sees needs a line in `CHANGELOG.md`.
+Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 
 ## Release
 
