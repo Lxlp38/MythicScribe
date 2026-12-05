@@ -53,8 +53,9 @@ export abstract class AbstractScribeEnum {
         return this.dataset;
     }
     /**
-     * Loads the values from {@link fetchDataset}. When that fails, the error is logged and the
-     * Enum keeps what it has, so that no one waiting for it waits forever.
+     * Loads the values from {@link fetchDataset}. When that fails, the error is logged, and the
+     * Enum keeps what it has and is announced as loaded, so that no one waiting for it waits
+     * forever.
      */
     load(): void {
         this.loading = this.loadDataset();
@@ -67,6 +68,8 @@ export abstract class AbstractScribeEnum {
             }
         } catch (error) {
             getLogger().error(error, `Couldn't load the Enum ${this.identifier} from ${this.path}`);
+            this.updateCommaList();
+            this.announceLoaded();
         }
     }
     /** The values an Enum loads; none for an Enum that has them from the start. */
@@ -116,8 +119,10 @@ export abstract class AbstractScribeEnum {
         //     `Enum ${this.identifier} Dataset:`,
         //     JSON.stringify(Object.fromEntries(this.getDataset()))
         // );
+        this.announceLoaded();
+    }
+    private announceLoaded(): void {
         enumLoadedEventEmitter.fire(this);
-        // getEnumLoadedFunctionCallbacks().get(this.identifier)?.(this);
         getScribeEnumHandler().enumCallback.run(this.identifier, this);
     }
 }
