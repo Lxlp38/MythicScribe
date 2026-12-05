@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings. Reference: https://docs.coderabbit.ai/reference/configuration
+# This is the V2 format (no `version:` key). V3 is opt-in and has no path_instructions
+# or pre_merge_checks yet, so stay on V2 until it does.
+language: en-US
+tone_instructions: >-
+  Be direct and specific. No praise or filler. Comment only where a change would help,
+  name the file and line, and say why. Mark each comment as a bug, a standards issue or a nit.
+
+reviews:
+  # The default, chill, holds back most findings.
+  profile: assertive
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+
+  # Generated or imported files. A PR that touches them would spend the per-review
+  # file limit on files nobody edits by hand.
+  path_filters:
+    - "!pnpm-lock.yaml"
+    - "!generated/**"
+    - "!data/**"
+    - "!data-v2/versions/**"
+    - "!data-v2/atlas.json"
+    - "!assets/**"
+    - "!demos/**"
+
+  path_instructions:
+    - path: "src/**/*.ts"
+      instructions: |
+        Review against CODING_STANDARDS.md, docs/architecture.md and GLOSSARY.md. In particular:
+        - One home per question: flag a change that works out an answer docs/architecture.md
+          gives to a home module (rows, comments, keys, mechanic lines, Links, file types,
+          Schema rules) somewhere else, instead of asking that module.
+        - Plain text in, plain data out: flag new code that reads `vscode.TextDocument` or
+          the active editor where plain text would do.
+        - Glossary words: flag names, comments and test names that use a word GLOSSARY.md
+          lists under Avoid (edge or reference for Link, entry or object for Node).
+        - A change a user would notice (a completion, hover, warning, Link, setting) needs a
+          line in CHANGELOG.md under [Unreleased].
+        ESLint, tsc, knip (unused code) and madge (import cycles) run in CI, so skip what
+        they catch. Look for logic bugs, wrong edge cases (empty text, CRLF, tabs, quoted #,
+        the first or last line) and code that throws on user input.
+    - path: "test/**"
+      instructions: |
+        Tests run with Mocha inside VS Code. A bug fix needs a test that fails without the fix,
+        named after the behaviour it checks. Flag tests that assert nothing, that pass whatever
+        the code does, or that depend on the order of other tests.
+    - path: "data-v2/**/*.json"
+      instructions: |
+        Hand-written datasets of MythicMobs mechanics, conditions, targeters and schemas.
+        scripts/suite/checkJsons.ts checks their shape in CI. Check that names, aliases and
+        descriptions are consistent with neighbouring entries, and flag typos in user-facing
+        descriptions.
+    - path: "package.json"
+      instructions: |
+        Parts of contributes.configuration are written by scripts/suite/writePackageData.ts.
+        CI fails if they are out of date, so flag hand edits to those enums and defaults.
+    - path: ".github/**"
+      instructions: |
+        actionlint and zizmor run in CI. Keep actions pinned to a full commit SHA with a
+        version comment, `persist-credentials: false` on checkout, and the smallest
+        `permissions:` that works.
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: >-
+        Conventional Commits: type(optional scope): summary, lowercase type, such as
+        fix(links): ..., feat: ..., refactor: ..., test: ..., docs: ..., build: ..., ci: ...
+    custom_checks:
+      - name: Changelog entry
+        mode: warning
+        instructions: >-
+          If the PR changes what a user of the extension sees (a completion, hover, warning,
+          Link, setting, command or decoration), CHANGELOG.md must gain a line under
+          [Unreleased]. Pass when there is no user-visible change, such as refactors, tests,
+          CI, docs or dependency updates.
+      - name: Test for a bug fix
+        mode: warning
+        instructions: >-
+          If the PR fixes a bug (a fix: title, or a description that says it fixes something),
+          it must add or change a test under test/ that checks the fixed behaviour. Pass for
+          PRs that fix no bug.
+
+  tools:
+    # The repo formats with Prettier and lints with ESLint; Biome would add a second,
+    # conflicting style opinion.
+    biome:
+      enabled: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CODING_STANDARDS.md"
+      - "GLOSSARY.md"
+      - "docs/architecture.md"
+      - "**/CLAUDE.md"
+      - "**/.claude/rules/**/*.md"
