@@ -2,7 +2,10 @@
 	"compilerOptions": {
 		"esModuleInterop": true,
 		"allowSyntheticDefaultImports": true,
-		"module": "CommonJS",
+		// tsc only type-checks (--noEmit) and esbuild bundles, so resolve as a bundler does.
+		// Left unset, CommonJS resolves as node10, which TypeScript 6.0 deprecates.
+		"module": "preserve",
+		"moduleResolution": "bundler",
 		"target": "ES2022",
 		"rootDir": "./",
 		"outDir": "out",
