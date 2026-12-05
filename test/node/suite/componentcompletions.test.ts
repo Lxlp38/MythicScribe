@@ -112,14 +112,14 @@ suite('Component Completions', () => {
         test('with shorter aliases, the shortest name comes first', () => {
             assert.deepStrictEqual(attributeCompletionNames(names, 'shorter'), {
                 mainname: 'r',
-                aliases: ['r', 'radius', 'rad'],
+                names: ['r', 'radius', 'rad'],
             });
         });
 
         test('with longer aliases, the longest name comes first', () => {
             assert.deepStrictEqual(attributeCompletionNames(names, 'longer'), {
                 mainname: 'radius',
-                aliases: ['radius', 'r', 'rad'],
+                names: ['radius', 'r', 'rad'],
             });
         });
 
@@ -127,7 +127,7 @@ suite('Component Completions', () => {
             for (const setting of ['main', undefined] as const) {
                 assert.deepStrictEqual(attributeCompletionNames(names, setting), {
                     mainname: 'radius',
-                    aliases: ['radius', 'r', 'rad'],
+                    names: ['radius', 'r', 'rad'],
                 });
             }
         });

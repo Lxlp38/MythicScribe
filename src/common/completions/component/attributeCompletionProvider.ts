@@ -19,22 +19,22 @@ import type { attributeAliasUsedInCompletions } from '@common/packageData';
 export function attributeCompletionNames(
     names: string[],
     setting: attributeAliasUsedInCompletions | undefined
-): { mainname: string; aliases: string[] } | undefined {
+): { mainname: string; names: string[] } | undefined {
     if (names.length === 0) {
         return undefined;
     }
     let mainname: string;
     switch (setting) {
         case 'shorter':
-            mainname = names.slice(1).reduce((a, b) => (a.length < b.length ? a : b), names[0]);
+            mainname = names.reduce((a, b) => (a.length < b.length ? a : b), names[0]);
             break;
         case 'longer':
-            mainname = names.slice(1).reduce((a, b) => (a.length > b.length ? a : b), names[0]);
+            mainname = names.reduce((a, b) => (a.length > b.length ? a : b), names[0]);
             break;
         default:
-            return { mainname: names[0], aliases: names };
+            return { mainname: names[0], names: [...names] };
     }
-    return { mainname, aliases: [mainname, ...names.filter((name) => name !== mainname)] };
+    return { mainname, names: [mainname, ...names.filter((name) => name !== mainname)] };
 }
 
 export function attributeCompletionProvider() {
@@ -80,14 +80,14 @@ export function attributeCompletionProvider() {
                 const completionItems: vscode.CompletionItem[] = [];
 
                 attributes.forEach((attribute: MythicAttribute) => {
-                    const names = attributeCompletionNames(
+                    const completionNames = attributeCompletionNames(
                         attribute.name,
                         attributeAliasUsedInCompletions
                     );
-                    if (!names) {
+                    if (!completionNames) {
                         return;
                     }
-                    const { mainname, aliases } = names;
+                    const { mainname, names } = completionNames;
 
                     const completionItem = new vscode.CompletionItem(
                         mainname,
@@ -95,7 +95,7 @@ export function attributeCompletionProvider() {
                     );
 
                     completionItem.insertText = new vscode.SnippetString(mainname + '=');
-                    completionItem.label = `${aliases.join(', ')}`;
+                    completionItem.label = `${names.join(', ')}`;
                     completionItem.detail = `${attribute.description}`;
                     completionItem.sortText = index.toString();
 
