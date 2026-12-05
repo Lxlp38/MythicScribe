@@ -3,7 +3,7 @@ import typescriptEslint from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginPromise from 'eslint-plugin-promise';
-import eslintPluginPrettier from 'eslint-plugin-prettier';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
@@ -13,6 +13,10 @@ export default [
     {
         files: ['src/**/*.ts'],
     },
+
+    // Runs Prettier as a rule and turns off the core rules that would disagree with it
+    // (eslint-config-prettier). The blocks below may turn some back on, as `curly` is.
+    eslintPluginPrettierRecommended,
 
     {
         settings: {
@@ -28,7 +32,6 @@ export default [
             '@typescript-eslint': typescriptEslint,
             import: eslintPluginImport,
             promise: eslintPluginPromise,
-            prettier: eslintPluginPrettier,
             regexp: eslintPluginRegexp,
         },
 
@@ -39,7 +42,7 @@ export default [
         },
 
         rules: {
-            // Prettier Integration
+            // Prettier Integration: warn, as the other style rules do; --max-warnings 0 fails on it
             'prettier/prettier': 'warn',
 
             // TypeScript-Specific Rules
@@ -59,10 +62,11 @@ export default [
             '@typescript-eslint/no-var-requires': 'error',
 
             // General Best Practices
-            curly: ['warn', 'all'], // Always use braces for clarity
+            // Always use braces for clarity. eslint-config-prettier turns it off, and documents
+            // 'all' as safe to turn back on: Prettier never removes braces.
+            curly: ['warn', 'all'],
             eqeqeq: ['warn', 'always'], // Enforce strict equality checks
             'no-throw-literal': 'warn', // Prevent throwing literals as exceptions
-            semi: ['warn', 'always'], // Enforce semicolons
             'no-console': 'warn', // Discourage console usage
             'no-debugger': 'warn', // Discourage debugger usage
 
@@ -91,12 +95,6 @@ export default [
             // Regexes that backtrack super-linearly: the class Sonar reports as S8786
             'regexp/no-super-linear-backtracking': 'error',
             'regexp/no-super-linear-move': 'error',
-
-            // Code Consistency and Readability
-            'no-trailing-spaces': 'warn', // Remove unnecessary trailing spaces
-            'object-curly-spacing': ['warn', 'always'], // Enforce spacing inside braces
-            'array-bracket-spacing': ['warn', 'never'], // Enforce no spaces inside array brackets
-            'arrow-spacing': ['warn', { before: true, after: true }], // Enforce spacing around arrow function arrows
         },
     },
     // Where comments and rows are is answered in one module. A regex that finds a `#` or a line
