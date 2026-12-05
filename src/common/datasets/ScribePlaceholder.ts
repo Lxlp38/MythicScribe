@@ -289,7 +289,7 @@ export async function initializePlaceholders(
     new ScriptedPlaceholderSegment(
         'Vector',
         () => ['1,2,3', '1.0,2.0,3.0'],
-        (value) => /^\d+(\.\d+),\d+(\.\d+),\d+(\.\d+)$/.test(value)
+        (value) => /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(value)
     );
 
     ['VariableName', 'Text', 'Value', 'Key', 'Namespace'].forEach((name) => {
