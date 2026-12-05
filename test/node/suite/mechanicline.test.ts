@@ -1,3 +1,4 @@
+import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
@@ -26,11 +27,8 @@ const linesOfKey: Record<string, LineObjectType> = {
 
 /** What the module reads at the `|` in the text. */
 function hereAt(textWithCursor: string): MechanicLineHere | undefined {
-    return readMechanicLine(
-        textWithCursor.replace('|', ''),
-        textWithCursor.indexOf('|'),
-        (key) => linesOfKey[key]
-    );
+    const { text, offset } = splitCursor(textWithCursor);
+    return readMechanicLine(text, offset, (key) => linesOfKey[key]);
 }
 
 /**
@@ -93,10 +91,10 @@ async function addObjects() {
 
 /** What a hover says at the `|` in the text: `mechanic <class>` or `attribute <name>`. */
 async function hoverAt(textWithCursor: string): Promise<string | null | undefined> {
-    const offset = textWithCursor.indexOf('|');
+    const { text, offset } = splitCursor(textWithCursor);
     const document = await vscode.workspace.openTextDocument({
         language: 'yaml',
-        content: textWithCursor.replace('|', ''),
+        content: text,
     });
     return CursorLocationAction.forSchema<string>(
         document,

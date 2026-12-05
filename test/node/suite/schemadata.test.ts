@@ -1,3 +1,4 @@
+import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 import * as path from 'path';
 
@@ -30,7 +31,7 @@ suite('Schemas of the real data', () => {
 
     /** The completions where `|` is in the text. */
     async function completions(file: string, text: string): Promise<string[]> {
-        const editor = await open(file, text.replace('|', ''));
+        const editor = await open(file, splitCursor(text).text);
         const list = await vscode.commands.executeCommand<vscode.CompletionList>(
             'vscode.executeCompletionItemProvider',
             editor.document.uri,
@@ -40,7 +41,7 @@ suite('Schemas of the real data', () => {
     }
 
     async function hover(file: string, text: string): Promise<string> {
-        const editor = await open(file, text.replace('|', ''));
+        const editor = await open(file, splitCursor(text).text);
         const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
             'vscode.executeHoverProvider',
             editor.document.uri,

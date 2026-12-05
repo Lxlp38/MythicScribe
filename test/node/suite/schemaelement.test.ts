@@ -1,3 +1,4 @@
+import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
@@ -95,9 +96,10 @@ suite('The Schema element of a place', () => {
 
     /** The text without `|`, and the line and column where `|` was. */
     function place(text: string): { text: string; line: number; character: number } {
-        const before = text.substring(0, text.indexOf('|')).split('\n');
+        const split = splitCursor(text);
+        const before = split.text.substring(0, split.offset).split('\n');
         return {
-            text: text.replace('|', ''),
+            text: split.text,
             line: before.length - 1,
             character: before[before.length - 1].length,
         };
@@ -230,8 +232,9 @@ suite('The Schema element of a place', () => {
 
         test('at the top, nothing, except in a whole-file Schema', () => {
             assert.strictEqual(options('|'), undefined);
-            assert.deepStrictEqual(options('|', { wholeFile: true })?.[1], 0);
-            assert.ok((options('|', { wholeFile: true })?.[0] as string[]).includes('BossBar'));
+            const whole = options('|', { wholeFile: true });
+            assert.deepStrictEqual(whole?.[1], 0);
+            assert.ok(Array.isArray(whole?.[0]) && whole[0].includes('BossBar'));
         });
 
         test('in a list entry, its fields (B19)', () => {

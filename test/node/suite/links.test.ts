@@ -1,3 +1,4 @@
+import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 
 import { setConditionActions } from '../../../src/common/datasets/conditionActions';
@@ -47,8 +48,8 @@ function links(type: LinkFileType, ...lines: string[]): string[] {
 
 /** The Link at the `|` in the text, as `<registry> <name>`. */
 function linkAt(type: LinkFileType, textWithCursor: string): string | undefined {
-    const text = textWithCursor.replace('|', '');
-    const link = findLinkAt(text, textWithCursor.indexOf('|'), type);
+    const { text, offset } = splitCursor(textWithCursor);
+    const link = findLinkAt(text, offset, type);
     if (link) {
         assert.strictEqual(text.substring(link.start, link.end), link.name);
     }
