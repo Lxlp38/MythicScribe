@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { globalCallbacks } from '@common/providers/callbackProvider';
 import { retriggerCompletionsCommand } from '@common/constants';
+import { logRejection } from '@common/providers/loggerProvider';
 
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
@@ -30,6 +31,7 @@ class PlaceholderSegment {
                     this.attributes.push({ name: key.trim(), value: value.trim() });
                 }
             });
+            // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
             identifier = identifier.replace(/\{.*\}/, '');
         }
         this.identifier = identifier.toLowerCase();
@@ -57,7 +59,6 @@ class ScriptedPlaceholderSegment extends PlaceholderSegment {
         if (isOwnValue) {
             this.isOwnValue = isOwnValue;
         }
-        ScriptedPlaceholderSegmentHandler.addSegment(this);
     }
 
     isOwnValue(value: string): boolean {
@@ -77,6 +78,17 @@ const ScriptedPlaceholderSegmentHandler = {
         this.segments.clear();
     },
 };
+
+/** Builds a scripted segment, such as `[Integer]`, and registers it so placeholders can use it. */
+function addScriptedSegment(
+    identifier: string,
+    get: () => string[],
+    isOwnValue?: (value: string) => boolean
+): void {
+    ScriptedPlaceholderSegmentHandler.addSegment(
+        new ScriptedPlaceholderSegment(identifier, get, isOwnValue)
+    );
+}
 
 class Placeholder {
     public args: PlaceholderSegment[] = [];
@@ -215,6 +227,7 @@ export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] 
     placeholder = placeholder
         .replace(/>\s*$/, '')
         .replace(/^\s*</g, '')
+        // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
         .replace(/\{.*\}/, '');
     const nodes: PlaceholderNode[] = [];
     const segments = placeholder.split('.');
@@ -241,59 +254,57 @@ export async function initializePlaceholders(
 
     // Generate scripted placeholder segments from enums
     getScribeEnumHandler().enums.forEach((enumNode) => {
-        new ScriptedPlaceholderSegment(enumNode.identifier, () =>
-            Array.from(enumNode.getDataset().keys())
-        );
+        addScriptedSegment(enumNode.identifier, () => Array.from(enumNode.getDataset().keys()));
     });
     // Generate scripted placeholder segments for common types
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Integer',
         () => generateNumbersInRange(0, 10, 1).map((num) => num.toString()),
-        (value) => !isNaN(parseInt(value))
+        (value) => !Number.isNaN(Number.parseInt(value))
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Float',
         () => generateNumbersInRange(0, 10, 0.5, true).map((num) => num.toString()),
-        (value) => !isNaN(parseFloat(value))
+        (value) => !Number.isNaN(Number.parseFloat(value))
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Double',
         () => generateNumbersInRange(0, 10, 0.5, true).map((num) => num.toString()),
-        (value) => !isNaN(parseFloat(value))
+        (value) => !Number.isNaN(Number.parseFloat(value))
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'IntegerRange',
         () => ['1to2', '-1to2', '-2to-1'],
         (value) => /^-?\d+to-?\d+$/.test(value)
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'FloatRange',
         () => ['1.0to2.0', '-1.0to2.0', '-2.0to-1.0'],
         (value) => /^-?\d+(\.\d+)?to-?\d+(\.\d+)?$/.test(value)
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Map',
         () => ['key1=value1', 'key2=value2', 'key1=value1;key2=value2'],
-        (value) => /^([^;=]+=.*)(;[^;=]+=.*)*$/m.test(value)
+        (value) => /^[^;=]+=/.test(value)
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'List',
         () => ['value1', 'value1,value2', 'value1,value2,value3'],
         (value) => /^[^,]+(,[^,]+)*$/.test(value)
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Set',
         () => ['value1', 'value1,value2', 'value1,value2,value3'],
         (value) => /^[^,]+(,[^,]+)*$/.test(value)
     );
-    new ScriptedPlaceholderSegment(
+    addScriptedSegment(
         'Vector',
         () => ['1,2,3', '1.0,2.0,3.0'],
-        (value) => /^\d+(\.\d+),\d+(\.\d+),\d+(\.\d+)$/.test(value)
+        (value) => /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(value)
     );
 
     ['VariableName', 'Text', 'Value', 'Key', 'Namespace'].forEach((name) => {
-        new ScriptedPlaceholderSegment(
+        addScriptedSegment(
             name,
             () => [],
             () => true
@@ -411,8 +422,11 @@ function initScribePlaceholders() {
             );
         });
 
-    Promise.all([placeholderPromise, metaKeywordPromise]).then(() => {
-        linkReturnTypesToMetaKeywords();
-        return;
-    });
+    logRejection(
+        Promise.all([placeholderPromise, metaKeywordPromise]).then(() => {
+            linkReturnTypesToMetaKeywords();
+            return;
+        }),
+        'Error while initializing placeholders'
+    );
 }

@@ -22,7 +22,7 @@ Setting up a git worktree (install, VS Code test cache, tickets): see `docs/agen
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `master`. Its steps are the list of checks, and each step's command also runs locally (without `xvfb-run -a` off Linux). Its `workflows` job lints `.github/` with actionlint and zizmor; run both before pushing a workflow change.
+`.github/workflows/ci.yml` runs on every pull request and every push to `master`. Its steps are the list of checks, and each step's command also runs locally (without `xvfb-run -a` off Linux). Its `workflows` job lints `.github/` with actionlint and zizmor: before pushing a workflow change, run both with `pnpm run lint:workflows` (needs Docker).
 
 ## Releasing
 

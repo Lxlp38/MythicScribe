@@ -144,7 +144,12 @@ export class Logger {
                 },
             },
             vscode.window.showErrorMessage
-        );
+        ).catch((optionError) => {
+            this.log(
+                `Error while handling the selected option: ${String(optionError)}`,
+                vscode.LogLevel.Error
+            );
+        });
     }
 
     private processError(message: string, error?: Error) {
@@ -178,6 +183,13 @@ export function getLogger(loggerKey: keyof typeof Loggers = 'MythicScribe'): Log
         Loggers[loggerKey] = new Logger(loggerKey);
     }
     return Loggers[loggerKey];
+}
+
+/** Logs the error that a promise no one awaits rejects with. */
+export function logRejection(promise: Promise<unknown>, message: string): void {
+    promise.catch((error: unknown) => {
+        getLogger().error(error, message);
+    });
 }
 
 /**

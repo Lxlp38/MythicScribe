@@ -8,7 +8,7 @@ import { getFileType } from '../fileType';
 import { findKeys, SchemaKey } from '../schemas/schemaElement';
 import { ArrayListNode } from '../utils/genericDataStructures';
 
-type Comment = {
+export type Comment = {
     text: string;
     indent: number;
     inline: boolean;
@@ -73,13 +73,16 @@ export function getFormatter() {
 
 const placeholder = `#__MYTHICSCRIBE_COMMENT__`;
 const inlinePlaceholder = `__MYTHICSCRIBE_INLINECOMMENT__`;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
-const placeholderRegex = /(\s+|^)(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
-const fulllineRegex = /^\s*(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
+// Each comment regex reads one row. Spaces are `[ \t]`, not `\s`, and the spaces before a comment
+// start at the first of their run, so that a long run of spaces is read once.
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
+const placeholderRegex = /((?<![ \t])[ \t]+|^)(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
+const fulllineRegex = /^[ \t]*(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax, regexp/no-super-linear-move -- the formatter keeps its own comment rules (docs/architecture.md), and this reads one row, so it is quadratic only in the length of that row
 const inlineRegex = /(?<column>:)?(?<indent>\s+)(?<comment>#.*)/;
-function tokenizeComments(par: FormatterParameters): string {
+/** Replaces each comment with a placeholder, and keeps the comment in `par.comments`. */
+export function tokenizeComments(par: Pick<FormatterParameters, 'text' | 'comments'>): string {
     const lines = par.text.split('\n');
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
@@ -247,12 +250,16 @@ function normalizeYamlIndentation(par: FormatterParameters): string {
     return par.text;
 }
 
-function addNewLinesInInlineMetaskills(par: FormatterParameters): string {
+/** Puts each mechanic and attribute of an inline metaskill on its own row. */
+export function addNewLinesInInlineMetaskills(par: Pick<FormatterParameters, 'text'>): string {
     // Process the text with all the cool replacements
-    const formattedText = par.text
+    const withClosingBreaks = par.text
         .replace(/(?<=[;{])\s*([^\s;{]*)=\s*\[\s*/gm, '\n$1=\[\n') // Add newline before a new inline mechanic
-        .replace(/(?<=[^"])\s*\]\s*([;}])/gm, '\n]$1') // Add newline after a closing inline mechanic
-        .replace(/((?!\s*-\s).*?)(-\s[\w:\-]+[{\s}])/gm, '$1\n$2') // Add newline before a new inline mechanic
+        // Add newline after a closing inline mechanic. A match starts after a character that is
+        // neither `"` nor a space, or one space after a `"` or after the start of the text: once
+        // per run of spaces and rows, so that a long run is read once.
+        .replace(/(?<=[^"\s]|^\s|"\s)\s*\]\s*([;}])/g, '\n]$1');
+    return breakBeforeInlineMechanics(withClosingBreaks)
         .replace(/([{;]) ([\w\-_]+)=/gm, '$1\n$2=') // Add newline before a new spaced attribute
         .replace(
             /(?<=[{;])\s*([\w\-_]+)=(\s)([\w\-_]+,)(.*)(\s)([\w\-_]+\s*)(?=[};])/gm,
@@ -262,7 +269,22 @@ function addNewLinesInInlineMetaskills(par: FormatterParameters): string {
         ) // Add newline for spaced lists
         .replace(/ (?=[;}])/g, '\n') // Add inline for spaced termination character
         .replace(/;(?=}\s)/, ''); // Remove semicolon before closing bracket
-    return formattedText;
+}
+
+/**
+ * Adds a newline before each new inline mechanic. The regex is sticky (`y`), so each match starts
+ * where the last one ended and each character is read once: the dashes that open the row, then the
+ * text up to the next mechanic, or else the rest of the row and the row breaks after it. Every
+ * character is either `.` or `\s`, so each match before the end of the text takes at least one.
+ */
+function breakBeforeInlineMechanics(text: string): string {
+    const piece = /((?:\s*-(?=\s))*)(?:(.*?)(-\s[\w:-]+[{\s}])|.*\s*)/y;
+    let result = '';
+    for (let match = piece.exec(text); match?.[0]; match = piece.exec(text)) {
+        const [whole, dashes, before, mechanic] = match;
+        result += mechanic === undefined ? whole : `${dashes}${before}\n${mechanic}`;
+    }
+    return result;
 }
 
 function formatMythicScript(par: FormatterParameters): string {

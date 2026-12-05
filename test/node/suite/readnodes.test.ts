@@ -8,6 +8,7 @@ import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import type { AbstractScribeEnum } from '../../../src/common/datasets/ScribeEnum';
 import { readNodes } from '../../../src/common/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
+import { assertQuick, blankRows } from '../quick';
 
 const description = '';
 
@@ -16,6 +17,11 @@ const uri = vscode.Uri.parse('untitled:read.yml');
 /** The places of a range, as `<line>:<character>`. */
 function at(range: vscode.Range): string {
     return `${range.start.line}:${range.start.character}`;
+}
+
+/** The start and end of a range, as `<line>:<character>-<line>:<character>`. */
+function span(range: vscode.Range): string {
+    return `${at(range)}-${range.end.line}:${range.end.character}`;
 }
 
 // The reader takes plain text: no document, no editor, no scan of the workspace.
@@ -93,6 +99,34 @@ suite('Reading Nodes', () => {
         assert.deepStrictEqual([...(zed.metadata.get('variables') as Set<string>)], ['a', 'c']);
     });
 
+    test('the variables of a mob are the keys right under its `Variables`', () => {
+        const text = [
+            'Zed:',
+            '  Type: ZOMBIE',
+            '  Variables:',
+            '    health: 20',
+            '',
+            '    max-health: 40',
+            '    speed_bonus:   2',
+            '    # note: 1',
+            '    Phase: 1 # comment: x',
+            '    list:',
+            '    - a: 1',
+            '  Skills:',
+            '  - delay 1',
+        ].join('\n');
+        const [zed] = readNodes(text, mobType, uri).nodes;
+        assert.deepStrictEqual(
+            [...(zed.metadata.get('variables') as Set<string>)],
+            ['health', 'max-health', 'speed_bonus', 'Phase', 'list']
+        );
+    });
+
+    test('a `Variables` of 50,000 blank rows is read at once', () => {
+        const text = `Zed:\n  Variables:${blankRows}  Health: 1\n`;
+        assertQuick(() => readNodes(text, mobType, uri));
+    });
+
     suite('Marks', () => {
         const skill = nodeFileType('metaskill', { Skills: { type: 'list', description } });
 
@@ -108,6 +142,48 @@ suite('Reading Nodes', () => {
                     'delayTracking 6:2 ⟶ 25 ticks',
                 ]
             );
+        });
+
+        test('each delay of a metaskill, in and out of an inline metaskill', () => {
+            const text = [
+                'Combo:',
+                '  Cooldown: 5',
+                '  Skills:',
+                '  - delay 10',
+                '  - skill{s=[',
+                '    - delay 5',
+                '    - message{m=hi}',
+                '    - delay 0',
+                '    ]} @self',
+                '  - delay 20',
+                '',
+                '  - delay x',
+                '  - delay 0',
+                '',
+                '  OnCooldownSkill: Other',
+                'Other:',
+                '  Skills:',
+                '  - delay 3',
+            ].join('\n');
+            const { marks } = readNodes(text, skill, uri);
+
+            assert.deepStrictEqual(
+                marks.map(({ kind, range, after }) => `${kind} ${span(range)} ${after}`),
+                [
+                    'delayTracking 3:2-3:12 ⟶ 10 ticks',
+                    'delayTracking 5:4-5:13 ⟶ 15 ticks',
+                    'delayTracking 7:4-7:13 ⟶ 15 ticks and 1 intraticks',
+                    'delayTracking 9:2-9:12 ⟶ 30 ticks',
+                    'delayTracking 11:2-11:11 ⟶ 30+x ticks',
+                    'delayTracking 12:2-12:11 ⟶ 30+x ticks and 1 intraticks',
+                    'delayTracking 17:2-17:11 ⟶ 3 ticks',
+                ]
+            );
+        });
+
+        test('a delay after 50,000 blank rows is read at once', () => {
+            const text = `A:\n  Skills:${blankRows}  - delay 1\n`;
+            assertQuick(() => readNodes(text, skill, uri));
         });
 
         test('a parameter of a metaskill offers to write its documentation', () => {

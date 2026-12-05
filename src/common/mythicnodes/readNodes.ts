@@ -12,6 +12,7 @@ import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
 import {
     blankComments,
+    indentPattern,
     keyRows,
     nodeKeys,
     rangesOf,
@@ -214,7 +215,9 @@ function readBody(reader: NodeReader): void {
 
 /** The value of the first `Key: value` of the body. */
 function firstEntry(body: string, key: string): string | undefined {
-    return body.match(new RegExp(`^\\s*${key}:\\s*(?<entry>.*)`, 'm'))?.groups?.entry.trim();
+    return body
+        .match(new RegExp(`^${indentPattern}${key}:\\s*(?<entry>.*)`, 'm'))
+        ?.groups?.entry.trim();
 }
 
 /** A metaskill whose description says `@mechanic` is a mechanic too. */
@@ -284,12 +287,12 @@ function readSounds({ node, body, bodyStart, range, reading }: NodeReader): void
         if (!firstSound) {
             continue;
         }
-        const pitch = Math.min(Math.max(parseFloat(valueOf(info.pitch) ?? ''), 0.5), 2.0);
-        const volume = Math.min(Math.max(parseFloat(valueOf(info.volume) ?? ''), 0), 1);
+        const pitch = Math.min(Math.max(Number.parseFloat(valueOf(info.pitch) ?? ''), 0.5), 2.0);
+        const volume = Math.min(Math.max(Number.parseFloat(valueOf(info.volume) ?? ''), 0), 1);
         const soundMap = {
             sound: firstSound,
-            pitch: pitch && !isNaN(pitch) ? pitch.toString() : info.defaults.pitch,
-            volume: volume && !isNaN(volume) ? volume.toString() : info.defaults.volume,
+            pitch: pitch && !Number.isNaN(pitch) ? pitch.toString() : info.defaults.pitch,
+            volume: volume && !Number.isNaN(volume) ? volume.toString() : info.defaults.volume,
         };
         sounds.push(soundMap);
         const start = bodyStart + match.index;
@@ -358,7 +361,11 @@ function readSkillParameters({ node, body, reading }: NodeReader): void {
 function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
     type Delay = { integer: number; string: string; intra: number };
     const delays: Delay[] = [{ integer: 0, string: '', intra: 0 }];
-    const regex = /(- delay ([^\s]*))|\[|\]|(^\s*[^#:\s]+:)/gm;
+    // A key ends the list.
+    const regex = new RegExp(
+        String.raw`(- delay ([^\s]*))|\[|\]|(^${indentPattern}[^#:\s]+:)`,
+        'gm'
+    );
 
     function findDelays(match: RegExpExecArray): boolean {
         const last = delays[delays.length - 1];
@@ -378,8 +385,8 @@ function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
             return false;
         }
         const delayString = match[2].trim();
-        const delayInteger = parseInt(delayString);
-        if (isNaN(delayInteger)) {
+        const delayInteger = Number.parseInt(delayString);
+        if (Number.isNaN(delayInteger)) {
             last.string += (last.string.length > 0 ? '+' : '') + delayString;
         } else if (delayInteger === 0) {
             last.intra += 1;
@@ -431,7 +438,7 @@ function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
 
 // --- Mobs ---
 
-const variableEntryRegex = /^\s*(?<variable>[\w\-_]+)\s*:/gm;
+const variableEntryRegex = new RegExp(String.raw`^${indentPattern}(?<variable>[\w-]+)\s*:`, 'gm');
 
 /** The names under the first `Variables` key. */
 function readVariables(body: string): Set<string> | undefined {

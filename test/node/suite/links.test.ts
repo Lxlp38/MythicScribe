@@ -1,4 +1,5 @@
 import { splitCursor } from '../cursorMarker';
+import { assertQuick, blankRows } from '../quick';
 import * as assert from 'assert';
 
 import { setConditionActions } from '../../../src/common/datasets/conditionActions';
@@ -399,6 +400,46 @@ suite('Links', () => {
 
         test('a comment that only looks like a Link gives none (B15)', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  # @model: x', '  # @iteration: x'), []);
+        });
+
+        test('each way of writing a comment Link in a file', () => {
+            assert.deepStrictEqual(
+                links(
+                    mob,
+                    '# @metaskill: Fireball, IceBolt',
+                    '# @mob: Minion',
+                    'Zed:',
+                    '  Type: ZOMBIE',
+                    '',
+                    '  # @item',
+                    '',
+                    '  drop: Dirt',
+                    '  Variables:',
+                    '    # @mob',
+                    '    boss-minion: Skeleton',
+                    '    # @mob-list: A, B',
+                    '    # @mob extra: C',
+                    '    # @model: x',
+                    '  # @item: Sword ,Shield'
+                ),
+                [
+                    'comment metaskill Fireball',
+                    'comment metaskill IceBolt',
+                    'comment mob Minion',
+                    'comment item Dirt',
+                    'comment mob Skeleton',
+                    'comment mob A',
+                    'comment mob B',
+                    'comment mob C',
+                    'comment item Sword',
+                    'comment item Shield',
+                ]
+            );
+        });
+
+        test('a file of 50,000 blank rows, or of `@` and 50,000 letters, is read at once', () => {
+            assertQuick(() => findLinks(`# @mob${blankRows}`, mob));
+            assertQuick(() => findLinks(`# @${'a'.repeat(50_000)}`, mob));
         });
     });
 

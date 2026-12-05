@@ -15,7 +15,12 @@ import { registerProviders } from '@common/providers/registerProviders';
 
 import { getFormatter } from './common/formatter/formatter';
 import { doVersionSpecificMigrations } from './common/migration/migration';
-import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
+import {
+    getLogger,
+    logRejection,
+    openLogs,
+    showInfoMessageWithOptions,
+} from './common/providers/loggerProvider';
 import {
     clearExtensionDatasetsClonedStorage,
     CustomDatasetsHandling,
@@ -59,7 +64,7 @@ export async function activate(context: vscode.ExtensionContext) {
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 
-    loadDatasets(context);
+    logRejection(loadDatasets(context), 'Error while loading datasets');
 
     context.subscriptions.push(
         // Completions, hovers, Links and text listeners
@@ -129,9 +134,12 @@ export function checkExtensionVersion(context: vscode.ExtensionContext): boolean
                 type: 'external',
             },
         };
-        showInfoMessageWithOptions(
-            `Updated MythicScribe to version ${version}\nYou may need to restart VSCode for changes to take effect`,
-            checkExtensionVersionOptions
+        logRejection(
+            showInfoMessageWithOptions(
+                `Updated MythicScribe to version ${version}\nYou may need to restart VSCode for changes to take effect`,
+                checkExtensionVersionOptions
+            ),
+            'Error while showing the update message'
         );
         context.globalState.update('extensionVersion', version);
         return true;

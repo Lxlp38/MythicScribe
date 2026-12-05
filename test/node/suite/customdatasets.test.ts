@@ -393,4 +393,22 @@ suite('Custom Datasets', () => {
         assert.strictEqual(dataset.size, 0);
         sinon.assert.calledOnce(errors);
     });
+
+    test('an Enum that cannot be read is reported, and stops no one waiting for it', async () => {
+        // A name that is no list: the file parses, and reading the value's names fails.
+        write('unreadableenum.json', { version: 2, data: { A: { name: 'b' } } });
+        const announced = getScribeEnumHandler().enumCallback.register('unreadableenum');
+        await load({
+            elementType: 'Enum',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', 'unreadableenum.json'),
+        });
+        await getScribeEnumHandler().getEnum('unreadableenum')!.waitForDataset();
+        // Placeholders wait on this callback: it runs with what loaded, by the time loading ends.
+        const announcedEnum = await Promise.race([announced, Promise.resolve(undefined)]);
+        assert.strictEqual(announcedEnum, getScribeEnumHandler().getEnum('unreadableenum'));
+        assert.deepStrictEqual(Array.from(announcedEnum!.getDataset().keys()), ['A']);
+        sinon.assert.calledOnce(errors);
+        assert.match(String(errors.firstCall.args[1]), /unreadableenum\.json/);
+    });
 });

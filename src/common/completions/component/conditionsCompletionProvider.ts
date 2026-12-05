@@ -70,6 +70,7 @@ function getConditionCompletionItems(
     }
 
     if (!['- ', '( ', '| ', '& '].includes(charBefore)) {
+        // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
         if ([') ', '} '].includes(charBefore) || /(\w+({.*})?\s)$/.test(lineBefore)) {
             if (!isConditionAction(wordBefore)) {
                 addConditionActionsToConditionLine(completionItems);

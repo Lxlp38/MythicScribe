@@ -12,7 +12,7 @@ import * as vscode from 'vscode';
 import { GITHUB_API_COMMITS_BASE_URL } from '@common/constants';
 import { filesToUpdateProvider } from '@common/stateDataProvider';
 
-import { edcsUri } from './edcsUri';
+import { getEdcsUri } from './edcsUri';
 import { AtlasFileNodeImpl } from './types/AtlasNode';
 
 export class ScribeCloneableFile<T> {
@@ -29,7 +29,9 @@ export class ScribeCloneableFile<T> {
         this.relativePath = getRelativePath(uri);
         this.localUri = uri;
         this.githubUri = vscode.Uri.parse(convertRelativePathToGitHubUrl(this.relativePath));
-        this.edcsUri = vscode.Uri.parse(vscode.Uri.joinPath(edcsUri, this.relativePath).toString());
+        this.edcsUri = vscode.Uri.parse(
+            vscode.Uri.joinPath(getEdcsUri(), this.relativePath).toString()
+        );
         getLogger().trace(
             'ScribeCloneableFile',
             JSON.stringify({

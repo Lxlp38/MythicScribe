@@ -10,6 +10,32 @@ import {
     getEnumCompletion,
 } from '@common/schemas/resolution/helpers';
 import { readMechanicLineAt } from '@common/mechanicLine';
+import type { attributeAliasUsedInCompletions } from '@common/packageData';
+
+/**
+ * The name an attribute's completion inserts, and the names its label lists, per the setting
+ * `attributeAliasUsedInCompletions`. Undefined for an attribute with no names.
+ */
+export function attributeCompletionNames(
+    names: string[],
+    setting: attributeAliasUsedInCompletions | undefined
+): { mainname: string; names: string[] } | undefined {
+    if (names.length === 0) {
+        return undefined;
+    }
+    let mainname: string;
+    switch (setting) {
+        case 'shorter':
+            mainname = names.reduce((a, b) => (a.length < b.length ? a : b), names[0]);
+            break;
+        case 'longer':
+            mainname = names.reduce((a, b) => (a.length > b.length ? a : b), names[0]);
+            break;
+        default:
+            return { mainname: names[0], names: [...names] };
+    }
+    return { mainname, names: [mainname, ...names.filter((name) => name !== mainname)] };
+}
 
 export function attributeCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
@@ -54,36 +80,14 @@ export function attributeCompletionProvider() {
                 const completionItems: vscode.CompletionItem[] = [];
 
                 attributes.forEach((attribute: MythicAttribute) => {
-                    let mainname: string;
-                    let aliases: string[];
-
-                    function finalizeAttributeAliases() {
-                        const aliases = [mainname];
-                        attribute.name.forEach((name: string) => {
-                            if (name !== mainname) {
-                                aliases.push(name);
-                            }
-                        });
-                        return aliases;
+                    const completionNames = attributeCompletionNames(
+                        attribute.name,
+                        attributeAliasUsedInCompletions
+                    );
+                    if (!completionNames) {
+                        return;
                     }
-
-                    switch (attributeAliasUsedInCompletions) {
-                        case 'shorter':
-                            mainname = attribute.name.reduce((a: string, b: string) =>
-                                a.length < b.length ? a : b
-                            );
-                            aliases = finalizeAttributeAliases();
-                            break;
-                        case 'longer':
-                            mainname = attribute.name.reduce((a: string, b: string) =>
-                                a.length > b.length ? a : b
-                            );
-                            aliases = finalizeAttributeAliases();
-                            break;
-                        default:
-                            mainname = attribute.name[0];
-                            aliases = attribute.name;
-                    }
+                    const { mainname, names } = completionNames;
 
                     const completionItem = new vscode.CompletionItem(
                         mainname,
@@ -91,7 +95,7 @@ export function attributeCompletionProvider() {
                     );
 
                     completionItem.insertText = new vscode.SnippetString(mainname + '=');
-                    completionItem.label = `${aliases.join(', ')}`;
+                    completionItem.label = `${names.join(', ')}`;
                     completionItem.detail = `${attribute.description}`;
                     completionItem.sortText = index.toString();
 

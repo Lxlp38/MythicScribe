@@ -115,9 +115,16 @@ function isUnder(row: string, indent: number, under: Under): boolean {
     );
 }
 
+/**
+ * The pattern of a row's indent: its spaces and tabs. It is `[ \t]*`, not `\s*`, so that it
+ * stays in its row.
+ */
+export const indentPattern = String.raw`[ \t]*`;
+const indentRegex = new RegExp(`^${indentPattern}`);
+
 /** How many spaces and tabs a row starts with. */
 function indentOf(row: string): number {
-    return row.length - row.replace(/^[ \t]*/, '').length;
+    return row.length - row.replace(indentRegex, '').length;
 }
 
 // --- Comments ---

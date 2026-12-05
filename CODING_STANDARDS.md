@@ -16,7 +16,7 @@ Names, comments and test names use the words of [GLOSSARY.md](GLOSSARY.md) and n
 
 ## What users notice goes in the changelog
 
-A change to what a user sees (a suggestion, a hover, a warning, a Link, a setting) has a line in `CHANGELOG.md`.
+A change to what a user sees (a suggestion, a hover, a warning, a Link, a setting) has a line in `CHANGELOG.md`. Flag a line that claims a change no user reaches with the bundled data: for a fix in a dataset's code, check in `data-v2/` that some entry takes that path.
 
 ## A fixed bug has a test that failed before
 

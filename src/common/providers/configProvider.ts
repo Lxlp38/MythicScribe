@@ -230,14 +230,14 @@ function getEnabledPlugins(): { [key: string]: boolean } {
 
 let enabledPluginsCacheWasModified = false;
 const enabledPluginsCache: { [key: string]: boolean | undefined } = getEnabledPlugins();
-async function setEnabledPlugin(plugin: string, enabled: boolean = true) {
+function setEnabledPlugin(plugin: string, enabled: boolean = true) {
     enabledPluginsCache[plugin] = enabled;
     enabledPluginsCacheWasModified = true;
 }
 
 export async function finallySetEnabledPlugins() {
     if (enabledPluginsCacheWasModified) {
-        vscode.workspace
+        await vscode.workspace
             .getConfiguration('MythicScribe')
             .update('enabledPlugins', enabledPluginsCache);
         enabledPluginsCacheWasModified = false;

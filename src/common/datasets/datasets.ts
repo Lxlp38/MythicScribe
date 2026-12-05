@@ -3,7 +3,7 @@ import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
 import { filesToUpdateProvider } from '@common/stateDataProvider';
 
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger, logRejection } from '../providers/loggerProvider';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
@@ -14,7 +14,7 @@ import {
     removeCustomDataset,
 } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { edcsUri } from './edcsUri';
+import { getEdcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
 import { loadConditionActions } from './conditionActions';
 import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
@@ -99,12 +99,15 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
                 // If there's an error, assume all files need to be updated
                 filesToUpdateProvider.setDefault('shouldUpdate');
             }
-            context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
+            await context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
         } else {
             filesToUpdateProvider.setDefault('isFineAsIs');
             getLogger().debug('Commit hash matches, no need to update datasets');
         }
-        fetchNextHash(latestCommitHash || '', context);
+        logRejection(
+            fetchNextHash(latestCommitHash || '', context),
+            'Error while checking for the next dataset commit'
+        );
     } else {
         filesToUpdateProvider.setDefault('isFineAsIs');
     }
@@ -131,7 +134,7 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     ScribeMechanicHandler.finalize();
 
     // Updates the plugins list based on newly found ones in datasets
-    finallySetEnabledPlugins();
+    await finallySetEnabledPlugins();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await scanAllDocuments();
     }
@@ -141,7 +144,7 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
     const nextCommitHash = await fetchLatestCommitHash();
     if (nextCommitHash && nextCommitHash !== latestCommitHash) {
         getLogger().debug('Next commit hash:', nextCommitHash);
-        ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
+        await ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
         getLogger().options(
             'New dataset update has been found. It will be applied the next time the datasets are loaded',
             {
@@ -156,17 +159,17 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
 
 async function initializeExtensionDatasetsClonedStorage() {
     getLogger().debug('Initializing extension datasets cloned storage');
-    await ensureComponentsExist(edcsUri);
+    await ensureComponentsExist(getEdcsUri());
 }
 
 export async function clearExtensionDatasetsClonedStorage() {
     getLogger().debug('Clearing extension datasets cloned storage');
-    const exists = await vscode.workspace.fs.stat(edcsUri).then(
+    const exists = await vscode.workspace.fs.stat(getEdcsUri()).then(
         () => true,
         () => false
     );
     if (exists) {
-        await vscode.workspace.fs.delete(edcsUri, { recursive: true });
+        await vscode.workspace.fs.delete(getEdcsUri(), { recursive: true });
     }
     await initializeExtensionDatasetsClonedStorage();
 }

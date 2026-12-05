@@ -3,13 +3,17 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
+import {
+    attributeCompletionNames,
+    attributeCompletionProvider,
+} from '../../../src/common/completions/component/attributeCompletionProvider';
 import { mechaniclineCompletionProvider } from '../../../src/common/completions/component/mechaniclineCompletionProvider';
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
 import { FileTypeInfoMap } from '../../../src/common/fileType';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
+import { ConfigProvider } from '../../../src/common/providers/configProvider';
 
 /** Adds an object to a registry, with attributes of these names. */
 function addObject(
@@ -96,11 +100,45 @@ async function labelsAtEnd(
 }
 
 suite('Component Completions', () => {
+    suite('Attribute names', () => {
+        const names = ['radius', 'r', 'rad'];
+
+        for (const setting of ['shorter', 'longer'] as const) {
+            test(`with ${setting} aliases, an attribute with no names has none`, () => {
+                assert.strictEqual(attributeCompletionNames([], setting), undefined);
+            });
+        }
+
+        test('with shorter aliases, the shortest name comes first', () => {
+            assert.deepStrictEqual(attributeCompletionNames(names, 'shorter'), {
+                mainname: 'r',
+                names: ['r', 'radius', 'rad'],
+            });
+        });
+
+        test('with longer aliases, the longest name comes first', () => {
+            assert.deepStrictEqual(attributeCompletionNames(names, 'longer'), {
+                mainname: 'radius',
+                names: ['radius', 'r', 'rad'],
+            });
+        });
+
+        test('with main aliases or no setting, the names keep their order', () => {
+            for (const setting of ['main', undefined] as const) {
+                assert.deepStrictEqual(attributeCompletionNames(names, setting), {
+                    mainname: 'radius',
+                    names: ['radius', 'r', 'rad'],
+                });
+            }
+        });
+    });
+
     suite('Attributes', () => {
         withKey(mobSkillKeys, 'Skills');
         suiteSetup(async () => {
             ScribeMechanicHandler.emptyDatasets();
             await addObject('mechanic', 'damage', [{ name: ['amount', 'a'] }]);
+            await addObject('mechanic', 'nameless', [{ name: [] }, { name: ['radius', 'r'] }]);
         });
         suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
 
@@ -118,6 +156,26 @@ suite('Component Completions', () => {
                 ['amount, a']
             );
         });
+
+        for (const setting of ['shorter', 'longer'] as const) {
+            test(`with ${setting} aliases, an attribute with no names is left out`, async () => {
+                const get = sinon.stub(ConfigProvider.registry.generic, 'get');
+                get.callThrough();
+                get.withArgs('attributeAliasUsedInCompletions').returns(setting);
+                try {
+                    assert.deepStrictEqual(
+                        await labelsAtEnd(
+                            attributeCompletionProvider,
+                            'test:\n  Skills:\n  - nameless{',
+                            '{'
+                        ),
+                        [setting === 'shorter' ? 'r, radius' : 'radius, r']
+                    );
+                } finally {
+                    get.restore();
+                }
+            });
+        }
     });
 
     suite('Mechanics', () => {
