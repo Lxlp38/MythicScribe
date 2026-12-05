@@ -21,7 +21,7 @@ const saved = path.join(checkout, 'test/fixtures/mythicmobs-warnings.txt');
 
 suite(
     'The warnings of the fixture folder. To change the saved list on purpose, run ' +
-        '`UPDATE_FIXTURE_WARNINGS=1 npm test`: it writes test/fixtures/mythicmobs-warnings.txt',
+        '`UPDATE_FIXTURE_WARNINGS=1 pnpm test`: it writes test/fixtures/mythicmobs-warnings.txt',
     () => {
         let storage: string;
 

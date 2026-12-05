@@ -19,7 +19,7 @@ updates:
         patterns:
           - "*"
     ignore:
-      # eslint-plugin-import 2.32.0 does not accept ESLint 10 as a peer, so npm ci fails.
+      # eslint-plugin-import 2.32.0 does not accept ESLint 10 as a peer.
       # Remove once it does, or once the config moves off eslint-plugin-import.
       - dependency-name: eslint
         update-types: ["version-update:semver-major"]

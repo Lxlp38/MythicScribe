@@ -4,6 +4,8 @@
 src/**
 .gitignore
 .yarnrc
+pnpm-lock.yaml
+pnpm-workspace.yaml
 .husky/**
 vsc-extension-quickstart.md
 **/tsconfig.json

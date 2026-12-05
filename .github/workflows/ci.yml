@@ -20,33 +20,37 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up pnpm
+        # Installs the version in package.json's packageManager field.
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         env:
-          # Chromium is only for `npm run openweb`, which no workflow runs.
+          # Chromium is only for `pnpm run openweb`, which no workflow runs.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Type-check
-        run: npm run check-types
+        run: pnpm run check-types
 
       - name: Lint
-        run: npm run lint:check
+        run: pnpm run lint:check
 
       - name: Check for import cycles
-        run: npm run deps
+        run: pnpm run deps
 
       - name: Check for unused code
-        run: npm run unused
+        run: pnpm run unused
 
       - name: Check the generated files are up to date
         run: |
-          npm run scripts
+          pnpm run scripts
           paths=(data-v2/atlas.json package.json generated/enumList)
           git diff --exit-code -- "${paths[@]}"
           status="$(git status --porcelain -- "${paths[@]}")"
@@ -57,10 +61,10 @@ jobs:
           fi
 
       - name: Test
-        run: xvfb-run -a npm test
+        run: xvfb-run -a pnpm test
 
       - name: Package the extension
-        run: npx --no vsce package
+        run: pnpm exec vsce package --no-dependencies
 
   workflows:
     name: Lint the workflows
