@@ -719,6 +719,7 @@
     "watch:lint": "nodemon --quiet --watch src --ext ts --exec eslint src/ --fix --cache",
     "lint": "eslint src/ --fix --cache && echo 'Linting done.'",
     "lint:check": "eslint src/ --max-warnings 0",
+    "lint:workflows": "tsx ./scripts/lintWorkflows.ts",
     "vscode:prepublish": "pnpm run package",
     "package": "pnpm run scripts && pnpm run check-types && node esbuild.js --production",
     "build": "pnpm run compile",
