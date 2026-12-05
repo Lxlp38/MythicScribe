@@ -87,6 +87,7 @@ ExampleMetaskill:
 - The warnings, marks and CodeLenses of a file staying after it was deleted or renamed, or after the datasets were reloaded
 - The variables of a mob not being offered to the mobs that take it as a template, when `Variables` was its last key and another node followed it
 - Two items that are templates of each other breaking the lists of furniture and custom blocks
+- Attribute completions failing when a custom dataset has an attribute with no names
 
 ## [1.7.8]
 
