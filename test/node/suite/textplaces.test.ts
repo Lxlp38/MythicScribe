@@ -6,6 +6,7 @@ import {
     nodeKeys,
     opensCommentRow,
     rowAt,
+    rowStart,
     rowsUnder,
     uncommentRows,
 } from '../../../src/common/textPlaces';
@@ -17,6 +18,15 @@ suite('Places in a text', () => {
             assert.strictEqual(rowAt('a\r\nbc\r\n', 4), 'bc');
             assert.strictEqual(rowAt('a\nbc', 2), 'bc');
             assert.strictEqual(rowAt('', 0), '');
+        });
+
+        test('an offset on a line break is in the row that the break ends', () => {
+            assert.strictEqual(rowAt('\nb', 0), '');
+            assert.strictEqual(rowAt('\r\nb', 0), '');
+            assert.strictEqual(rowAt('\n\nb', 1), '');
+            assert.strictEqual(rowAt('a\nb', 1), 'a');
+            assert.strictEqual(rowAt('a\r\nb', 2), 'a');
+            assert.strictEqual(rowStart('\nb', 0), 0);
         });
 
         test('the rows under a key end at the first row that is not deeper', () => {

@@ -13,9 +13,10 @@ export interface Word {
 
 // --- Rows ---
 
-/** Where the row that holds the offset starts. */
+/** Where the row that holds the offset starts. A line break is in the row that it ends. */
 export function rowStart(text: string, offset: number): number {
-    return text.lastIndexOf('\n', offset - 1) + 1;
+    // `lastIndexOf` reads a negative start as 0, and would find a line break at 0.
+    return offset <= 0 ? 0 : text.lastIndexOf('\n', offset - 1) + 1;
 }
 
 /** Where the row that holds the offset ends: at its line break, or at the end of the text. */
