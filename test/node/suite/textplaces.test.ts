@@ -17,6 +17,7 @@ suite('Places in a text', () => {
         test('a row is read without its line break', () => {
             assert.strictEqual(rowAt('a\r\nbc\r\n', 4), 'bc');
             assert.strictEqual(rowAt('a\nbc', 2), 'bc');
+            assert.strictEqual(rowAt('a\nbc', 0), 'a');
             assert.strictEqual(rowAt('', 0), '');
         });
 
@@ -27,6 +28,12 @@ suite('Places in a text', () => {
             assert.strictEqual(rowAt('a\nb', 1), 'a');
             assert.strictEqual(rowAt('a\r\nb', 2), 'a');
             assert.strictEqual(rowStart('\nb', 0), 0);
+        });
+
+        test('a row keeps its indent and a # in a quoted value', () => {
+            assert.strictEqual(rowAt('x\n\tb: 1\n', 3), '\tb: 1');
+            const text = 'S:\n- message{m="a # b"}\n';
+            assert.strictEqual(rowAt(text, text.indexOf('b"')), '- message{m="a # b"}');
         });
     });
 
@@ -121,10 +128,30 @@ suite('Places in a text', () => {
             assert.strictEqual(opensCommentRow(text, text.indexOf('@c')), false);
             assert.strictEqual(opensCommentRow(text, text.indexOf('@d')), false);
             assert.strictEqual(opensCommentRow('@e', 0), false);
+            assert.strictEqual(opensCommentRow('', 0), false);
+        });
+
+        test('a tag opens a comment row in the first row, after a tab and after a CRLF', () => {
+            assert.strictEqual(opensCommentRow('#@a', 1), true);
+            assert.strictEqual(opensCommentRow('x\r\n\t# @b', 6), true);
+            assert.strictEqual(opensCommentRow('#\r\n@c', 3), false);
+        });
+
+        test('a tag after a # in a quoted value opens no comment row', () => {
+            const text = '- message{m="a # @b"}';
+            assert.strictEqual(opensCommentRow(text, text.indexOf('@b')), false);
         });
 
         test('a description loses the # of each comment row', () => {
             assert.strictEqual(uncommentRows('# one\n#two\n'), ' one\ntwo\n');
+            assert.strictEqual(uncommentRows('#a'), 'a');
+            assert.strictEqual(uncommentRows(''), '');
+        });
+
+        test('a description keeps CRLF rows, indented #s and #s in quoted values', () => {
+            assert.strictEqual(uncommentRows('# one\r\n#two\r\n'), ' one\r\ntwo\r\n');
+            assert.strictEqual(uncommentRows('\t# c\n'), '\t# c\n');
+            assert.strictEqual(uncommentRows('- message{m="a # b"}\n'), '- message{m="a # b"}\n');
         });
 
         test('blanking the comments keeps every place where it is', () => {
