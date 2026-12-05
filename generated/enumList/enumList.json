@@ -215,11 +215,6 @@
     "type": "Static"
   },
   {
-    "id": "placeholder",
-    "path": "data-v2/mythic/placeholder.json",
-    "type": "Static"
-  },
-  {
     "id": "quickcastactivator",
     "path": "data-v2/mythic/quickcastactivator.json",
     "type": "Static"
@@ -302,11 +297,6 @@
   {
     "id": "targetfiltersorter",
     "path": "data-v2/mythic/targetfiltersorter.json",
-    "type": "Static"
-  },
-  {
-    "id": "variableplaceholdermetakeyword",
-    "path": "data-v2/mythic/variableplaceholdermetakeyword.json",
     "type": "Static"
   },
   {

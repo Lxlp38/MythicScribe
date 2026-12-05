@@ -41,7 +41,6 @@ velocity_mode
 mythicentity
 paperattributeoperation
 particle
-placeholder
 quickcastactivator
 quickcastmethod
 randomspawnaction
@@ -59,7 +58,6 @@ statsmodifier
 stattype
 targetfilter
 targetfiltersorter
-variableplaceholdermetakeyword
 variablescope
 variabletype
 sound
