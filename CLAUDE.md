@@ -12,6 +12,10 @@ The five default labels, written on each issue's `Status:` line. See `docs/agent
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Architecture
+
+Before adding a rule about rows, comments, keys, Schemas, file types, mechanic lines, Links or Nodes, find its home module in `docs/architecture.md`.
+
 ## Worktrees
 
 Setting up a git worktree (install, VS Code test cache, tickets): see `docs/agents/worktrees.md`.

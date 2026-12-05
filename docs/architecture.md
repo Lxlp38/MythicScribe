@@ -1,0 +1,25 @@
+# Where each question is answered
+
+Each question about a config file has one home module. Ask it there, and add a new rule for the question there, rather than writing the rule again where you need it. Every module reads plain text, so tests need no VS Code document. The words are in [GLOSSARY.md](../GLOSSARY.md).
+
+Paths start at `src/common/`.
+
+| Question | Home |
+|---|---|
+| Where do rows start and end, which text is a comment, where does a Node start? | `textPlaces.ts` |
+| Which Schema rule applies here, and what can go on a new line? | `schemas/schemaElement.ts` |
+| What kind of file is this, with which Schema? | `fileType.ts` |
+| Which keys hold mechanic lines? | `keysOfLines` in `mechanicLine.ts` |
+| Which object and attribute is the cursor on? | `mechanicLine.ts` |
+| What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts` |
+| What is in this file: its Nodes, Links, findings and marks? | `mythicnodes/readNodes.ts` |
+| What is known of every document, and when is it replaced or forgotten? | `mythicnodes/nodeStore.ts` |
+
+Two names are close:
+
+- `fileType.ts` decides the file type of a document.
+- `fileTypes.ts` is the list of file types, loaded from `data-v2/meta/filetypes.json`. The build scripts read it too, so it uses nothing of VS Code.
+
+Providers register once, in `providers/registerProviders.ts`, and answer only for MythicMobs files.
+
+The formatter keeps its own rules for keys and comments.
