@@ -158,14 +158,15 @@ export async function removeCustomDataset() {
         datasets.map((dataset) => dataset.pathOrUrl).join(', ')
     );
 
-    datasets.forEach(async (dataset) => {
-        const index = existingMappings.indexOf(dataset);
-        existingMappings.splice(index, 1);
+    for (const dataset of datasets) {
+        existingMappings.splice(existingMappings.indexOf(dataset), 1);
+    }
 
-        await config.update('customDatasets', existingMappings, scope?.target);
+    await config.update('customDatasets', existingMappings, scope.target);
 
+    for (const dataset of datasets) {
         getLogger().info(`Mapping removed: ${dataset.elementType} -> ${dataset.pathOrUrl}`);
-    });
+    }
 }
 
 export async function createBundleDataset() {

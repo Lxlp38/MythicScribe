@@ -8,7 +8,10 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { loadCustomDatasets } from '../../../src/common/datasets/customDatasets';
+import {
+    loadCustomDatasets,
+    removeCustomDataset,
+} from '../../../src/common/datasets/customDatasets';
 import { getScribeEnumHandler, onEnumLoaded } from '../../../src/common/datasets/ScribeEnum';
 import {
     MythicAttribute,
@@ -284,6 +287,37 @@ suite('Custom Datasets', () => {
         });
     }
 
+    test('removing datasets ends once the setting without them is saved', async () => {
+        const entry = (name: string) => ({
+            elementType: 'Mechanic',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', name),
+        });
+        const saved: unknown[] = [];
+        // The first pick is the scope, Global; the second picks the first and the last dataset.
+        (sinon.stub(vscode.window, 'showQuickPick') as sinon.SinonStub)
+            .onFirstCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve(items[0]))
+            .onSecondCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve([items[0], items[2]]));
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            inspect: () => ({
+                globalValue: [entry('first.json'), entry('kept.json'), entry('last.json')],
+            }),
+            update: (_key: string, value: unknown) =>
+                new Promise<void>((resolve) =>
+                    setTimeout(() => {
+                        saved.push(structuredClone(value));
+                        resolve();
+                    }, 10)
+                ),
+        } as unknown as vscode.WorkspaceConfiguration);
+
+        await removeCustomDataset();
+
+        assert.deepStrictEqual(saved.at(-1), [entry('kept.json')]);
+    });
+
     test('an old Enum can have a value called version', async () => {
         write('versions.json', { version: { description: '' }, data: { description: '' } });
         await load({
@@ -331,7 +365,10 @@ suite('Custom Datasets', () => {
     ] as const) {
         test(`a Mechanic in the ${shape} shape can be without attributes`, async () => {
             const { attributes: _, ...without } = mechanics(`${shape}Without`, [])[0];
-            write(`${shape}Without.json`, inShape([without, ...mechanics(`${shape}After`, newAttributes)]));
+            write(
+                `${shape}Without.json`,
+                inShape([without, ...mechanics(`${shape}After`, newAttributes)])
+            );
             await load({
                 elementType: 'Mechanic',
                 source: 'File',
