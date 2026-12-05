@@ -60,6 +60,8 @@ export function generateEnumAtlas() {
     }
 }
 
+// Hashes the file as the repo stores it (LF), so a checkout with CRLF files writes the same atlas.
 function generateEnumHash(name: string, content: string): string {
-    return crypto.createHash('sha256').update(name + content).digest('hex');
+    const stored = content.replace(/\r\n/g, '\n');
+    return crypto.createHash('sha256').update(name + stored).digest('hex');
 }
