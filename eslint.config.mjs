@@ -1,7 +1,6 @@
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
-// eslint-disable-next-line import/no-unresolved
 import tsParser from '@typescript-eslint/parser';
-import eslintPluginImport from 'eslint-plugin-import';
+import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 import eslintPluginPromise from 'eslint-plugin-promise';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import eslintPluginRegexp from 'eslint-plugin-regexp';
@@ -20,17 +19,12 @@ export default [
 
     {
         settings: {
-            'import/resolver': {
-                node: {
-                    extensions: ['.js', '.ts', '.d.ts'],
-                    moduleDirectory: ['node_modules', './'],
-                },
-            },
+            'import-x/resolver-next': [createNodeResolver({ extensions: ['.js', '.ts', '.d.ts'] })],
         },
 
         plugins: {
             '@typescript-eslint': typescriptEslint,
-            import: eslintPluginImport,
+            'import-x': importX,
             promise: eslintPluginPromise,
             regexp: eslintPluginRegexp,
         },
@@ -71,20 +65,20 @@ export default [
             'no-debugger': 'warn', // Discourage debugger usage
 
             // Import Rules
-            'import/order': [
+            'import-x/order': [
                 'warn',
                 {
                     groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index']],
                     'newlines-between': 'always',
                 },
             ],
-            'import/no-unresolved': [
+            'import-x/no-unresolved': [
                 'error',
                 {
                     ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/'],
                 },
             ],
-            'import/no-duplicates': 'warn',
+            'import-x/no-duplicates': 'warn',
 
             // Promise Rules
             'promise/always-return': 'warn',
