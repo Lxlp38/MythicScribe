@@ -283,7 +283,7 @@ export async function initializePlaceholders(
     addScriptedSegment(
         'Map',
         () => ['key1=value1', 'key2=value2', 'key1=value1;key2=value2'],
-        (value) => /^[^;=]+=/m.test(value)
+        (value) => /^[^;=]+=/.test(value)
     );
     addScriptedSegment(
         'List',

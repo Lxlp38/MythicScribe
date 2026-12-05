@@ -253,20 +253,13 @@ function normalizeYamlIndentation(par: FormatterParameters): string {
 /** Puts each mechanic and attribute of an inline metaskill on its own row. */
 export function addNewLinesInInlineMetaskills(par: Pick<FormatterParameters, 'text'>): string {
     // Process the text with all the cool replacements
-    const formattedText = par.text
+    const withClosingBreaks = par.text
         .replace(/(?<=[;{])\s*([^\s;{]*)=\s*\[\s*/gm, '\n$1=\[\n') // Add newline before a new inline mechanic
         // Add newline after a closing inline mechanic. A match starts after a character that is
         // neither `"` nor a space, or one space after a `"` or after the start of the text: once
         // per run of spaces and rows, so that a long run is read once.
-        .replace(/(?<=[^"\s]|^\s|"\s)\s*\]\s*([;}])/g, '\n]$1')
-        // Add newline before a new inline mechanic. With `y`, each match starts where the last one
-        // ended, so each character is read once: the dashes that open the row, then the text up
-        // to the next mechanic, or else the rest of the row and the row breaks after it.
-        .replace(
-            /((?:\s*-(?=\s))*)(?:(.*?)(-\s[\w:-]+[{\s}])|.*\s*)/gy,
-            (row: string, dashes: string, before: string, mechanic: string | undefined) =>
-                mechanic === undefined ? row : `${dashes}${before}\n${mechanic}`
-        )
+        .replace(/(?<=[^"\s]|^\s|"\s)\s*\]\s*([;}])/g, '\n]$1');
+    return breakBeforeInlineMechanics(withClosingBreaks)
         .replace(/([{;]) ([\w\-_]+)=/gm, '$1\n$2=') // Add newline before a new spaced attribute
         .replace(
             /(?<=[{;])\s*([\w\-_]+)=(\s)([\w\-_]+,)(.*)(\s)([\w\-_]+\s*)(?=[};])/gm,
@@ -276,7 +269,22 @@ export function addNewLinesInInlineMetaskills(par: Pick<FormatterParameters, 'te
         ) // Add newline for spaced lists
         .replace(/ (?=[;}])/g, '\n') // Add inline for spaced termination character
         .replace(/;(?=}\s)/, ''); // Remove semicolon before closing bracket
-    return formattedText;
+}
+
+/**
+ * Adds a newline before each new inline mechanic. The regex is sticky (`y`), so each match starts
+ * where the last one ended and each character is read once: the dashes that open the row, then the
+ * text up to the next mechanic, or else the rest of the row and the row breaks after it. Every
+ * character is either `.` or `\s`, so each match before the end of the text takes at least one.
+ */
+function breakBeforeInlineMechanics(text: string): string {
+    const piece = /((?:\s*-(?=\s))*)(?:(.*?)(-\s[\w:-]+[{\s}])|.*\s*)/y;
+    let result = '';
+    for (let match = piece.exec(text); match?.[0]; match = piece.exec(text)) {
+        const [whole, dashes, before, mechanic] = match;
+        result += mechanic === undefined ? whole : `${dashes}${before}\n${mechanic}`;
+    }
+    return result;
 }
 
 function formatMythicScript(par: FormatterParameters): string {
