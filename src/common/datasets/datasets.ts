@@ -99,12 +99,14 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
                 // If there's an error, assume all files need to be updated
                 filesToUpdateProvider.setDefault('shouldUpdate');
             }
-            context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
+            await context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
         } else {
             filesToUpdateProvider.setDefault('isFineAsIs');
             getLogger().debug('Commit hash matches, no need to update datasets');
         }
-        fetchNextHash(latestCommitHash || '', context);
+        fetchNextHash(latestCommitHash || '', context).catch((error) => {
+            getLogger().error(error, 'Error while checking for the next dataset commit');
+        });
     } else {
         filesToUpdateProvider.setDefault('isFineAsIs');
     }
@@ -131,7 +133,7 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     ScribeMechanicHandler.finalize();
 
     // Updates the plugins list based on newly found ones in datasets
-    finallySetEnabledPlugins();
+    await finallySetEnabledPlugins();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await scanAllDocuments();
     }
@@ -141,7 +143,7 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
     const nextCommitHash = await fetchLatestCommitHash();
     if (nextCommitHash && nextCommitHash !== latestCommitHash) {
         getLogger().debug('Next commit hash:', nextCommitHash);
-        ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
+        await ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
         getLogger().options(
             'New dataset update has been found. It will be applied the next time the datasets are loaded',
             {
