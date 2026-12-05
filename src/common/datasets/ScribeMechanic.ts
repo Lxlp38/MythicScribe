@@ -379,7 +379,7 @@ export class MythicMechanic {
         this.description = mechanic.description;
         this.link = mechanic.link;
         this.author = mechanic.author;
-        mechanic.attributes.map((a) => this.addAttribute(a));
+        mechanic.attributes.forEach((a) => this.addAttribute(a));
         this.myAttributes = this.attributes;
     }
 
