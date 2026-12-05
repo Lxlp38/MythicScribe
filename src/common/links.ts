@@ -430,7 +430,10 @@ function registryOfPlaceholder(node: PlaceholderNode): registryKey | undefined {
  */
 function findCommentLinks(text: string): Link[] {
     const links: Link[] = [];
-    for (const match of text.matchAll(/@(\w+)\s*[\w-]*\s*:(.+)/g)) {
+    // After the kind, before the `:`: a word joined by `-`, or a word after spaces or rows (the
+    // key below the comment). Each part starts with a different character, so no text is read
+    // twice: a long run of blank rows or letters takes no longer than its length.
+    for (const match of text.matchAll(/@(\w+)(?:-[\w-]*\s*|\s+(?:[\w-]+\s*)?)?:(.+)/g)) {
         const registry = match[1];
         if (!isRegistryKey(registry) || !opensCommentRow(text, match.index)) {
             continue;

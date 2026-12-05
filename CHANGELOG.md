@@ -89,6 +89,7 @@ ExampleMetaskill:
 - Two items that are templates of each other breaking the lists of furniture and custom blocks
 - A Custom Dataset Enum file that cannot be read stopping the completions of that Enum forever. The error is now logged, and the Enum keeps the values it could read
 - Attribute completions failing when a custom dataset has an attribute with no names
+- Typing and formatting slowing down by seconds in a file with a long run of blank rows or spaces, or a long word after `@` in a comment
 
 ## [1.7.8]
 

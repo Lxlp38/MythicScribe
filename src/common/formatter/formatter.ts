@@ -8,7 +8,7 @@ import { getFileType } from '../fileType';
 import { findKeys, SchemaKey } from '../schemas/schemaElement';
 import { ArrayListNode } from '../utils/genericDataStructures';
 
-type Comment = {
+export type Comment = {
     text: string;
     indent: number;
     inline: boolean;
@@ -73,13 +73,16 @@ export function getFormatter() {
 
 const placeholder = `#__MYTHICSCRIBE_COMMENT__`;
 const inlinePlaceholder = `__MYTHICSCRIBE_INLINECOMMENT__`;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
-const placeholderRegex = /(\s+|^)(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
-const fulllineRegex = /^\s*(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
+// Each comment regex reads one row. Spaces are `[ \t]`, not `\s`, and the spaces before a comment
+// start at the first of their run, so that a long run of spaces is read once.
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
+const placeholderRegex = /((?<![ \t])[ \t]+|^)(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
+const fulllineRegex = /^[ \t]*(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
 const inlineRegex = /(?<column>:)?(?<indent>\s+)(?<comment>#.*)/;
-function tokenizeComments(par: FormatterParameters): string {
+/** Replaces each comment with a placeholder, and keeps the comment in `par.comments`. */
+export function tokenizeComments(par: Pick<FormatterParameters, 'text' | 'comments'>): string {
     const lines = par.text.split('\n');
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
@@ -247,12 +250,23 @@ function normalizeYamlIndentation(par: FormatterParameters): string {
     return par.text;
 }
 
-function addNewLinesInInlineMetaskills(par: FormatterParameters): string {
+/** Puts each mechanic and attribute of an inline metaskill on its own row. */
+export function addNewLinesInInlineMetaskills(par: Pick<FormatterParameters, 'text'>): string {
     // Process the text with all the cool replacements
     const formattedText = par.text
         .replace(/(?<=[;{])\s*([^\s;{]*)=\s*\[\s*/gm, '\n$1=\[\n') // Add newline before a new inline mechanic
-        .replace(/(?<=[^"])\s*\]\s*([;}])/gm, '\n]$1') // Add newline after a closing inline mechanic
-        .replace(/((?!\s*-\s).*?)(-\s[\w:\-]+[{\s}])/gm, '$1\n$2') // Add newline before a new inline mechanic
+        // Add newline after a closing inline mechanic. A match starts after a character that is
+        // neither `"` nor a space, or one space after a `"` or after the start of the text: once
+        // per run of spaces and rows, so that a long run is read once.
+        .replace(/(?<=[^"\s]|^\s|"\s)\s*\]\s*([;}])/g, '\n]$1')
+        // Add newline before a new inline mechanic. With `y`, each match starts where the last one
+        // ended, so each character is read once: the dashes that open the row, then the text up
+        // to the next mechanic, or else the rest of the row and the row breaks after it.
+        .replace(
+            /((?:\s*-(?=\s))*)(?:(.*?)(-\s[\w:-]+[{\s}])|.*\s*)/gy,
+            (row: string, dashes: string, before: string, mechanic: string | undefined) =>
+                mechanic === undefined ? row : `${dashes}${before}\n${mechanic}`
+        )
         .replace(/([{;]) ([\w\-_]+)=/gm, '$1\n$2=') // Add newline before a new spaced attribute
         .replace(
             /(?<=[{;])\s*([\w\-_]+)=(\s)([\w\-_]+,)(.*)(\s)([\w\-_]+\s*)(?=[};])/gm,
