@@ -1,7 +1,15 @@
 import * as vscode from 'vscode';
+import { isMythicFile } from '@common/fileType';
+import { ConfigProvider } from '@common/providers/configProvider';
 
 export function shortcutsProvider() {
     return vscode.workspace.onDidChangeTextDocument((event) => {
+        if (
+            !ConfigProvider.registry.generic.get('enableShortcuts') ||
+            !isMythicFile(event.document.uri)
+        ) {
+            return;
+        }
         const editor = vscode.window.activeTextEditor;
         if (!editor) {
             return;

@@ -1,17 +1,15 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
-import { keyAliases } from '@common/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { MythicNodeHandler } from '@common/mythicnodes/MythicNode';
-import { getCharBefore } from '@common/schemas/resolution/helpers';
+import { nodeStore } from '@common/mythicnodes/nodeStore';
+import { getCharBefore, isUnderMechanicKey } from '@common/schemas/resolution/helpers';
 
 export function inlineMetaskillCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
-                const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !keyAliases.Skills.includes(keys[0].key)) {
+                if (!isUnderMechanicKey(document, position)) {
                     return undefined;
                 }
 
@@ -28,12 +26,10 @@ export function inlineMetaskillCompletionProvider() {
 }
 
 export function metaskillCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
-                const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !keyAliases.Skills.includes(keys[0].key)) {
+                if (!isUnderMechanicKey(document, position)) {
                     return undefined;
                 }
 
@@ -73,7 +69,7 @@ export function addMetaskillsToConditionLine(
     completionItems: vscode.CompletionItem[],
     string: string = ' $0'
 ) {
-    MythicNodeHandler.registry.metaskill.getNodes().forEach((node) => {
+    nodeStore.namedNodesOf('metaskill').forEach((node) => {
         const completionItem = new vscode.CompletionItem(
             node.name.text,
             vscode.CompletionItemKind.Function

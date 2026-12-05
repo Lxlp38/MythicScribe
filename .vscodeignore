@@ -28,3 +28,4 @@ GLOSSARY.md
 .gitattributes
 data/**
 .mythicchecker/**
+knip.jsonc

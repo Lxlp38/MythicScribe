@@ -127,33 +127,7 @@ export function convertLocalPathToGitHubUrl(relativePath: string): string {
     return `${GITHUB_BASE_URL}${relativePath}`;
 }
 
-/**
- * Fetches all files in the specified directory.
- *
- * @param directorypath - The URI of the directory to fetch files from.
- * @returns A promise that resolves to an array of file paths as strings.
- *
- * @example
- * ```typescript
- * const directoryUri = vscode.Uri.file('/path/to/directory');
- * const files = await fetchAllFilesInDirectory(directoryUri);
- * ```
- */
-export async function fetchAllFilesInDirectory(directorypath: vscode.Uri): Promise<vscode.Uri[]> {
-    getLogger().debug(`Fetching all files in directory: ${directorypath.fsPath}`);
-    const files = (await vscode.workspace.fs.readDirectory(directorypath))
-        .filter((file) => file[1] === vscode.FileType.File)
-        .map((file) => vscode.Uri.joinPath(directorypath, file[0]));
-    return files;
-}
-
-export async function isFileEmpty(uri: vscode.Uri) {
-    return vscode.workspace.fs.stat(uri).then((stat) => {
-        return stat.size === 0;
-    });
-}
-
-export function isDirectory(uri: vscode.Uri) {
+function isDirectory(uri: vscode.Uri) {
     return uri.fsPath.endsWith(path.sep);
 }
 

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
+import { keysOfLinesIn } from '@common/mechanicLine';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
-import { keyAliases } from '@common/objectInfos';
 import {
     getArgumentEnum,
     getConditionActions,
@@ -12,9 +13,9 @@ import { checkShouldKeyComplete, getCharBefore } from '@common/schemas/resolutio
 
 import { addMetaskillsToConditionLine } from './inlinemetaskillCompletionProvider';
 
-export function conditionCompletionProvider(keys: string[] = keyAliases.Conditions) {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+/** The conditions of a line below a key of conditions. */
+export function conditionCompletionProvider() {
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -22,7 +23,13 @@ export function conditionCompletionProvider(keys: string[] = keyAliases.Conditio
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                if (!checkShouldKeyComplete(document, position, keys)) {
+                if (
+                    !checkShouldKeyComplete(
+                        document,
+                        position,
+                        keysOfLinesIn(document, 'condition')
+                    )
+                ) {
                     return undefined;
                 }
                 return getConditionCompletionItems(document, position, context);
@@ -37,7 +44,7 @@ export function conditionCompletionProvider(keys: string[] = keyAliases.Conditio
     );
 }
 
-export function getConditionCompletionItems(
+function getConditionCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
     context: vscode.CompletionContext

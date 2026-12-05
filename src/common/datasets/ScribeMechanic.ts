@@ -138,7 +138,6 @@ function getNamesOf(mechanic: Mechanic): Map<string, EnumDatasetValue> {
 }
 
 export abstract class AbstractScribeMechanicRegistry {
-    readonly regex: RegExp = /null/;
     readonly type: ObjectType = ObjectType.MECHANIC;
     readonly folder: string = 'null';
     readonly defaultExtend: string | undefined = undefined;
@@ -190,10 +189,6 @@ export abstract class AbstractScribeMechanicRegistry {
             `Added ${mechanic.length} ${this.type}s. The registering Plugins are: ${uniquePlugins.join(', ')}`
         );
         return;
-    }
-
-    regexMatches(text: string): boolean {
-        return this.regex.test(text);
     }
 
     getMechanics(): MythicMechanic[] {
@@ -305,27 +300,22 @@ export abstract class AbstractScribeMechanicRegistry {
     }
 }
 class ScribeMechanicRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.MECHANIC;
     override readonly folder: string = 'mechanics';
 }
 class ScribeAuraComponentRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.AURACOMPONENT;
     override readonly folder: string = 'auracomponents';
 }
 class ScribeTargeterRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=[\s=]@)[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.TARGETER;
     override readonly folder: string = 'targeters';
 }
 class ScribeConditionRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=[\s\|\&][-\(\|\&\)] )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.CONDITION;
     override readonly folder: string = 'conditions';
 }
 class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
-    override readonly regex: RegExp = /(?<=\s(\?)|(\?!)|(\?~)|(\?~!))[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.INLINECONDITION;
     override getMechanics(): MythicMechanic[] {
         return ScribeMechanicHandler.registry.condition.getMechanics();
@@ -341,24 +331,20 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     }
 }
 class ScribeTriggerRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s~)on[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.TRIGGER;
     override readonly folder: string = 'triggers';
 }
 class ScribeAITargetRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.AITARGET;
     override readonly folder: string = 'aitargets';
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.AIGOAL;
     override readonly folder: string = 'aigoals';
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
-    override readonly regex: RegExp = /(?<=\s- )[\w:]+/gm;
     override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
     override readonly folder: string = 'consumeeffects';
 }
@@ -473,7 +459,6 @@ export class MythicMechanic {
 }
 
 export class MythicAttribute {
-    static readonly regex = /(?<=[{;])\s*\w+(?=\s*=)/gm;
     readonly mechanic: MythicMechanic;
     readonly name: string[];
     /** The type to show: the Java class, or else the type. */
@@ -493,7 +478,7 @@ export class MythicAttribute {
         this.default_value = attribute.default_value;
 
         this.link = attribute.link ? attribute.link : mechanic.link;
-        this.inheritable = attribute.inheritable || true;
+        this.inheritable = attribute.inheritable ?? true;
 
         const enumName = (attribute.enum ?? attribute.of)?.toLowerCase();
         if (enumName && enumName in attributeSpecialValues) {

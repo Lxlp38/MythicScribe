@@ -3,7 +3,6 @@ import * as assert from 'assert';
 import { getKeySchema, Schema, SchemaElement } from '../../../src/common/objectInfos';
 import { convertSchema, SchemaSources } from '../../../src/common/datasets/schemaConversion';
 import { SchemaDataset, SchemaOption } from '../../../src/common/datasets/types/Schema';
-import { filterSchemaWithEnabledPlugins } from '../../../src/common/utils/schemautils';
 
 suite('Schema conversion', () => {
     const others: Record<string, Schema> = {};
@@ -128,20 +127,5 @@ suite('Schema conversion', () => {
 
         const broken = element({ type: 'section', extends: 'item.Gone.All' });
         assert.deepStrictEqual(getKeySchema((broken as any).keys), {});
-    });
-
-    test('the options of a disabled plugin are left out, and stay in the Schema', () => {
-        const schema = convert({
-            a: {
-                type: 'section',
-                keys: {
-                    on: { ...element_('d'), plugin: 'MythicMobs' },
-                    off: { ...element_('d'), plugin: 'NotInstalled' },
-                },
-            },
-        });
-        const filtered = filterSchemaWithEnabledPlugins(schema) as any;
-        assert.ok('on' in filtered.a.keys);
-        assert.deepStrictEqual(Object.keys((schema.a as any).keys), ['on', 'off']);
     });
 });

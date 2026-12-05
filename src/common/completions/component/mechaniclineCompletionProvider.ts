@@ -1,17 +1,16 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
-import { ActiveFileTypeInfo } from '@common/subscriptions/ActiveFileTypeInfo';
-import { getMechanicLine } from '@common/utils/yamlutils';
-import { keyAliases } from '@common/objectInfos';
+import { getFileType } from '@common/fileType';
+import { LineObjectKind, readMechanicLineAt } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { getCharBefore } from '@common/schemas/resolution/helpers';
+import { getCharBefore, isInComment, isUnderMechanicKey } from '@common/schemas/resolution/helpers';
 
 export function mechaniclineCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position) {
-                if (yamlutils.isAfterComment(document, position)) {
+                if (isInComment(document, position)) {
                     return undefined;
                 }
 
@@ -24,8 +23,7 @@ export function mechaniclineCompletionProvider() {
                     return undefined;
                 }
 
-                const keys = yamlutils.getParentKeys(document, position);
-                if (!keys[0] || !keyAliases.Skills.includes(keys[0].key)) {
+                if (!isUnderMechanicKey(document, position)) {
                     return undefined;
                 }
 
@@ -34,10 +32,13 @@ export function mechaniclineCompletionProvider() {
                     return undefined;
                 }
 
-                const mechanicLine = getMechanicLine(document, position.line);
-                if (mechanicLine.size === 0) {
+                const here = readMechanicLineAt(document, position);
+                const objects = here?.on === 'line' ? (here.objects ?? []) : [];
+                if (objects.length === 0) {
                     return undefined;
                 }
+                const has = (type: LineObjectKind) =>
+                    objects.some((object) => object.type === type);
 
                 const completionItems: vscode.CompletionItem[] = [];
 
@@ -50,11 +51,11 @@ export function mechaniclineCompletionProvider() {
                 completionItem.command = retriggerCompletionsCommand;
                 completionItems.push(completionItem);
 
-                if (mechanicLine.has('condition')) {
+                if (has('inlinecondition')) {
                     return completionItems;
                 }
 
-                if (!mechanicLine.has('targeter')) {
+                if (!has('targeter')) {
                     const completionItem = new vscode.CompletionItem(
                         '@',
                         vscode.CompletionItemKind.Function
@@ -65,7 +66,7 @@ export function mechaniclineCompletionProvider() {
                     completionItems.push(completionItem);
                 }
 
-                if (!mechanicLine.has('trigger') && !ActiveFileTypeInfo.metaskill) {
+                if (!has('trigger') && getFileType(document.uri)?.key !== 'metaskill') {
                     const completionItem = new vscode.CompletionItem(
                         '~',
                         vscode.CompletionItemKind.Function

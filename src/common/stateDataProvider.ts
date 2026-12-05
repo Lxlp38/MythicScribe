@@ -4,7 +4,6 @@ import {
     DefaultingPromiseCallbackProvider,
     PromiseCallbackProvider,
 } from './providers/callbackProvider';
-import { Schema } from './objectInfos';
 
 export const filesToUpdateProvider = new DefaultingPromiseCallbackProvider<
     string,
@@ -12,10 +11,3 @@ export const filesToUpdateProvider = new DefaultingPromiseCallbackProvider<
 >();
 
 export const edcsUriProvider = new PromiseCallbackProvider<'edcsUri', vscode.Uri>();
-
-export const enumDataProvider = new PromiseCallbackProvider<
-    string,
-    Map<string, Map<string, string>>
->();
-
-export const schemaProvider = new PromiseCallbackProvider<string, Map<string, () => Schema>>();

@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
-import { keyAliases } from '@common/objectInfos';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
+import { keysOfLinesIn } from '@common/mechanicLine';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { checkShouldComplete } from '@common/schemas/resolution/helpers';
 
 export function targeterCompletionProvider() {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -13,7 +13,15 @@ export function targeterCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                if (!checkShouldComplete(document, position, context, keyAliases.Skills, ['@'])) {
+                if (
+                    !checkShouldComplete(
+                        document,
+                        position,
+                        context,
+                        keysOfLinesIn(document, 'mechanic'),
+                        ['@']
+                    )
+                ) {
                     return undefined;
                 }
 

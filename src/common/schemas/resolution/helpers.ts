@@ -2,14 +2,16 @@ import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { ArrayKeySchemaElement, SchemaElement } from '@common/objectInfos';
 import * as vscode from 'vscode';
 import { EnumDatasetValue } from '@common/datasets/types/Enum';
-import {
-    previousSymbol,
-    PreviousSymbolRegexes,
-    isAfterComment,
-    getParentKeys,
-} from '@common/utils/yamlutils';
+import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
+import { keysOfLinesIn } from '@common/mechanicLine';
 
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
+import { isInComment as isInCommentOfRow } from '../../textPlaces';
+
+/** Whether the position is in a comment of its row. */
+export function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {
+    return isInCommentOfRow(document.lineAt(position.line).text, position.character);
+}
 
 // --- Helper Functions (Hoisted) ---
 
@@ -114,10 +116,15 @@ export function checkShouldComplete(
     symbol: string[]
 ) {
     return (
-        !isAfterComment(document, position) &&
+        !isInComment(document, position) &&
         checkShouldKeyCompleteExec(document, position, keylist) &&
         checkShouldPrefixCompleteExec(document, position, context, symbol)
     );
+}
+
+/** Whether the key that holds the position holds mechanic lines in the document's file type. */
+export function isUnderMechanicKey(document: vscode.TextDocument, position: vscode.Position) {
+    return checkShouldKeyCompleteExec(document, position, keysOfLinesIn(document, 'mechanic'));
 }
 
 export function checkShouldKeyComplete(
@@ -125,7 +132,7 @@ export function checkShouldKeyComplete(
     position: vscode.Position,
     keylist: string[]
 ) {
-    if (isAfterComment(document, position)) {
+    if (isInComment(document, position)) {
         return false;
     }
     return checkShouldKeyCompleteExec(document, position, keylist);
@@ -152,7 +159,7 @@ export function checkShouldPrefixComplete(
     symbol: string[],
     depth = 0
 ) {
-    if (isAfterComment(document, position)) {
+    if (isInComment(document, position)) {
         return false;
     }
     return checkShouldPrefixCompleteExec(document, position, context, symbol, depth);

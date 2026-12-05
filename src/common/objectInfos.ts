@@ -1,3 +1,5 @@
+import type * as vscode from 'vscode';
+
 import { EnumDatasetValue } from './datasets/types/Enum';
 import type { LineObjectType } from './datasets/types/Schema';
 
@@ -53,14 +55,14 @@ export type ListSchemaElement = BaseSchemaElement &
     EntrySchemaElement & {
         type: SchemaElementTypes.LIST;
         dataset?: string;
-        keys?: Schema | (() => Schema);
+        keys?: SchemaKeys;
     };
-export type KeySchemaElement = BaseSchemaElement & {
+type KeySchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.KEY;
-    keys: Schema | (() => Schema);
+    keys: SchemaKeys;
     maxDepth?: boolean;
 };
-export type EntryListSchemaElement = BaseSchemaElement &
+type EntryListSchemaElement = BaseSchemaElement &
     EntrySchemaElement & {
         type: SchemaElementTypes.ENTRY_LIST;
         entries: Array<SchemaElement>;
@@ -69,7 +71,7 @@ export type CsvSchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.CSV;
     dataset?: string;
 };
-export type OtherSchemaElement = BaseSchemaElement & {
+type OtherSchemaElement = BaseSchemaElement & {
     type: Exclude<
         SchemaElementTypes,
         | SchemaElementTypes.ENUM
@@ -106,6 +108,17 @@ type SpecialKeys = {
 
 export type Schema = DefaultSchemaElementMap & Partial<SpecialKeys>;
 
+/** Where in a file a Schema is asked for. */
+export interface SchemaContext {
+    /** The name of the Node, such as the mob whose variables are options. */
+    node?: string;
+    /** The document it is asked in, with its text as it is now, saved or not. */
+    document?: { uri: vscode.Uri; text: string };
+}
+
+/** The options of a section: a Schema, or one that depends on where it is asked for. */
+export type SchemaKeys = Schema | ((context?: SchemaContext) => Schema);
+
 /** The keys that hold lines of each Object type. Filled from `meta/keyaliases.json`. */
 export const keyAliases = {
     Skills: [] as string[],
@@ -137,19 +150,17 @@ export const registryKey = [
 ] as const;
 export type registryKey = (typeof registryKey)[number];
 
+/** Whether a name is a kind of Node. */
+export function isRegistryKey(name: string): name is registryKey {
+    return (registryKey as readonly string[]).includes(name);
+}
+
 export const extendedRegistryKey = [...registryKey, 'furniture', 'block', 'spell'] as const;
 export type extendedRegistryKey = (typeof extendedRegistryKey)[number];
 
-export const specialAttributeEnumToRegistryKey: Record<string, registryKey> = {
-    spell: 'metaskill',
-    block: 'item',
-    customblock: 'item',
-    furniture: 'item',
-};
-
-export function getKeySchema(maybeSchema: Schema | (() => Schema)): Schema {
+export function getKeySchema(maybeSchema: SchemaKeys, context?: SchemaContext): Schema {
     if (typeof maybeSchema === 'function') {
-        return maybeSchema();
+        return maybeSchema(context);
     }
     return maybeSchema;
 }

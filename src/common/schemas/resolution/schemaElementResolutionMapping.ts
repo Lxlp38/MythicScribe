@@ -14,7 +14,7 @@ import { EntryListHandlerImpl } from './handlers/EntryListHandler';
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
 
 // --- Registry ---
-export const schemaElementResolutionMapping: Record<string, SchemaTypeHandler> = {
+const schemaElementResolutionMapping: Record<string, SchemaTypeHandler> = {
     [SchemaElementTypes.ENUM]: EnumHandler,
     [SchemaElementTypes.BOOLEAN]: BooleanHandler,
     [SchemaElementTypes.CSV]: CsvHandler,
@@ -39,7 +39,7 @@ export function getHandlerForElement(type?: string): SchemaTypeHandler {
  * Handles the complex logic of positional lists (Entry List).
  * It determines in which "slot" of the list the user is located and delegates to the handler of that type.
  */
-export function handleEntryListLogic(
+function handleEntryListLogic(
     object: EntrySchemaElement,
     context: CompletionSchemaContext
 ): vscode.CompletionItem[] | undefined {

@@ -1,17 +1,14 @@
-import { DecorationMap, DecorationProvider } from '@common/providers/decorationProvider';
-import { ConfigProvider } from '@common/providers/configProvider';
 import * as vscode from 'vscode';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 
-export type NodeDecorationType = Parameters<
-    typeof ConfigProvider.registry.decorationOptions.get
->[0];
-class NodeDecorations extends DecorationProvider<NodeDecorationType, NodeDecorationType> {
-    constructor() {
-        super();
-        return;
-    }
-    registry: Record<NodeDecorationType, vscode.DecorationRenderOptions> = {
+import { nodeStore } from '../nodeStore';
+import type { MarkKind } from '../readNodes';
+
+/** Draws the marks of the document store in the editors. It keeps no marks of its own. */
+class NodeDecorations {
+    private types = new Map<MarkKind, vscode.TextEditorDecorationType>();
+
+    registry: Record<MarkKind, vscode.DecorationRenderOptions> = {
         delayTracking: {
             after: {
                 color: 'gray',
@@ -41,64 +38,43 @@ class NodeDecorations extends DecorationProvider<NodeDecorationType, NodeDecorat
         );
         this.registry.soundPlayback.gutterIconPath = soundImage;
         this.registry.specificSoundPlayback.gutterIconPath = soundImage;
+        context.subscriptions.push({ dispose: () => this.types.forEach((type) => type.dispose()) });
     }
 
-    public addNodeDecoration(
-        // Originally a MythicNode, but to avoid circular dependencies we use a structural type
-        node: {
-            document: {
-                uri: vscode.Uri;
-            };
-        },
-        index: Parameters<typeof this.addDecoration>[1],
-        input: Parameters<typeof this.addDecoration>[2],
-        options?: Parameters<typeof this.addDecoration>[3],
-        codeLens?: Omit<vscode.CodeLens, 'range'> & { range?: vscode.Range }
-    ) {
-        if (!ConfigProvider.registry.decorationOptions.get(input)) {
-            return;
-        }
-        const uri = node.document.uri.toString();
-        if (!this.decorationCache.has(uri)) {
-            this.decorationCache.set(uri, new Map<string, DecorationMap>());
-        }
-        const decorations = this.decorationCache.get(uri)!;
-        const range = this.addDecoration(decorations, index, input, options);
-        if (codeLens) {
-            if (!codeLens.range) {
-                codeLens.range = range;
+    /** Draws the marks of the editor's document that the settings turn on, and only those. */
+    public draw(editor: vscode.TextEditor) {
+        const marks = nodeStore.shownMarksOf(editor.document.uri);
+        for (const kind of Object.keys(this.registry) as MarkKind[]) {
+            const shown = marks.filter((mark) => mark.kind === kind);
+            if (shown.length === 0 && !this.types.has(kind)) {
+                continue;
             }
-            scribeCodeLensProvider.addCodeLensToDocument(
-                node.document.uri,
-                codeLens as vscode.CodeLens
+            editor.setDecorations(
+                this.typeOf(kind),
+                shown.map(({ range, after }) => ({
+                    range,
+                    renderOptions: after ? { after: { contentText: after } } : undefined,
+                }))
             );
         }
     }
 
-    protected getDecorationTypeKey(input: NodeDecorationType): NodeDecorationType {
-        return input;
-    }
-    protected createDecorationType(input: NodeDecorationType): vscode.TextEditorDecorationType {
-        return vscode.window.createTextEditorDecorationType(this.registry[input]);
+    private typeOf(kind: MarkKind): vscode.TextEditorDecorationType {
+        let type = this.types.get(kind);
+        if (!type) {
+            type = vscode.window.createTextEditorDecorationType(this.registry[kind]);
+            this.types.set(kind, type);
+        }
+        return type;
     }
 }
 
 export const nodeDecorations = new NodeDecorations();
 
-export function updateActiveEditorDecorations() {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-        return;
-    }
-    const decorations = nodeDecorations.getCache().get(editor.document.uri.toString());
-    if (!decorations) {
-        return;
-    }
-    for (const [_key, decoration] of decorations) {
-        editor.setDecorations(decoration.decorationType, []);
-        if (decoration.options.length > 0) {
-            editor.setDecorations(decoration.decorationType, decoration.options);
-        }
+/** Draws the marks in every visible editor, and asks for the CodeLenses again. */
+export function drawMarks() {
+    for (const editor of vscode.window.visibleTextEditors) {
+        nodeDecorations.draw(editor);
     }
     scribeCodeLensProvider.refresh();
 }

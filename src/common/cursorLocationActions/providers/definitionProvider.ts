@@ -1,26 +1,26 @@
 import * as vscode from 'vscode';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 
 import { MythicNode } from '../../mythicnodes/MythicNode';
 import { CursorLocationAction } from '../cursorLocationAction';
 
 export function definitionProvider() {
-    return vscode.languages.registerDefinitionProvider('mythicscript', {
+    return mythicLanguages.registerDefinitionProvider({
         provideDefinition(document, position): vscode.ProviderResult<vscode.LocationLink[]> {
-            return CursorLocationAction.forNode(document, position, { node: definitionCallback });
+            return CursorLocationAction.forNode(document, position, definitionCallback);
         },
     });
 }
 
+/** Each Node that the Link names: two files can define the same name. */
 function definitionCallback(
-    skill: MythicNode,
+    nodes: MythicNode[],
     range: vscode.Range
 ): vscode.ProviderResult<vscode.LocationLink[]> {
-    return [
-        {
-            originSelectionRange: range,
-            targetUri: skill.document.uri,
-            targetRange: skill.name.range,
-            targetSelectionRange: skill.name.range,
-        },
-    ];
+    return nodes.map((node) => ({
+        originSelectionRange: range,
+        targetUri: node.uri,
+        targetRange: node.name.range,
+        targetSelectionRange: node.name.range,
+    }));
 }

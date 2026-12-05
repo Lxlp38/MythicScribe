@@ -1,23 +1,7 @@
-import { showInfoMessageWithOptions } from '@common/providers/loggerProvider';
 import * as vscode from 'vscode';
 
 // const disposables: Record<string, vscode.Disposable[]> = {};
 // let uuid = 0;
-
-export function externalToolWarning(link: string): void {
-    showInfoMessageWithOptions('External tools are disabled in the configuration.', {
-        'Open Settings': {
-            target: 'workbench.action.openSettings',
-            action: 'MythicScribe.allowExternalTools',
-            type: 'command',
-        },
-        'Open in Browser': {
-            target: link,
-            type: 'external',
-        },
-    });
-    return;
-}
 
 export type LinkParameters = Record<string, string>;
 export function openToolExternally(

@@ -1,21 +1,16 @@
 import * as vscode from 'vscode';
-import {
-    AbstractScribeMechanicRegistry,
-    ScribeMechanicHandler,
-} from '@common/datasets/ScribeMechanic';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
+import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import type { LineObjectType } from '@common/datasets/types/Schema';
+import { keysOfLinesIn, readMechanicLine } from '@common/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,
 } from '@common/schemas/resolution/helpers';
-import { isInsideInlineConditionList, isInsideInlineMechanicList } from '@common/utils/cursorutils';
-import { attributeSpecialValues } from '@common/datasets/enumSources';
 
-export function mechanicCompletionProvider(
-    registry: AbstractScribeMechanicRegistry,
-    keyAliases: string[]
-) {
-    return vscode.languages.registerCompletionItemProvider(
-        ['mythicscript', 'yaml'],
+/** The objects of a line below a key whose lines are of the Object type. */
+export function mechanicCompletionProvider(lines: LineObjectType) {
+    return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
                 document: vscode.TextDocument,
@@ -23,7 +18,7 @@ export function mechanicCompletionProvider(
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                if (!checkShouldKeyComplete(document, position, keyAliases)) {
+                if (!checkShouldKeyComplete(document, position, keysOfLinesIn(document, lines))) {
                     return undefined;
                 }
 
@@ -40,20 +35,14 @@ export function mechanicCompletionProvider(
                     vscode.commands.executeCommand('editor.action.triggerSuggest');
                 }
 
-                if (isInsideInlineConditionList(document, position, registry)) {
-                    return ScribeMechanicHandler.registry.condition.mechanicCompletions;
-                }
-                if (
-                    isInsideInlineMechanicList(
-                        document,
-                        position,
-                        attributeSpecialValues.auracomponents,
-                        ScribeMechanicHandler.registry.mechanic
-                    )
-                ) {
-                    return ScribeMechanicHandler.registry.auracomponent.mechanicCompletions;
-                }
-                return registry.mechanicCompletions;
+                // In a list in a value, such as `conditions=[ - `, the list says what goes.
+                const line = readMechanicLine(
+                    document.getText(),
+                    document.offsetAt(position),
+                    () => lines
+                );
+                const type = (line?.on === 'object' && line.object?.type) || lines;
+                return ScribeMechanicHandler.registry[type].mechanicCompletions;
             },
         },
         '-',

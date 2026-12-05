@@ -7,7 +7,7 @@ import { HangingObject } from '@common/utils/HangingObject';
 import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { parseCustomEnum } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
-import { insertColor } from '../color/colorprovider';
+import { insertColor } from '../color/insertColor';
 import { localEnums, scriptedEnums } from './enumSources';
 import { timeCounter } from '../utils/timeUtils';
 import { Attribute } from './types/Attribute';
@@ -71,8 +71,7 @@ export abstract class AbstractScribeEnum {
     expandDataset(data: Map<string, EnumDatasetValue>): void {
         getLogger().debug(`Expanding Enum ${this.identifier} with ${data.size} entries`);
         this.loaded = false;
-        const newDataset = new Map(Object.entries(data));
-        newDataset.forEach((value, key) => {
+        data.forEach((value, key) => {
             this.dataset.set(key, value);
         });
         this.finalizeDataset();
@@ -177,7 +176,7 @@ class ScriptedEnum extends AbstractScribeEnum {
     }
 }
 
-export function generateVolatileEnumAtlasNodes(version?: string) {
+function generateVolatileEnumAtlasNodes(version?: string) {
     const targetVersion = version || getMinecraftVersion();
     return atlasDataNode.getNode('versions')?.getNode(targetVersion)?.getFiles() || [];
 }
@@ -300,7 +299,7 @@ export class ScribeEnumHandlerImpl {
     }
 }
 
-export let ScribeEnumHandler: ScribeEnumHandlerImpl | undefined;
+let ScribeEnumHandler: ScribeEnumHandlerImpl | undefined;
 export function getScribeEnumHandler(): ScribeEnumHandlerImpl {
     if (!ScribeEnumHandler) {
         ScribeEnumHandler = new ScribeEnumHandlerImpl();

@@ -7,6 +7,7 @@ import {
 } from '../../../src/common/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { Attribute } from '../../../src/common/datasets/types/Attribute';
+import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
 
 function attribute(fields: Partial<Attribute>): MythicAttribute {
     const mechanic = new MythicMechanic(
@@ -157,6 +158,36 @@ suite('Attribute', () => {
         );
         assert.strictEqual(attribute({ type: 'integer' }).displayType, 'integer');
         assert.strictEqual(attribute({}).displayType, undefined);
+    });
+
+    test('a Mechanic inherits the Attributes of its parent, except those marked not inheritable', () => {
+        const registry = ScribeMechanicHandler.registry.mechanic;
+        const mechanic = (name: string, fields: Partial<Mechanic>): Mechanic => ({
+            plugin: 'MythicMobs',
+            class: name,
+            name: [name],
+            description: '',
+            link: '',
+            attributes: [],
+            ...fields,
+        });
+        registry.addMechanic(
+            mechanic('InheritanceParent', {
+                attributes: [
+                    { name: ['unmarked'], description: '', default_value: '' },
+                    { name: ['inherited'], description: '', default_value: '', inheritable: true },
+                    { name: ['notinherited'], description: '', default_value: '', inheritable: false },
+                ],
+            }),
+            mechanic('InheritanceChild', { extends: 'InheritanceParent' })
+        );
+        assert.deepStrictEqual(
+            registry
+                .getMechanicByName('InheritanceChild')!
+                .getAttributes()
+                .map((attribute) => attribute.name[0]),
+            ['unmarked', 'inherited']
+        );
     });
 
     test('an Attribute of the Dataset is not changed', () => {

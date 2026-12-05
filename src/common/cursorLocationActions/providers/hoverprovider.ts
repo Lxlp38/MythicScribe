@@ -1,48 +1,47 @@
 import * as vscode from 'vscode';
-import { getSchemaElement } from '@common/utils/schemautils';
+import { getFileType } from '@common/fileType';
+import { linesOfKeys } from '@common/mechanicLine';
+import { mythicLanguages } from '@common/providers/mythicLanguages';
 
-import { Schema, SchemaElement } from '../../objectInfos';
+import { SchemaElement } from '../../objectInfos';
 import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
 import { CursorLocationAction } from '../cursorLocationAction';
 import { MythicNode } from '../../mythicnodes/MythicNode';
-import { KeyDependentMechanicLikeHover } from './types/KeyDependantMechanicLikeHover';
 
-export function hoverProvider(schema: Schema, ...keydependencies: KeyDependentMechanicLikeHover[]) {
-    return vscode.languages.registerHoverProvider(['mythicscript', 'yaml'], {
+/** The hovers of a document whose file type has a Schema. */
+export function hoverProvider() {
+    return mythicLanguages.registerHoverProvider({
         provideHover(
             document: vscode.TextDocument,
             position: vscode.Position
         ): vscode.ProviderResult<vscode.Hover> {
+            const type = getFileType(document.uri);
+            if (!type?.schema) {
+                return undefined;
+            }
             const locationAction = CursorLocationAction.forSchema(
                 document,
                 position,
-                schema,
+                type.schema,
                 {
-                    fileElementFunction: findHoverForFileElement,
+                    fileElementFunction: getHoverForFileElement,
                     attributeFunction: getHoverForAttribute,
                     mechanicFunction: getHover,
                 },
-                ...keydependencies
+                linesOfKeys(type)
             );
             if (locationAction) {
                 return locationAction;
             }
-            const nodeAction = CursorLocationAction.forNode(document, position, {
-                node: getHoverForNode,
-                mechanic: getHover,
-            });
-            if (nodeAction) {
-                return nodeAction;
-            }
-            return undefined;
+            return CursorLocationAction.forNode(document, position, getHoverForNode);
         },
     });
 }
 
-function getHoverForNode(node: MythicNode): vscode.ProviderResult<vscode.Hover> {
+function getHoverForNode([node]: MythicNode[]): vscode.ProviderResult<vscode.Hover> {
     return new vscode.Hover(
         (node.description.text !== '' ? node.description.text + '\n---\n' : ``) +
-            `Type: ${node.registry.type.replace(/s$/, '')}\n\n`
+            `Type: ${node.type.replace(/s$/, '')}\n\n`
     );
 }
 
@@ -146,15 +145,4 @@ ${schemaElement.description ? schemaElement.description : 'No description provid
 `);
     hoverContent.isTrusted = true;
     return new vscode.Hover(hoverContent);
-}
-
-function findHoverForFileElement(keys: string[], type: Schema): vscode.Hover | undefined {
-    if (keys.length === 0) {
-        return undefined;
-    }
-    const object = getSchemaElement(keys, type);
-    if (!object) {
-        return undefined;
-    }
-    return getHoverForFileElement(keys.pop()!, object);
 }

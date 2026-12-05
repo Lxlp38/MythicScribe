@@ -38,7 +38,8 @@ class ConfigCache<
             this.configChangeEvent.dispose();
         }
 
-        const section = this.plugin + (this.prefix ? '.' + this.prefix : '');
+        // The prefix ends with a dot, which no section name has.
+        const section = this.plugin + (this.prefix ? '.' + this.prefix.slice(0, -1) : '');
         this.configChangeEvent = vscode.workspace.onDidChangeConfiguration((e) => {
             if (e.affectsConfiguration(section)) {
                 getLogger().trace(`${section} configuration changed`);
@@ -87,7 +88,7 @@ const genericConfigCache = {
     logLevel: undefined as LogLevel | undefined,
 };
 
-export const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
+const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
     ['MythicMobs', ...Object.values(fileTypes).map(({ title }) => title)].map((key) => [
         key,
         undefined,
@@ -188,21 +189,6 @@ export const ConfigProvider = new ConfigProviderImpl();
 // export function addConfigChangeFunction(callback: () => void) {
 //     getConfigChangeFunctionCallbacks().push(callback);
 // }
-
-function checkFileRegex(uri: vscode.Uri, regex: string | undefined): boolean {
-    if (regex && new RegExp(regex).test(uri.fsPath)) {
-        return true;
-    }
-    return false;
-}
-export function checkFileEnabled(uri: vscode.Uri, configKey: string): boolean {
-    return checkFileRegex(uri, ConfigProvider.registry.fileRegex.get(configKey));
-}
-export function checkMythicMobsFile(uri: vscode.Uri): boolean {
-    return (
-        ConfigProvider.registry.generic.get('alwaysEnabled') || checkFileEnabled(uri, 'MythicMobs')
-    );
-}
 
 export function getMinecraftVersion(): string {
     const config = vscode.workspace.getConfiguration('MythicScribe');

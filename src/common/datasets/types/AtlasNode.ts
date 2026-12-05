@@ -21,7 +21,7 @@ export abstract class AbstractAtlasNodeImpl<NodeType extends AtlasNode = AtlasNo
     public abstract getFiles(): AtlasFileNodeImpl[];
 }
 
-export class AtlasDirectoryNodeImpl extends AbstractAtlasNodeImpl<AtlasDirectoryNode> {
+class AtlasDirectoryNodeImpl extends AbstractAtlasNodeImpl<AtlasDirectoryNode> {
     children: AbstractAtlasNodeImpl[];
     constructor(node: AtlasDirectoryNode, root: string) {
         super(node, root);
@@ -114,7 +114,7 @@ export class AtlasFileNodeImpl extends AbstractAtlasNodeImpl<AtlasFileNode> {
     }
 }
 
-export function createNode(node: AtlasNode, root: string = '') {
+function createNode(node: AtlasNode, root: string = '') {
     if (node.type === 'directory') {
         return new AtlasDirectoryNodeImpl(node, root);
     } else {

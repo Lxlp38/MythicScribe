@@ -1,0 +1,12 @@
+FixtureStrike:
+  Skills:
+  - modifyresource{resource=HEALTH;amount=-1} @self
+  - damage{amount=5} @target
+# @mob: FixtureKnight
+FixtureSummon:
+  Skills:
+  - summon{type=FixtureKnight;amount=1} @self
+# Must warn: the metaskill is FixtureStrike.
+FixtureTypo:
+  Skills:
+  - skill{s=FixtureStrik} @self

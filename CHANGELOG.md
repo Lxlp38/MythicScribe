@@ -36,6 +36,14 @@ ExampleMetaskill:
 - Optimized GitHub dataset update: instead of fetching every file once a change in the remote `data` folder was detected (aka: if *any* file was modified, every file would be re-downloaded), now the remote `atlas.json` is checked, and any file with a changed hash is updated
 - The datasets have a new format, and are now read from the `data-v2` folder. The `data` folder stays for earlier versions
 - Custom Datasets have the new format too: `{ "version": 2, "data": ... }`, described in the README. Files without a version are still read in the old format
+- Attributes marked `inheritable: false` in a dataset are no longer inherited by the mechanics that extend theirs. Before, every attribute was inherited. In the MythicMobs dataset this affects 14 attributes, such as Damage's `amount`, Aura's `components` and 10 of Projectile's
+- Options whose values are items, reagents or enchantments, such as a mob's `Drops` or an item's `Enchantments`, now link to those nodes: the node graph shows them, and the diagnostics check them. An enchantment name is checked against the enchantments of the Minecraft version. A reagent name gives no warning yet. An entry of `Drops` may also name a droptable, which Go to Definition goes to, or a drop type such as `exp` or `money`
+- A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
+- Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
+- In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, the lines under `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects` now get suggestions, as those under `Skills` already did. In a file with a file type, only its Schema says which keys hold such lines
+- Go to Definition on a name that two files define lists both
+- A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
+- Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
@@ -51,6 +59,33 @@ ExampleMetaskill:
 ```
 - Some nodes (Metaskills, Mobs etc.) not being correctly removed once the backing configuration was removed/renamed and remaining available 
   - For instance, if you wrote and then deleted a metaskill, its name would still pop up inside of completions until the extension was restarted 
+- Targeters (`@`) and triggers (`~`) being suggested after a condition on a mechanic line
+- Attribute completions failing on a mechanic with no key above it
+- A Custom Dataset Enum with the name of an existing Enum not adding its values to it
+- The `Reload Datasets` command failing, and the `Reload Datasets Now` button of the dataset update message doing nothing
+- The `Check Changelogs` link of the update message pointing to a page that does not exist
+- Hover, value completions and new-line completions not working inside the entries of a list, such as the `Bonuses` of an equipment set, also on the line of the dash
+- No completions on a new line below a key whose name comes from a list of names, such as an attribute in an item's `Attributes`
+- Completions being offered after a `#` in the first column of a line
+- The variables offered below a mob's `Variables` coming from the file open in the editor instead of the one being asked about
+- The variables offered below a mob's `Variables` coming from another file that defines a mob of the same name, and leaving out the changes not yet saved
+- With two editors side by side, the one not in focus getting the completions and hovers of the other one's file type
+- A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
+- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `diagnosticsPolicy`, `nodeGraph` and `decorationOptions` settings needing a restart
+- Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
+- No hover on targeters (`@`), triggers (`~`) and inline conditions (`?`) on the lines of `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects`
+- No hover on an attribute written after a space after `;`, as `b` in `health{a=1; b=2}`, under `Conditions`
+- Go to Definition and hover finding nothing on many names the node graph knows, such as a mob's `Mount`, a spell's `ChildSpells`, the block and furniture options that name items, and `# @mob:` comments. They now read the text on screen, also when it is not saved
+- `# @model: x` and `# @iteration: x` comments being read as naming a mob and an item
+- Go to Definition on `recast Name` in a condition jumping as if it were `cast Name`
+- An `Unresolved reagent` warning on a reagent that MythicRPG knows, such as `modifyresource{resource=HEALTH}`
+- With two files that define the same name, renaming it in one making the name unknown, though the other file still defines it
+- Saving a file with `skill{s=Bar}` failing when `fileParsingPolicy.parseOnStartup` is off, and sound buttons missing until all files were scanned
+- The node graph going to the wrong line for a `# @mob:` comment or a stat's `ParentStats` in a node that is not the first of its file
+- The warning about a template, or a random spawn's type, named twice being on the wrong line in a node that is not the first of its file
+- The warnings, marks and CodeLenses of a file staying after it was deleted or renamed, or after the datasets were reloaded
+- The variables of a mob not being offered to the mobs that take it as a template, when `Variables` was its last key and another node followed it
+- Two items that are templates of each other breaking the lists of furniture and custom blocks
 
 ## [1.7.8]
 

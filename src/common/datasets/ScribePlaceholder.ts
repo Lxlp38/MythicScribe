@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { registryKey } from '@common/objectInfos';
 import { globalCallbacks } from '@common/providers/callbackProvider';
 import { retriggerCompletionsCommand } from '@common/constants';
 
@@ -192,36 +191,7 @@ function parsePlaceholder(placeholder: string): Placeholder {
     return new Placeholder(...args);
 }
 
-export function removeLastPlaceholderSegment(placeholder: string): string {
-    const segments = placeholder.split('.');
-    segments.pop();
-    return segments.join('.');
-}
-
-export function getLastNodeFromPlaceholder(placeholder: string): PlaceholderNode | undefined {
-    const stripped = placeholder.replace(/\{.*\}/, '');
-    // Split the placeholder string on dots
-    const segments = stripped.split('.');
-    // Start from the root of the placeholder tree
-    let currentNode = ScribePlaceholderRoot;
-
-    for (const seg of segments) {
-        // Find the child node that matches the current segment
-        let nextNode = findMatchingChildNodeByValue(currentNode, seg);
-
-        // If no matching child was found, return undefined.
-        if (!nextNode) {
-            return undefined;
-        }
-
-        // Move to the next node in the tree.
-        currentNode = nextNode;
-    }
-
-    return currentNode;
-}
-
-export function findMatchingChildNodeByValue(
+function findMatchingChildNodeByValue(
     node: PlaceholderNode,
     value: string
 ): PlaceholderNode | undefined {
@@ -237,8 +207,15 @@ export function findMatchingChildNodeByValue(
     });
 }
 
+/**
+ * The node of each segment of a written placeholder, such as `caster.stat.Name`, up to the
+ * first that is not known. The one parser of placeholders.
+ */
 export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] {
-    placeholder = placeholder.replace(/>\s*$/, '').replace(/^\s*</g, '');
+    placeholder = placeholder
+        .replace(/>\s*$/, '')
+        .replace(/^\s*</g, '')
+        .replace(/\{.*\}/, '');
     const nodes: PlaceholderNode[] = [];
     const segments = placeholder.split('.');
     let currentNode = ScribePlaceholderRoot;
@@ -255,26 +232,6 @@ export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] 
     }
 
     return nodes;
-}
-
-export function fromPlaceholderNodeIdentifierToRegistryKey(
-    target: string | PlaceholderNode
-): registryKey | undefined {
-    const identifier = typeof target === 'string' ? target : target.value.identifier;
-    let maybeRegistryKey = '';
-    switch (identifier) {
-        case '[mythicitem]':
-            return 'item';
-        case '[customplaceholder]':
-            return 'placeholder';
-    }
-    if (identifier.startsWith('[') && identifier.endsWith(']')) {
-        maybeRegistryKey = identifier.slice(1, -1).toLowerCase();
-        if ((registryKey as readonly string[]).includes(maybeRegistryKey)) {
-            return maybeRegistryKey as registryKey;
-        }
-    }
-    return undefined;
 }
 
 export async function initializePlaceholders(
@@ -364,9 +321,9 @@ interface MetaKeywordData {
     output: string;
 }
 
-export const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
+const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
 
-export async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
+async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
     for (const value of mkDataset) {
         ScribePlaceholderMetaKeywordsRoot.push({
             input: value.originType,
@@ -437,7 +394,7 @@ function linkReturnTypesToMetaKeywords() {
 
     stampNode(ScribePlaceholderRoot);
 }
-export function initScribePlaceholders() {
+function initScribePlaceholders() {
     const placeholderPromise = getScribeEnumHandler()
         .enumCallback.register('placeholder')
         .then((target) => {

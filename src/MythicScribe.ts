@@ -11,8 +11,8 @@ import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { mobVariables } from '@common/datasets/schemaDatasets';
 import { getMobVariables } from '@common/schemas/actions/getMobVariables';
+import { registerProviders } from '@common/providers/registerProviders';
 
-import * as SubscriptionHelper from './common/subscriptions/SubscriptionHelper';
 import { getFormatter } from './common/formatter/formatter';
 import { doVersionSpecificMigrations } from './common/migration/migration';
 import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
@@ -62,8 +62,8 @@ export async function activate(context: vscode.ExtensionContext) {
     loadDatasets(context);
 
     context.subscriptions.push(
-        // Subscription Handler
-        SubscriptionHelper.extensionEnabler(context),
+        // Completions, hovers, Links and text listeners
+        ...registerProviders(),
 
         // Commands
         vscode.commands.registerCommand('MythicScribe.addCustomDataset', () =>
@@ -76,7 +76,7 @@ export async function activate(context: vscode.ExtensionContext) {
             CustomDatasetsHandling.handleCreateBundleDataset(context)
         ),
         vscode.commands.registerCommand('MythicScribe.openLogs', openLogs),
-        vscode.commands.registerCommand('MythicScribe.loadDatasets', loadDatasets),
+        vscode.commands.registerCommand('MythicScribe.loadDatasets', () => loadDatasets(context)),
         vscode.commands.registerCommand('MythicScribe.showNodeGraph', () => showNodeGraph(context)),
         vscode.commands.registerCommand(
             'MythicScribe.putSelectionInsideInlineMetaskill',
@@ -112,11 +112,6 @@ export async function activate(context: vscode.ExtensionContext) {
         )
     );
 
-    const activeEditor = vscode.window.activeTextEditor;
-    if (activeEditor) {
-        SubscriptionHelper.updateSubscriptions(activeEditor.document, context);
-    }
-
     // Run post-activation callbacks
     globalCallbacks.activation.runCallbacks('post-activation', context);
 }
@@ -130,7 +125,7 @@ export function checkExtensionVersion(context: vscode.ExtensionContext): boolean
     if (version && version !== savedVersion) {
         const checkExtensionVersionOptions: Parameters<typeof showInfoMessageWithOptions>[1] = {
             'Check Changelogs': {
-                target: 'https://github.com/Lxlp38/MythicScribe/blob/master/CHANGEgetLogger().md',
+                target: 'https://github.com/Lxlp38/MythicScribe/blob/master/CHANGELOG.md',
                 type: 'external',
             },
         };
