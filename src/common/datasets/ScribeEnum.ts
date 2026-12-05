@@ -50,7 +50,7 @@ export abstract class AbstractScribeEnum {
     }
     async waitForDataset(): Promise<Map<string, EnumDatasetValue>> {
         await this.loading;
-        return this.dataset;
+        return this.getDataset();
     }
     /**
      * Loads the values from {@link fetchDataset}. When that fails, the error is logged, and the
