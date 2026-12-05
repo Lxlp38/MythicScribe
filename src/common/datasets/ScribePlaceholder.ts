@@ -1,19 +1,17 @@
 import * as vscode from 'vscode';
-import { globalCallbacks } from '@common/providers/callbackProvider';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { logRejection } from '@common/providers/loggerProvider';
 
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { EnumDatasetValue } from './types/Enum';
+import { atlasDataNode } from './AtlasNode';
+import { ScribeCloneableFile } from './ScribeCloneableFile';
+import { AtlasFileNodeImpl } from './types/AtlasNode';
+import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 
-interface MetaKeyword {
-    keyword: string;
-    description: string;
-    originType: string;
-    returnType: string;
-}
+/** The folder of the Placeholder Datasets and of the Meta keyword Dataset. */
+const PLACEHOLDER_FOLDER = 'placeholders';
+const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
 
 class PlaceholderSegment {
     public identifier: string;
@@ -119,6 +117,8 @@ class Placeholder {
 export class PlaceholderNode {
     public value: PlaceholderSegment;
     public returnType?: string;
+    /** What a whole placeholder or Meta keyword that ends here returns. */
+    public description?: string;
     public attributes: MythicAttribute[] = [];
     public children: Record<string, PlaceholderNode> = {};
     constructor(value: PlaceholderSegment, returnType?: string) {
@@ -173,15 +173,10 @@ export class PlaceholderNode {
 
         Object.values(this.children).forEach((child) => {
             child.value.get().forEach((value) => {
-                const completion = new vscode.CompletionItem(
-                    value,
-                    vscode.CompletionItemKind.Field
-                );
+                const completion = child.newCompletion(value);
                 if (Object.keys(child.children).length > 0) {
                     if (child.isEnd) {
-                        completions.push(
-                            new vscode.CompletionItem(value + '>', vscode.CompletionItemKind.Field)
-                        );
+                        completions.push(child.newCompletion(value + '>'));
                     }
                     completion.insertText = new vscode.SnippetString(value + '.');
                     completion.command = retriggerCompletionsCommand;
@@ -193,6 +188,15 @@ export class PlaceholderNode {
         });
 
         return completions;
+    }
+
+    private newCompletion(label: string): vscode.CompletionItem {
+        const completion = new vscode.CompletionItem(label, vscode.CompletionItemKind.Field);
+        completion.detail = this.returnType;
+        if (this.description) {
+            completion.documentation = new vscode.MarkdownString(this.description);
+        }
+        return completion;
     }
 }
 
@@ -247,10 +251,10 @@ export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] 
     return nodes;
 }
 
-export async function initializePlaceholders(
-    placeholderDataset: Map<string, EnumDatasetValue & { returnType?: string }>
-) {
+/** Replaces the placeholders with those of the Placeholder Datasets, merged into one. */
+export async function initializePlaceholders(placeholderDataset: PlaceholderDataset) {
     ScriptedPlaceholderSegmentHandler.clearSegments();
+    ScribePlaceholderRoot.children = {};
 
     // Generate scripted placeholder segments from enums
     getScribeEnumHandler().enums.forEach((enumNode) => {
@@ -312,12 +316,15 @@ export async function initializePlaceholders(
     });
 
     // Generate placeholder nodes for all placeholder enums
-    for (const [key, value] of placeholderDataset.entries()) {
-        const placeholderNodes = parsePlaceholder(key).getPlaceholderNodes();
-        const lastNode = placeholderNodes[placeholderNodes.length - 1];
-        lastNode.returnType = value.returnType;
+    for (const [name, value] of Object.entries(placeholderDataset)) {
+        for (const written of [name, ...value.aliases]) {
+            const placeholderNodes = parsePlaceholder(written).getPlaceholderNodes();
+            const lastNode = placeholderNodes[placeholderNodes.length - 1];
+            lastNode.returnType = value.returnType;
+            lastNode.description = value.description;
 
-        ScribePlaceholderRoot.addNodes(placeholderNodes);
+            ScribePlaceholderRoot.addNodes(placeholderNodes);
+        }
     }
 
     // Add the Custom Placeholder placeholder. I wrote that right.
@@ -334,11 +341,20 @@ interface MetaKeywordData {
 
 const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
 
-async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
+/**
+ * Replaces the Meta keywords with those of the Meta keyword Dataset, and puts each after the
+ * placeholders and keywords of its type. The placeholders are initialized first.
+ */
+export async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
+    ScribePlaceholderMetaKeywordsRoot.length = 0;
     for (const value of mkDataset) {
+        const nodes = parsePlaceholder(value.keyword).getPlaceholderNodes();
+        const lastNode = nodes[nodes.length - 1];
+        lastNode.returnType = value.returnType;
+        lastNode.description = value.returnValue;
         ScribePlaceholderMetaKeywordsRoot.push({
             input: value.originType,
-            nodes: parsePlaceholder(value.keyword).getPlaceholderNodes(),
+            nodes,
             output: value.returnType,
         });
     }
@@ -376,11 +392,9 @@ async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
             });
         }
     });
-}
 
-globalCallbacks.activation.registerCallback('post-activation', () => {
-    initScribePlaceholders();
-});
+    linkReturnTypesToMetaKeywords();
+}
 
 function linkReturnTypesToMetaKeywords() {
     const visited = new WeakSet<PlaceholderNode>();
@@ -405,28 +419,27 @@ function linkReturnTypesToMetaKeywords() {
 
     stampNode(ScribePlaceholderRoot);
 }
-function initScribePlaceholders() {
-    const placeholderPromise = getScribeEnumHandler()
-        .enumCallback.register('placeholder')
-        .then((target) => {
-            return initializePlaceholders(
-                target.getDataset() as Map<string, EnumDatasetValue & { returnType?: string }>
-            );
-        });
 
-    const metaKeywordPromise = getScribeEnumHandler()
-        .enumCallback.register('variableplaceholdermetakeyword')
-        .then((target) => {
-            return initializeMetaKeywords(
-                Array.from(target.getDataset().values()) as MetaKeyword[]
-            );
-        });
-
-    logRejection(
-        Promise.all([placeholderPromise, metaKeywordPromise]).then(() => {
-            linkReturnTypesToMetaKeywords();
-            return;
-        }),
-        'Error while initializing placeholders'
+/**
+ * Loaded with the Datasets, once the Enums are there: their names are segments of placeholders.
+ * The Placeholder Datasets, one per Plugin, are merged in the order of their files.
+ */
+export async function loadPlaceholders(context: vscode.ExtensionContext): Promise<void> {
+    const metaKeywordFile = atlasDataNode.getNode(META_KEYWORD_FILE);
+    const placeholderFiles = (atlasDataNode.getNode(PLACEHOLDER_FOLDER)?.getFiles() ?? []).filter(
+        (file) => file !== metaKeywordFile
     );
+    const [metaKeywords, ...placeholders] = await Promise.all([
+        metaKeywordFile instanceof AtlasFileNodeImpl
+            ? new ScribeCloneableFile<MetaKeyword>(context, metaKeywordFile).get()
+            : [],
+        ...placeholderFiles.map((file) =>
+            new ScribeCloneableFile<PlaceholderDataset>(context, file).get()
+        ),
+    ]);
+    // `get` gives the whole file, whatever its type says.
+    await initializePlaceholders(
+        Object.assign({}, ...(placeholders as unknown as PlaceholderDataset[]))
+    );
+    await initializeMetaKeywords(metaKeywords);
 }

@@ -1,25 +1,46 @@
 import * as assert from 'assert';
 
+import * as vscode from 'vscode';
+
 import {
+    initializeMetaKeywords,
     initializePlaceholders,
     parseWrittenPlaceholder,
 } from '../../../src/common/datasets/ScribePlaceholder';
+import { Placeholder } from '../../../src/common/datasets/types/Placeholder';
 
-const description = '';
+function placeholder(fields: Partial<Placeholder> = {}): Placeholder {
+    return { aliases: [], description: '', returnType: 'ALL', ...fields };
+}
 
 /** Whether `caster.<kind>.<value>` reads to its end, so `value` is of that kind. */
 function isOfKind(kind: string, value: string): boolean {
     return parseWrittenPlaceholder(`caster.${kind}.${value}`).length === 3;
 }
 
+/** What completes after `<caster.`. */
+function casterCompletionItems(): vscode.CompletionItem[] {
+    const [caster] = parseWrittenPlaceholder('caster');
+    return caster.generateCompletions();
+}
+
+function casterCompletions(): string[] {
+    return casterCompletionItems().map(({ label }) => label.toString());
+}
+
+/** The text and the type that a completion shows beside its label. */
+function shownWith(item: vscode.CompletionItem): { text: string; type?: string } {
+    const { documentation } = item;
+    const text = typeof documentation === 'string' ? documentation : documentation?.value;
+    return { text: text ?? '', type: item.detail };
+}
+
 suite('Placeholder segments', () => {
     suiteSetup(async () => {
-        await initializePlaceholders(
-            new Map([
-                ['caster.vector.[Vector]', { description }],
-                ['caster.map.[Map]', { description }],
-            ])
-        );
+        await initializePlaceholders({
+            'caster.vector.[Vector]': placeholder(),
+            'caster.map.[Map]': placeholder(),
+        });
     });
 
     // A written placeholder is split on `.`, so a Vector with decimals cannot be read whole.
@@ -35,5 +56,55 @@ suite('Placeholder segments', () => {
         assert.ok(isOfKind('map', 'a=b;c'));
         assert.ok(!isOfKind('map', 'ab'));
         assert.ok(!isOfKind('map', '=b'));
+    });
+});
+
+suite('Placeholders', () => {
+    test("a placeholder's aliases complete like its name", async () => {
+        await initializePlaceholders({
+            'caster.absorption': placeholder({ aliases: ['caster.absorb'] }),
+        });
+        assert.deepStrictEqual(casterCompletions(), ['absorption', 'absorb']);
+        assert.strictEqual(parseWrittenPlaceholder('caster.absorb').length, 2);
+    });
+
+    test('a placeholder completes with its description and the type it returns', async () => {
+        await initializePlaceholders({
+            'caster.absorption': placeholder({
+                description: 'The absorption health',
+                returnType: 'Double',
+            }),
+        });
+        const [absorption] = casterCompletionItems();
+        assert.deepStrictEqual(shownWith(absorption), {
+            text: 'The absorption health',
+            type: 'Double',
+        });
+    });
+});
+
+suite('Meta keywords', () => {
+    test('a Meta keyword completes after a placeholder of its type, with what it returns', async () => {
+        await initializePlaceholders({
+            'caster.absorption': placeholder({ returnType: 'Double' }),
+            'caster.name': placeholder({ returnType: 'String' }),
+        });
+        await initializeMetaKeywords([
+            {
+                keyword: 'round',
+                originType: 'DOUBLE',
+                returnType: 'INTEGER',
+                returnValue: 'The value rounded to an integer',
+            },
+        ]);
+        const [, absorption] = parseWrittenPlaceholder('caster.absorption');
+        const [round] = absorption.generateCompletions();
+        assert.strictEqual(round.label, 'round');
+        assert.deepStrictEqual(shownWith(round), {
+            text: 'The value rounded to an integer',
+            type: 'INTEGER',
+        });
+        const [, name] = parseWrittenPlaceholder('caster.name');
+        assert.deepStrictEqual(name.generateCompletions(), []);
     });
 });
