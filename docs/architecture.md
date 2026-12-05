@@ -15,6 +15,8 @@ Paths start at `src/common/`.
 | What is in this file: its Nodes, Links, findings and marks? | `mythicnodes/readNodes.ts` |
 | What is known of every document, and when is it replaced or forgotten? | `mythicnodes/nodeStore.ts` |
 
+ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
+
 Two names are close:
 
 - `fileType.ts` decides the file type of a document.
