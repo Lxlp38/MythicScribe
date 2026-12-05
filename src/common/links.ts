@@ -309,6 +309,7 @@ function findInInlineList(element: SchemaElement, line: string, from: number) {
 
 function findInParts(parts: SchemaElement[], line: string, from: number): [registryKey, Word][] {
     // Spaces in the braces of a part do not end it.
+    // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
     const words = findWords(line, from, /(?:\{[^}]*\}|[^\s{])+/g);
     return parts.flatMap((part, index) =>
         part.type === SchemaElementTypes.ENUM && words[index]

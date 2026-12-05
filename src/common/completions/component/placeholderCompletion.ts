@@ -33,6 +33,7 @@ export function placeholderCompletionProvider() {
                         lastPointIndex
                     );
                     const nodes = parseWrittenPlaceholder(previousPlaceholder);
+                    // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
                     const segments = previousPlaceholder.replace(/\{.*\}/, '').split('.');
                     return nodes.length === segments.length
                         ? nodes[nodes.length - 1].generateCompletions()

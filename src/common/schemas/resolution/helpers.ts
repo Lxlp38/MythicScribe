@@ -76,6 +76,7 @@ export function getListCompletionNeededSpaces(
     context: vscode.CompletionContext
 ): string | undefined {
     const line = document.lineAt(position.line).text;
+    // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
     if (line.match(/^\s*-\s*\S+\s/gm)) {
         return undefined;
     }

@@ -4,6 +4,7 @@ import tsParser from '@typescript-eslint/parser';
 import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginPromise from 'eslint-plugin-promise';
 import eslintPluginPrettier from 'eslint-plugin-prettier';
+import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
     'Comments (`#`) and row breaks are found in src/common/textPlaces.ts: ask it, or move the rule there.';
@@ -28,6 +29,7 @@ export default [
             import: eslintPluginImport,
             promise: eslintPluginPromise,
             prettier: eslintPluginPrettier,
+            regexp: eslintPluginRegexp,
         },
 
         languageOptions: {
@@ -85,6 +87,10 @@ export default [
             'promise/no-return-wrap': 'error',
             'promise/param-names': 'error',
             'promise/no-nesting': 'warn',
+
+            // Regexes that backtrack super-linearly: the class Sonar reports as S8786
+            'regexp/no-super-linear-backtracking': 'error',
+            'regexp/no-super-linear-move': 'error',
 
             // Code Consistency and Readability
             'no-trailing-spaces': 'warn', // Remove unnecessary trailing spaces

@@ -31,6 +31,7 @@ class PlaceholderSegment {
                     this.attributes.push({ name: key.trim(), value: value.trim() });
                 }
             });
+            // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
             identifier = identifier.replace(/\{.*\}/, '');
         }
         this.identifier = identifier.toLowerCase();
@@ -226,6 +227,7 @@ export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] 
     placeholder = placeholder
         .replace(/>\s*$/, '')
         .replace(/^\s*</g, '')
+        // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
         .replace(/\{.*\}/, '');
     const nodes: PlaceholderNode[] = [];
     const segments = placeholder.split('.');
