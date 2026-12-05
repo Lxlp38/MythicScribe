@@ -16,7 +16,16 @@ import {
     SchemaElementTypes,
 } from '@common/objectInfos';
 import { findKeys } from '@common/schemas/schemaElement';
-import { blankComments, lineStarts, nodeKeys, rowsOf, type Word } from '@common/textPlaces';
+import {
+    blankComments,
+    lineStarts,
+    nodeKeys,
+    opensCommentRow,
+    rowAt,
+    rowsOf,
+    rowsUnder,
+    type Word,
+} from '@common/textPlaces';
 
 /** Where a Link is written. */
 type LinkKind =
@@ -331,12 +340,13 @@ function findSpecialOptionLinks(text: string, fileType: string): Link[] {
     if (fileType === 'archetype') {
         // `Bindings:` and lines of `- <slot> <spell>`
         const links: Link[] = [];
-        for (const list of text.matchAll(
-            /^[ \t]*Bindings:[ \t]*\r?\n((?:[ \t]*(?:-.*)?\r?\n?)*)/gm
-        )) {
-            const listStart = list.index + list[0].length - list[1].length;
-            for (const entry of list[1].matchAll(/^[ \t]*-[ \t]+\S+[ \t]+([\w-]+)/gm)) {
-                const at = listStart + entry.index + entry[0].length - entry[1].length;
+        for (const key of text.matchAll(/^[ \t]*Bindings:/gm)) {
+            if (rowAt(text, key.index).trim() !== 'Bindings:') {
+                continue;
+            }
+            const list = rowsUnder(text, key.index);
+            for (const entry of list.text.matchAll(/^[ \t]*-[ \t]+\S+[ \t]+([\w-]+)/gm)) {
+                const at = list.start + entry.index + entry[0].length - entry[1].length;
                 links.push(link('metaskill', 'Bindings', entry[1], at));
             }
         }
@@ -425,9 +435,9 @@ function registryOfPlaceholder(node: PlaceholderNode): registryKey | undefined {
  */
 function findCommentLinks(text: string): Link[] {
     const links: Link[] = [];
-    for (const match of text.matchAll(/^[ \t]*#[ \t]?@(\w+)\s*[\w-]*\s*:(.+)/gm)) {
+    for (const match of text.matchAll(/@(\w+)\s*[\w-]*\s*:(.+)/g)) {
         const registry = match[1];
-        if (!isRegistryKey(registry)) {
+        if (!isRegistryKey(registry) || !opensCommentRow(text, match.index)) {
             continue;
         }
         const namesStart = match.index + match[0].length - match[2].length;

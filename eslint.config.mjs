@@ -5,6 +5,9 @@ import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginPromise from 'eslint-plugin-promise';
 import eslintPluginPrettier from 'eslint-plugin-prettier';
 
+const LINE_RULE_MESSAGE =
+    'Comments (`#`) and row breaks are found in src/common/textPlaces.ts: ask it, or move the rule there.';
+
 export default [
     {
         files: ['src/**/*.ts'],
@@ -88,6 +91,28 @@ export default [
             'object-curly-spacing': ['warn', 'always'], // Enforce spacing inside braces
             'array-bracket-spacing': ['warn', 'never'], // Enforce no spaces inside array brackets
             'arrow-spacing': ['warn', { before: true, after: true }], // Enforce spacing around arrow function arrows
+        },
+    },
+    // Where comments and rows are is answered in one module. A regex that finds a `#` or a line
+    // break elsewhere writes that rule again. A `#` in a negated class, as in `[^#:\s]+`, only
+    // keeps it out of a word, so it does not count.
+    {
+        files: ['src/**/*.ts', 'src/**/*.js'],
+        ignores: ['src/common/textPlaces.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    // A regex literal whose pattern has `#`, `\n` or `\r`.
+                    selector: String.raw`Literal[regex.pattern=/(?<!\[\^[^\]]*)#|\\[nr]/]`,
+                    message: LINE_RULE_MESSAGE,
+                },
+                {
+                    // `new RegExp('...')`: the string holds a `#`, a line break, or `\n` or `\r`.
+                    selector: String.raw`NewExpression[callee.name='RegExp'] > Literal.arguments[value=/(?<!\[\^[^\]]*)#|\n|\r|\\[nr]/]`,
+                    message: LINE_RULE_MESSAGE,
+                },
+            ],
         },
     },
 ];

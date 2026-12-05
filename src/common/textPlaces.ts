@@ -38,6 +38,41 @@ export function rowsOf(text: string): string[] {
     return text.split(/\r?\n/);
 }
 
+/** The row that holds the offset, without its line break. */
+export function rowAt(text: string, offset: number): string {
+    const end = rowEnd(text, offset);
+    return text.substring(rowStart(text, offset), text[end - 1] === '\r' ? end - 1 : end);
+}
+
+/**
+ * The rows under the key in the row that holds the offset, and where they start: the blank and
+ * comment rows, the rows indented deeper, and the entries of a list at the key's indent.
+ */
+export function rowsUnder(text: string, offset: number): Word {
+    const indent = indentOf(rowAt(text, offset));
+    const start = Math.min(rowEnd(text, offset) + 1, text.length);
+    let end = start;
+    while (end < text.length) {
+        const row = rowAt(text, end);
+        const rowIndent = indentOf(row);
+        const under =
+            row.trim() === '' ||
+            isCommentRow(row) ||
+            rowIndent > indent ||
+            (rowIndent === indent && row[rowIndent] === '-');
+        if (!under) {
+            break;
+        }
+        end = Math.min(rowEnd(text, end) + 1, text.length);
+    }
+    return { text: text.substring(start, end), start };
+}
+
+/** How many spaces and tabs a row starts with. */
+function indentOf(row: string): number {
+    return row.length - row.replace(/^[ \t]*/, '').length;
+}
+
 // --- Comments ---
 
 /** Whether a comment starts at the offset: a `#` at the start of a row, or after a space or a tab. */
@@ -59,6 +94,20 @@ function commentStart(row: string): number {
 export function isCommentRow(row: string): boolean {
     const at = commentStart(row);
     return at !== -1 && row.substring(0, at).trim() === '';
+}
+
+/** Whether the offset opens a comment row: just after its `#`, or one space or tab after it. */
+export function opensCommentRow(text: string, offset: number): boolean {
+    const hash = text[offset - 1] === '#' ? offset - 1 : offset - 2;
+    if (hash < 0 || text[hash] !== '#' || (hash < offset - 1 && !' \t'.includes(text[hash + 1]))) {
+        return false;
+    }
+    return text.substring(rowStart(text, hash), hash).trim() === '';
+}
+
+/** The comment rows in the first column without their `#`: the text of a Node's description. */
+export function uncommentRows(text: string): string {
+    return text.replace(/^#/gm, '');
 }
 
 /** Whether the character of a row is in a comment, or just after its `#`. */

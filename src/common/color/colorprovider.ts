@@ -7,6 +7,7 @@ class ScribeColorProvider
     implements vscode.DocumentColorProvider
 {
     readonly colorRegex =
+        // eslint-disable-next-line no-restricted-syntax -- a `#RRGGBB` colour, not a comment
         /(?<=\S)#[A-Fa-f0-9]{6}(?![A-Fa-f0-9])|(?<=Color: )(\d{1,3}),(\d{1,3}),(\d{1,3})/g;
 
     // protected onDidChangeActiveTextEditorRetCondition: () => boolean = () =>

@@ -14,8 +14,11 @@ import {
     blankComments,
     nodeKeys,
     rangesOf,
+    rowAt,
+    rowsUnder,
     rowStart,
     startsComment,
+    uncommentRows,
     Word,
 } from '@common/textPlaces';
 
@@ -111,7 +114,7 @@ interface NodeReader {
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
 export function readNodes(text: string, fileType: NodeFileType, uri: vscode.Uri): FileReading {
     const reading: FileReading = { nodes: [], findings: [], marks: [] };
-    if (text.split(/\r?\n/, 1)[0] === DISABLE_PARSING) {
+    if (rowAt(text, 0) === DISABLE_PARSING) {
         return reading;
     }
     const range = rangesOf(text);
@@ -124,7 +127,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: vscode.Uri)
             uri,
             range(start, end),
             {
-                text: text.substring(start, key.start).replace(/^#/gm, ''),
+                text: uncommentRows(text.substring(start, key.start)),
                 range: range(start, key.start),
             },
             { text: key.text, range: range(key.start, keyEnd) }
@@ -428,17 +431,17 @@ function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
 
 // --- Mobs ---
 
-const variablesRegex =
-    /^\r?\n?(?<indent>\s*)Variables:\r?\n(?<variables>((\k<indent> +.*\r?\n)|(\s*?\r?\n)|^\s*#.*)*)/m;
 const variableEntryRegex = /^\s*(?<variable>[\w\-_]+)\s*:/gm;
 
-/** The names under `Variables`. */
+/** The names under the first `Variables` key. */
 function readVariables(body: string): Set<string> | undefined {
-    // A body ends without its last line break when another Node follows.
-    const variables = (body + '\n').match(variablesRegex)?.groups?.variables;
-    if (variables === undefined) {
+    const key = [...body.matchAll(/^[ \t]*Variables:/gm)].find(
+        ({ index }) => rowAt(body, index).trim() === 'Variables:'
+    );
+    if (!key) {
         return undefined;
     }
+    const variables = rowsUnder(body, key.index).text;
     return new Set(
         [...variables.matchAll(variableEntryRegex)].map((match) => match.groups!.variable)
     );

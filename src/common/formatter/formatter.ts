@@ -73,8 +73,11 @@ export function getFormatter() {
 
 const placeholder = `#__MYTHICSCRIBE_COMMENT__`;
 const inlinePlaceholder = `__MYTHICSCRIBE_INLINECOMMENT__`;
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
 const placeholderRegex = /(\s+|^)(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
 const fulllineRegex = /^\s*(#.*?)$/gm;
+// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model, untested; move it to textPlaces with tests
 const inlineRegex = /(?<column>:)?(?<indent>\s+)(?<comment>#.*)/;
 function tokenizeComments(par: FormatterParameters): string {
     const lines = par.text.split('\n');
@@ -148,11 +151,11 @@ function restoreCommentsExec(
         return;
     }
 
-    // Check for Comments
-    const match = lines[i].match(/^(\s*)#__MYTHICSCRIBE_COMMENT__/);
+    // Check for Comments: a row that starts with the placeholder after its indent
+    const indent = lines[i].indexOf(placeholder);
 
     // If no match, return
-    if (!match) {
+    if (indent === -1 || lines[i].substring(0, indent).trim() !== '') {
         return;
     }
 
@@ -162,8 +165,6 @@ function restoreCommentsExec(
         getLogger().warn('No comment to restore', { silent: true });
         return;
     }
-
-    const indent = match[0].indexOf('#');
 
     // If the original comment had no indent, so should this one
     if (comment.indent === 0) {
