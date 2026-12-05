@@ -287,12 +287,12 @@ function readSounds({ node, body, bodyStart, range, reading }: NodeReader): void
         if (!firstSound) {
             continue;
         }
-        const pitch = Math.min(Math.max(parseFloat(valueOf(info.pitch) ?? ''), 0.5), 2.0);
-        const volume = Math.min(Math.max(parseFloat(valueOf(info.volume) ?? ''), 0), 1);
+        const pitch = Math.min(Math.max(Number.parseFloat(valueOf(info.pitch) ?? ''), 0.5), 2.0);
+        const volume = Math.min(Math.max(Number.parseFloat(valueOf(info.volume) ?? ''), 0), 1);
         const soundMap = {
             sound: firstSound,
-            pitch: pitch && !isNaN(pitch) ? pitch.toString() : info.defaults.pitch,
-            volume: volume && !isNaN(volume) ? volume.toString() : info.defaults.volume,
+            pitch: pitch && !Number.isNaN(pitch) ? pitch.toString() : info.defaults.pitch,
+            volume: volume && !Number.isNaN(volume) ? volume.toString() : info.defaults.volume,
         };
         sounds.push(soundMap);
         const start = bodyStart + match.index;
@@ -382,8 +382,8 @@ function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
             return false;
         }
         const delayString = match[2].trim();
-        const delayInteger = parseInt(delayString);
-        if (isNaN(delayInteger)) {
+        const delayInteger = Number.parseInt(delayString);
+        if (Number.isNaN(delayInteger)) {
             last.string += (last.string.length > 0 ? '+' : '') + delayString;
         } else if (delayInteger === 0) {
             last.intra += 1;

@@ -29,9 +29,9 @@ const imgMap = {
 };
 
 let wheelSensitivity = document.getElementById('wheelSensitivity').value
-    ? parseFloat(document.getElementById('wheelSensitivity').value)
+    ? Number.parseFloat(document.getElementById('wheelSensitivity').value)
     : 2;
-if (isNaN(wheelSensitivity) || wheelSensitivity <= 0) {
+if (Number.isNaN(wheelSensitivity) || wheelSensitivity <= 0) {
     // eslint-disable-next-line no-console
     console.warn('Invalid wheel sensitivity value, using default of 2');
     wheelSensitivity = 2;

@@ -258,17 +258,17 @@ export async function initializePlaceholders(
     addScriptedSegment(
         'Integer',
         () => generateNumbersInRange(0, 10, 1).map((num) => num.toString()),
-        (value) => !isNaN(parseInt(value))
+        (value) => !Number.isNaN(Number.parseInt(value))
     );
     addScriptedSegment(
         'Float',
         () => generateNumbersInRange(0, 10, 0.5, true).map((num) => num.toString()),
-        (value) => !isNaN(parseFloat(value))
+        (value) => !Number.isNaN(Number.parseFloat(value))
     );
     addScriptedSegment(
         'Double',
         () => generateNumbersInRange(0, 10, 0.5, true).map((num) => num.toString()),
-        (value) => !isNaN(parseFloat(value))
+        (value) => !Number.isNaN(Number.parseFloat(value))
     );
     addScriptedSegment(
         'IntegerRange',

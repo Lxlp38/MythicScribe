@@ -158,17 +158,17 @@ class ScribeColorProvider
                 if (match[0].startsWith('#')) {
                     // Hex color
                     const color = new vscode.Color(
-                        parseInt(match[0][1] + match[0][2], 16) / 255,
-                        parseInt(match[0][3] + match[0][4], 16) / 255,
-                        parseInt(match[0][5] + match[0][6], 16) / 255,
+                        Number.parseInt(match[0][1] + match[0][2], 16) / 255,
+                        Number.parseInt(match[0][3] + match[0][4], 16) / 255,
+                        Number.parseInt(match[0][5] + match[0][6], 16) / 255,
                         0.999
                     );
                     this.addColorInformation(colors, decorations, i, match, color);
                 } else {
                     // RGB color
-                    const r = parseInt(match[1], 10);
-                    const g = parseInt(match[2], 10);
-                    const b = parseInt(match[3], 10);
+                    const r = Number.parseInt(match[1], 10);
+                    const g = Number.parseInt(match[2], 10);
+                    const b = Number.parseInt(match[3], 10);
 
                     if (r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255) {
                         const color = new vscode.Color(r / 255, g / 255, b / 255, 1);
