@@ -73,7 +73,7 @@ export class NodeStore implements NodeLookup {
     }
 
     forgetAll(): void {
-        for (const { uri } of [...this.documents.values()]) {
+        for (const { uri } of this.documents.values()) {
             this.remove(uri);
         }
         this.options.diagnostics?.clear();
