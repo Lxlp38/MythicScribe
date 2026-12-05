@@ -131,10 +131,13 @@ async function getHoverForAttribute(attribute: MythicAttribute): Promise<vscode.
     return new vscode.Hover(hoverContent);
 }
 
-function getHoverForFileElement(title: string, schemaElement: SchemaElement): vscode.Hover {
+/** The hover of a Schema option. Its default is Markdown already, so it is not put in code. */
+export function getHoverForFileElement(title: string, schemaElement: SchemaElement): vscode.Hover {
+    const defaultLine =
+        schemaElement.default !== undefined ? `\n#### Default ${schemaElement.default}\n` : '';
     const hoverContent = new vscode.MarkdownString(`
 ## [${title}](${schemaElement.link})
-
+${defaultLine}
 ${schemaElement.description ? schemaElement.description : 'No description provided.'}
 
 ---

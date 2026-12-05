@@ -107,6 +107,11 @@ function generateSchemaKeysCompletion(
         for (const { key: mappedKey, element: mappedElement } of iterableMapping) {
             const handler = getHandlerForElement(mappedElement.type);
             const items = handler.provideStructureCompletion(mappedKey, mappedElement, indentation);
+            if (mappedElement.default !== undefined) {
+                // Markdown already, as in the hover.
+                const documentation = new vscode.MarkdownString(`Default ${mappedElement.default}`);
+                items.forEach((item) => (item.documentation = documentation));
+            }
             completionItems.push(...items);
         }
     });

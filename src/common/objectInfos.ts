@@ -33,6 +33,8 @@ export enum SchemaElementSpecialKeys {
 type BaseSchemaElement = {
     link?: string;
     description: string;
+    /** What the option is when it is not written, in Markdown. */
+    default?: string;
     values?: string[];
     display?: string;
     plugin?: string;
