@@ -6,7 +6,7 @@ import { HangingObject } from '@common/utils/HangingObject';
 
 import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { parseCustomEnum } from './customDatasetParser';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger, logRejection } from '../providers/loggerProvider';
 import { insertColor } from '../color/insertColor';
 import { localEnums, scriptedEnums } from './enumSources';
 import { timeCounter } from '../utils/timeUtils';
@@ -260,12 +260,10 @@ export class ScribeEnumHandlerImpl {
         enumObject.load();
         if (this.enums.has(identifier.toLowerCase())) {
             getLogger().debug(`Enum ${identifier} already exists, adding new values to it instead`);
-            this.expandEnum(identifier, enumObject).catch((error: unknown) => {
-                getLogger().error(
-                    error,
-                    `Couldn't add the values of ${enumObject.path} to the Enum ${identifier}`
-                );
-            });
+            logRejection(
+                this.expandEnum(identifier, enumObject),
+                `Couldn't add the values of ${enumObject.path} to the Enum ${identifier}`
+            );
             return;
         }
         this.enums.set(identifier.toLowerCase(), enumObject);

@@ -185,6 +185,13 @@ export function getLogger(loggerKey: keyof typeof Loggers = 'MythicScribe'): Log
     return Loggers[loggerKey];
 }
 
+/** Logs the error that a promise no one awaits rejects with. */
+export function logRejection(promise: Promise<unknown>, message: string): void {
+    promise.catch((error: unknown) => {
+        getLogger().error(error, message);
+    });
+}
+
 /**
  * Opens and displays the log output using the application's logger.
  *

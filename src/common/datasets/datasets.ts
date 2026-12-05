@@ -3,7 +3,7 @@ import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
 import { filesToUpdateProvider } from '@common/stateDataProvider';
 
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger, logRejection } from '../providers/loggerProvider';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
@@ -104,9 +104,10 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
             filesToUpdateProvider.setDefault('isFineAsIs');
             getLogger().debug('Commit hash matches, no need to update datasets');
         }
-        fetchNextHash(latestCommitHash || '', context).catch((error) => {
-            getLogger().error(error, 'Error while checking for the next dataset commit');
-        });
+        logRejection(
+            fetchNextHash(latestCommitHash || '', context),
+            'Error while checking for the next dataset commit'
+        );
     } else {
         filesToUpdateProvider.setDefault('isFineAsIs');
     }
