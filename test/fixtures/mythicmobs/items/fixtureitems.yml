@@ -1,0 +1,4 @@
+FixtureSword:
+  Id: DIAMOND_SWORD
+  Enchantments:
+  - SHARPNESS:5

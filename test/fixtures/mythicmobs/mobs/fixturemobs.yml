@@ -1,0 +1,8 @@
+FixtureKnight:
+  Type: ZOMBIE
+  Health: 20
+  Skills:
+  - skill{s=FixtureStrike} @target ~onAttack
+  Drops:
+  - exp 10
+  - FixtureLoot 1
