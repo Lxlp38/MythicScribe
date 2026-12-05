@@ -144,7 +144,12 @@ export class Logger {
                 },
             },
             vscode.window.showErrorMessage
-        );
+        ).catch((optionError) => {
+            this.log(
+                `Error while handling the selected option: ${String(optionError)}`,
+                vscode.LogLevel.Error
+            );
+        });
     }
 
     private processError(message: string, error?: Error) {

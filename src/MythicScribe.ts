@@ -59,7 +59,9 @@ export async function activate(context: vscode.ExtensionContext) {
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 
-    loadDatasets(context);
+    loadDatasets(context).catch((error) => {
+        getLogger().error(error, 'Error while loading datasets');
+    });
 
     context.subscriptions.push(
         // Completions, hovers, Links and text listeners
@@ -132,7 +134,9 @@ export function checkExtensionVersion(context: vscode.ExtensionContext): boolean
         showInfoMessageWithOptions(
             `Updated MythicScribe to version ${version}\nYou may need to restart VSCode for changes to take effect`,
             checkExtensionVersionOptions
-        );
+        ).catch((error) => {
+            getLogger().error(error, 'Error while showing the update message');
+        });
         context.globalState.update('extensionVersion', version);
         return true;
     }
