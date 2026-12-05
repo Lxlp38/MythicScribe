@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Parallel branches each add lines under the same heading: keep both sides.
+CHANGELOG.md merge=union
