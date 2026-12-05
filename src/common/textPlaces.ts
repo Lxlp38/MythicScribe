@@ -46,7 +46,7 @@ export function startsComment(text: string, offset: number): boolean {
 }
 
 /** Where the first comment of a row starts, or -1. A comment ends with its row. */
-export function commentStart(row: string): number {
+function commentStart(row: string): number {
     for (let at = row.indexOf('#'); at !== -1; at = row.indexOf('#', at + 1)) {
         if (startsComment(row, at)) {
             return at;

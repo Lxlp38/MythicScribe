@@ -57,12 +57,12 @@ export type ListSchemaElement = BaseSchemaElement &
         dataset?: string;
         keys?: SchemaKeys;
     };
-export type KeySchemaElement = BaseSchemaElement & {
+type KeySchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.KEY;
     keys: SchemaKeys;
     maxDepth?: boolean;
 };
-export type EntryListSchemaElement = BaseSchemaElement &
+type EntryListSchemaElement = BaseSchemaElement &
     EntrySchemaElement & {
         type: SchemaElementTypes.ENTRY_LIST;
         entries: Array<SchemaElement>;
@@ -71,7 +71,7 @@ export type CsvSchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.CSV;
     dataset?: string;
 };
-export type OtherSchemaElement = BaseSchemaElement & {
+type OtherSchemaElement = BaseSchemaElement & {
     type: Exclude<
         SchemaElementTypes,
         | SchemaElementTypes.ENUM

@@ -41,6 +41,9 @@ jobs:
       - name: Check for import cycles
         run: npm run deps
 
+      - name: Check for unused code
+        run: npm run unused
+
       - name: Check the generated files are up to date
         run: |
           npm run scripts

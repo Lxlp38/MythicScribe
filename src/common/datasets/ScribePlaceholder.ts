@@ -191,7 +191,7 @@ function parsePlaceholder(placeholder: string): Placeholder {
     return new Placeholder(...args);
 }
 
-export function findMatchingChildNodeByValue(
+function findMatchingChildNodeByValue(
     node: PlaceholderNode,
     value: string
 ): PlaceholderNode | undefined {
@@ -321,9 +321,9 @@ interface MetaKeywordData {
     output: string;
 }
 
-export const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
+const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
 
-export async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
+async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
     for (const value of mkDataset) {
         ScribePlaceholderMetaKeywordsRoot.push({
             input: value.originType,
@@ -394,7 +394,7 @@ function linkReturnTypesToMetaKeywords() {
 
     stampNode(ScribePlaceholderRoot);
 }
-export function initScribePlaceholders() {
+function initScribePlaceholders() {
     const placeholderPromise = getScribeEnumHandler()
         .enumCallback.register('placeholder')
         .then((target) => {

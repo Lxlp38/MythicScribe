@@ -19,7 +19,7 @@ import { findKeys } from '@common/schemas/schemaElement';
 import { blankComments, lineStarts, nodeKeys, rowsOf, type Word } from '@common/textPlaces';
 
 /** Where a Link is written. */
-export type LinkKind =
+type LinkKind =
     /** The value of an option of a Schema, such as `Mount: Zed`. */
     | 'option'
     /** An option that names the templates of the Node, such as `Template: Zed`. */
@@ -68,7 +68,7 @@ const kindOfEnum: Record<string, registryKey> = {
 };
 
 /** The kind of Node that the values of an Enum are, if they are Nodes. */
-export function registryOfEnum(identifier: string | undefined): registryKey | undefined {
+function registryOfEnum(identifier: string | undefined): registryKey | undefined {
     const name = identifier?.toLowerCase();
     if (!name) {
         return undefined;

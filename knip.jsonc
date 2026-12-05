@@ -1,0 +1,17 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    // Knip finds src/MythicScribe.ts (package.json `main`), src/webviews/nodegraph.js and scripts/
+    // by itself; esbuild.js also bundles these test entries.
+    "entry": [
+        "test/node/runTests.ts",
+        "test/node/index.ts",
+        "test/node/suite/*.ts",
+        // VS Code's Testing view reads it; it is the only user of @vscode/test-cli.
+        ".vscode-test.mjs"
+    ],
+    "project": ["src/**/*.{ts,js}", "test/**/*.ts", "scripts/**/*.ts"],
+    // esbuild.js aliases `path` to it in the web build, which knip does not read.
+    "ignoreDependencies": ["path-browserify"],
+    // A cmd.exe builtin that `watch:clear` runs, not a package.
+    "ignoreBinaries": ["cls"]
+}

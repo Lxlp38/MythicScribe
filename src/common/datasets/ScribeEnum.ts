@@ -176,7 +176,7 @@ class ScriptedEnum extends AbstractScribeEnum {
     }
 }
 
-export function generateVolatileEnumAtlasNodes(version?: string) {
+function generateVolatileEnumAtlasNodes(version?: string) {
     const targetVersion = version || getMinecraftVersion();
     return atlasDataNode.getNode('versions')?.getNode(targetVersion)?.getFiles() || [];
 }
@@ -299,7 +299,7 @@ export class ScribeEnumHandlerImpl {
     }
 }
 
-export let ScribeEnumHandler: ScribeEnumHandlerImpl | undefined;
+let ScribeEnumHandler: ScribeEnumHandlerImpl | undefined;
 export function getScribeEnumHandler(): ScribeEnumHandlerImpl {
     if (!ScribeEnumHandler) {
         ScribeEnumHandler = new ScribeEnumHandlerImpl();

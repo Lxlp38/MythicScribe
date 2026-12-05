@@ -25,9 +25,6 @@ import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './type
 const LATEST_COMMIT_HASH = 'latestDataV2CommitHash';
 const SAVED_COMMIT_HASH = 'savedDataV2CommitHash';
 
-const datasetsLoadedEventEmitter = new vscode.EventEmitter<void>();
-export const onDatasetsLoaded = datasetsLoadedEventEmitter.event;
-
 export async function loadDatasets(context: vscode.ExtensionContext) {
     filesToUpdateProvider.clear();
     getLogger().debug(
@@ -138,7 +135,6 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await scanAllDocuments();
     }
-    datasetsLoadedEventEmitter.fire();
 }
 
 async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionContext) {

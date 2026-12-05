@@ -44,7 +44,7 @@ export function conditionCompletionProvider() {
     );
 }
 
-export function getConditionCompletionItems(
+function getConditionCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
     context: vscode.CompletionContext

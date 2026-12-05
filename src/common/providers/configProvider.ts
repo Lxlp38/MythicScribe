@@ -88,7 +88,7 @@ const genericConfigCache = {
     logLevel: undefined as LogLevel | undefined,
 };
 
-export const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
+const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
     ['MythicMobs', ...Object.values(fileTypes).map(({ title }) => title)].map((key) => [
         key,
         undefined,

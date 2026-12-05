@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { nodeStore } from '@common/mythicnodes/nodeStore';
 
 /** The CodeLenses of a document: the marks of the document store that have a command. */
-export class ScribeCodeLensProvider implements vscode.CodeLensProvider {
+class ScribeCodeLensProvider implements vscode.CodeLensProvider {
     private _onDidChangeCodeLensesEmitter = new vscode.EventEmitter<void>();
     public readonly onDidChangeCodeLenses = this._onDidChangeCodeLensesEmitter.event;
 

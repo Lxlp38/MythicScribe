@@ -5,7 +5,7 @@ import { Attribute } from './types/Attribute';
 import { Enum, EnumDatasetValue } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
 
-export interface LegacyAttribute {
+interface LegacyAttribute {
     name: string[];
     /** The Java class. */
     type?: string | null;

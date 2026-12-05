@@ -23,7 +23,7 @@ export type LineObjectKind = keyof typeof ScribeMechanicHandler.registry;
 export type LinesOfKey = (key: string) => LineObjectType | undefined;
 
 /** A mechanic, targeter, trigger, condition and so on, that a line names. */
-export interface LineObject {
+interface LineObject {
     /** As written, without its prefix (`@`, `~`, `?`, `?!`, `?~`, `?~!`) or a trigger's argument. */
     name: string;
     /** Unknown for the first word of an entry under a key that holds no mechanic lines. */
@@ -37,7 +37,7 @@ export interface LineObject {
     end: number;
 }
 
-export interface LineAttribute {
+interface LineAttribute {
     name: string;
     /** What the dataset says about it, if it knows the object and the name. */
     attribute?: MythicAttribute;

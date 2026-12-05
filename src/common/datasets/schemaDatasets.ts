@@ -107,7 +107,7 @@ export function getLineKeys(name: string, lines: LineObjectType): string[] {
     return keys;
 }
 
-export function setSchema(name: string, data: SchemaDataset): void {
+function setSchema(name: string, data: SchemaDataset): void {
     const schema = getSchema(name);
     for (const key of Object.keys(schema)) {
         delete schema[key];
