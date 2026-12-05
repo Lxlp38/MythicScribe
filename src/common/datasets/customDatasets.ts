@@ -149,7 +149,8 @@ export async function removeCustomDataset() {
         )
         .then((selection) => selection?.map((item) => item.mapping));
 
-    if (!datasets) {
+    // Saving an unchanged list would give a Workspace without datasets of its own an empty one, hiding the Global ones.
+    if (!datasets?.length) {
         return;
     }
 
@@ -158,14 +159,15 @@ export async function removeCustomDataset() {
         datasets.map((dataset) => dataset.pathOrUrl).join(', ')
     );
 
-    datasets.forEach(async (dataset) => {
-        const index = existingMappings.indexOf(dataset);
-        existingMappings.splice(index, 1);
+    for (const dataset of datasets) {
+        existingMappings.splice(existingMappings.indexOf(dataset), 1);
+    }
 
-        await config.update('customDatasets', existingMappings, scope?.target);
+    await config.update('customDatasets', existingMappings, scope.target);
 
+    for (const dataset of datasets) {
         getLogger().info(`Mapping removed: ${dataset.elementType} -> ${dataset.pathOrUrl}`);
-    });
+    }
 }
 
 export async function createBundleDataset() {

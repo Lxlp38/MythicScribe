@@ -8,9 +8,8 @@ import {
     getWordBeforePosition,
     previousSymbol,
     isEmptyLine,
-    PreviousSymbolRegexes
+    PreviousSymbolRegexes,
 } from '../../../src/common/utils/yamlutils';
-
 
 suite('YAML Utils', () => {
     let document: vscode.TextDocument;
@@ -54,7 +53,7 @@ suite('YAML Utils', () => {
                 line: 0,
                 indent: 0,
             },
-        ]    
+        ];
         test('getParentKeys should return parent keys correctly', () => {
             (document.lineAt as sinon.SinonStub).callsFake((index: number) => ({
                 text: lines[index],
@@ -77,7 +76,8 @@ suite('YAML Utils', () => {
                     key: 'child1',
                     line: 2,
                     indent: 4,
-                }, ...parentKeysMap
+                },
+                ...parentKeysMap,
             ]);
         });
 

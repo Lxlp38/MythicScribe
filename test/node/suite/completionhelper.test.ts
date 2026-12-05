@@ -7,10 +7,12 @@ import {
     checkShouldPrefixComplete,
     getListCompletionNeededSpaces,
 } from '../../../src/common/schemas/resolution/helpers';
-import { generateFileCompletion } from '../../../src/common/schemas/resolution/schemaResolution';
 import { getStubDocument } from '..';
-import { addMechanicCompletions, MythicAttribute, MythicMechanic } from '../../../src/common/datasets/ScribeMechanic';
-import { Schema, SchemaElementTypes } from '../../../src/common/objectInfos';
+import {
+    addMechanicCompletions,
+    MythicAttribute,
+    MythicMechanic,
+} from '../../../src/common/datasets/ScribeMechanic';
 import { retriggerCompletionsCommand } from '../../../src/common/constants';
 
 suite('CompletionHelper', () => {
@@ -262,28 +264,6 @@ suite('CompletionHelper', () => {
             assert.strictEqual(completionItems.length, 2);
             assert.strictEqual(completionItems[0].label, 'mechanic1');
             assert.strictEqual(completionItems[1].label, 'mechanic2');
-            }
-        );
-    });
-    suite('fileCompletions', () => {
-        let document: vscode.TextDocument;
-        let position: vscode.Position;
-        let objectmap: Schema;
-
-        setup(() => {
-            document = getStubDocument(['']);
-            position = new vscode.Position(0, 0);
-            objectmap = {
-                key1: {
-                    type: SchemaElementTypes.KEY,
-                    keys: {
-                        subkey1: {
-                            type: SchemaElementTypes.LIST,
-                            description: 'Subkey 1 description',
-                        },
-                    },
-                },
-            };
         });
     });
 });

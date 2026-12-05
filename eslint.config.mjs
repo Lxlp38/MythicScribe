@@ -1,9 +1,8 @@
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
-// eslint-disable-next-line import/no-unresolved
 import tsParser from '@typescript-eslint/parser';
-import eslintPluginImport from 'eslint-plugin-import';
+import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 import eslintPluginPromise from 'eslint-plugin-promise';
-import eslintPluginPrettier from 'eslint-plugin-prettier';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
@@ -11,24 +10,22 @@ const LINE_RULE_MESSAGE =
 
 export default [
     {
-        files: ['src/**/*.ts'],
+        files: ['src/**/*.ts', 'test/**/*.ts', 'scripts/**/*.ts'],
     },
+
+    // Runs Prettier as a rule and turns off the core rules that would disagree with it
+    // (eslint-config-prettier). The blocks below may turn some back on, as `curly` is.
+    eslintPluginPrettierRecommended,
 
     {
         settings: {
-            'import/resolver': {
-                node: {
-                    extensions: ['.js', '.ts', '.d.ts'],
-                    moduleDirectory: ['node_modules', './'],
-                },
-            },
+            'import-x/resolver-next': [createNodeResolver({ extensions: ['.js', '.ts', '.d.ts'] })],
         },
 
         plugins: {
             '@typescript-eslint': typescriptEslint,
-            import: eslintPluginImport,
+            'import-x': importX,
             promise: eslintPluginPromise,
-            prettier: eslintPluginPrettier,
             regexp: eslintPluginRegexp,
         },
 
@@ -39,7 +36,7 @@ export default [
         },
 
         rules: {
-            // Prettier Integration
+            // Prettier Integration: warn, as the other style rules do; --max-warnings 0 fails on it
             'prettier/prettier': 'warn',
 
             // TypeScript-Specific Rules
@@ -59,28 +56,29 @@ export default [
             '@typescript-eslint/no-var-requires': 'error',
 
             // General Best Practices
-            curly: ['warn', 'all'], // Always use braces for clarity
+            // Always use braces for clarity. eslint-config-prettier turns it off, and documents
+            // 'all' as safe to turn back on: Prettier never removes braces.
+            curly: ['warn', 'all'],
             eqeqeq: ['warn', 'always'], // Enforce strict equality checks
             'no-throw-literal': 'warn', // Prevent throwing literals as exceptions
-            semi: ['warn', 'always'], // Enforce semicolons
             'no-console': 'warn', // Discourage console usage
             'no-debugger': 'warn', // Discourage debugger usage
 
             // Import Rules
-            'import/order': [
+            'import-x/order': [
                 'warn',
                 {
                     groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index']],
                     'newlines-between': 'always',
                 },
             ],
-            'import/no-unresolved': [
+            'import-x/no-unresolved': [
                 'error',
                 {
                     ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/'],
                 },
             ],
-            'import/no-duplicates': 'warn',
+            'import-x/no-duplicates': 'warn',
 
             // Promise Rules
             'promise/always-return': 'warn',
@@ -91,12 +89,31 @@ export default [
             // Regexes that backtrack super-linearly: the class Sonar reports as S8786
             'regexp/no-super-linear-backtracking': 'error',
             'regexp/no-super-linear-move': 'error',
-
-            // Code Consistency and Readability
-            'no-trailing-spaces': 'warn', // Remove unnecessary trailing spaces
-            'object-curly-spacing': ['warn', 'always'], // Enforce spacing inside braces
-            'array-bracket-spacing': ['warn', 'never'], // Enforce no spaces inside array brackets
-            'arrow-spacing': ['warn', { before: true, after: true }], // Enforce spacing around arrow function arrows
+        },
+    },
+    // Rules that need the type checker. Only the TypeScript files are in tsconfig.json, so they
+    // stay off the JavaScript ones (src/webviews/nodegraph.js).
+    {
+        files: ['**/*.ts'],
+        languageOptions: {
+            parserOptions: {
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        rules: {
+            // A promise nobody awaits or catches: its rejection goes unhandled, and the caller
+            // carries on before it settles.
+            '@typescript-eslint/no-floating-promises': 'error',
+            // An async function where a void callback is expected: same, inside forEach and APIs.
+            '@typescript-eslint/no-misused-promises': 'error',
+        },
+    },
+    // The scripts run from the command line, where the console is their output.
+    {
+        files: ['scripts/**/*.ts'],
+        rules: {
+            'no-console': 'off',
         },
     },
     // Where comments and rows are is answered in one module. A regex that finds a `#` or a line

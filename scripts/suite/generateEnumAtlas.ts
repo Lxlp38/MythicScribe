@@ -1,13 +1,14 @@
-import * as path from "path";
-import * as fs from "fs";
-import { AtlasNode } from "../../src/common/datasets/types/AtlasNode";
-import crypto from "crypto";
+import * as path from 'path';
+import * as fs from 'fs';
+import crypto from 'crypto';
+
+import { AtlasNode } from '../../src/common/datasets/types/AtlasNode';
 
 function buildTree(dirPath: string): AtlasNode {
     const node: AtlasNode = {
         name: path.basename(dirPath),
-        type: "directory",
-        children: []
+        type: 'directory',
+        children: [],
     };
 
     // Sorted as MythicChecker does, so that both write the same atlas.
@@ -23,8 +24,8 @@ function buildTree(dirPath: string): AtlasNode {
             const hash = generateEnumHash(entry, content);
             node.children!.push({
                 name: entry,
-                type: "file",
-                hash: hash
+                type: 'file',
+                hash: hash,
             });
         }
     }
@@ -34,7 +35,7 @@ function buildTree(dirPath: string): AtlasNode {
 
 function run(dir: string): AtlasNode | null {
     if (!dir) {
-        console.error("Please provide a directory path.");
+        console.error('Please provide a directory path.');
         return null;
     }
 
@@ -63,5 +64,8 @@ export function generateEnumAtlas() {
 // Hashes the file as the repo stores it (LF), so a checkout with CRLF files writes the same atlas.
 function generateEnumHash(name: string, content: string): string {
     const stored = content.replace(/\r\n/g, '\n');
-    return crypto.createHash('sha256').update(name + stored).digest('hex');
+    return crypto
+        .createHash('sha256')
+        .update(name + stored)
+        .digest('hex');
 }

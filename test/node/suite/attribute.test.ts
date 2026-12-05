@@ -160,7 +160,7 @@ suite('Attribute', () => {
         assert.strictEqual(attribute({}).displayType, undefined);
     });
 
-    test('a Mechanic inherits the Attributes of its parent, except those marked not inheritable', () => {
+    test('a Mechanic inherits the Attributes of its parent, except those marked not inheritable', async () => {
         const registry = ScribeMechanicHandler.registry.mechanic;
         const mechanic = (name: string, fields: Partial<Mechanic>): Mechanic => ({
             plugin: 'MythicMobs',
@@ -171,12 +171,17 @@ suite('Attribute', () => {
             attributes: [],
             ...fields,
         });
-        registry.addMechanic(
+        await registry.addMechanic(
             mechanic('InheritanceParent', {
                 attributes: [
                     { name: ['unmarked'], description: '', default_value: '' },
                     { name: ['inherited'], description: '', default_value: '', inheritable: true },
-                    { name: ['notinherited'], description: '', default_value: '', inheritable: false },
+                    {
+                        name: ['notinherited'],
+                        description: '',
+                        default_value: '',
+                        inheritable: false,
+                    },
                 ],
             }),
             mechanic('InheritanceChild', { extends: 'InheritanceParent' })

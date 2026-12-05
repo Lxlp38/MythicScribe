@@ -1,0 +1,41 @@
+# Contributing
+
+## Set up
+
+You need the Node version in [.nvmrc](.nvmrc) and [pnpm](https://pnpm.io).
+
+```
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile
+```
+
+Without the variable, the install also downloads Chromium, which only `pnpm run openweb` needs. To get it later, run `pnpm rebuild @playwright/browser-chromium` without the variable.
+
+## Run the extension
+
+Open the repo in VS Code and press F5, or pick a configuration in the Run and Debug view ([.vscode/launch.json](.vscode/launch.json)):
+
+- **Run Extension (Desktop)** opens a window with the extension loaded.
+- **Run Extension (Web)** does the same for the web build.
+- **Run Extension Tests** runs the tests inside the debugger.
+
+Each one first runs the default build task, `pnpm run build`. To rebuild whenever a TypeScript file under `src/` is saved, run `pnpm run w`. To try the web build in a browser, run `pnpm run openweb`: it needs Chromium (see [Set up](#set-up)).
+
+## Test
+
+```
+pnpm test
+```
+
+This builds, then downloads about 1 GB of VS Code into `.vscode-test/` the first time. To share one copy between several checkouts, set `VSCODE_TEST_CACHE` to a shared folder. VS Code prints many unrelated errors during the run: search the output for `passing|failing`.
+
+## Check before you push
+
+The list of checks is the steps of [.github/workflows/ci.yml](.github/workflows/ci.yml). Each step's command also runs locally.
+
+If you change data under `data-v2/` or the setting definitions, run `pnpm run scripts` to regenerate `data-v2/atlas.json`, the contributions in `package.json` and `generated/enumList/`. CI fails if they are out of date.
+
+Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
+
+## Release
+
+Maintainers only: see [docs/releasing.md](docs/releasing.md).
