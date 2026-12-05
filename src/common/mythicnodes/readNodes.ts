@@ -12,6 +12,7 @@ import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
 import {
     blankComments,
+    indentPattern,
     keyRows,
     nodeKeys,
     rangesOf,
@@ -212,12 +213,11 @@ function readBody(reader: NodeReader): void {
     }
 }
 
-/**
- * The value of the first `Key: value` of the body. The indent is `[ \t]*`, not `\s*`, so that it
- * stays in the key's row.
- */
+/** The value of the first `Key: value` of the body. */
 function firstEntry(body: string, key: string): string | undefined {
-    return body.match(new RegExp(`^[ \\t]*${key}:\\s*(?<entry>.*)`, 'm'))?.groups?.entry.trim();
+    return body
+        .match(new RegExp(`^${indentPattern}${key}:\\s*(?<entry>.*)`, 'm'))
+        ?.groups?.entry.trim();
 }
 
 /** A metaskill whose description says `@mechanic` is a mechanic too. */
@@ -361,8 +361,11 @@ function readSkillParameters({ node, body, reading }: NodeReader): void {
 function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
     type Delay = { integer: number; string: string; intra: number };
     const delays: Delay[] = [{ integer: 0, string: '', intra: 0 }];
-    // A key ends the list. Its indent is `[ \t]*`, not `\s*`, so that it stays in the key's row.
-    const regex = /(- delay ([^\s]*))|\[|\]|(^[ \t]*[^#:\s]+:)/gm;
+    // A key ends the list.
+    const regex = new RegExp(
+        String.raw`(- delay ([^\s]*))|\[|\]|(^${indentPattern}[^#:\s]+:)`,
+        'gm'
+    );
 
     function findDelays(match: RegExpExecArray): boolean {
         const last = delays[delays.length - 1];
@@ -435,8 +438,7 @@ function readDelays({ body, bodyStart, range, reading }: NodeReader): void {
 
 // --- Mobs ---
 
-// The indent is `[ \t]*`, not `\s*`, so that it stays in the variable's row.
-const variableEntryRegex = /^[ \t]*(?<variable>[\w-]+)\s*:/gm;
+const variableEntryRegex = new RegExp(String.raw`^${indentPattern}(?<variable>[\w-]+)\s*:`, 'gm');
 
 /** The names under the first `Variables` key. */
 function readVariables(body: string): Set<string> | undefined {
