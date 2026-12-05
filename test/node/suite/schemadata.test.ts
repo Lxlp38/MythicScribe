@@ -1,9 +1,9 @@
-import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 import * as path from 'path';
 
 import * as vscode from 'vscode';
 
+import { splitCursor } from '../cursorMarker';
 import { waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with.

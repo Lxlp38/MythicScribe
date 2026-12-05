@@ -176,7 +176,12 @@ suite('Attribute', () => {
                 attributes: [
                     { name: ['unmarked'], description: '', default_value: '' },
                     { name: ['inherited'], description: '', default_value: '', inheritable: true },
-                    { name: ['notinherited'], description: '', default_value: '', inheritable: false },
+                    {
+                        name: ['notinherited'],
+                        description: '',
+                        default_value: '',
+                        inheritable: false,
+                    },
                 ],
             }),
             mechanic('InheritanceChild', { extends: 'InheritanceParent' })

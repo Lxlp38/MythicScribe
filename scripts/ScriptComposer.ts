@@ -4,7 +4,7 @@ export default class ScriptComposer {
     protected callbacks: (() => void)[] = [];
     protected name: string;
 
-    constructor({ callbacks, name }: { callbacks: (() => void)[], name?: string }) {
+    constructor({ callbacks, name }: { callbacks: (() => void)[]; name?: string }) {
         this.callbacks = callbacks;
         this.name = name || 'Unnamed Script Composer';
     }
@@ -24,4 +24,3 @@ export default class ScriptComposer {
         }
     }
 }
-

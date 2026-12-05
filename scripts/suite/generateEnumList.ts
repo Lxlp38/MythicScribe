@@ -1,23 +1,44 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { localEnums, scriptedEnums, attributeSpecialValues } from './../../src/common/datasets/enumSources';
-import { atlasDataNode } from "../../src/common/datasets/AtlasNode";
+
+import {
+    localEnums,
+    scriptedEnums,
+    attributeSpecialValues,
+} from './../../src/common/datasets/enumSources';
+import { atlasDataNode } from '../../src/common/datasets/AtlasNode';
 import { MinecraftVersions } from '../../src/common/packageData';
 
-interface enumInfo { id: string, path: string | null, type: string }
+interface enumInfo {
+    id: string;
+    path: string | null;
+    type: string;
+}
 
 enum EnumType {
     Static = 'Static',
     Volatile = 'Volatile',
-    Scripted = 'Scripted'
+    Scripted = 'Scripted',
 }
 
 export function generateEnumList() {
     console.log('Generating enum list...');
     const enums: enumInfo[] = [];
     const targetVersion = MinecraftVersions[0]; // latest version
-    iterateOverEnum(enums, localEnums.map(file => file.path), EnumType.Static);
-    iterateOverEnum(enums, atlasDataNode.getNode('versions')!.getNode(targetVersion)!.getFiles().map(file => file.identifier), EnumType.Volatile);
+    iterateOverEnum(
+        enums,
+        localEnums.map((file) => file.path),
+        EnumType.Static
+    );
+    iterateOverEnum(
+        enums,
+        atlasDataNode
+            .getNode('versions')!
+            .getNode(targetVersion)!
+            .getFiles()
+            .map((file) => file.identifier),
+        EnumType.Volatile
+    );
     iterateOverEnum(enums, Object.keys(scriptedEnums), EnumType.Scripted);
     iterateOverEnum(enums, Object.keys(attributeSpecialValues), EnumType.Scripted);
 
@@ -32,7 +53,7 @@ export function generateEnumList() {
                 `# \`${value.id}\`\n### Path: \`${value.type === EnumType.Scripted ? 'null' : value.path}\`\n### Type: \`${value.type}\``
         )
         .join('\n\n');
-    
+
     fs.mkdirSync(path.dirname(outputPath_md), { recursive: true });
     fs.writeFileSync(outputPath_md, mdFileContent, 'utf8');
     fs.writeFileSync(outputPath_json, JSON.stringify(enums, null, 2), 'utf8');
@@ -45,6 +66,10 @@ function iterateOverEnum(list: enumInfo[], source: string[], type: string) {
     source.forEach((item) => {
         let identifier = item.split('/').pop();
         identifier = identifier ? identifier.split('.')[0] : item;
-        list.push({ id: identifier.toLowerCase(), path: type === EnumType.Scripted ? null : item, type: type });
+        list.push({
+            id: identifier.toLowerCase(),
+            path: type === EnumType.Scripted ? null : item,
+            type: type,
+        });
     });
 }

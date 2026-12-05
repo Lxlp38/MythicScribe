@@ -8,7 +8,11 @@ import {
     getListCompletionNeededSpaces,
 } from '../../../src/common/schemas/resolution/helpers';
 import { getStubDocument } from '..';
-import { addMechanicCompletions, MythicAttribute, MythicMechanic } from '../../../src/common/datasets/ScribeMechanic';
+import {
+    addMechanicCompletions,
+    MythicAttribute,
+    MythicMechanic,
+} from '../../../src/common/datasets/ScribeMechanic';
 import { retriggerCompletionsCommand } from '../../../src/common/constants';
 
 suite('CompletionHelper', () => {
@@ -260,7 +264,6 @@ suite('CompletionHelper', () => {
             assert.strictEqual(completionItems.length, 2);
             assert.strictEqual(completionItems[0].label, 'mechanic1');
             assert.strictEqual(completionItems[1].label, 'mechanic2');
-            }
-        );
+        });
     });
 });
