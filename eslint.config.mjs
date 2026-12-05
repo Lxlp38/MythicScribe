@@ -91,6 +91,24 @@ export default [
             'regexp/no-super-linear-move': 'error',
         },
     },
+    // Rules that need the type checker. Only the TypeScript files are in tsconfig.json, so they
+    // stay off the JavaScript ones (src/webviews/nodegraph.js).
+    {
+        files: ['**/*.ts'],
+        languageOptions: {
+            parserOptions: {
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        rules: {
+            // A promise nobody awaits or catches: its rejection goes unhandled, and the caller
+            // carries on before it settles.
+            '@typescript-eslint/no-floating-promises': 'error',
+            // An async function where a void callback is expected: same, inside forEach and APIs.
+            '@typescript-eslint/no-misused-promises': 'error',
+        },
+    },
     // Where comments and rows are is answered in one module. A regex that finds a `#` or a line
     // break elsewhere writes that rule again. A `#` in a negated class, as in `[^#:\s]+`, only
     // keeps it out of a word, so it does not count.
