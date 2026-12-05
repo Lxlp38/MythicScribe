@@ -429,17 +429,16 @@ export async function loadPlaceholders(context: vscode.ExtensionContext): Promis
     const placeholderFiles = (atlasDataNode.getNode(PLACEHOLDER_FOLDER)?.getFiles() ?? []).filter(
         (file) => file !== metaKeywordFile
     );
-    const [metaKeywords, ...placeholders] = await Promise.all([
+    const [metaKeywords, placeholders] = await Promise.all([
         metaKeywordFile instanceof AtlasFileNodeImpl
             ? new ScribeCloneableFile<MetaKeyword>(context, metaKeywordFile).get()
             : [],
-        ...placeholderFiles.map((file) =>
-            new ScribeCloneableFile<PlaceholderDataset>(context, file).get()
+        Promise.all(
+            placeholderFiles.map((file) =>
+                new ScribeCloneableFile<PlaceholderDataset>(context, file).getObject()
+            )
         ),
     ]);
-    // `get` gives the whole file, whatever its type says.
-    await initializePlaceholders(
-        Object.assign({}, ...(placeholders as unknown as PlaceholderDataset[]))
-    );
+    await initializePlaceholders(Object.assign({}, ...placeholders));
     await initializeMetaKeywords(metaKeywords);
 }
