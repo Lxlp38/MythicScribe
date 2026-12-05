@@ -12,6 +12,8 @@ import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 /** The folder of the Placeholder Datasets and of the Meta keyword Dataset. */
 const PLACEHOLDER_FOLDER = 'placeholders';
 const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
+/** The Plugins, in the order the old data merges their placeholders in. */
+const PLUGIN_LIST_FILE = 'meta/plugins.json';
 
 class PlaceholderSegment {
     public identifier: string;
@@ -421,24 +423,50 @@ function linkReturnTypesToMetaKeywords() {
 }
 
 /**
+ * The Placeholder Datasets of the Plugins as one, the Plugins in the order of `meta/plugins.json`
+ * and those it lacks last, as the old data merges them: a later Plugin's placeholder of the same
+ * name replaces the earlier one's, in its place.
+ */
+export function mergePlaceholderDatasets(
+    datasets: { plugin: string; dataset: PlaceholderDataset }[],
+    plugins: string[]
+): PlaceholderDataset {
+    const order = plugins.map((plugin) => plugin.toLowerCase());
+    const rank = (plugin: string) => {
+        const index = order.indexOf(plugin.toLowerCase());
+        return index === -1 ? order.length : index;
+    };
+    const sorted = [...datasets].sort((a, b) => rank(a.plugin) - rank(b.plugin));
+    return Object.assign({}, ...sorted.map(({ dataset }) => dataset));
+}
+
+/**
  * Loaded with the Datasets, once the Enums are there: their names are segments of placeholders.
- * The Placeholder Datasets, one per Plugin, are merged in the order of their files.
+ * The Placeholder Datasets, one per Plugin, are merged by {@link mergePlaceholderDatasets}.
  */
 export async function loadPlaceholders(context: vscode.ExtensionContext): Promise<void> {
     const metaKeywordFile = atlasDataNode.getNode(META_KEYWORD_FILE);
+    const pluginList = atlasDataNode.getNode(PLUGIN_LIST_FILE);
     const placeholderFiles = (atlasDataNode.getNode(PLACEHOLDER_FOLDER)?.getFiles() ?? []).filter(
         (file) => file !== metaKeywordFile
     );
-    const [metaKeywords, placeholders] = await Promise.all([
+    const [metaKeywords, plugins, datasets] = await Promise.all([
         metaKeywordFile instanceof AtlasFileNodeImpl
             ? new ScribeCloneableFile<MetaKeyword>(context, metaKeywordFile).get()
             : [],
+        pluginList instanceof AtlasFileNodeImpl
+            ? new ScribeCloneableFile<string>(context, pluginList).get()
+            : [],
         Promise.all(
-            placeholderFiles.map((file) =>
-                new ScribeCloneableFile<PlaceholderDataset>(context, file).getObject()
-            )
+            placeholderFiles.map(async (file) => ({
+                plugin: file.identifier,
+                dataset: await new ScribeCloneableFile<PlaceholderDataset>(
+                    context,
+                    file
+                ).getObject(),
+            }))
         ),
     ]);
-    await initializePlaceholders(Object.assign({}, ...placeholders));
+    await initializePlaceholders(mergePlaceholderDatasets(datasets, plugins));
     await initializeMetaKeywords(metaKeywords);
 }

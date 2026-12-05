@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import {
     initializeMetaKeywords,
     initializePlaceholders,
+    mergePlaceholderDatasets,
     parseWrittenPlaceholder,
 } from '../../../src/common/datasets/ScribePlaceholder';
 import { Placeholder } from '../../../src/common/datasets/types/Placeholder';
@@ -80,6 +81,30 @@ suite('Placeholders', () => {
             text: 'The absorption health',
             type: 'Double',
         });
+    });
+});
+
+suite('The Placeholder Datasets of the Plugins', () => {
+    test('a later Plugin of meta/plugins.json replaces the text of a placeholder of the same name', () => {
+        const merged = mergePlaceholderDatasets(
+            [
+                {
+                    plugin: 'mythiccrucible',
+                    dataset: { 'item.amount': placeholder({ description: 'Crucible' }) },
+                },
+                {
+                    plugin: 'mythicmobs',
+                    dataset: {
+                        'item.amount': placeholder({ description: 'MythicMobs' }),
+                        'caster.name': placeholder(),
+                    },
+                },
+                { plugin: 'unlisted', dataset: { 'caster.hp': placeholder() } },
+            ],
+            ['MythicMobs', 'ModelEngine', 'MythicCrucible']
+        );
+        assert.deepStrictEqual(Object.keys(merged), ['item.amount', 'caster.name', 'caster.hp']);
+        assert.strictEqual(merged['item.amount'].description, 'Crucible');
     });
 });
 
