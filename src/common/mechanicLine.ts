@@ -151,7 +151,7 @@ function keyAbove(text: string, below: number): { name: string; at: number } | u
 }
 
 /** Ends a word, a name or a value: all but the spaces are taken by the reader. */
-const STOPS = new Set([...'{}[]()|&;,="']);
+const STOPS = new Set('{}[]()|&;,="');
 const isSpace = (char: string) => char === ' ' || char === '\t' || char === '\r' || char === '\n';
 
 function endOfWord(text: string, offset: number): number {
@@ -285,28 +285,32 @@ class Reader {
     private readList(frame: ListFrame, char: string, end: number) {
         if (isSpace(char)) {
             this.endWord();
-            return;
+        } else if (frame.word) {
+            this.readListWord(frame, frame.word, char, end);
+        } else {
+            this.readListStart(frame, char, end);
         }
-        if (frame.word) {
-            if (char === '{') {
-                const object = this.objectOf(frame.word, frame);
-                this.endWord();
-                this.stack.push({ kind: 'args', object });
-            } else if (STOPS.has(char)) {
-                this.endWord();
-                this.readList(frame, char, end);
-            } else {
-                frame.word.text += char;
-            }
-            return;
+    }
+
+    /** Goes on with the word that is being read in a list. */
+    private readListWord(frame: ListFrame, word: Word, char: string, end: number) {
+        if (char === '{') {
+            const object = this.objectOf(word, frame);
+            this.endWord();
+            this.stack.push({ kind: 'args', object });
+        } else if (STOPS.has(char)) {
+            this.endWord();
+            this.readList(frame, char, end);
+        } else {
+            word.text += char;
         }
+    }
+
+    /** Reads the character of a list that is outside of any word. */
+    private readListStart(frame: ListFrame, char: string, end: number) {
         const next = this.text[this.at + 1];
         if (char === '-' && (this.at + 1 >= end || isSpace(next))) {
-            if (!frame.nested) {
-                this.entryIndent = this.at - rowStart(this.text, this.at);
-            }
-            frame.objects = [];
-            frame.expectName = true;
+            this.startEntry(frame);
         } else if (startsComment(this.text, this.at)) {
             this.at = rowEnd(this.text, this.at) - 1;
         } else if (char === '(' || char === '|' || char === '&') {
@@ -316,6 +320,15 @@ class Reader {
         } else if (!this.skipOpened(char) && !STOPS.has(char)) {
             frame.word = { text: char, start: this.at };
         }
+    }
+
+    /** Starts a new entry of the list, at a `-`. */
+    private startEntry(frame: ListFrame) {
+        if (!frame.nested) {
+            this.entryIndent = this.at - rowStart(this.text, this.at);
+        }
+        frame.objects = [];
+        frame.expectName = true;
     }
 
     private readArgs(frame: ArgsFrame, char: string) {
