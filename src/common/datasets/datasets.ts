@@ -14,7 +14,7 @@ import {
     removeCustomDataset,
 } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { edcsUri } from './edcsUri';
+import { getEdcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
 import { loadConditionActions } from './conditionActions';
 import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
@@ -156,17 +156,17 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
 
 async function initializeExtensionDatasetsClonedStorage() {
     getLogger().debug('Initializing extension datasets cloned storage');
-    await ensureComponentsExist(edcsUri);
+    await ensureComponentsExist(getEdcsUri());
 }
 
 export async function clearExtensionDatasetsClonedStorage() {
     getLogger().debug('Clearing extension datasets cloned storage');
-    const exists = await vscode.workspace.fs.stat(edcsUri).then(
+    const exists = await vscode.workspace.fs.stat(getEdcsUri()).then(
         () => true,
         () => false
     );
     if (exists) {
-        await vscode.workspace.fs.delete(edcsUri, { recursive: true });
+        await vscode.workspace.fs.delete(getEdcsUri(), { recursive: true });
     }
     await initializeExtensionDatasetsClonedStorage();
 }
