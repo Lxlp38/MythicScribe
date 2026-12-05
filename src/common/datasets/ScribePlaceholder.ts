@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { globalCallbacks } from '@common/providers/callbackProvider';
 import { retriggerCompletionsCommand } from '@common/constants';
+import { getLogger } from '@common/providers/loggerProvider';
 
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
@@ -419,8 +420,12 @@ function initScribePlaceholders() {
             );
         });
 
-    Promise.all([placeholderPromise, metaKeywordPromise]).then(() => {
-        linkReturnTypesToMetaKeywords();
-        return;
-    });
+    Promise.all([placeholderPromise, metaKeywordPromise])
+        .then(() => {
+            linkReturnTypesToMetaKeywords();
+            return;
+        })
+        .catch((error) => {
+            getLogger().error(error, 'Error while initializing placeholders');
+        });
 }
