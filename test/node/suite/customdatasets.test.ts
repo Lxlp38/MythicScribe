@@ -318,6 +318,32 @@ suite('Custom Datasets', () => {
         assert.deepStrictEqual(saved.at(-1), [entry('kept.json')]);
     });
 
+    test('removing no datasets leaves the Workspace inheriting the Global ones', async () => {
+        // The first pick is the scope, Workspace, which has no datasets of its own; the second picks none.
+        (sinon.stub(vscode.window, 'showQuickPick') as sinon.SinonStub)
+            .onFirstCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve(items[1]))
+            .onSecondCall()
+            .resolves([]);
+        const update = sinon.stub().resolves();
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            inspect: () => ({
+                globalValue: [
+                    {
+                        elementType: 'Mechanic',
+                        source: 'File',
+                        pathOrUrl: pathOrUrl('File', 'global.json'),
+                    },
+                ],
+            }),
+            update,
+        } as unknown as vscode.WorkspaceConfiguration);
+
+        await removeCustomDataset();
+
+        sinon.assert.notCalled(update);
+    });
+
     test('an old Enum can have a value called version', async () => {
         write('versions.json', { version: { description: '' }, data: { description: '' } });
         await load({

@@ -149,7 +149,8 @@ export async function removeCustomDataset() {
         )
         .then((selection) => selection?.map((item) => item.mapping));
 
-    if (!datasets) {
+    // Saving an unchanged list would give a Workspace without datasets of its own an empty one, hiding the Global ones.
+    if (!datasets?.length) {
         return;
     }
 
