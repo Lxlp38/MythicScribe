@@ -24,7 +24,8 @@ export abstract class AbstractScribeEnum {
     protected dataset: Map<string, EnumDatasetValue> = new Map<string, EnumDatasetValue>();
     protected commalist: string = '';
     protected addedAttributes: Attribute[] = [];
-    private loaded: boolean = false;
+    // Settled once loading ends, failed or not; already settled for an Enum that does not load.
+    private loading: Promise<void> = Promise.resolve();
 
     constructor({ identifier, path }: { identifier: string; path: string }) {
         this.identifier = identifier;
@@ -48,29 +49,39 @@ export abstract class AbstractScribeEnum {
         );
     }
     async waitForDataset(): Promise<Map<string, EnumDatasetValue>> {
-        if (this.loaded) {
-            return this.dataset;
+        await this.loading;
+        return this.dataset;
+    }
+    /**
+     * Loads the values from {@link fetchDataset}. When that fails, the error is logged and the
+     * Enum keeps what it has, so that no one waiting for it waits forever.
+     */
+    load(): void {
+        this.loading = this.loadDataset();
+    }
+    private async loadDataset(): Promise<void> {
+        try {
+            const data = await this.fetchDataset();
+            if (data) {
+                this.setDataset(data);
+            }
+        } catch (error) {
+            getLogger().error(error, `Couldn't load the Enum ${this.identifier} from ${this.path}`);
         }
-        return new Promise((resolve) => {
-            const interval = setInterval(() => {
-                if (this.loaded) {
-                    clearInterval(interval);
-                    resolve(this.dataset);
-                }
-            }, 100);
-        });
+    }
+    /** The values an Enum loads; none for an Enum that has them from the start. */
+    protected fetchDataset(): Promise<Enum | Enum[] | undefined> {
+        return Promise.resolve(undefined);
     }
     getAttributes(): Attribute[] {
         return this.addedAttributes;
     }
     setDataset(data: Enum | Enum[]): void {
-        this.loaded = false;
         this.dataset = new Map(Object.entries(data));
         this.finalizeDataset();
     }
     expandDataset(data: Map<string, EnumDatasetValue>): void {
         getLogger().debug(`Expanding Enum ${this.identifier} with ${data.size} entries`);
-        this.loaded = false;
         data.forEach((value, key) => {
             this.dataset.set(key, value);
         });
@@ -105,26 +116,20 @@ export abstract class AbstractScribeEnum {
         //     `Enum ${this.identifier} Dataset:`,
         //     JSON.stringify(Object.fromEntries(this.getDataset()))
         // );
-        this.loaded = true;
         enumLoadedEventEmitter.fire(this);
         // getEnumLoadedFunctionCallbacks().get(this.identifier)?.(this);
         getScribeEnumHandler().enumCallback.run(this.identifier, this);
     }
-
-    isLoaded(): boolean {
-        return this.loaded;
-    }
 }
 
 export class StaticScribeEnum extends AbstractScribeEnum {
-    constructor({ identifier, path }: { identifier: string; path: string }) {
-        super({ identifier, path });
-        fetchJsonFromLocalFile<Enum>(vscode.Uri.parse(path)).then((data) =>
-            this.setDataset(parseCustomEnum(data, path))
-        );
+    protected override async fetchDataset(): Promise<Enum> {
+        const data = await fetchJsonFromLocalFile<Enum>(vscode.Uri.parse(this.path));
+        return parseCustomEnum(data, this.path);
     }
 }
 class FileScribeEnum extends AbstractScribeEnum {
+    private readonly file: ScribeCloneableFile<Enum>;
     constructor({
         context,
         atlasNode,
@@ -134,17 +139,16 @@ class FileScribeEnum extends AbstractScribeEnum {
     }) {
         const localPath = vscode.Uri.joinPath(context.extensionUri, atlasNode.path);
         super({ identifier: atlasNode.identifier, path: localPath.fsPath });
-        new ScribeCloneableFile<Enum>(context, atlasNode)
-            .get()
-            .then((data) => this.setDataset(data));
+        this.file = new ScribeCloneableFile<Enum>(context, atlasNode);
+    }
+    protected override fetchDataset(): Promise<Enum[]> {
+        return this.file.get();
     }
 }
 export class WebScribeEnum extends AbstractScribeEnum {
-    constructor({ identifier, path }: { identifier: string; path: string }) {
-        super({ identifier, path });
-        fetchJsonFromURL<Enum>(path).then((data) =>
-            this.setDataset(parseCustomEnum(data ?? {}, path))
-        );
+    protected override async fetchDataset(): Promise<Enum> {
+        const data = await fetchJsonFromURL<Enum>(this.path);
+        return parseCustomEnum(data ?? {}, this.path);
     }
 }
 class LambdaScribeEnum extends AbstractScribeEnum {
@@ -248,9 +252,15 @@ export class ScribeEnumHandlerImpl {
     }
 
     private handleNewEnum(enumObject: AbstractScribeEnum, identifier: string) {
+        enumObject.load();
         if (this.enums.has(identifier.toLowerCase())) {
             getLogger().debug(`Enum ${identifier} already exists, adding new values to it instead`);
-            this.expandEnum(identifier, enumObject);
+            this.expandEnum(identifier, enumObject).catch((error: unknown) => {
+                getLogger().error(
+                    error,
+                    `Couldn't add the values of ${enumObject.path} to the Enum ${identifier}`
+                );
+            });
             return;
         }
         this.enums.set(identifier.toLowerCase(), enumObject);

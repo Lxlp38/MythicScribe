@@ -86,6 +86,7 @@ ExampleMetaskill:
 - The warnings, marks and CodeLenses of a file staying after it was deleted or renamed, or after the datasets were reloaded
 - The variables of a mob not being offered to the mobs that take it as a template, when `Variables` was its last key and another node followed it
 - Two items that are templates of each other breaking the lists of furniture and custom blocks
+- A Custom Dataset Enum file that cannot be read stopping the completions of that Enum forever. The error is now logged, and the Enum keeps the values it could read
 
 ## [1.7.8]
 
