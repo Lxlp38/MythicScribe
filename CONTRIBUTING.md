@@ -8,7 +8,7 @@ You need the Node version in [.nvmrc](.nvmrc) and [pnpm](https://pnpm.io).
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile
 ```
 
-Without the variable, the install also downloads Chromium, which only `pnpm run openweb` needs.
+Without the variable, the install also downloads Chromium, which only `pnpm run openweb` needs. To get it later, run `pnpm rebuild @playwright/browser-chromium` without the variable.
 
 ## Run the extension
 
@@ -18,7 +18,7 @@ Open the repo in VS Code and press F5, or pick a configuration in the Run and De
 - **Run Extension (Web)** does the same for the web build.
 - **Run Extension Tests** runs the tests inside the debugger.
 
-Each one first runs the default build task, `pnpm run build`. To rebuild on every save, run `pnpm run w`. To try the web build in a browser, run `pnpm run openweb` (it downloads Chromium on first use).
+Each one first runs the default build task, `pnpm run build`. To rebuild whenever a TypeScript file under `src/` is saved, run `pnpm run w`. To try the web build in a browser, run `pnpm run openweb`: it needs Chromium (see [Set up](#set-up)).
 
 ## Test
 
