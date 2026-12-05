@@ -53,7 +53,11 @@ suite('Schemas of the real data', () => {
             .join('\n');
     }
 
-    async function expect(file: string, text: string, ...expected: string[]): Promise<void> {
+    async function assertCompletions(
+        file: string,
+        text: string,
+        ...expected: string[]
+    ): Promise<void> {
         const found = await completions(file, text);
         for (const label of expected) {
             assert.ok(found.includes(label), `no ${label} in ${found.slice(0, 40).join()}`);
@@ -99,18 +103,18 @@ suite('Schemas of the real data', () => {
     );
 
     test('the options of a file and of a section', async () => {
-        await expect(MOB, 'a:\n  |', 'Type', 'BossBar', 'Skills');
-        await expect(MOB, 'a:\n  BossBar:\n    |', 'Title', 'Color');
+        await assertCompletions(MOB, 'a:\n  |', 'Type', 'BossBar', 'Skills');
+        await assertCompletions(MOB, 'a:\n  BossBar:\n    |', 'Title', 'Color');
     });
 
     test('the values of an Enum, and of a range', async () => {
-        await expect(MOB, 'a:\n  BossBar:\n    Color: |', 'PURPLE');
-        await expect('skills/testskill.yml', 'a:\n  Cooldown: |', '10', '100');
+        await assertCompletions(MOB, 'a:\n  BossBar:\n    Color: |', 'PURPLE');
+        await assertCompletions('skills/testskill.yml', 'a:\n  Cooldown: |', '10', '100');
     });
 
     test('the parts of a line', async () => {
-        await expect(MOB, 'a:\n  DamageModifiers:\n  - |', 'FALL');
-        await expect(MOB, 'a:\n  Equipment:\n  - STONE |', 'HAND');
+        await assertCompletions(MOB, 'a:\n  DamageModifiers:\n  - |', 'FALL');
+        await assertCompletions(MOB, 'a:\n  Equipment:\n  - STONE |', 'HAND');
     });
 
     test('values separated by commas', async () => {
@@ -120,19 +124,19 @@ suite('Schemas of the real data', () => {
     });
 
     test('an option that a section takes from another one', async () => {
-        await expect(ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE');
+        await assertCompletions(ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE');
     });
 
     test('an option below a name that the user chooses', async () => {
-        await expect(MOB, 'a:\n  Trades:\n    first:\n      |', 'Item1', 'Result');
+        await assertCompletions(MOB, 'a:\n  Trades:\n    first:\n      |', 'Item1', 'Result');
     });
 
     test('the lines of a list of conditions', async () => {
-        await expect(ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude');
+        await assertCompletions(ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude');
     });
 
     test('the Triggers of a key', async () => {
-        await expect(MOB, 'a:\n  Skills:\n  - message ~|', 'onSpawn');
+        await assertCompletions(MOB, 'a:\n  Skills:\n  - message ~|', 'onSpawn');
     });
 
     test('the hover of an option in a section', async () => {
@@ -151,25 +155,29 @@ suite('Schemas of the real data', () => {
 
     test('a file that is one entry', async () => {
         const CONFIG = 'config/config-mobs.yml';
-        await expect(CONFIG, 'Configuration:\n  |', 'Mobs');
+        await assertCompletions(CONFIG, 'Configuration:\n  |', 'Mobs');
         assert.match(await hover(CONFIG, 'Config|uration:\n  Mobs:\n'), /Configuration/);
     });
 
     test('a file whose top-level keys are sections of entries', async () => {
-        await expect('worldgen.yml', 'CustomBlocks:\n  ore:\n    |', 'Chance');
+        await assertCompletions('worldgen.yml', 'CustomBlocks:\n  ore:\n    |', 'Chance');
     });
 
     test('a file of named trees', async () => {
-        await expect('talents.yml', 'tree:\n  |', 'Talents');
-        await expect('talents.yml', 'tree:\n  Talents:\n    first:\n      |', 'Components');
+        await assertCompletions('talents.yml', 'tree:\n  |', 'Talents');
+        await assertCompletions(
+            'talents.yml',
+            'tree:\n  Talents:\n    first:\n      |',
+            'Components'
+        );
     });
 
     test('the cases of a placeholder', async () => {
-        await expect('placeholders.yml', 'a:\n  case:\n    |', 'Conditions', 'Value');
+        await assertCompletions('placeholders.yml', 'a:\n  case:\n    |', 'Conditions', 'Value');
     });
 
     test('a file that says its type in its name', async () => {
-        await expect('files/any.mob.yml', 'a:\n  |', 'Health');
+        await assertCompletions('files/any.mob.yml', 'a:\n  |', 'Health');
     });
 
     /** A set with one bonus, whose fields are written where `fields` says. */
@@ -185,19 +193,24 @@ suite('Schemas of the real data', () => {
     });
 
     test('a new line in a list entry (B19)', async () => {
-        await expect(SETS, bonus('Pieces: 2\n    |'), 'Stats', 'Skills');
+        await assertCompletions(SETS, bonus('Pieces: 2\n    |'), 'Stats', 'Skills');
     });
 
     test('the values of each field of a list entry (B19)', async () => {
         const SOURCES = 'experience-sources.yml';
         const source = (fields: string) => `kill:\n  Sources:\n  - ${fields}`;
-        await expect(SOURCES, source('PlayerPlaced: |'), 'true', 'false');
-        await expect(SOURCES, source('Multiplier: 2\n    PlayerPlaced: |'), 'true', 'false');
+        await assertCompletions(SOURCES, source('PlayerPlaced: |'), 'true', 'false');
+        await assertCompletions(
+            SOURCES,
+            source('Multiplier: 2\n    PlayerPlaced: |'),
+            'true',
+            'false'
+        );
     });
 
     test('a new line below a key whose name comes from an Enum (B13)', async () => {
         const attributes = 'a:\n  Attributes:\n    All:\n      ATTACK_DAMAGE: 5\n      |';
-        await expect(ITEM, attributes, 'ATTACK_DAMAGE');
+        await assertCompletions(ITEM, attributes, 'ATTACK_DAMAGE');
     });
 
     /** A line of the consume effects of an item. */
@@ -208,7 +221,7 @@ suite('Schemas of the real data', () => {
     for (const section of ['Consumable', 'DeathProtection']) {
         test(`the consume effects of ${section}`, async () => {
             const names = ['potion', 'removepotion', 'clearalleffects', 'sound', 'randomteleport'];
-            await expect(ITEM, effect('|', section), ...names, 'speed', 'night_vision');
+            await assertCompletions(ITEM, effect('|', section), ...names, 'speed', 'night_vision');
         });
 
         test(`the attributes of an effect of ${section}`, async () => {
@@ -234,10 +247,10 @@ suite('Schemas of the real data', () => {
     });
 
     test('the values of the attributes of consume effects', async () => {
-        await expect(ITEM, effect('potion{type=|'), 'SPEED');
-        await expect(ITEM, effect('removePotion{types=SPEED,|'), 'POISON');
-        await expect(ITEM, effect('sound{sound=|'), 'block.anvil.use');
-        await expect(ITEM, effect('speed{hasicon=|'), 'true', 'false');
+        await assertCompletions(ITEM, effect('potion{type=|'), 'SPEED');
+        await assertCompletions(ITEM, effect('removePotion{types=SPEED,|'), 'POISON');
+        await assertCompletions(ITEM, effect('sound{sound=|'), 'block.anvil.use');
+        await assertCompletions(ITEM, effect('speed{hasicon=|'), 'true', 'false');
     });
 
     test('the mechanic of the same name keeps its attributes', async () => {
@@ -271,7 +284,13 @@ suite('Schemas of the real data', () => {
 
     test('the condition actions, and what one takes', async () => {
         const SKILL = 'skills/testskill.yml';
-        await expect(SKILL, 'a:\n  Conditions:\n  - day |', 'castinstead', 'true', 'level');
+        await assertCompletions(
+            SKILL,
+            'a:\n  Conditions:\n  - day |',
+            'castinstead',
+            'true',
+            'level'
+        );
         const taken = await completions(SKILL, 'a:\n  Conditions:\n  - day power |');
         assert.ok(taken.includes('&&'), taken.join());
         assert.ok(!taken.includes('castinstead'));
