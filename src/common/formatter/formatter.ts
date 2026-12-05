@@ -75,11 +75,11 @@ const placeholder = `#__MYTHICSCRIBE_COMMENT__`;
 const inlinePlaceholder = `__MYTHICSCRIBE_INLINECOMMENT__`;
 // Each comment regex reads one row. Spaces are `[ \t]`, not `\s`, and the spaces before a comment
 // start at the first of their run, so that a long run of spaces is read once.
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
 const placeholderRegex = /((?<![ \t])[ \t]+|^)(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
 const fulllineRegex = /^[ \t]*(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax -- the formatter's own comment model; move it to textPlaces
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
 const inlineRegex = /(?<column>:)?(?<indent>\s+)(?<comment>#.*)/;
 /** Replaces each comment with a placeholder, and keeps the comment in `par.comments`. */
 export function tokenizeComments(par: Pick<FormatterParameters, 'text' | 'comments'>): string {
