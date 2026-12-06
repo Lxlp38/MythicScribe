@@ -69,6 +69,7 @@ function convertOption(
         link: option.link,
         plugin: option.plugin,
         display: option.display,
+        ...(option.default !== undefined ? { default: option.default } : {}),
         ...(option.triggers ? { triggers: option.triggers } : {}),
         ...(values.length > 0 ? { values } : {}),
     };

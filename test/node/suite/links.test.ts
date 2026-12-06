@@ -362,12 +362,10 @@ suite('Links', () => {
     suite('Placeholders', () => {
         suiteSetup(async () => {
             getScribeEnumHandler().addLambdaEnum('stat', ['STR']);
-            await initializePlaceholders(
-                new Map([
-                    ['caster.stat.[Stat]', { description }],
-                    ['caster.name', { description }],
-                ])
-            );
+            await initializePlaceholders({
+                'caster.stat.[Stat]': { aliases: [], description, returnType: 'ALL' },
+                'caster.name': { aliases: [], description, returnType: 'ALL' },
+            });
         });
         suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 

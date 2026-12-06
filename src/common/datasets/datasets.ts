@@ -17,6 +17,7 @@ import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
 import { getEdcsUri } from './edcsUri';
 import { addScriptedEnums } from './ScriptedEnums';
 import { loadConditionActions } from './conditionActions';
+import { loadPlaceholders } from './ScribePlaceholder';
 import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
@@ -132,6 +133,10 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     });
     // Finalize Mechanic Datasets
     ScribeMechanicHandler.finalize();
+    // After the custom datasets, whose Enums are segments of placeholders too
+    await loadPlaceholders(context).catch((error) =>
+        getLogger().error(error, 'Error while loading placeholders')
+    );
 
     // Updates the plugins list based on newly found ones in datasets
     await finallySetEnabledPlugins();

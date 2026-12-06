@@ -161,8 +161,11 @@ export async function loadSchemaDatasets(context: vscode.ExtensionContext): Prom
         files.map(async (file) => {
             const name = getSchemaName(file);
             try {
-                const data = await new ScribeCloneableFile<SchemaDataset>(context, file).get();
-                setSchema(name, data as unknown as SchemaDataset);
+                const data = await new ScribeCloneableFile<SchemaDataset>(
+                    context,
+                    file
+                ).getObject();
+                setSchema(name, data);
             } catch (error) {
                 getLogger().error(error, `Failed to load the Schema ${name}`);
             }

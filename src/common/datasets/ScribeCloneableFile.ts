@@ -82,6 +82,16 @@ export class ScribeCloneableFile<T> {
         return fetchJsonFromLocalFile<T>(this.localUri);
     }
 
+    /**
+     * The file, when it is one object of type `T`, such as an Enum or a Placeholder Dataset,
+     * rather than a list of them: an empty one when it cannot be read.
+     */
+    async getObject(): Promise<T> {
+        const data: unknown = await this.get();
+        // JSON gives no type: the file's place in the atlas says what it holds.
+        return (Array.isArray(data) ? {} : data) as T;
+    }
+
     private async updateEDCS(data: T[]) {
         const json = JSON.stringify(data);
         //getLogger().trace('Fetched data:', json);

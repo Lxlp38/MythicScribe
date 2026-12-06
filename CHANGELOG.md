@@ -30,6 +30,7 @@ ExampleMetaskill:
 > Example of a documented metaskill
 - added support for new placeholders syntax
 - added support for new aura components
+- Placeholder and meta keyword completions show their description and the type they return
 
 ### Changed
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics

@@ -89,4 +89,24 @@ suite('Attributes of the real data', () => {
     test('the hover of a Mechanic shows the Java class of each Attribute', async () => {
         assert.match(await hoverOf('  - damage{a=1}', 'damage'), /`(Placeholder)?Boolean` \|/);
     });
+
+    /** The completions of a line once they include `label`: the placeholders load last. */
+    async function completionsWith(line: string, label: string): Promise<string[]> {
+        let labels: string[] = [];
+        for (let i = 0; i < 50 && !labels.includes(label); i++) {
+            labels = await completionsOf(line);
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return labels;
+    }
+
+    test('a placeholder completes from the Placeholder Datasets', async () => {
+        const labels = await completionsWith('  - message{m=<caster.', 'absorption');
+        assert.ok(labels.includes('absorption'), labels.join());
+    });
+
+    test('a Meta keyword completes after a placeholder', async () => {
+        const labels = await completionsWith('  - message{m=<caster.absorption.', 'formatted');
+        assert.ok(labels.includes('formatted'), labels.join());
+    });
 });

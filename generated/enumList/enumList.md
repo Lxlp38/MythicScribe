@@ -170,10 +170,6 @@
 ### Path: `data-v2/mythic/particle.json`
 ### Type: `Static`
 
-# `placeholder`
-### Path: `data-v2/mythic/placeholder.json`
-### Type: `Static`
-
 # `quickcastactivator`
 ### Path: `data-v2/mythic/quickcastactivator.json`
 ### Type: `Static`
@@ -240,10 +236,6 @@
 
 # `targetfiltersorter`
 ### Path: `data-v2/mythic/targetfiltersorter.json`
-### Type: `Static`
-
-# `variableplaceholdermetakeyword`
-### Path: `data-v2/mythic/variableplaceholdermetakeyword.json`
 ### Type: `Static`
 
 # `variablescope`

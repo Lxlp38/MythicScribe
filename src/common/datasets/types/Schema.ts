@@ -5,6 +5,8 @@ import { Range, TypeWord } from './Attribute';
 export interface SchemaOption {
     type: TypeWord;
     description: string;
+    /** What the option is when it is not written: its Default cell, as the wiki writes it. */
+    default?: string;
     link?: string;
     plugin?: string;
     display?: string;

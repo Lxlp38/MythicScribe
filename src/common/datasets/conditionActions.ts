@@ -21,8 +21,7 @@ export function setConditionActions(data: Enum): void {
 export async function loadConditionActions(context: vscode.ExtensionContext): Promise<void> {
     const file = atlasDataNode.getNode('mythic/conditionaction.json');
     if (file instanceof AtlasFileNodeImpl) {
-        const data = await new ScribeCloneableFile<Enum>(context, file).get();
-        setConditionActions(data as unknown as Enum);
+        setConditionActions(await new ScribeCloneableFile<Enum>(context, file).getObject());
     }
 }
 
