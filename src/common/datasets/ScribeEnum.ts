@@ -307,8 +307,13 @@ export class ScribeEnumHandlerImpl {
 
     initializeScriptedEnums(): void {
         this.addLambdaEnum(scriptedEnums.Boolean, ['true', 'false']);
-        this.addScriptedEnum(scriptedEnums.Color, insertColor);
-        this.addScriptedEnum(scriptedEnums.RGBColor, () => insertColor(undefined, '255,255,255'));
+        // Asking for their values opens the colour picker; they have none to give.
+        this.addScriptedEnum(scriptedEnums.Color, () => {
+            logRejection(insertColor(), 'Error while inserting a colour');
+        });
+        this.addScriptedEnum(scriptedEnums.RGBColor, () => {
+            logRejection(insertColor(undefined, '255,255,255'), 'Error while inserting a colour');
+        });
     }
 }
 

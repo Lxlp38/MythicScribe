@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Runs the `workflows` job of ci.yml on this machine: actionlint and zizmor, at the versions and
 // settings ci.yml gives them, through Docker. Neither tool needs to be installed.
 import { spawnSync } from 'child_process';

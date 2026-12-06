@@ -1,7 +1,7 @@
-import { splitCursor } from '../cursorMarker';
-import { assertQuick, blankRows } from '../quick';
 import * as assert from 'assert';
 
+import { splitCursor } from '../cursorMarker';
+import { assertQuick, blankRows } from '../quick';
 import { setConditionActions } from '../../../src/common/datasets/conditionActions';
 import { convertSchema } from '../../../src/common/datasets/schemaConversion';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';

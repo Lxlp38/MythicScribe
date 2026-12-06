@@ -27,7 +27,7 @@ set --
 partial=
 while IFS= read -r file; do
     case $file in
-        src/*.ts)
+        src/*.ts | test/*.ts | scripts/*.ts)
             if has_unstaged "$file"; then
                 partial="$partial$file
 "

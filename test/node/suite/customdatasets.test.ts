@@ -8,7 +8,10 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { loadCustomDatasets } from '../../../src/common/datasets/customDatasets';
+import {
+    loadCustomDatasets,
+    removeCustomDataset,
+} from '../../../src/common/datasets/customDatasets';
 import { getScribeEnumHandler, onEnumLoaded } from '../../../src/common/datasets/ScribeEnum';
 import {
     MythicAttribute,
@@ -284,6 +287,63 @@ suite('Custom Datasets', () => {
         });
     }
 
+    test('removing datasets ends once the setting without them is saved', async () => {
+        const entry = (name: string) => ({
+            elementType: 'Mechanic',
+            source: 'File',
+            pathOrUrl: pathOrUrl('File', name),
+        });
+        const saved: unknown[] = [];
+        // The first pick is the scope, Global; the second picks the first and the last dataset.
+        (sinon.stub(vscode.window, 'showQuickPick') as sinon.SinonStub)
+            .onFirstCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve(items[0]))
+            .onSecondCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve([items[0], items[2]]));
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            inspect: () => ({
+                globalValue: [entry('first.json'), entry('kept.json'), entry('last.json')],
+            }),
+            update: (_key: string, value: unknown) =>
+                new Promise<void>((resolve) =>
+                    setTimeout(() => {
+                        saved.push(structuredClone(value));
+                        resolve();
+                    }, 10)
+                ),
+        } as unknown as vscode.WorkspaceConfiguration);
+
+        await removeCustomDataset();
+
+        assert.deepStrictEqual(saved.at(-1), [entry('kept.json')]);
+    });
+
+    test('removing no datasets leaves the Workspace inheriting the Global ones', async () => {
+        // The first pick is the scope, Workspace, which has no datasets of its own; the second picks none.
+        (sinon.stub(vscode.window, 'showQuickPick') as sinon.SinonStub)
+            .onFirstCall()
+            .callsFake((items: readonly unknown[]) => Promise.resolve(items[1]))
+            .onSecondCall()
+            .resolves([]);
+        const update = sinon.stub().resolves();
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            inspect: () => ({
+                globalValue: [
+                    {
+                        elementType: 'Mechanic',
+                        source: 'File',
+                        pathOrUrl: pathOrUrl('File', 'global.json'),
+                    },
+                ],
+            }),
+            update,
+        } as unknown as vscode.WorkspaceConfiguration);
+
+        await removeCustomDataset();
+
+        sinon.assert.notCalled(update);
+    });
+
     test('an old Enum can have a value called version', async () => {
         write('versions.json', { version: { description: '' }, data: { description: '' } });
         await load({
@@ -331,7 +391,10 @@ suite('Custom Datasets', () => {
     ] as const) {
         test(`a Mechanic in the ${shape} shape can be without attributes`, async () => {
             const { attributes: _, ...without } = mechanics(`${shape}Without`, [])[0];
-            write(`${shape}Without.json`, inShape([without, ...mechanics(`${shape}After`, newAttributes)]));
+            write(
+                `${shape}Without.json`,
+                inShape([without, ...mechanics(`${shape}After`, newAttributes)])
+            );
             await load({
                 elementType: 'Mechanic',
                 source: 'File',

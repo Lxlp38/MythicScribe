@@ -145,14 +145,18 @@ async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionCont
     if (nextCommitHash && nextCommitHash !== latestCommitHash) {
         getLogger().debug('Next commit hash:', nextCommitHash);
         await ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
-        getLogger().options(
-            'New dataset update has been found. It will be applied the next time the datasets are loaded',
-            {
-                'Reload Datasets Now': {
-                    type: 'command',
-                    target: 'MythicScribe.loadDatasets',
-                },
-            }
+        // Settles when the user answers the notice: not awaited.
+        logRejection(
+            getLogger().options(
+                'New dataset update has been found. It will be applied the next time the datasets are loaded',
+                {
+                    'Reload Datasets Now': {
+                        type: 'command',
+                        target: 'MythicScribe.loadDatasets',
+                    },
+                }
+            ),
+            'Error while offering to reload the datasets'
         );
     }
 }

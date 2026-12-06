@@ -1,7 +1,6 @@
 import { Mechanic } from '@common/datasets/types/Mechanic';
 import { readEnumText } from '@common/datasets/attributeValues';
 import * as vscode from 'vscode';
-
 import * as commentParser from 'comment-parser';
 
 const options: Parameters<typeof commentParser.parse>[1] = {};

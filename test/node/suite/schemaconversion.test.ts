@@ -1,6 +1,11 @@
 import * as assert from 'assert';
 
-import { getKeySchema, Schema, SchemaElement } from '../../../src/common/objectInfos';
+import {
+    getKeySchema,
+    Schema,
+    SchemaElement,
+    SchemaElementTypes,
+} from '../../../src/common/objectInfos';
 import { convertSchema, SchemaSources } from '../../../src/common/datasets/schemaConversion';
 import { SchemaDataset, SchemaOption } from '../../../src/common/datasets/types/Schema';
 
@@ -23,8 +28,22 @@ suite('Schema conversion', () => {
         return convert({ a: option }).a;
     }
     function fields(option: Partial<SchemaOption>): object {
-        const { description, link, plugin, display, ...rest } = element(option) as any;
+        const {
+            description: _description,
+            link: _link,
+            plugin: _plugin,
+            display: _display,
+            ...rest
+        } = element(option);
         return rest;
+    }
+    /** Fails unless the element is of the type, and gives it as one of it. */
+    function ofType<T extends SchemaElementTypes>(
+        found: SchemaElement | undefined,
+        type: T
+    ): Extract<SchemaElement, { type: T }> {
+        assert.strictEqual(found?.type, type);
+        return found as Extract<SchemaElement, { type: T }>;
     }
 
     test('simple types, an Enum and listed values', () => {
@@ -70,22 +89,19 @@ suite('Schema conversion', () => {
 
     test('the parts of a line', () => {
         const parts = [{ type: 'enum' as const, enum: 'item', description: 'd' }];
-        const list = element({ type: 'list', parts }) as any;
-        const tuple = element({ type: 'tuple', parts }) as any;
-        assert.strictEqual(list.entries[0].dataset, 'item');
-        assert.strictEqual(tuple.type, 'entry_list');
-        assert.strictEqual(tuple.entries[0].dataset, 'item');
+        const list = ofType(element({ type: 'list', parts }), SchemaElementTypes.LIST);
+        const tuple = ofType(element({ type: 'tuple', parts }), SchemaElementTypes.ENTRY_LIST);
+        assert.strictEqual(ofType(list.entries?.[0], SchemaElementTypes.ENUM).dataset, 'item');
+        assert.strictEqual(ofType(tuple.entries[0], SchemaElementTypes.ENUM).dataset, 'item');
         assert.strictEqual(element({ type: 'tuple' }).type, 'string');
     });
 
     test('sections, and the entries of a list', () => {
         const keys = { b: { type: 'integer' as const, description: 'd' } };
-        const section = element({ type: 'section', keys }) as any;
-        const sections = element({ type: 'sections', keys }) as any;
-        assert.strictEqual(section.type, 'key');
-        assert.strictEqual(section.keys.b.type, 'integer');
-        assert.strictEqual(sections.type, 'list');
-        assert.strictEqual(sections.keys.b.type, 'integer');
+        const section = ofType(element({ type: 'section', keys }), SchemaElementTypes.KEY);
+        const sections = ofType(element({ type: 'sections', keys }), SchemaElementTypes.LIST);
+        assert.strictEqual(getKeySchema(section.keys).b.type, 'integer');
+        assert.strictEqual(getKeySchema(sections.keys!).b.type, 'integer');
     });
 
     test('a name that the user chooses', () => {
@@ -103,11 +119,14 @@ suite('Schema conversion', () => {
                 keys: { All: { type: 'section', description: '', keys: { a: element_('x') } } },
             },
         });
-        const { keys } = element({
-            type: 'section',
-            extends: 'item.Attributes.All',
-            keys: { b: element_('own') },
-        }) as any;
+        const { keys } = ofType(
+            element({
+                type: 'section',
+                extends: 'item.Attributes.All',
+                keys: { b: element_('own') },
+            }),
+            SchemaElementTypes.KEY
+        );
         assert.deepStrictEqual(Object.keys(getKeySchema(keys)), ['a', 'b']);
     });
 
@@ -118,14 +137,20 @@ suite('Schema conversion', () => {
     test('a section extends its own Schema, the variables of a mob, or nothing', () => {
         const self = { type: 'section', extends: 'self', keys: {} } as const;
         others.loop = convert({ a: self, b: {} }, 'loop');
-        const inner = getKeySchema((others.loop.a as any).keys);
+        const inner = getKeySchema(ofType(others.loop.a, SchemaElementTypes.KEY).keys);
         assert.deepStrictEqual(Object.keys(inner), ['a', 'b']);
 
-        const variables = element({ type: 'section', extends: 'mobvariables', maxDepth: true });
-        assert.deepStrictEqual(Object.keys(getKeySchema((variables as any).keys)), ['health']);
-        assert.strictEqual((variables as any).maxDepth, true);
+        const variables = ofType(
+            element({ type: 'section', extends: 'mobvariables', maxDepth: true }),
+            SchemaElementTypes.KEY
+        );
+        assert.deepStrictEqual(Object.keys(getKeySchema(variables.keys)), ['health']);
+        assert.strictEqual(variables.maxDepth, true);
 
-        const broken = element({ type: 'section', extends: 'item.Gone.All' });
-        assert.deepStrictEqual(getKeySchema((broken as any).keys), {});
+        const broken = ofType(
+            element({ type: 'section', extends: 'item.Gone.All' }),
+            SchemaElementTypes.KEY
+        );
+        assert.deepStrictEqual(getKeySchema(broken.keys), {});
     });
 });

@@ -1,8 +1,8 @@
-import { splitCursor } from '../cursorMarker';
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
+import { splitCursor } from '../cursorMarker';
 import { Schema, SchemaElementSpecialKeys } from '../../../src/common/objectInfos';
 import { convertSchema } from '../../../src/common/datasets/schemaConversion';
 import { SchemaDataset, SchemaOption } from '../../../src/common/datasets/types/Schema';
