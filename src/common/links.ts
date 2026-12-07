@@ -277,6 +277,31 @@ function findWords(line: string, from: number, word: RegExp): Word[] {
     }));
 }
 
+/**
+ * The parts of a line from a place on, split at spaces. A `{` up to its next `}` is in the part,
+ * spaces and all; a `{` with no `}` after it ends the part. The same words as
+ * `/(?:\{[^}]*\}|[^\s{])+/g`, in one pass where that regex rescans the row from every such `{`.
+ */
+function findParts(line: string, from: number): Word[] {
+    const lastClose = line.lastIndexOf('}');
+    const parts: Word[] = [];
+    let start = from;
+    let i = from;
+    while (i <= line.length) {
+        if (line[i] === '{' && i < lastClose) {
+            i = line.indexOf('}', i) + 1;
+        } else if (i < line.length && line[i] !== '{' && !/\s/.test(line[i])) {
+            i++;
+        } else {
+            if (i > start) {
+                parts.push({ text: line.substring(start, i), start });
+            }
+            start = ++i;
+        }
+    }
+    return parts;
+}
+
 function findInValue(element: SchemaElement, line: string, from: number): [registryKey, Word][] {
     switch (element.type) {
         case SchemaElementTypes.ENUM:
@@ -308,9 +333,7 @@ function findInInlineList(element: SchemaElement, line: string, from: number) {
 }
 
 function findInParts(parts: SchemaElement[], line: string, from: number): [registryKey, Word][] {
-    // Spaces in the braces of a part do not end it.
-    // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-    const words = findWords(line, from, /(?:\{[^}]*\}|[^\s{])+/g);
+    const words = findParts(line, from);
     return parts.flatMap((part, index) =>
         part.type === SchemaElementTypes.ENUM && words[index]
             ? pickNames(part.dataset, [words[index]])

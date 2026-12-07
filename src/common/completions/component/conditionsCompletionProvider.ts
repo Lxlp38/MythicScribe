@@ -70,8 +70,7 @@ function getConditionCompletionItems(
     }
 
     if (!['- ', '( ', '| ', '& '].includes(charBefore)) {
-        // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-        if ([') ', '} '].includes(charBefore) || /(\w+({.*})?\s)$/.test(lineBefore)) {
+        if ([') ', '} '].includes(charBefore) || endsWithCondition(lineBefore)) {
             if (!isConditionAction(wordBefore)) {
                 addConditionActionsToConditionLine(completionItems);
             }
@@ -86,6 +85,14 @@ function getConditionCompletionItems(
 
     completionItems.push(...ScribeMechanicHandler.registry.condition.mechanicCompletions);
     return completionItems;
+}
+
+/**
+ * Whether `line` ends with a condition and a space: a word, perhaps with braces after it. The
+ * same rows as `/\w+(\{.*\})?\s$/`, in one pass where that regex rescans the row from every word.
+ */
+function endsWithCondition(line: string): boolean {
+    return /\w\s$/.test(line) || (/\}\s$/.test(line) && /\w\{/.test(line.slice(0, -2)));
 }
 
 function handleBracketsCompletions(
