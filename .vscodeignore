@@ -33,4 +33,5 @@ data/**
 .mythicchecker/**
 knip.jsonc
 .c8rc.json
+sonar-project.properties
 CONTRIBUTING.md
