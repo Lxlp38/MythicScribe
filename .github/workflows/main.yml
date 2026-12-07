@@ -40,6 +40,11 @@ jobs:
 
   checks:
     needs: version
+    # A called workflow cannot ask for more than its caller grants. Without id-token here, every
+    # release run fails before it starts.
+    permissions:
+      contents: read
+      id-token: write # ci.yml's sonar job asks for it, but skips tag runs, so a release never requests a token
     # zizmor prefers GitHub's `$/` self-repository syntax, which actionlint 1.7.12 rejects.
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 

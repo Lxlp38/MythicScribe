@@ -1,0 +1,7 @@
+{
+    "exclude-after-remap": true,
+    "include": ["**/src/**"],
+    "exclude": ["**/.vscode-test/**"],
+    "reporter": ["lcovonly", "text-summary"],
+    "reports-dir": "coverage"
+}

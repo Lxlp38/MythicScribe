@@ -726,6 +726,7 @@
     "buildtag": "vsce package --no-dependencies",
     "pretest": "pnpm run compile",
     "test": "node ./dist/node/test/runTests.js",
+    "test:coverage": "pnpm run compile && c8 node ./dist/node/test/runTests.js",
     "openweb": "pnpm run compile && vscode-test-web --extensionPath .",
     "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
     "prepare": "husky"
@@ -742,6 +743,7 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/test-web": "^0.0.81",
     "@vscode/vsce": "^3.7.0",
+    "c8": "^12.0.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^9.1.0",

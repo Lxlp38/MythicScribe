@@ -61,10 +61,59 @@ jobs:
           fi
 
       - name: Test
-        run: xvfb-run -a pnpm test
+        # Compiles, then runs the tests under c8 (settings in .c8rc.json), which writes coverage/lcov.info.
+        run: xvfb-run -a pnpm run test:coverage
+
+      # The sonar job scans with this report.
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Package the extension
         run: pnpm exec vsce package --no-dependencies
+
+  sonar:
+    name: SonarQube Cloud analysis
+    needs: checks
+    # Pushes to master and pull requests from this repo only. GitHub gives fork pull requests no
+    # OIDC token, and no source says secretless analysis works for Dependabot's. A release run (the
+    # workflow_call from main.yml) is a push of a tag, and skips this job so that releases never
+    # get a SonarQube Cloud token.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.fork == false &&
+       github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Lets the job request a GitHub OIDC token for SonarQube Cloud (secretless analysis)
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Sonar needs the history for new-code detection and blame.
+          fetch-depth: 0
+
+      - name: Download the coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-lcov
+          path: coverage
+
+      # Exchanges the job's OIDC token for a short-lived SONAR_TOKEN, which the scan reads.
+      - name: Get a SonarQube Cloud token
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
+
+      # Scope and exclusions are in sonar-project.properties.
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
 
   workflows:
     name: Lint the workflows
