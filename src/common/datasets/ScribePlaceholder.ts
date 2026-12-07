@@ -16,13 +16,24 @@ const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
 const PLUGIN_LIST_FILE = 'meta/plugins.json';
 
 /**
- * `text` without its attributes: from its first `{` to its last `}`, as `/\{.*\}/` removes them
- * in a row, but in one pass where that regex rescans the row from every `{` with no `}` after it.
+ * `text` without its attributes: each `{...}` group, from a `{` to the next `}`, so the text
+ * between two groups stays, as in `indexof{value=a}.formatted.remove{value=b}`. A `{` with no
+ * `}` after it stays.
  */
 export function withoutAttributes(text: string): string {
-    const open = text.indexOf('{');
-    const close = text.lastIndexOf('}');
-    return open !== -1 && close > open ? text.slice(0, open) + text.slice(close + 1) : text;
+    let result = '';
+    let start = 0;
+    let open = text.indexOf('{');
+    while (open !== -1) {
+        const close = text.indexOf('}', open + 1);
+        if (close === -1) {
+            break;
+        }
+        result += text.slice(start, open);
+        start = close + 1;
+        open = text.indexOf('{', start);
+    }
+    return result + text.slice(start);
 }
 
 class PlaceholderSegment {
