@@ -15,6 +15,16 @@ const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
 /** The Plugins, in the order the old data merges their placeholders in. */
 const PLUGIN_LIST_FILE = 'meta/plugins.json';
 
+/**
+ * `text` without its attributes: from its first `{` to its last `}`, as `/\{.*\}/` removes them
+ * in a row, but in one pass where that regex rescans the row from every `{` with no `}` after it.
+ */
+export function withoutAttributes(text: string): string {
+    const open = text.indexOf('{');
+    const close = text.lastIndexOf('}');
+    return open !== -1 && close > open ? text.slice(0, open) + text.slice(close + 1) : text;
+}
+
 class PlaceholderSegment {
     public identifier: string;
     public attributes: { name: string; value: string }[] = [];
@@ -31,8 +41,7 @@ class PlaceholderSegment {
                     this.attributes.push({ name: key.trim(), value: value.trim() });
                 }
             });
-            // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-            identifier = identifier.replace(/\{.*\}/, '');
+            identifier = withoutAttributes(identifier);
         }
         this.identifier = identifier.toLowerCase();
     }
@@ -230,11 +239,8 @@ function findMatchingChildNodeByValue(
  * first that is not known. The one parser of placeholders.
  */
 export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] {
-    placeholder = placeholder
-        .replace(/>\s*$/, '')
-        .replace(/^\s*</g, '')
-        // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-        .replace(/\{.*\}/, '');
+    placeholder = placeholder.replace(/>\s*$/, '').replace(/^\s*</g, '');
+    placeholder = withoutAttributes(placeholder);
     const nodes: PlaceholderNode[] = [];
     const segments = placeholder.split('.');
     let currentNode = ScribePlaceholderRoot;

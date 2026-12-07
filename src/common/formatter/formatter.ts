@@ -79,8 +79,8 @@ const inlinePlaceholder = `__MYTHICSCRIBE_INLINECOMMENT__`;
 const placeholderRegex = /((?<![ \t])[ \t]+|^)(#.*?)$/gm;
 // eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
 const fulllineRegex = /^[ \t]*(#.*?)$/gm;
-// eslint-disable-next-line no-restricted-syntax, regexp/no-super-linear-move -- the formatter keeps its own comment rules (docs/architecture.md), and this reads one row, so it is quadratic only in the length of that row
-const inlineRegex = /(?<column>:)?(?<indent>\s+)(?<comment>#.*)/;
+// eslint-disable-next-line no-restricted-syntax -- the formatter keeps its own comment rules (docs/architecture.md)
+const inlineRegex = /(?<column>:)?(?<!\s)(?<indent>\s+)(?<comment>#.*)/;
 /** Replaces each comment with a placeholder, and keeps the comment in `par.comments`. */
 export function tokenizeComments(par: Pick<FormatterParameters, 'text' | 'comments'>): string {
     const lines = par.text.split('\n');

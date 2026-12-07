@@ -59,8 +59,9 @@ function handleEntryListLogic(
     const entryIndex = Math.max(
         context
             .textExtractor(substringOnLineBeforePosition)
-            // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-            .replace(/{.*?}/g, '')
+            // Each `{` up to its next `}` goes. A `{` with no `}` after it keeps the rest of the
+            // row, so the match never fails and the row is read once.
+            .replace(/\{[^}]*\}?/g, (braces) => (braces.endsWith('}') ? '' : braces))
             .trimStart()
             .split(' ')
             .filter((v) => v !== '').length,

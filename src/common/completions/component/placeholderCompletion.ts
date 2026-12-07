@@ -1,6 +1,10 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { parseWrittenPlaceholder, ScribePlaceholderRoot } from '@common/datasets/ScribePlaceholder';
+import {
+    parseWrittenPlaceholder,
+    ScribePlaceholderRoot,
+    withoutAttributes,
+} from '@common/datasets/ScribePlaceholder';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 
 export function placeholderCompletionProvider() {
@@ -33,8 +37,7 @@ export function placeholderCompletionProvider() {
                         lastPointIndex
                     );
                     const nodes = parseWrittenPlaceholder(previousPlaceholder);
-                    // eslint-disable-next-line regexp/no-super-linear-move -- reads one row, so it is quadratic only in the length of that row
-                    const segments = previousPlaceholder.replace(/\{.*\}/, '').split('.');
+                    const segments = withoutAttributes(previousPlaceholder).split('.');
                     return nodes.length === segments.length
                         ? nodes[nodes.length - 1].generateCompletions()
                         : undefined;
