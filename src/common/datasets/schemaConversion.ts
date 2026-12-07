@@ -41,7 +41,9 @@ export function convertSchema(name: string, data: SchemaDataset, sources: Schema
     for (const [key, option] of Object.entries(data)) {
         const element = convertOption(name, option, sources);
         if (key !== ANY_NAME) {
-            schema[key] = element;
+            schema[key] = option.aliases?.length
+                ? { ...element, aliases: option.aliases }
+                : element;
             continue;
         }
         const special = Object.assign(element, { display: option.display ?? 'New Key' });
@@ -55,27 +57,34 @@ export function convertSchema(name: string, data: SchemaDataset, sources: Schema
                 special as Schema[SchemaElementSpecialKeys.WILDKEY];
         }
     }
-    addAliases(schema, data);
-    return schema;
+    return withAliases(schema);
 }
 
 /**
- * Each Alias of an option is a key of the section, with the option's element. A key that
- * the section has of its own wins over an Alias.
+ * The options of a section with their Aliases: each one a key with the element of its
+ * option. A key that the section has of its own wins over an Alias, and the option no
+ * longer lists that Alias.
  */
-function addAliases(schema: Schema, data: SchemaDataset): void {
-    for (const [key, { aliases }] of Object.entries(data)) {
-        if (key === ANY_NAME || !aliases?.length) {
+function withAliases(schema: Schema): Schema {
+    for (const [key, element] of Object.entries(schema)) {
+        if (!element.aliases) {
             continue;
         }
-        const element = schema[key];
-        for (const alias of aliases) {
-            if (!Object.hasOwn(schema, alias)) {
-                schema[alias] = { ...element, aliasOf: key };
-            }
+        const { aliases, ...option } = element;
+        const free = aliases.filter((alias) => !Object.hasOwn(schema, alias));
+        for (const alias of free) {
+            schema[alias] = { ...option, aliasOf: key } as SchemaElement;
         }
-        schema[key] = { ...element, aliases };
+        schema[key] = (free.length > 0 ? { ...option, aliases: free } : option) as SchemaElement;
     }
+    return schema;
+}
+
+/** The options of a section, without their Aliases. */
+function withoutAliases(schema: Schema): Schema {
+    return Object.fromEntries(
+        Object.entries(schema).filter(([, element]) => !element.aliasOf)
+    ) as Schema;
 }
 
 function convertOption(
@@ -159,19 +168,13 @@ function keysOf(schema: string, option: SchemaOption, sources: SchemaSources): S
     if (reference === undefined) {
         return own;
     }
-    return (context?: SchemaContext) => {
-        const extended = findExtended(schema, reference, sources, context);
-        return { ...extended, ...withoutAliasesOf(own, extended) };
-    };
-}
-
-/** The options of a section, but its Aliases that name a key of the section it extends. */
-function withoutAliasesOf(own: Schema, extended: Schema): Schema {
-    return Object.fromEntries(
-        Object.entries(own).filter(
-            ([key, element]) => !element.aliasOf || !Object.hasOwn(extended, key)
-        )
-    ) as Schema;
+    // The Aliases are those of the options that the section ends up with: the own ones
+    // win over those of the section it extends, Aliases included.
+    return (context?: SchemaContext) =>
+        withAliases({
+            ...withoutAliases(findExtended(schema, reference, sources, context)),
+            ...withoutAliases(own),
+        });
 }
 
 /** The options of the section that another one in `schema` extends. */

@@ -84,6 +84,40 @@ suite('Aliases of a Schema option', () => {
         const keys = getKeySchema((extending.Gear as { keys: Schema }).keys);
         assert.strictEqual(keys.Health.type, SchemaElementTypes.INTEGER);
         assert.strictEqual(keys.Health.aliasOf, undefined);
+        // So the hover of Boots does not list it.
+        assert.strictEqual(keys.Boots.aliases, undefined);
+    });
+
+    test('an option that a section writes again over the one it extends brings its own Aliases', () => {
+        const extending = convertSchema(
+            'other',
+            {
+                Plain: {
+                    type: 'section',
+                    description: 'd',
+                    extends: 'test',
+                    keys: { Armor: { type: 'string', description: 'Its own armor' } },
+                },
+                Aliased: {
+                    type: 'section',
+                    description: 'd',
+                    extends: 'test',
+                    keys: {
+                        Armor: {
+                            type: 'string',
+                            description: 'Its own armor',
+                            aliases: ['Armour'],
+                        },
+                    },
+                },
+            },
+            sources
+        );
+        const plain = getKeySchema((extending.Plain as { keys: Schema }).keys);
+        const aliased = getKeySchema((extending.Aliased as { keys: Schema }).keys);
+        assert.strictEqual(plain.Armour, undefined);
+        assert.strictEqual(aliased.Armour.description, 'Its own armor');
+        assert.strictEqual(aliased.Armour.aliasOf, 'Armor');
     });
 
     test('the Enum of the options of a file type leaves out Aliases', () => {
@@ -131,8 +165,8 @@ suite('Aliases of a Schema option', () => {
         assert.match(text, /What the mob wears/);
     });
 
-    test('the hover of an option lists its Aliases', () => {
-        assert.match(hover('Skills'), /Aliases `Skill`, `Health`/);
+    test('the hover of an option lists its Aliases, but not one that a key wins over', () => {
+        assert.match(hover('Skills'), /Aliases `Skill`\n/);
         assert.doesNotMatch(hover('Health'), /Alias/);
     });
 
@@ -162,6 +196,28 @@ suite('Aliases of a Schema option', () => {
             assert.deepStrictEqual(
                 errors.map((error) => error.split(':')[0]),
                 ['Outer.a']
+            );
+        });
+
+        test('fails an Alias in a section that is a part of a line', () => {
+            const section = {
+                type: 'section' as const,
+                description: 'd',
+                keys: { a: { type: 'string' as const, description: 'd', aliases: ['a'] } },
+            };
+            const errors = aliasErrors({
+                Line: {
+                    type: 'tuple',
+                    description: 'd',
+                    parts: [
+                        { type: 'string', description: 'd' },
+                        { type: 'tuple', description: 'd', parts: [section] },
+                    ],
+                },
+            });
+            assert.deepStrictEqual(
+                errors.map((error) => error.split(':')[0]),
+                ['Line[1][0].a']
             );
         });
 

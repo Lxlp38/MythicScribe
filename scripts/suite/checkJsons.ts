@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import type { SchemaDataset } from '../../src/common/datasets/types/Schema';
+import type { SchemaDataset, SchemaOption } from '../../src/common/datasets/types/Schema';
 
 const dataDirs = ['data-v2', 'data'].map((folder) => path.join(__dirname, '../..', folder));
 
@@ -37,8 +37,10 @@ function checkJsons(dir: string, score: Score) {
     });
 }
 
+const schemasDir = path.join(__dirname, '../../data-v2/schemas');
+
 function isSchemaFile(filePath: string): boolean {
-    return filePath.split(path.sep).includes('schemas');
+    return !path.relative(schemasDir, filePath).startsWith('..');
 }
 
 /**
@@ -58,11 +60,17 @@ export function aliasErrors(data: SchemaDataset, at = ''): string[] {
             }
             taken.add(alias);
         }
-        if (option.keys) {
-            errors.push(...aliasErrors(option.keys, where));
-        }
+        errors.push(...sectionErrors(option, where));
     }
     return errors;
+}
+
+/** The clashes in the sections below an option: its keys, and those of its parts. */
+function sectionErrors(option: SchemaOption, where: string): string[] {
+    return [
+        ...(option.keys ? aliasErrors(option.keys, where) : []),
+        ...(option.parts ?? []).flatMap((part, index) => sectionErrors(part, `${where}[${index}]`)),
+    ];
 }
 
 export function checkJsonFiles() {
