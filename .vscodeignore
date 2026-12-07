@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 .vscode-test-web/**
+coverage/**
 src/**
 .gitignore
 .yarnrc
@@ -31,4 +32,5 @@ GLOSSARY.md
 data/**
 .mythicchecker/**
 knip.jsonc
+.c8rc.json
 CONTRIBUTING.md

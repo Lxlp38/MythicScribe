@@ -3,6 +3,7 @@ dist
 node_modules
 .vscode-test/
 .vscode-test-web/
+coverage/
 *.vsix
 .eslintcache
 .idea
