@@ -31,6 +31,7 @@ ExampleMetaskill:
 - added support for new placeholders syntax
 - added support for new aura components
 - Placeholder and meta keyword completions show their description and the type they return
+- An option's aliases, such as `Model` for an item's `CustomModelData`, get the hover, completions and suggestions of the option, and the hover says which option they stand for. Completions offer only the option, and its hover lists its aliases
 
 ### Changed
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics

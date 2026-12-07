@@ -32,7 +32,10 @@ function fromMythicNodeToEnum(nodes: Map<string, MythicNode>): Map<string, EnumD
 function fromSchemaToEnum(schema: Schema): Map<string, EnumDatasetValue> {
     const schemaEnum: Map<string, EnumDatasetValue> = new Map();
     Object.entries(schema).forEach(([key, value]) => {
-        schemaEnum.set(key, { description: value.description });
+        // An Alias is not offered: only its option is.
+        if (!value.aliasOf) {
+            schemaEnum.set(key, { description: value.description });
+        }
     });
     return schemaEnum;
 }

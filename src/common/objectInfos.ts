@@ -43,6 +43,10 @@ type BaseSchemaElement = {
     lines?: LineObjectType;
     /** The Trigger types that its lines run on. */
     triggers?: string[];
+    /** The other names of the option in its section: its Aliases. */
+    aliases?: string[];
+    /** In the element of an Alias: the option that it is another name of. */
+    aliasOf?: string;
 };
 
 export type EntrySchemaElement = {
