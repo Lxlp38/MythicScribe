@@ -1,107 +1,17 @@
 import * as vscode from 'vscode';
-import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
-import { filesToUpdateProvider } from '@common/stateDataProvider';
 
-import { getLogger, logRejection } from '../providers/loggerProvider';
-import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
+import { getLogger } from '../providers/loggerProvider';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
 import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { getEdcsUri } from './edcsUri';
 import { loadDatasetSet } from './datasetLoader';
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
-
-// Not the keys of earlier versions, whose hashes are of the folder `data`.
-const LATEST_COMMIT_HASH = 'latestDataV2CommitHash';
-const SAVED_COMMIT_HASH = 'savedDataV2CommitHash';
 
 export async function loadDatasets(context: vscode.ExtensionContext) {
-    filesToUpdateProvider.clear();
+    // Until newer data can be downloaded, both sources load the Bundled copy.
     getLogger().debug(
         'Loading datasets from',
         ConfigProvider.registry.generic.get('datasetSource') || 'undefined'
     );
-
-    if (ConfigProvider.registry.generic.get('datasetSource') === 'GitHub') {
-        await initializeExtensionDatasetsClonedStorage();
-        const latestCommitHash = context.globalState.get<string>(LATEST_COMMIT_HASH);
-        const savedCommitHash = context.globalState.get<string>(SAVED_COMMIT_HASH);
-        if (!savedCommitHash || latestCommitHash !== savedCommitHash) {
-            getLogger().debug(
-                'Commit hash mismatch, updating datasets',
-                savedCommitHash?.toString() || 'undefined',
-                '-->',
-                latestCommitHash?.toString() || 'undefined'
-            );
-
-            const localFiles: Map<string, AtlasFileNodeHash> = new Map();
-            atlasDataNode.getFiles().forEach((file) => {
-                localFiles.set(file.path, file.getHash());
-            });
-            try {
-                // Fetch the atlas.json from GitHub
-                const atlasRemoteJson =
-                    await fetchJsonFromURL<AtlasDirectoryNode>(atlasJsonRemoteUrl);
-                if (!atlasRemoteJson) {
-                    throw new Error('Failed to fetch atlas.json from remote URL');
-                }
-                const atlasRemoteNode = new AtlasRootNodeImpl(
-                    atlasRemoteJson as unknown as AtlasDirectoryNode
-                );
-
-                // Compare with local atlas.json
-                const remoteFiles: Map<string, AtlasFileNodeHash> = new Map();
-                atlasRemoteNode.getFiles().forEach((file) => {
-                    getLogger().trace(
-                        'Found remote file: ' + file.path + ' with hash: ' + file.getHash()
-                    );
-                    remoteFiles.set(file.path, file.getHash());
-                });
-
-                const filesToUpdate: Set<string> = new Set();
-
-                // Determine which files need to be updated
-                localFiles.forEach((hash, path) => {
-                    const remoteHash = remoteFiles.get(path);
-                    getLogger().trace(
-                        `Comparing file: ${path}, local hash: ${hash}, remote hash: ${remoteHash}`
-                    );
-                    if (remoteHash && remoteHash !== hash) {
-                        filesToUpdate.add(path);
-                    }
-                });
-
-                // // Detect new files in remote that don't exist locally
-                // remoteFiles.forEach((hash, path) => {
-                //     if (!localFiles.has(path)) {
-                //         filesToUpdate.add(path);
-                //     }
-                // });
-
-                // Notify about files to update
-                filesToUpdate.forEach((filePath) => {
-                    getLogger().trace('File needs to update:', filePath);
-                    filesToUpdateProvider.run(filePath, 'shouldUpdate');
-                });
-                filesToUpdateProvider.setDefault('isFineAsIs');
-            } catch (error) {
-                getLogger().error(error, `Error fetching atlas.json`);
-                // If there's an error, assume all files need to be updated
-                filesToUpdateProvider.setDefault('shouldUpdate');
-            }
-            await context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
-        } else {
-            filesToUpdateProvider.setDefault('isFineAsIs');
-            getLogger().debug('Commit hash matches, no need to update datasets');
-        }
-        logRejection(
-            fetchNextHash(latestCommitHash || '', context),
-            'Error while checking for the next dataset commit'
-        );
-    } else {
-        filesToUpdateProvider.setDefault('isFineAsIs');
-    }
 
     if (!(await loadDatasetSet(context))) {
         return;
@@ -111,78 +21,6 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     await finallySetEnabledPlugins();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await scanAllDocuments();
-    }
-}
-
-async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionContext) {
-    const nextCommitHash = await fetchLatestCommitHash();
-    if (nextCommitHash && nextCommitHash !== latestCommitHash) {
-        getLogger().debug('Next commit hash:', nextCommitHash);
-        await ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
-        // Settles when the user answers the notice: not awaited.
-        logRejection(
-            getLogger().options(
-                'New dataset update has been found. It will be applied the next time the datasets are loaded',
-                {
-                    'Reload Datasets Now': {
-                        type: 'command',
-                        target: 'MythicScribe.loadDatasets',
-                    },
-                }
-            ),
-            'Error while offering to reload the datasets'
-        );
-    }
-}
-
-async function initializeExtensionDatasetsClonedStorage() {
-    getLogger().debug('Initializing extension datasets cloned storage');
-    await ensureComponentsExist(getEdcsUri());
-}
-
-export async function clearExtensionDatasetsClonedStorage() {
-    getLogger().debug('Clearing extension datasets cloned storage');
-    const exists = await vscode.workspace.fs.stat(getEdcsUri()).then(
-        () => true,
-        () => false
-    );
-    if (exists) {
-        await vscode.workspace.fs.delete(getEdcsUri(), { recursive: true });
-    }
-    await initializeExtensionDatasetsClonedStorage();
-}
-
-// Function to fetch the latest commit hash from GitHub
-async function fetchLatestCommitHash(): Promise<string | null> {
-    getLogger().debug('Fetching latest commit hash from GitHub');
-    try {
-        const response = await fetch(GITHUB_API_COMMITS_URL);
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0 && typeof data[0].sha === 'string') {
-            getLogger().debug('Latest commit hash fetched: ' + data[0].sha);
-            return data[0].sha;
-        } else {
-            if (
-                typeof data === 'object' &&
-                data !== null &&
-                'message' in data &&
-                typeof data.message === 'string'
-            ) {
-                if (data.message.includes('rate limit exceeded')) {
-                    throw new Error(
-                        'GitHub API rate limit exceeded. Are you using a VPN or proxy?'
-                    );
-                }
-                throw new Error(
-                    'Error fetching latest commit hash. The request returned the following message: ' +
-                        data.message
-                );
-            }
-            throw new Error('Unexpected data format: ' + JSON.stringify(data));
-        }
-    } catch (error) {
-        getLogger().error(error, 'Error fetching latest commit hash');
-        return null;
     }
 }
 

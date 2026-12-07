@@ -1,6 +1,6 @@
 # Releasing
 
-Pushing a `v<version>` tag runs `.github/workflows/main.yml`, which packages the extension and publishes it to GitHub and the VS Code Marketplace. Before it packages anything, it stops if the tag does not match `version` in `package.json`, or if `CHANGELOG.md` has no `## [<version>]` heading.
+Pushing a `v<version>` tag runs `.github/workflows/main.yml`, which packages the extension and publishes it to GitHub and the VS Code Marketplace. Before it packages anything, it stops if the tag does not match `version` in `package.json`, or if `CHANGELOG.md` has no `## [<version>]` heading. It packs the newest Published datasets, `datasets-v3.json`: it stops if their download fails or is not whole, valid JSON of the shape this version reads, with a build number.
 
 Steps, in order:
 

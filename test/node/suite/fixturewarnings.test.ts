@@ -7,7 +7,6 @@ import { globSync } from 'glob';
 import * as vscode from 'vscode';
 
 import { loadDatasets } from '../../../src/common/datasets/datasets';
-import { setEdcsUri } from '../../../src/common/datasets/edcsUri';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
@@ -33,7 +32,6 @@ suite(
                 globalStorageUri: vscode.Uri.file(storage),
             } as vscode.ExtensionContext;
             mobVariables.value = getMobVariables;
-            setEdcsUri(context);
             await loadDatasets(context);
         });
         suiteTeardown(() => fs.rmSync(storage, { recursive: true }));

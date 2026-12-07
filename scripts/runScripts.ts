@@ -7,4 +7,4 @@ const composer = new ScriptComposer({
     name: 'Run Scripts',
 });
 
-composer.run();
+void composer.run();

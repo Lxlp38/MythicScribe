@@ -9,7 +9,6 @@ import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
 import { loadDatasets } from '../../../src/common/datasets/datasets';
-import { setEdcsUri } from '../../../src/common/datasets/edcsUri';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
@@ -17,6 +16,7 @@ import { getFileType } from '../../../src/common/fileType';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { getLogger } from '../../../src/common/providers/loggerProvider';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
 
 // The built-in Datasets are those the extension ships with; the Custom datasets are written here.
 suite('Loading the Datasets', () => {
@@ -49,7 +49,6 @@ suite('Loading the Datasets', () => {
             globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
         } as vscode.ExtensionContext;
         mobVariables.value = getMobVariables;
-        setEdcsUri(context);
     });
 
     suiteTeardown(() => {
@@ -240,22 +239,70 @@ suite('Loading the Datasets', () => {
         }
     });
 
-    suite('the lists of the data', () => {
-        const shipped = () => path.join(context.extensionUri.fsPath, 'data-v2');
-        const shippedList = (name: string) =>
-            JSON.parse(fs.readFileSync(path.join(shipped(), 'meta', name), 'utf8'));
+    /** An extension that ships this text as its Published datasets. */
+    function withPublishedDatasets(text: string): vscode.ExtensionContext {
+        const root = path.join(folder, 'extension');
+        fs.mkdirSync(root, { recursive: true });
+        fs.writeFileSync(path.join(root, 'datasets-v3.json'), text);
+        return { ...context, extensionUri: vscode.Uri.file(root) };
+    }
 
+    /** An extension that ships the same Published datasets, with these Datasets changed. */
+    function withDatasets(datasets: Record<string, unknown>): vscode.ExtensionContext {
+        const file = readShippedFile();
+        const changed = { ...file, datasets: { ...file.datasets, ...datasets } };
+        return withPublishedDatasets(JSON.stringify(changed));
+    }
+
+    suite('the Published datasets', () => {
+        teardown(async function () {
+            this.timeout(60000);
+            await loadDatasets(context);
+        });
+
+        test('a Dataset that only the file has loads', async function () {
+            this.timeout(60000);
+            const onlyHere = { ONLYHERE: { description: '' } };
+            await loadDatasets(withDatasets({ 'mythic/onlyhere.json': onlyHere }));
+            assert.deepStrictEqual(valuesOf('onlyhere'), ['ONLYHERE']);
+            assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
+        });
+
+        const unreadable: [string, () => string][] = [
+            ['of another shape', () => JSON.stringify({ ...readShippedFile(), shape: 2 })],
+            [
+                'without a build number',
+                () => JSON.stringify({ ...readShippedFile(), build: 'one' }),
+            ],
+            ['that is not whole', () => '{"shape": 3, "build": 1, "datasets": {'],
+        ];
+        for (const [what, text] of unreadable) {
+            test(`a file ${what} is not read, and the Custom datasets still load`, async function () {
+                this.timeout(60000);
+                const enumFile = { version: 2, data: { GOOD: { description: '' } } };
+                write('unreadable/goodenum.json', enumFile);
+                customDatasets = [customDataset('Enum', 'File', 'unreadable/goodenum.json')];
+                const errors = sinon.stub(getLogger(), 'error');
+                await loadDatasets(withPublishedDatasets(text()));
+                assert.deepStrictEqual(valuesOf('material'), []);
+                assert.deepStrictEqual(valuesOf('goodenum'), ['GOOD']);
+                const logged = errors.getCalls().map((call) => String(call.args[1]));
+                assert.ok(
+                    logged.some((message) => message.includes('datasets-v3.json')),
+                    `datasets-v3.json is not in ${logged.join(', ')}`
+                );
+            });
+        }
+    });
+
+    suite('the lists of the data', () => {
         /** An extension that ships the same Datasets, but for these lists of `meta`. */
         function withLists(lists: Record<string, unknown>): vscode.ExtensionContext {
-            const root = path.join(folder, 'extension');
-            if (!fs.existsSync(root)) {
-                fs.cpSync(shipped(), path.join(root, 'data-v2'), { recursive: true });
-            }
-            for (const name of ['filetypes.json', 'minecraftversions.json']) {
-                const content = lists[name] ?? shippedList(name);
-                fs.writeFileSync(path.join(root, 'data-v2/meta', name), JSON.stringify(content));
-            }
-            return { ...context, extensionUri: vscode.Uri.file(root) };
+            return withDatasets(
+                Object.fromEntries(
+                    Object.entries(lists).map(([name, list]) => [`meta/${name}`, list])
+                )
+            );
         }
 
         function give(given: Record<string, unknown>) {
@@ -283,7 +330,10 @@ suite('Loading the Datasets', () => {
         test('a Minecraft version that only the data has is kept', async function () {
             this.timeout(60000);
             give({ minecraftVersion: '99.1' });
-            const versions = ['99.1', ...shippedList('minecraftversions.json')];
+            const versions = [
+                '99.1',
+                ...shippedDatasets().list<string>('meta/minecraftversions.json'),
+            ];
             await loadDatasets(withLists({ 'minecraftversions.json': versions }));
             assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
         });
@@ -291,7 +341,7 @@ suite('Loading the Datasets', () => {
         test('a file type that only the data has is found with the regex made from the data', async function () {
             this.timeout(60000);
             const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
-            const fileTypes = { ...shippedList('filetypes.json'), golem };
+            const fileTypes = { ...shippedFileTypes(), golem };
             await loadDatasets(withLists({ 'filetypes.json': fileTypes }));
             const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
             const type = getFileType(uri);

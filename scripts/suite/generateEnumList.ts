@@ -2,12 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
-    localEnums,
+    LOCAL_ENUMS_FOLDER,
     scriptedEnums,
     attributeSpecialValues,
 } from './../../src/common/datasets/enumSources';
-import { atlasDataNode } from '../../src/common/datasets/AtlasNode';
-import minecraftVersions from '../../data-v2/meta/minecraftversions.json';
+import { datasetName } from '../../src/common/datasets/publishedDatasets';
+import { readBundledCopy } from './publishedDatasets';
 
 interface enumInfo {
     id: string;
@@ -24,19 +24,12 @@ enum EnumType {
 export function generateEnumList() {
     console.log('Generating enum list...');
     const enums: enumInfo[] = [];
-    const targetVersion = minecraftVersions[0]; // latest version
+    const datasets = readBundledCopy();
+    const targetVersion = datasets.list<string>('meta/minecraftversions.json')[0]; // latest version
+    iterateOverEnum(enums, datasets.pathsIn(LOCAL_ENUMS_FOLDER), EnumType.Static);
     iterateOverEnum(
         enums,
-        localEnums.map((file) => file.path),
-        EnumType.Static
-    );
-    iterateOverEnum(
-        enums,
-        atlasDataNode
-            .getNode('versions')!
-            .getNode(targetVersion)!
-            .getFiles()
-            .map((file) => file.identifier),
+        datasets.pathsIn(`versions/${targetVersion}`).map(datasetName),
         EnumType.Volatile
     );
     iterateOverEnum(enums, Object.keys(scriptedEnums), EnumType.Scripted);

@@ -4,9 +4,7 @@ import { retriggerCompletionsCommand } from '@common/constants';
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { atlasDataNode } from './AtlasNode';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
+import { type BuiltInDatasets, datasetName } from './publishedDatasets';
 import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 
 /** The folder of the Placeholder Datasets and of the Meta keyword Dataset. */
@@ -464,32 +462,18 @@ export interface PlaceholderFiles {
     datasets: { plugin: string; dataset: PlaceholderDataset }[];
 }
 
-export async function readPlaceholders(
-    context: vscode.ExtensionContext
-): Promise<PlaceholderFiles> {
-    const metaKeywordFile = atlasDataNode.getNode(META_KEYWORD_FILE);
-    const pluginList = atlasDataNode.getNode(PLUGIN_LIST_FILE);
-    const placeholderFiles = (atlasDataNode.getNode(PLACEHOLDER_FOLDER)?.getFiles() ?? []).filter(
-        (file) => file !== metaKeywordFile
-    );
-    const [metaKeywords, plugins, datasets] = await Promise.all([
-        metaKeywordFile instanceof AtlasFileNodeImpl
-            ? new ScribeCloneableFile<MetaKeyword>(context, metaKeywordFile).get()
-            : [],
-        pluginList instanceof AtlasFileNodeImpl
-            ? new ScribeCloneableFile<string>(context, pluginList).get()
-            : [],
-        Promise.all(
-            placeholderFiles.map(async (file) => ({
-                plugin: file.identifier,
-                dataset: await new ScribeCloneableFile<PlaceholderDataset>(
-                    context,
-                    file
-                ).getObject(),
-            }))
-        ),
-    ]);
-    return { metaKeywords, plugins, datasets };
+export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
+    return {
+        metaKeywords: datasets.list<MetaKeyword>(META_KEYWORD_FILE),
+        plugins: datasets.list<string>(PLUGIN_LIST_FILE),
+        datasets: datasets
+            .pathsIn(PLACEHOLDER_FOLDER)
+            .filter((path) => path !== META_KEYWORD_FILE)
+            .map((path) => ({
+                plugin: datasetName(path),
+                dataset: datasets.object<PlaceholderDataset>(path),
+            })),
+    };
 }
 
 /**

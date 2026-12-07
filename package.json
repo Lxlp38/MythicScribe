@@ -729,6 +729,7 @@
     "test:coverage": "pnpm run compile && c8 node ./dist/node/test/runTests.js",
     "openweb": "pnpm run compile && vscode-test-web --extensionPath .",
     "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
+    "data": "tsx ./scripts/downloadDatasets.ts",
     "prepare": "husky"
   },
   "devDependencies": {

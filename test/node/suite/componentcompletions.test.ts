@@ -20,7 +20,7 @@ import {
     initializePlaceholders,
 } from '../../../src/common/datasets/ScribePlaceholder';
 import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
-import { useShippedFileTypes } from '../shippedFileTypes';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 /** Adds an object to a registry, with attributes of these names. */
 function addObject(

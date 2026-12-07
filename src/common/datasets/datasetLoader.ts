@@ -5,7 +5,6 @@ import { type FileType } from '../fileTypes';
 import { getMinecraftVersion } from '../providers/configProvider';
 import { getLogger } from '../providers/loggerProvider';
 import { timeCounter } from '../utils/timeUtils';
-import { atlasDataNode } from './AtlasNode';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {
     addCustomEnums,
@@ -13,8 +12,13 @@ import {
     type CustomDatasetFile,
     readCustomDatasets,
 } from './customDatasets';
-import { localEnums } from './enumSources';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
+import { LOCAL_ENUMS_FOLDER } from './enumSources';
+import {
+    BuiltInDatasets,
+    datasetName,
+    parsePublishedDatasets,
+    PUBLISHED_DATASETS_FILE,
+} from './publishedDatasets';
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
@@ -26,7 +30,6 @@ import {
     setSchemaDatasets,
 } from './schemaDatasets';
 import { addScriptedEnums } from './ScriptedEnums';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -73,86 +76,54 @@ export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<
 }
 
 async function readDatasetFiles(context: vscode.ExtensionContext): Promise<DatasetFiles> {
-    const [
-        enums,
-        mechanics,
-        custom,
-        schemas,
-        keyAliases,
-        conditionActions,
-        placeholders,
-        fileTypes,
-    ] = await Promise.all([
-        readMinecraftVersions(context).then((versions) =>
-            readEnums(context, getMinecraftVersion(versions))
-        ),
-        readMechanics(context),
+    const [datasets, custom] = await Promise.all([
+        readBundledCopy(context.extensionUri),
         readCustomDatasets(),
-        readSchemaDatasets(context),
-        readKeyAliases(context),
-        readConditionActions(context),
-        readPlaceholders(context),
-        readFileTypes(context),
     ]);
+    const versions = datasets.list<string>('meta/minecraftversions.json');
     return {
-        enums,
-        mechanics,
+        enums: readEnums(datasets, getMinecraftVersion(versions)),
+        mechanics: readMechanics(datasets),
         custom,
-        schemas,
-        keyAliases,
-        conditionActions,
-        placeholders,
-        fileTypes,
+        schemas: readSchemaDatasets(datasets),
+        keyAliases: readKeyAliases(datasets),
+        conditionActions: readConditionActions(datasets),
+        placeholders: readPlaceholders(datasets),
+        fileTypes: datasets.object('meta/filetypes.json'),
     };
 }
 
-/** The file of `meta` that the Datasets have under this name, if they have it. */
-function getMetaFile(name: string): AtlasFileNodeImpl | undefined {
-    const file = atlasDataNode.getNode(`meta/${name}`);
-    return file instanceof AtlasFileNodeImpl ? file : undefined;
-}
-
-/** The Minecraft versions that the Datasets have, newest first. */
-async function readMinecraftVersions(context: vscode.ExtensionContext): Promise<string[]> {
-    const file = getMetaFile('minecraftversions.json');
-    return file ? new ScribeCloneableFile<string>(context, file).get() : [];
-}
-
-async function readFileTypes(context: vscode.ExtensionContext): Promise<DatasetFiles['fileTypes']> {
-    const file = getMetaFile('filetypes.json');
-    return file ? new ScribeCloneableFile<Record<string, FileType>>(context, file).getObject() : {};
+/** The Bundled copy of the Published datasets: no Datasets when it cannot be read. */
+async function readBundledCopy(extensionUri: vscode.Uri): Promise<BuiltInDatasets> {
+    const uri = vscode.Uri.joinPath(extensionUri, PUBLISHED_DATASETS_FILE);
+    try {
+        const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+        return new BuiltInDatasets(parsePublishedDatasets(text).datasets);
+    } catch (error) {
+        getLogger().error(error, `Couldn't read the Datasets of ${uri.toString()}`);
+        return new BuiltInDatasets();
+    }
 }
 
 /** The Enums: those of every Minecraft version, then those of this one. */
 function readEnums(
-    context: vscode.ExtensionContext,
+    datasets: BuiltInDatasets,
     minecraftVersion: string | undefined
-): Promise<DatasetFiles['enums']> {
-    const version =
-        minecraftVersion && atlasDataNode.getNode('versions')?.getNode(minecraftVersion);
-    const versionFiles = version ? version.getFiles() : [];
-    return Promise.all(
-        [...localEnums, ...versionFiles].map(async (file) => ({
-            identifier: file.identifier,
-            path: file.path,
-            values: await new ScribeCloneableFile<Enum>(context, file).getObject(),
-        }))
-    );
+): DatasetFiles['enums'] {
+    const versionPaths = minecraftVersion ? datasets.pathsIn(`versions/${minecraftVersion}`) : [];
+    return [...datasets.pathsIn(LOCAL_ENUMS_FOLDER), ...versionPaths].map((path) => ({
+        identifier: datasetName(path),
+        path,
+        values: datasets.object<Enum>(path),
+    }));
 }
 
-function readMechanics(context: vscode.ExtensionContext): Promise<DatasetFiles['mechanics']> {
-    const files = Object.entries(ScribeMechanicHandler.registry).flatMap(([key, registry]) => {
-        const node = registry.folder ? atlasDataNode.getNode(registry.folder) : undefined;
-        return (node?.getFiles() ?? []).map((file): [RegistryKey, AtlasFileNodeImpl] => [
-            key as RegistryKey,
-            file,
-        ]);
-    });
-    return Promise.all(
-        files.map(async ([registry, file]) => ({
-            registry,
-            path: file.path,
-            mechanics: await new ScribeCloneableFile<Mechanic>(context, file).get(),
+function readMechanics(datasets: BuiltInDatasets): DatasetFiles['mechanics'] {
+    return Object.entries(ScribeMechanicHandler.registry).flatMap(([key, registry]) =>
+        (registry.folder ? datasets.pathsIn(registry.folder) : []).map((path) => ({
+            registry: key as RegistryKey,
+            path,
+            mechanics: datasets.list<Mechanic>(path),
         }))
     );
 }

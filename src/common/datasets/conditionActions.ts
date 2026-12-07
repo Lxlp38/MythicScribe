@@ -1,8 +1,4 @@
-import * as vscode from 'vscode';
-
-import { atlasDataNode } from './AtlasNode';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
+import { type BuiltInDatasets } from './publishedDatasets';
 import { Enum, EnumDatasetValue } from './types/Enum';
 
 /** The condition actions by their names, in lower case, the short ones included. */
@@ -18,12 +14,8 @@ export function setConditionActions(data: Enum): void {
 }
 
 /** Read with the Datasets, as the scan of the user's files needs them. */
-export async function readConditionActions(context: vscode.ExtensionContext): Promise<Enum> {
-    const file = atlasDataNode.getNode('mythic/conditionaction.json');
-    if (!(file instanceof AtlasFileNodeImpl)) {
-        return {};
-    }
-    return new ScribeCloneableFile<Enum>(context, file).getObject();
+export function readConditionActions(datasets: BuiltInDatasets): Enum {
+    return datasets.object('mythic/conditionaction.json');
 }
 
 export function getConditionActions(): string[] {

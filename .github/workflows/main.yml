@@ -81,12 +81,32 @@ jobs:
           # Chromium is only for `pnpm run openweb`, which no workflow runs.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
+      # Always the newest Published datasets. The step fails, saying why, when the download fails or
+      # is not whole, valid JSON of the shape this version reads, with a build number.
+      - name: Download the Published datasets
+        run: pnpm run data
+
       - name: Package the extension
         id: package
         run: |
           file="mythicscribe-${GITHUB_REF_NAME#v}.vsix"
           pnpm exec vsce package --no-dependencies --out "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Check the .vsix has the Published datasets, and no data folder
+        env:
+          VSIX: ${{ steps.package.outputs.file }}
+        run: |
+          files="$(unzip -Z1 "$VSIX")"
+          if ! grep -qx "extension/datasets-v3.json" <<< "$files"; then
+            echo "::error::$VSIX has no extension/datasets-v3.json"
+            exit 1
+          fi
+          if grep -qE "^extension/data(-v2)?/" <<< "$files"; then
+            echo "::error::$VSIX has files of data/ or data-v2/"
+            exit 1
+          fi
+          echo "$VSIX has datasets-v3.json, and no data folder"
 
       - name: Create the GitHub release with the .vsix
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5

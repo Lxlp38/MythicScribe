@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 
 import { getFileType } from '../../../src/common/fileType';
 import { waitForMythicScript } from '..';
-import { useShippedFileTypes } from '../shippedFileTypes';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 suite('Extension Test Suite', () => {
     vscode.window.showInformationMessage('Start all tests.');

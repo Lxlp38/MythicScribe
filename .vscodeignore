@@ -35,3 +35,5 @@ knip.jsonc
 .c8rc.json
 sonar-project.properties
 CONTRIBUTING.md
+data-v2/**
+datasets-v3.json.part

@@ -48,10 +48,12 @@ jobs:
       - name: Check for unused code
         run: pnpm run unused
 
+      # The checkout has no datasets-v3.json: `pnpm run scripts` downloads the newest one, which the
+      # tests then run on. When new data changes the generated files, run `pnpm run scripts` and commit.
       - name: Check the generated files are up to date
         run: |
           pnpm run scripts
-          paths=(data-v2/atlas.json package.json generated/enumList)
+          paths=(package.json generated/enumList)
           git diff --exit-code -- "${paths[@]}"
           status="$(git status --porcelain -- "${paths[@]}")"
           if [ -n "$status" ]; then

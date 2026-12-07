@@ -5,7 +5,6 @@ import { openMinecraftSoundsWebview } from '@common/webviews/views/minecraftsoun
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/comment-parser';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { setEdcsUri } from '@common/datasets/edcsUri';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
 import { mobVariables } from '@common/datasets/schemaDatasets';
@@ -20,11 +19,7 @@ import {
     openLogs,
     showInfoMessageWithOptions,
 } from './common/providers/loggerProvider';
-import {
-    clearExtensionDatasetsClonedStorage,
-    CustomDatasetsHandling,
-    loadDatasets,
-} from './common/datasets/datasets';
+import { CustomDatasetsHandling, loadDatasets } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
@@ -53,16 +48,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     // Run pre-activation callbacks
     globalCallbacks.activation.runCallbacks('pre-activation', context);
 
-    setEdcsUri(context);
-
     // Check if the extension has been updated
     if (checkExtensionVersion(context)) {
         // Run migrations if so
         getLogger().debug('Running migrations');
-        await Promise.all([
-            clearExtensionDatasetsClonedStorage(),
-            doVersionSpecificMigrations(vscode.ConfigurationTarget.Global),
-        ]);
+        await doVersionSpecificMigrations(vscode.ConfigurationTarget.Global);
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 

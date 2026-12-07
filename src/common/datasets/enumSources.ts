@@ -1,7 +1,5 @@
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
-
-export const localEnums: AtlasFileNodeImpl[] = atlasDataNode.getNode('mythic')?.getFiles() || [];
+/** The folder of the Enums that are the same in every Minecraft version. */
+export const LOCAL_ENUMS_FOLDER = 'mythic';
 
 export enum scriptedEnums {
     Color = 'color',

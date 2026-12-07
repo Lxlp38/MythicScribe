@@ -4,7 +4,7 @@ import path from 'path';
 import * as vscode from 'vscode';
 
 import { getDocumentLastPosition, waitForMythicScript } from '..';
-import MetaskillSchema from '../../../data-v2/schemas/metaskill.json';
+import { shippedDatasets } from '../shippedDatasets';
 
 suite('Metaskill File Completions', () => {
     setup(async () => {
@@ -44,7 +44,9 @@ suite('Metaskill File Completions', () => {
                 );
 
                 assert.ok(completions);
-                const expectedCompletions = Object.keys(MetaskillSchema);
+                const expectedCompletions = Object.keys(
+                    shippedDatasets().object('schemas/metaskill.json')
+                );
                 const actualCompletions = completions.items.map((item) => item.label);
                 assert.deepStrictEqual(actualCompletions.sort(), expectedCompletions.sort());
             }

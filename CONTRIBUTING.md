@@ -10,6 +10,8 @@ PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile
 
 Without the variable, the install also downloads Chromium, which only `pnpm run openweb` needs. To get it later, run `pnpm rebuild @playwright/browser-chromium` without the variable.
 
+The extension loads its built-in Datasets from `datasets-v3.json` at the root of the checkout, which git ignores. Get it once with `pnpm run data`, which always downloads the newest one; `pnpm run scripts` downloads it only when it is missing.
+
 ## Run the extension
 
 Open the repo in VS Code and press F5, or pick a configuration in the Run and Debug view ([.vscode/launch.json](.vscode/launch.json)):
@@ -32,7 +34,7 @@ This builds, then downloads about 1 GB of VS Code into `.vscode-test/` the first
 
 The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml](.github/workflows/ci.yml). Each of their commands also runs locally.
 
-If you change data under `data-v2/` or the setting definitions, run `pnpm run scripts` to regenerate `data-v2/atlas.json`, the contributions in `package.json` and `generated/enumList/`. CI fails if they are out of date.
+If you change the setting definitions, or newer data changes the lists in them, run `pnpm run scripts` to regenerate the contributions in `package.json` and `generated/enumList/`. CI runs on the newest `datasets-v3.json`, and fails if they are out of date.
 
 Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 

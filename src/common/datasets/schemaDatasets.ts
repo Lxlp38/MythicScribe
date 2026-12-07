@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { HangingObject } from '@common/utils/HangingObject';
 
 import { type FileType } from '../fileTypes';
@@ -12,11 +11,9 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { getLogger } from '../providers/loggerProvider';
-import { atlasDataNode } from './AtlasNode';
+import { type BuiltInDatasets } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
 import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
 
 const SCHEMAS_FOLDER = 'schemas';
@@ -149,12 +146,8 @@ function replaceArray<T>(array: T[], values: T[]): void {
 }
 
 /** The name of a Schema: its path below the folder of the Schemas. */
-function getSchemaName(file: AtlasFileNodeImpl): string {
-    const path = file.path.split('/');
-    return path
-        .slice(path.indexOf(SCHEMAS_FOLDER) + 1)
-        .join('/')
-        .replace(/\.json$/, '');
+function getSchemaName(path: string): string {
+    return path.slice(SCHEMAS_FOLDER.length + 1).replace(/\.json$/, '');
 }
 
 /** A Schema file of the Datasets, read. */
@@ -163,14 +156,11 @@ export interface SchemaFile {
     data: SchemaDataset;
 }
 
-export async function readSchemaDatasets(context: vscode.ExtensionContext): Promise<SchemaFile[]> {
-    const files = atlasDataNode.getNode(SCHEMAS_FOLDER)?.getFiles() ?? [];
-    return Promise.all(
-        files.map(async (file) => ({
-            name: getSchemaName(file),
-            data: await new ScribeCloneableFile<SchemaDataset>(context, file).getObject(),
-        }))
-    );
+export function readSchemaDatasets(datasets: BuiltInDatasets): SchemaFile[] {
+    return datasets.pathsIn(SCHEMAS_FOLDER).map((path) => ({
+        name: getSchemaName(path),
+        data: datasets.object<SchemaDataset>(path),
+    }));
 }
 
 /** The names of the Schemas that the Datasets in use have. */
@@ -199,14 +189,8 @@ export function setSchemaDatasets(files: SchemaFile[]): void {
     getLogger().debug(`Loaded ${files.length} Schemas`);
 }
 
-export async function readKeyAliases(
-    context: vscode.ExtensionContext
-): Promise<Record<string, string[]>> {
-    const file = atlasDataNode.getNode('meta/keyaliases.json');
-    if (!(file instanceof AtlasFileNodeImpl)) {
-        return {};
-    }
-    return new ScribeCloneableFile<Record<string, string[]>>(context, file).getObject();
+export function readKeyAliases(datasets: BuiltInDatasets): Record<string, string[]> {
+    return datasets.object('meta/keyaliases.json');
 }
 
 /** Puts the key aliases of a new set of Datasets in use: a list that it lacks is emptied. */
