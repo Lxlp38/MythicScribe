@@ -61,7 +61,17 @@ jobs:
           fi
 
       - name: Test
-        run: xvfb-run -a pnpm test
+        # Compiles, then runs the tests under c8 (settings in .c8rc.json), which writes coverage/lcov.info.
+        run: xvfb-run -a pnpm run test:coverage
+
+      # The sonar job scans with this report.
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Package the extension
         run: pnpm exec vsce package --no-dependencies
