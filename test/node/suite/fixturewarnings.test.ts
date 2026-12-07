@@ -8,7 +8,6 @@ import * as vscode from 'vscode';
 
 import { loadDatasets } from '../../../src/common/datasets/datasets';
 import { setEdcsUri } from '../../../src/common/datasets/edcsUri';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
@@ -33,7 +32,6 @@ suite(
                 extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
                 globalStorageUri: vscode.Uri.file(storage),
             } as vscode.ExtensionContext;
-            getScribeEnumHandler().context.value = context;
             mobVariables.value = getMobVariables;
             setEdcsUri(context);
             await loadDatasets(context);

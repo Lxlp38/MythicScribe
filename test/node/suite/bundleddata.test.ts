@@ -3,6 +3,7 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
+import type { MythicScribeApi } from '../../../src/MythicScribe';
 import { waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with.
@@ -11,7 +12,9 @@ suite('Attributes of the real data', () => {
 
     suiteSetup(async function () {
         this.timeout(60000);
-        await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
+        const api = await vscode.extensions
+            .getExtension<MythicScribeApi>('Lxlp.mythicscribe')!
+            .activate();
         const uri = vscode.Uri.file(
             path.resolve(__dirname, '../../../test/fixtures/mythicmobs/skills/testskill.yml')
         );
@@ -19,13 +22,7 @@ suite('Attributes of the real data', () => {
         await vscode.window.showTextDocument(document);
         await waitForMythicScript(document);
         // The data loads in the background.
-        for (let i = 0; i < 100; i++) {
-            if ((await completionsOf('  - actionmessage{')).length > 0) {
-                return;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 200));
-        }
-        assert.fail('The data did not load');
+        await api.whenDatasetsLoaded();
     });
 
     async function writeLine(line: string): Promise<vscode.Position> {

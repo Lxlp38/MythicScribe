@@ -3,17 +3,13 @@ import { getScribeEnumHandler, AbstractScribeEnum } from '@common/datasets/Scrib
 import { retriggerCompletionsCommand } from '@common/constants';
 
 import { isPluginEnabled } from '../providers/configProvider';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
-import { timeCounter } from '../utils/timeUtils';
 import { getLogger } from '../providers/loggerProvider';
 import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';
 import { ObjectType } from './types/ObjectType';
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
 
 export type MechanicDataset = Mechanic[];
 
@@ -139,7 +135,8 @@ function getNamesOf(mechanic: Mechanic): Map<string, EnumDatasetValue> {
 
 export abstract class AbstractScribeMechanicRegistry {
     readonly type: ObjectType = ObjectType.MECHANIC;
-    readonly folder: string = 'null';
+    /** The folder of the Datasets of the registry, if it has its own. */
+    readonly folder: string | undefined = undefined;
     readonly defaultExtend: string | undefined = undefined;
 
     private mechanics: MechanicContainer = new MechanicContainer();
@@ -164,31 +161,47 @@ export abstract class AbstractScribeMechanicRegistry {
         return Array.from(this.mechanics.classMap.keys());
     }
 
-    async addMechanic(...mechanic: Mechanic[]) {
-        mechanic.forEach((m) => {
-            if (!isPluginEnabled(m.plugin)) {
-                return;
-            }
-            const mythicMechanic = new MythicMechanic(m, this);
+    /**
+     * Adds the Mechanics of a Dataset, those of disabled Plugins left out. A name or class that
+     * the registry has already is theirs from now on. It throws, and adds none, when one of them
+     * cannot be read.
+     */
+    addMechanic(...mechanic: Mechanic[]): void {
+        const added = mechanic
+            .filter((m) => isPluginEnabled(m.plugin))
+            .map((m) => ({
+                mythicMechanic: new MythicMechanic(m, this),
+                names: m.name.map((name) => name.toLowerCase()),
+                className: m.class.toLowerCase(),
+                m,
+            }));
+        for (const { mythicMechanic, names, className, m } of added) {
             this.mechanics.values.push(mythicMechanic);
             if (m.names) {
                 this.enumNamed.push(m);
             }
-            m.name.forEach((name) => {
-                this.mechanics.nameMap.set(name.toLowerCase(), mythicMechanic);
+            // Only the new Mechanic is offered by a name that it takes.
+            const taken = new Set(names.filter((name) => this.mechanics.nameMap.has(name)));
+            if (taken.size > 0) {
+                this.mechanics.completionsCache = this.mechanics.completionsCache.filter(
+                    ({ label }) =>
+                        !taken.has((typeof label === 'string' ? label : label.label).toLowerCase())
+                );
+            }
+            names.forEach((name) => {
+                this.mechanics.nameMap.set(name, mythicMechanic);
             });
-            this.mechanics.classMap.set(m.class.toLowerCase(), mythicMechanic);
+            this.mechanics.classMap.set(className, mythicMechanic);
             addMechanicCompletions(
                 [mythicMechanic],
                 this.mechanics.completionsCache,
                 this.defaultExtend
             );
-        });
+        }
         const uniquePlugins = Array.from(new Set(mechanic.map((m) => m.plugin))).sort();
         getLogger().debug(
             `Added ${mechanic.length} ${this.type}s. The registering Plugins are: ${uniquePlugins.join(', ')}`
         );
-        return;
     }
 
     getMechanics(): MythicMechanic[] {
@@ -211,7 +224,7 @@ export abstract class AbstractScribeMechanicRegistry {
         return this.getMechanicByEnumName(lowerName);
     }
 
-    /** The Enum is read each time, as it loads later and changes with the version. */
+    /** The Enum is read each time, so that the names follow its values, whenever they come. */
     private getMechanicByEnumName(lowerName: string): MythicMechanic | undefined {
         for (const mechanic of this.enumNamed) {
             for (const [value, { description }] of getNamesOf(mechanic)) {
@@ -276,44 +289,22 @@ export abstract class AbstractScribeMechanicRegistry {
             container.clear();
         }
     }
-
-    async loadDataset(context: vscode.ExtensionContext) {
-        const time = timeCounter();
-        getLogger().debug(`Loading ${this.type} Dataset`);
-        const node = atlasDataNode.getNode(this.folder);
-        const directoryFiles: AtlasFileNodeImpl[] = node?.getFiles() || [];
-        const files = directoryFiles.map(
-            (file) => new ScribeCloneableFile<Mechanic>(context, file)
-        );
-        const promises = files.map((file) => file.get());
-        const result = await Promise.allSettled(promises);
-        const loadDatasetPromises = result.map((promise) => {
-            if (promise.status === 'fulfilled') {
-                return this.addMechanic(...promise.value);
-            }
-            getLogger().error(promise.reason, `Failed to load ${this.type} dataset`);
-            return;
-        });
-        await Promise.allSettled(loadDatasetPromises);
-        getLogger().debug(`Loaded ${this.type} Dataset in`, time.stop());
-        return;
-    }
 }
 class ScribeMechanicRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.MECHANIC;
-    override readonly folder: string = 'mechanics';
+    override readonly folder: string | undefined = 'mechanics';
 }
 class ScribeAuraComponentRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AURACOMPONENT;
-    override readonly folder: string = 'auracomponents';
+    override readonly folder: string | undefined = 'auracomponents';
 }
 class ScribeTargeterRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TARGETER;
-    override readonly folder: string = 'targeters';
+    override readonly folder: string | undefined = 'targeters';
 }
 class ScribeConditionRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONDITION;
-    override readonly folder: string = 'conditions';
+    override readonly folder: string | undefined = 'conditions';
 }
 class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     override readonly type: ObjectType = ObjectType.INLINECONDITION;
@@ -326,27 +317,26 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     override getMechanicByClass(name: string): MythicMechanic | undefined {
         return ScribeMechanicHandler.registry.condition.getMechanicByClass(name);
     }
-    override async loadDataset(): Promise<void> {
-        return;
-    }
+    // Its Mechanics are those of the conditions.
+    override readonly folder: string | undefined = undefined;
 }
 class ScribeTriggerRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TRIGGER;
-    override readonly folder: string = 'triggers';
+    override readonly folder: string | undefined = 'triggers';
 }
 class ScribeAITargetRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AITARGET;
-    override readonly folder: string = 'aitargets';
+    override readonly folder: string | undefined = 'aitargets';
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AIGOAL;
-    override readonly folder: string = 'aigoals';
+    override readonly folder: string | undefined = 'aigoals';
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
-    override readonly folder: string = 'consumeeffects';
+    override readonly folder: string | undefined = 'consumeeffects';
 }
 
 export class MythicMechanic {
@@ -530,8 +520,8 @@ export class MythicAttribute {
     }
 }
 
-export const ScribeMechanicHandler = {
-    registry: {
+function createRegistries() {
+    return {
         mechanic: new ScribeMechanicRegistry(),
         targeter: new ScribeTargeterRegistry(),
         condition: new ScribeConditionRegistry(),
@@ -542,18 +532,16 @@ export const ScribeMechanicHandler = {
         consumeeffect: new ScribeConsumeEffectRegistry(),
 
         auracomponent: new ScribeAuraComponentRegistry(),
-    },
+    };
+}
 
-    async loadMechanicDatasets(context: vscode.ExtensionContext) {
-        const time = timeCounter();
-        getLogger().debug('Loading Mechanic Datasets');
-        ScribeMechanicHandler.emptyDatasets();
-        const promises = Object.values(ScribeMechanicHandler.registry).map((registry) =>
-            registry.loadDataset(context)
-        );
-        await Promise.allSettled(promises);
-        getLogger().debug('Loaded Mechanic Datasets in', time.stop());
-        return;
+export const ScribeMechanicHandler = {
+    /** The registries of the Datasets in use. A new set of Datasets replaces them all. */
+    registry: createRegistries(),
+
+    /** Puts empty registries in use, for a new set of Datasets, in place of the old ones. */
+    replaceRegistries() {
+        ScribeMechanicHandler.registry = createRegistries();
     },
 
     finalize() {

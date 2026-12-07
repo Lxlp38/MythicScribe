@@ -1,7 +1,6 @@
 import path from 'path';
 
 import * as vscode from 'vscode';
-import { fetchJsonFromURL, fetchJsonFromLocalFile } from '@common/utils/uriutils';
 import { type Mechanic } from '@common/datasets/types/Mechanic';
 
 import {
@@ -9,12 +8,12 @@ import {
     type MechanicDataset,
     ScribeMechanicHandler,
 } from './ScribeMechanic';
-import { getScribeEnumHandler, StaticScribeEnum, WebScribeEnum } from './ScribeEnum';
-import { parseCustomMechanics } from './customDatasetParser';
+import { type ScribeEnumHandlerImpl } from './ScribeEnum';
+import { parseCustomEnum, parseCustomMechanics } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
 import { changeCustomDatasetsSource } from '../migration/migration';
 import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
-import { timeCounter } from '../utils/timeUtils';
+import { type Enum } from './types/Enum';
 
 interface CustomDataset {
     elementType: CustomDatasetElementType;
@@ -333,68 +332,88 @@ function getCustomDatasetConfiguration(
     return [config, existingMappings];
 }
 
-const customMechanicCache: {
-    data: Mechanic[];
-    source: string;
-    type: keyof associableCustomDatasetElementType;
-}[] = [];
-export async function loadCustomDatasets() {
-    getLogger().debug('Loading Custom Datasets');
-    const time = timeCounter();
+type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
+
+/** A file of a Custom dataset, read. `source` is its path or link. */
+export type CustomDatasetFile =
+    | { elementType: 'Enum'; source: string; identifier: string; values: Enum }
+    | { elementType: MechanicElementType; source: string; mechanics: Mechanic[] };
+
+/**
+ * The files of the Custom datasets of the settings, in their order, those of a Bundle in its
+ * place. A file that cannot be read is left out, and its error goes to the log.
+ */
+export async function readCustomDatasets(): Promise<CustomDatasetFile[]> {
     const customDatasets = getCustomDatasetConfiguration()[1];
-    for (const entry of customDatasets) {
-        if (isOutdatedDataset(entry)) {
-            getLogger().debug('Outdated dataset to migrate found:', entry.pathOrUrl);
-            await changeCustomDatasetsSource('customDatasets', 'Local File', 'File');
-            break;
+    if (customDatasets.some(isOutdatedDataset)) {
+        getLogger().debug('Outdated custom datasets to migrate found');
+        await changeCustomDatasetsSource('customDatasets', 'Local File', 'File');
+    }
+    const files = await Promise.all(customDatasets.map((entry) => readCustomDatasetEntry(entry)));
+    return files.flat();
+}
+
+async function readCustomDatasetEntry(
+    entry: CustomDataset,
+    stack?: string[]
+): Promise<CustomDatasetFile[]> {
+    getLogger().debug('Reading custom dataset entry:', entry.pathOrUrl);
+    if (entry.elementType === 'Bundle') {
+        return readBundleDataset(entry, stack);
+    }
+    try {
+        const content = await readCustomDatasetJson(entry);
+        if (entry.elementType === 'Enum') {
+            const identifier = entry.pathOrUrl
+                .split('/')
+                .reverse()[0]
+                .replace('.json', '')
+                .toLowerCase();
+            const values = parseCustomEnum(content);
+            return [{ elementType: 'Enum', source: entry.pathOrUrl, identifier, values }];
+        }
+        const mechanics = parseCustomMechanics(content);
+        return [{ elementType: entry.elementType, source: entry.pathOrUrl, mechanics }];
+    } catch (error) {
+        getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
+        return [];
+    }
+}
+
+/** The JSON of a Custom dataset's file. It throws when it cannot read it. */
+async function readCustomDatasetJson(entry: CustomDataset): Promise<unknown> {
+    if (isFileSource(entry.source)) {
+        const content = await vscode.workspace.fs.readFile(vscode.Uri.parse(entry.pathOrUrl));
+        return JSON.parse(Buffer.from(content).toString('utf8'));
+    }
+    const response = await fetch(entry.pathOrUrl);
+    if (!response.ok) {
+        throw new Error(`The link answered ${response.status} ${response.statusText}`);
+    }
+    return response.json();
+}
+
+/**
+ * Adds the Enums of the Custom datasets. Added after the built-in ones, a value of theirs wins
+ * over a built-in one. One that cannot be read is left out, and its error goes to the log.
+ */
+export function addCustomEnums(handler: ScribeEnumHandlerImpl, files: CustomDatasetFile[]) {
+    for (const file of files) {
+        if (file.elementType !== 'Enum') {
+            continue;
+        }
+        try {
+            handler.addEnum(file.identifier, file.source, file.values);
+        } catch (error) {
+            getLogger().error(error, `Couldn't load the custom dataset ${file.source}`);
         }
     }
-    let promises = customDatasets.map((entry) => processCustomDatasetEntry(entry));
-    await Promise.allSettled(promises);
-
-    // Emptied, so that a later load does not add or report these again.
-    promises = customMechanicCache
-        .splice(0)
-        .map((entry) => processMechanicDatasetEntry(entry.data, entry.type, entry.source));
-    await Promise.allSettled(promises);
-    getLogger().debug('Loaded Custom Datasets in', time.stop());
-    return;
 }
 
-async function processCustomDatasetEntry(entry: CustomDataset, stack?: string[]) {
-    getLogger().debug('Processing custom dataset entry:', entry.pathOrUrl);
-    if (entry.elementType === 'Bundle') {
-        await loadBundleDataset(entry, stack);
-    } else if (entry.elementType === 'Enum') {
-        const fileName = entry.pathOrUrl.split('/').reverse()[0].replace('.json', '').toLowerCase();
-        const ifFileSource = isFileSource(entry.source);
-        const clazz = ifFileSource ? StaticScribeEnum : WebScribeEnum;
-        const path = ifFileSource ? vscode.Uri.parse(entry.pathOrUrl).path : entry.pathOrUrl;
-        getScribeEnumHandler().addEnum(clazz, fileName, path);
-    } else if (isFileSource(entry.source)) {
-        const localDataset = await fetchJsonFromLocalFile<Mechanic>(
-            vscode.Uri.parse(entry.pathOrUrl)
-        );
-        customMechanicCache.push({
-            data: parseCustomMechanics(localDataset, entry.pathOrUrl),
-            source: entry.pathOrUrl,
-            type: entry.elementType,
-        });
-    } else if (isLinkSource(entry.source)) {
-        const fileData = await fetchJsonFromURL<Mechanic>(entry.pathOrUrl);
-        customMechanicCache.push({
-            data: parseCustomMechanics(fileData ?? [], entry.pathOrUrl),
-            source: entry.pathOrUrl,
-            type: entry.elementType,
-        });
-    }
-}
-
-type associableCustomDatasetElementType = Record<
-    Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>,
+const CustomDatasetElementTypeAssociationMap: Record<
+    MechanicElementType,
     () => AbstractScribeMechanicRegistry
->;
-const CustomDatasetElementTypeAssociationMap: associableCustomDatasetElementType = {
+> = {
     Mechanic: () => ScribeMechanicHandler.registry.mechanic,
     Targeter: () => ScribeMechanicHandler.registry.targeter,
     Condition: () => ScribeMechanicHandler.registry.condition,
@@ -403,19 +422,31 @@ const CustomDatasetElementTypeAssociationMap: associableCustomDatasetElementType
     AITarget: () => ScribeMechanicHandler.registry.aitarget,
     ConsumeEffect: () => ScribeMechanicHandler.registry.consumeeffect,
 };
-async function processMechanicDatasetEntry(
-    entry: MechanicDataset,
-    type: keyof associableCustomDatasetElementType,
-    source: string
-) {
-    try {
-        await CustomDatasetElementTypeAssociationMap[type]().addMechanic(...entry);
-    } catch (error) {
-        getLogger().error(error, `Couldn't load the custom dataset ${source}`);
+
+/**
+ * Adds the Mechanics of the Custom datasets to the registries in use. Added after the built-in
+ * ones, a name of theirs wins over a built-in one. A file with a Mechanic that cannot be read is
+ * left out, and its error goes to the log.
+ */
+export function addCustomMechanics(files: CustomDatasetFile[]) {
+    for (const file of files) {
+        if (file.elementType === 'Enum') {
+            continue;
+        }
+        try {
+            CustomDatasetElementTypeAssociationMap[file.elementType]().addMechanic(
+                ...file.mechanics
+            );
+        } catch (error) {
+            getLogger().error(error, `Couldn't load the custom dataset ${file.source}`);
+        }
     }
 }
 
-async function loadBundleDataset(dataset: CustomDataset, stack: string[] = ['MythicScribe']) {
+async function readBundleDataset(
+    dataset: CustomDataset,
+    stack: string[] = ['MythicScribe']
+): Promise<CustomDatasetFile[]> {
     getLogger().debug('Loading bundle dataset:', dataset.pathOrUrl);
 
     if (stack.includes(dataset.pathOrUrl)) {
@@ -425,29 +456,15 @@ async function loadBundleDataset(dataset: CustomDataset, stack: string[] = ['Myt
             stack.map((value) => path.basename(value)).join(' -> '),
             'Circular reference detected in Bundle:\n'
         );
-        return;
+        return [];
     }
     stack.push(dataset.pathOrUrl);
 
     try {
-        const configData: CustomDataset[] = [];
         const fileUri = vscode.Uri.parse(dataset.pathOrUrl);
-
-        if (isFileSource(dataset.source)) {
-            const fileContent = await vscode.workspace.fs.readFile(fileUri);
-            configData.push(
-                ...((JSON.parse(Buffer.from(fileContent).toString('utf8')) as CustomDataset[]) ||
-                    [])
-            );
-            getLogger().debug('Bundle dataset loaded as file:', dataset.pathOrUrl);
-        } else if (isLinkSource(dataset.source)) {
-            const response = await fetch(dataset.pathOrUrl);
-            const jsonData = (await response.json()) as CustomDataset[];
-            configData.push(...jsonData);
-            getLogger().debug('Bundle dataset loaded as link:', dataset.pathOrUrl);
-        }
-
-        for (const entry of configData) {
+        const entries = ((await readCustomDatasetJson(dataset)) as CustomDataset[] | null) ?? [];
+        const files: CustomDatasetFile[] = [];
+        for (const entry of entries) {
             if (isRelativePath(entry.pathOrUrl)) {
                 const datasetDirUri = isFileSource(entry.source)
                     ? vscode.Uri.file(path.dirname(fileUri.fsPath))
@@ -457,18 +474,17 @@ async function loadBundleDataset(dataset: CustomDataset, stack: string[] = ['Myt
                 entry.source = dataset.source;
                 getLogger().debug('Resolved relative path:', entry.pathOrUrl);
             }
-            await processCustomDatasetEntry(entry, stack);
+            files.push(...(await readCustomDatasetEntry(entry, stack)));
         }
+        return files;
     } catch (error) {
         getLogger().error(error, `Error loading bundle dataset: ${dataset.pathOrUrl}`);
+        return [];
     }
 }
 
 function isFileSource(source?: CustomDatasetSource) {
     return source === 'File';
-}
-function isLinkSource(source?: CustomDatasetSource) {
-    return source === 'Link';
 }
 
 function isRelativePath(path: string) {

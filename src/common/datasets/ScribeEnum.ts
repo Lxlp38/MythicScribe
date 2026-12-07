@@ -1,22 +1,8 @@
-import * as vscode from 'vscode';
-import { PromiseCallbackProvider } from '@common/providers/callbackProvider';
-import { getMinecraftVersion } from '@common/providers/configProvider';
-import { fetchJsonFromURL, fetchJsonFromLocalFile } from '@common/utils/uriutils';
-import { HangingObject } from '@common/utils/HangingObject';
-
-import { ScribeCloneableFile } from './ScribeCloneableFile';
-import { parseCustomEnum } from './customDatasetParser';
 import { getLogger, logRejection } from '../providers/loggerProvider';
 import { insertColor } from '../color/insertColor';
-import { localEnums, scriptedEnums } from './enumSources';
-import { timeCounter } from '../utils/timeUtils';
+import { scriptedEnums } from './enumSources';
 import { Attribute } from './types/Attribute';
 import { EnumDatasetValue, Enum } from './types/Enum';
-import { atlasDataNode } from './AtlasNode';
-import { AbstractAtlasNodeImpl, AtlasFileNodeImpl } from './types/AtlasNode';
-
-const enumLoadedEventEmitter = new vscode.EventEmitter<AbstractScribeEnum>();
-export const onEnumLoaded = enumLoadedEventEmitter.event;
 
 export abstract class AbstractScribeEnum {
     readonly identifier: string;
@@ -24,8 +10,6 @@ export abstract class AbstractScribeEnum {
     protected dataset: Map<string, EnumDatasetValue> = new Map<string, EnumDatasetValue>();
     protected commalist: string = '';
     protected addedAttributes: Attribute[] = [];
-    // Settled once loading ends, failed or not; already settled for an Enum that does not load.
-    private loading: Promise<void> = Promise.resolve();
 
     constructor({ identifier, path }: { identifier: string; path: string }) {
         this.identifier = identifier;
@@ -47,34 +31,6 @@ export abstract class AbstractScribeEnum {
             (caseInsensitive &&
                 Array.from(this.dataset.keys()).some((k) => k.toLowerCase() === key.toLowerCase()))
         );
-    }
-    async waitForDataset(): Promise<Map<string, EnumDatasetValue>> {
-        await this.loading;
-        return this.getDataset();
-    }
-    /**
-     * Loads the values from {@link fetchDataset}. When that fails, the error is logged, and the
-     * Enum keeps what it has and is announced as loaded, so that no one waiting for it waits
-     * forever.
-     */
-    load(): void {
-        this.loading = this.loadDataset();
-    }
-    private async loadDataset(): Promise<void> {
-        try {
-            const data = await this.fetchDataset();
-            if (data) {
-                this.setDataset(data);
-            }
-        } catch (error) {
-            getLogger().error(error, `Couldn't load the Enum ${this.identifier} from ${this.path}`);
-            this.updateCommaList();
-            this.announceLoaded();
-        }
-    }
-    /** The values an Enum loads; none for an Enum that has them from the start. */
-    protected fetchDataset(): Promise<Enum | Enum[] | undefined> {
-        return Promise.resolve(undefined);
     }
     getAttributes(): Attribute[] {
         return this.addedAttributes;
@@ -115,45 +71,14 @@ export abstract class AbstractScribeEnum {
             this.getDataset().size.toString(),
             'entries'
         );
-        // getLogger().trace(
-        //     `Enum ${this.identifier} Dataset:`,
-        //     JSON.stringify(Object.fromEntries(this.getDataset()))
-        // );
-        this.announceLoaded();
-    }
-    private announceLoaded(): void {
-        enumLoadedEventEmitter.fire(this);
-        getScribeEnumHandler().enumCallback.run(this.identifier, this);
     }
 }
 
-export class StaticScribeEnum extends AbstractScribeEnum {
-    protected override async fetchDataset(): Promise<Enum> {
-        const data = await fetchJsonFromLocalFile<Enum>(vscode.Uri.parse(this.path));
-        return parseCustomEnum(data, this.path);
-    }
-}
-class FileScribeEnum extends AbstractScribeEnum {
-    private readonly file: ScribeCloneableFile<Enum>;
-    constructor({
-        context,
-        atlasNode,
-    }: {
-        context: vscode.ExtensionContext;
-        atlasNode: AtlasFileNodeImpl;
-    }) {
-        const localPath = vscode.Uri.joinPath(context.extensionUri, atlasNode.path);
-        super({ identifier: atlasNode.identifier, path: localPath.fsPath });
-        this.file = new ScribeCloneableFile<Enum>(context, atlasNode);
-    }
-    protected override fetchDataset(): Promise<Enum[]> {
-        return this.file.get();
-    }
-}
-export class WebScribeEnum extends AbstractScribeEnum {
-    protected override async fetchDataset(): Promise<Enum> {
-        const data = await fetchJsonFromURL<Enum>(this.path);
-        return parseCustomEnum(data ?? {}, this.path);
+/** An Enum of a Dataset: its values are there when it is made. */
+class DatasetScribeEnum extends AbstractScribeEnum {
+    constructor(identifier: string, path: string, values: Enum) {
+        super({ identifier, path });
+        this.setDataset(values);
     }
 }
 class LambdaScribeEnum extends AbstractScribeEnum {
@@ -185,36 +110,8 @@ class ScriptedEnum extends AbstractScribeEnum {
     }
 }
 
-function generateVolatileEnumAtlasNodes(version?: string) {
-    const targetVersion = version || getMinecraftVersion();
-    return atlasDataNode.getNode('versions')?.getNode(targetVersion)?.getFiles() || [];
-}
-
 export class ScribeEnumHandlerImpl {
     enums = new Map<string, AbstractScribeEnum>();
-    enumCallback = new PromiseCallbackProvider<string, AbstractScribeEnum>();
-
-    public context = new HangingObject<vscode.ExtensionContext>();
-
-    loadEnumDatasets(): void {
-        this.emptyDatasets();
-        const time = timeCounter();
-        const targetVersion = getMinecraftVersion();
-        getLogger().debug('Loading Enum Datasets. Target Minecraft Version:', targetVersion);
-
-        localEnums.forEach((item) => {
-            this.addAtlasNodeEnum(FileScribeEnum, item);
-        });
-
-        const volatileFiles = generateVolatileEnumAtlasNodes(targetVersion);
-
-        volatileFiles.forEach((item) => {
-            this.addAtlasNodeEnum(FileScribeEnum, item);
-        });
-
-        this.initializeScriptedEnums();
-        getLogger().debug('Loaded Enum Datasets in', time.stop());
-    }
 
     getEnum(identifier: string): AbstractScribeEnum | undefined {
         return this.enums.get(identifier.toLowerCase());
@@ -224,56 +121,21 @@ export class ScribeEnumHandlerImpl {
         return Array.from(this.enums.keys());
     }
 
-    addAtlasNodeEnum(
-        oclass: new (params: {
-            context: vscode.ExtensionContext;
-            atlasNode: AtlasFileNodeImpl;
-        }) => AbstractScribeEnum,
-        atlasNode: AtlasFileNodeImpl
-    ) {
-        const enumObject = new oclass({
-            atlasNode,
-            context: this.context.value,
-        });
-        this.handleNewEnum(enumObject, atlasNode.identifier);
-    }
-
-    addEnum(
-        oclass: new (params: {
-            identifier: string;
-            path: string;
-            context: vscode.ExtensionContext;
-            atlasNode?: AbstractAtlasNodeImpl;
-        }) => AbstractScribeEnum,
-        identifier: string,
-        path: string
-    ) {
-        const enumObject = new oclass({
-            identifier,
-            path,
-            context: this.context.value,
-        });
-        this.handleNewEnum(enumObject, identifier);
-    }
-
-    private handleNewEnum(enumObject: AbstractScribeEnum, identifier: string) {
-        enumObject.load();
-        if (this.enums.has(identifier.toLowerCase())) {
+    /**
+     * Adds the Enum of a Dataset. When an Enum of that name is there, the values are added to
+     * it, and a value it has is replaced. It throws, and changes nothing, when the values cannot
+     * be read.
+     */
+    addEnum(identifier: string, path: string, values: Enum): void {
+        const enumObject = new DatasetScribeEnum(identifier, path, values);
+        const existing = this.enums.get(identifier.toLowerCase());
+        if (existing) {
             getLogger().debug(`Enum ${identifier} already exists, adding new values to it instead`);
-            logRejection(
-                this.expandEnum(identifier, enumObject),
-                `Couldn't add the values of ${enumObject.path} to the Enum ${identifier}`
-            );
+            existing.expandDataset(enumObject.getDataset());
             return;
         }
         this.enums.set(identifier.toLowerCase(), enumObject);
         getLogger().debug(`Registered Enum ${identifier}`);
-    }
-
-    async expandEnum(identifier: string, enumObject: AbstractScribeEnum) {
-        const existing = this.enums.get(identifier.toLowerCase())!;
-        const newDataset = await enumObject.waitForDataset();
-        existing.expandDataset(newDataset);
     }
 
     addLambdaEnum(key: string, values: string[]) {
@@ -317,10 +179,13 @@ export class ScribeEnumHandlerImpl {
     }
 }
 
-let ScribeEnumHandler: ScribeEnumHandlerImpl | undefined;
+let ScribeEnumHandler = new ScribeEnumHandlerImpl();
+/** The Enums of the Datasets in use. */
 export function getScribeEnumHandler(): ScribeEnumHandlerImpl {
-    if (!ScribeEnumHandler) {
-        ScribeEnumHandler = new ScribeEnumHandlerImpl();
-    }
     return ScribeEnumHandler;
+}
+
+/** Puts the Enums of a new set of Datasets in use, in place of the old ones. */
+export function setScribeEnumHandler(handler: ScribeEnumHandlerImpl): void {
+    ScribeEnumHandler = handler;
 }

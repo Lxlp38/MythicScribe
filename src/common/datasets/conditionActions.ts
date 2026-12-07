@@ -17,12 +17,13 @@ export function setConditionActions(data: Enum): void {
     }
 }
 
-/** Loaded with the Datasets, as the scan of the user's files needs them. */
-export async function loadConditionActions(context: vscode.ExtensionContext): Promise<void> {
+/** Read with the Datasets, as the scan of the user's files needs them. */
+export async function readConditionActions(context: vscode.ExtensionContext): Promise<Enum> {
     const file = atlasDataNode.getNode('mythic/conditionaction.json');
-    if (file instanceof AtlasFileNodeImpl) {
-        setConditionActions(await new ScribeCloneableFile<Enum>(context, file).getObject());
+    if (!(file instanceof AtlasFileNodeImpl)) {
+        return {};
     }
+    return new ScribeCloneableFile<Enum>(context, file).getObject();
 }
 
 export function getConditionActions(): string[] {

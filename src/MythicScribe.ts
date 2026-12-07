@@ -8,7 +8,6 @@ import { ConfigProvider } from '@common/providers/configProvider';
 import { setEdcsUri } from '@common/datasets/edcsUri';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { mobVariables } from '@common/datasets/schemaDatasets';
 import { getMobVariables } from '@common/schemas/actions/getMobVariables';
 import { registerProviders } from '@common/providers/registerProviders';
@@ -26,11 +25,17 @@ import {
     CustomDatasetsHandling,
     loadDatasets,
 } from './common/datasets/datasets';
+import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
 
-export async function activate(context: vscode.ExtensionContext) {
+/** What the extension gives to those that activate it, such as the tests. */
+export interface MythicScribeApi {
+    whenDatasetsLoaded: typeof whenDatasetsLoaded;
+}
+
+export async function activate(context: vscode.ExtensionContext): Promise<MythicScribeApi> {
     const logger = getLogger();
 
     logger.debug('Extension Activated');
@@ -39,9 +44,6 @@ export async function activate(context: vscode.ExtensionContext) {
     logger.updateLogLevel();
 
     ConfigProvider.addContextSubscriptions(context);
-
-    const enumHandler = getScribeEnumHandler();
-    enumHandler.context.value = context;
 
     nodeDecorations.addContext(context);
     loadNodeEvents(context);
@@ -119,6 +121,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
     // Run post-activation callbacks
     globalCallbacks.activation.runCallbacks('post-activation', context);
+
+    return { whenDatasetsLoaded };
 }
 
 export function deactivate() {}

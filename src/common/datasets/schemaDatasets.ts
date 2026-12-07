@@ -155,35 +155,61 @@ function getSchemaName(file: AtlasFileNodeImpl): string {
         .replace(/\.json$/, '');
 }
 
-export async function loadSchemaDatasets(context: vscode.ExtensionContext): Promise<void> {
+/** A Schema file of the Datasets, read. */
+export interface SchemaFile {
+    name: string;
+    data: SchemaDataset;
+}
+
+export async function readSchemaDatasets(context: vscode.ExtensionContext): Promise<SchemaFile[]> {
     const files = atlasDataNode.getNode(SCHEMAS_FOLDER)?.getFiles() ?? [];
-    await Promise.all(
-        files.map(async (file) => {
-            const name = getSchemaName(file);
-            try {
-                const data = await new ScribeCloneableFile<SchemaDataset>(
-                    context,
-                    file
-                ).getObject();
-                setSchema(name, data);
-            } catch (error) {
-                getLogger().error(error, `Failed to load the Schema ${name}`);
-            }
-        })
+    return Promise.all(
+        files.map(async (file) => ({
+            name: getSchemaName(file),
+            data: await new ScribeCloneableFile<SchemaDataset>(context, file).getObject(),
+        }))
     );
+}
+
+/** The names of the Schemas that the Datasets in use have. */
+let loadedSchemas = new Set<string>();
+
+/**
+ * Puts the Schemas of a new set of Datasets in use: a Schema that the old set had and the new
+ * one lacks is emptied. The Enums of the new set are in use already.
+ */
+export function setSchemaDatasets(files: SchemaFile[]): void {
+    const names = new Set(files.map(({ name }) => name));
+    for (const name of loadedSchemas) {
+        if (!names.has(name)) {
+            setSchema(name, {});
+        }
+    }
+    loadedSchemas = names;
+    for (const { name, data } of files) {
+        try {
+            setSchema(name, data);
+        } catch (error) {
+            getLogger().error(error, `Failed to load the Schema ${name}`);
+        }
+    }
     updateLineKeys();
     getLogger().debug(`Loaded ${files.length} Schemas`);
 }
 
-export async function loadKeyAliases(context: vscode.ExtensionContext): Promise<void> {
+export async function readKeyAliases(
+    context: vscode.ExtensionContext
+): Promise<Record<string, string[]>> {
     const file = atlasDataNode.getNode('meta/keyaliases.json');
     if (!(file instanceof AtlasFileNodeImpl)) {
-        return;
+        return {};
     }
-    const data = await new ScribeCloneableFile(context, file).get();
-    for (const [name, keys] of Object.entries(data as unknown as Record<string, string[]>)) {
-        if (name in keyAliases) {
-            replaceArray(keyAliases[name as keyof typeof keyAliases], keys);
-        }
+    return new ScribeCloneableFile<Record<string, string[]>>(context, file).getObject();
+}
+
+/** Puts the key aliases of a new set of Datasets in use: a list that it lacks is emptied. */
+export function setKeyAliases(data: Record<string, string[]>): void {
+    for (const [name, keys] of Object.entries(keyAliases)) {
+        replaceArray(keys, data[name] ?? []);
     }
 }

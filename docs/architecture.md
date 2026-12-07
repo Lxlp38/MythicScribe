@@ -22,6 +22,8 @@ Two names are close:
 - `fileType.ts` decides the file type of a document.
 - `fileTypes.ts` is the list of file types, loaded from `data-v2/meta/filetypes.json`. The build scripts read it too, so it uses nothing of VS Code.
 
+`datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once: change there what is loaded, and in which order.
+
 Providers register once, in `providers/registerProviders.ts`, and answer only for MythicMobs files.
 
 The formatter keeps its own rules for keys and comments.

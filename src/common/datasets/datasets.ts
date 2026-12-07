@@ -1,24 +1,14 @@
 import * as vscode from 'vscode';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
 import { filesToUpdateProvider } from '@common/stateDataProvider';
 
 import { getLogger, logRejection } from '../providers/loggerProvider';
-import { ScribeMechanicHandler } from './ScribeMechanic';
 import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
-import {
-    addCustomDataset,
-    createBundleDataset,
-    loadCustomDatasets,
-    removeCustomDataset,
-} from './customDatasets';
+import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
 import { getEdcsUri } from './edcsUri';
-import { addScriptedEnums } from './ScriptedEnums';
-import { loadConditionActions } from './conditionActions';
-import { loadPlaceholders } from './ScribePlaceholder';
-import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
+import { loadDatasetSet } from './datasetLoader';
 import { atlasDataNode } from './AtlasNode';
 import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
 
@@ -113,30 +103,9 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
         filesToUpdateProvider.setDefault('isFineAsIs');
     }
 
-    // Load Enums
-    const enumHandler = getScribeEnumHandler();
-    enumHandler.loadEnumDatasets();
-    addScriptedEnums(enumHandler, ScribeMechanicHandler);
-
-    // Load Mechanic Datasets
-    const results = await Promise.allSettled([
-        ScribeMechanicHandler.loadMechanicDatasets(context),
-        loadCustomDatasets(),
-        loadSchemaDatasets(context),
-        loadKeyAliases(context),
-        loadConditionActions(context),
-    ]);
-    results.forEach((result) => {
-        if (result.status === 'rejected') {
-            getLogger().error(result.reason, 'Error while loading datasets');
-        }
-    });
-    // Finalize Mechanic Datasets
-    ScribeMechanicHandler.finalize();
-    // After the custom datasets, whose Enums are segments of placeholders too
-    await loadPlaceholders(context).catch((error) =>
-        getLogger().error(error, 'Error while loading placeholders')
-    );
+    if (!(await loadDatasetSet(context))) {
+        return;
+    }
 
     // Updates the plugins list based on newly found ones in datasets
     await finallySetEnabledPlugins();
