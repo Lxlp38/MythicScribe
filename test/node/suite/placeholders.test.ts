@@ -150,6 +150,12 @@ suite('Meta keywords', () => {
                     returnType: 'STRING',
                     returnValue: '',
                 },
+                {
+                    keyword: 'clamp{min=[Float];max=[Float]}',
+                    originType: 'ALL',
+                    returnType: 'STRING',
+                    returnValue: '',
+                },
             ]);
         });
 
@@ -172,6 +178,15 @@ suite('Meta keywords', () => {
                 '[variablename]',
                 'indexof',
                 'formatted',
+            ]);
+        });
+
+        test('a Meta keyword with several arguments keeps its identifier', () => {
+            assert.deepStrictEqual(readSegments('caster.var.x.clamp{min=1;max=2}'), [
+                'caster',
+                'var',
+                '[variablename]',
+                'clamp',
             ]);
         });
     });
