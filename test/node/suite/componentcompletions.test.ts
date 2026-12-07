@@ -14,6 +14,12 @@ import { keyAliases } from '../../../src/common/objectInfos';
 import { FileTypeInfoMap } from '../../../src/common/fileType';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
+import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
+import {
+    initializeMetaKeywords,
+    initializePlaceholders,
+} from '../../../src/common/datasets/ScribePlaceholder';
+import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
 
 /** Adds an object to a registry, with attributes of these names. */
 function addObject(
@@ -34,6 +40,10 @@ function addObject(
             ...(attribute.enum ? { type: 'enum' as const } : {}),
         })),
     });
+}
+
+function metaKeyword(keyword: string, originType: string, returnType: string): MetaKeyword {
+    return { keyword, originType, returnType, returnValue: '' };
 }
 
 /** The provider that a function registers, caught instead of registered. */
@@ -271,6 +281,31 @@ suite('Component Completions', () => {
                 )?.sort(),
                 ['?', '@', '~']
             );
+        });
+    });
+
+    suite('Placeholders', () => {
+        suiteSetup(async () => {
+            await initializePlaceholders({
+                'caster.var.[VariableName]': { aliases: [], description: '', returnType: 'ALL' },
+            });
+            await initializeMetaKeywords([
+                metaKeyword('indexof{value=[String]}', 'STRING', 'INTEGER'),
+                metaKeyword('remove{value=text}', 'STRING', 'STRING'),
+                metaKeyword('formatted', 'ALL', 'STRING'),
+                metaKeyword('uppercase', 'STRING', 'STRING'),
+                metaKeyword('abs', 'INTEGER', 'INTEGER'),
+            ]);
+        });
+
+        test('after two Meta keywords with arguments, the Meta keywords of what the last returns complete', async () => {
+            const labels = await labelsAtEnd(
+                placeholderCompletionProvider,
+                'test:\n  Skills:\n  - message{m=<caster.var.x.indexof{value=a}.formatted.remove{value=b}.',
+                '.'
+            );
+            assert.ok(labels?.includes('uppercase'), labels?.join());
+            assert.ok(!labels?.includes('abs'), labels?.join());
         });
     });
 });

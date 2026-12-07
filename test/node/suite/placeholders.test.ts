@@ -132,4 +132,62 @@ suite('Meta keywords', () => {
         const [, name] = parseWrittenPlaceholder('caster.name');
         assert.deepStrictEqual(name.generateCompletions(), []);
     });
+
+    suite('with arguments', () => {
+        suiteSetup(async () => {
+            await initializePlaceholders({ 'caster.var.[VariableName]': placeholder() });
+            await initializeMetaKeywords([
+                {
+                    keyword: 'indexof{value=[String]}',
+                    originType: 'STRING',
+                    returnType: 'INTEGER',
+                    returnValue: '',
+                },
+                { keyword: 'formatted', originType: 'ALL', returnType: 'STRING', returnValue: '' },
+                {
+                    keyword: 'remove{value=text}',
+                    originType: 'STRING',
+                    returnType: 'STRING',
+                    returnValue: '',
+                },
+                {
+                    keyword: 'clamp{min=[Float];max=[Float]}',
+                    originType: 'ALL',
+                    returnType: 'STRING',
+                    returnValue: '',
+                },
+            ]);
+        });
+
+        /** The segments that a written placeholder reads to. */
+        function readSegments(written: string): string[] {
+            return parseWrittenPlaceholder(written).map((node) => node.toString());
+        }
+
+        test('a placeholder with two Meta keywords with arguments reads to its end', () => {
+            assert.deepStrictEqual(
+                readSegments('caster.var.x.indexof{value=a}.formatted.remove{value=b}'),
+                ['caster', 'var', '[variablename]', 'indexof', 'formatted', 'remove']
+            );
+        });
+
+        test('a placeholder with one Meta keyword with arguments reads to its end', () => {
+            assert.deepStrictEqual(readSegments('caster.var.x.indexof{value=a}.formatted'), [
+                'caster',
+                'var',
+                '[variablename]',
+                'indexof',
+                'formatted',
+            ]);
+        });
+
+        test('a Meta keyword with several arguments keeps its identifier', () => {
+            assert.deepStrictEqual(readSegments('caster.var.x.clamp{min=1;max=2}'), [
+                'caster',
+                'var',
+                '[variablename]',
+                'clamp',
+            ]);
+        });
+    });
 });
