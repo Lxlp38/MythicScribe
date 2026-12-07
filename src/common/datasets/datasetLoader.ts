@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 
+import { setFileTypes } from '../fileType';
+import { type FileType } from '../fileTypes';
 import { getMinecraftVersion } from '../providers/configProvider';
 import { getLogger } from '../providers/loggerProvider';
 import { timeCounter } from '../utils/timeUtils';
@@ -24,7 +26,7 @@ import {
     setSchemaDatasets,
 } from './schemaDatasets';
 import { addScriptedEnums } from './ScriptedEnums';
-import { type AtlasFileNodeImpl } from './types/AtlasNode';
+import { AtlasFileNodeImpl } from './types/AtlasNode';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -39,6 +41,7 @@ interface DatasetFiles {
     keyAliases: Record<string, string[]>;
     conditionActions: Enum;
     placeholders: PlaceholderFiles;
+    fileTypes: Record<string, FileType>;
 }
 
 let latestLoad = 0;
@@ -70,22 +73,64 @@ export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<
 }
 
 async function readDatasetFiles(context: vscode.ExtensionContext): Promise<DatasetFiles> {
-    const [enums, mechanics, custom, schemas, keyAliases, conditionActions, placeholders] =
-        await Promise.all([
-            readEnums(context),
-            readMechanics(context),
-            readCustomDatasets(),
-            readSchemaDatasets(context),
-            readKeyAliases(context),
-            readConditionActions(context),
-            readPlaceholders(context),
-        ]);
-    return { enums, mechanics, custom, schemas, keyAliases, conditionActions, placeholders };
+    const [
+        enums,
+        mechanics,
+        custom,
+        schemas,
+        keyAliases,
+        conditionActions,
+        placeholders,
+        fileTypes,
+    ] = await Promise.all([
+        readMinecraftVersions(context).then((versions) =>
+            readEnums(context, getMinecraftVersion(versions))
+        ),
+        readMechanics(context),
+        readCustomDatasets(),
+        readSchemaDatasets(context),
+        readKeyAliases(context),
+        readConditionActions(context),
+        readPlaceholders(context),
+        readFileTypes(context),
+    ]);
+    return {
+        enums,
+        mechanics,
+        custom,
+        schemas,
+        keyAliases,
+        conditionActions,
+        placeholders,
+        fileTypes,
+    };
 }
 
-function readEnums(context: vscode.ExtensionContext): Promise<DatasetFiles['enums']> {
-    const versionFiles =
-        atlasDataNode.getNode('versions')?.getNode(getMinecraftVersion())?.getFiles() ?? [];
+/** The file of `meta` that the Datasets have under this name, if they have it. */
+function getMetaFile(name: string): AtlasFileNodeImpl | undefined {
+    const file = atlasDataNode.getNode(`meta/${name}`);
+    return file instanceof AtlasFileNodeImpl ? file : undefined;
+}
+
+/** The Minecraft versions that the Datasets have, newest first. */
+async function readMinecraftVersions(context: vscode.ExtensionContext): Promise<string[]> {
+    const file = getMetaFile('minecraftversions.json');
+    return file ? new ScribeCloneableFile<string>(context, file).get() : [];
+}
+
+async function readFileTypes(context: vscode.ExtensionContext): Promise<DatasetFiles['fileTypes']> {
+    const file = getMetaFile('filetypes.json');
+    return file ? new ScribeCloneableFile<Record<string, FileType>>(context, file).getObject() : {};
+}
+
+/** The Enums: those of every Minecraft version, then those of this one. */
+function readEnums(
+    context: vscode.ExtensionContext,
+    minecraftVersion: string | undefined
+): Promise<DatasetFiles['enums']> {
+    const version =
+        minecraftVersion && atlasDataNode.getNode('versions')?.getNode(minecraftVersion);
+    const versionFiles = version ? version.getFiles() : [];
     return Promise.all(
         [...localEnums, ...versionFiles].map(async (file) => ({
             identifier: file.identifier,
@@ -114,7 +159,8 @@ function readMechanics(context: vscode.ExtensionContext): Promise<DatasetFiles['
 
 /**
  * Puts a set of Datasets in use, in one go, so that no one sees it half made: the Enums first,
- * as the Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest.
+ * as the Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest,
+ * the file types last, as they use the Schemas.
  * The Custom datasets come after the built-in ones, so that theirs win.
  */
 function useDatasets(files: DatasetFiles): void {
@@ -150,4 +196,5 @@ function useDatasets(files: DatasetFiles): void {
     } catch (error) {
         getLogger().error(error, 'Error while loading placeholders');
     }
+    setFileTypes(files.fileTypes);
 }

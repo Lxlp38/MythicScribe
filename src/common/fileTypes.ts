@@ -1,5 +1,4 @@
 // The build scripts read this file too, so it uses nothing of VS Code.
-import fileTypesJson from '../../data-v2/meta/filetypes.json';
 
 /** A type of config file. Follows `dataset_contract.py` of MythicChecker. */
 export interface FileType {
@@ -18,8 +17,6 @@ export interface FileType {
     /** The Schema is that of the file, not of each of its top-level keys. */
     wholeFile?: boolean;
 }
-
-export const fileTypes: Record<string, FileType> = fileTypesJson;
 
 const SEPARATOR = '[\\\\\\/]';
 const EXTENSION = '\\.(yaml|yml|txt)$';

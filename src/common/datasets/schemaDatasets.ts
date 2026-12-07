@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { HangingObject } from '@common/utils/HangingObject';
 
-import { fileTypes } from '../fileTypes';
+import { type FileType } from '../fileTypes';
 import {
     getKeySchema,
     keyAliases,
@@ -49,8 +49,10 @@ export function getSchema(name: string): Schema {
 }
 
 /** The Schema of a file type, or undefined if it has none. */
-export function getFileSchema(type: string): Schema | undefined {
-    const { schema: name, sections, wholeFile } = fileTypes[type];
+export function getFileSchema(
+    type: string,
+    { schema: name, sections, wholeFile }: FileType
+): Schema | undefined {
     if (!name && !sections) {
         return undefined;
     }

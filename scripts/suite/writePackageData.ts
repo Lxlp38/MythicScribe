@@ -7,13 +7,14 @@ import {
     CustomDatasetSource,
     DatasetSource,
     LogLevel,
-    MinecraftVersions,
 } from './../../src/common/packageData';
-import { fileTypes, getFileRegex } from './../../src/common/fileTypes';
+import { type FileType, getFileRegex } from './../../src/common/fileTypes';
+import fileTypes from '../../data-v2/meta/filetypes.json';
+import minecraftVersions from '../../data-v2/meta/minecraftversions.json';
 import plugins from '../../data-v2/meta/plugins.json';
 
 const map: { [key: string]: { values: readonly string[]; default?: string } } = {
-    minecraftVersion: { values: ['latest', ...MinecraftVersions] },
+    minecraftVersion: { values: ['latest', ...minecraftVersions] },
     datasetSource: { values: DatasetSource, default: 'GitHub' },
     attributeAliasUsedInCompletions: { values: attributeAliasUsedInCompletions },
     'customDatasets.elementType': { values: CustomDatasetElementType },
@@ -56,7 +57,7 @@ export function writePackageData() {
     const mythicMobs = [fileRegex.properties.MythicMobs, fileRegex.default.MythicMobs];
     fileRegex.properties = { MythicMobs: mythicMobs[0] };
     fileRegex.default = { MythicMobs: mythicMobs[1] };
-    for (const fileType of Object.values(fileTypes)) {
+    for (const fileType of Object.values<FileType>(fileTypes)) {
         fileRegex.properties[fileType.title] = {
             type: 'string',
             description: `Regex to identify ${fileType.title} files.`,

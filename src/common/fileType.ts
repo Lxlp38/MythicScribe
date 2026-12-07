@@ -5,7 +5,7 @@
 import * as vscode from 'vscode';
 import { getFileSchema, getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
 import type { LineObjectType } from '@common/datasets/types/Schema';
-import { fileTypes } from '@common/fileTypes';
+import { type FileType, getFileRegex } from '@common/fileTypes';
 import { isRegistryKey, Schema, registryKey } from '@common/objectInfos';
 import { ConfigProvider } from '@common/providers/configProvider';
 
@@ -14,31 +14,40 @@ export interface FileTypeInfo {
     schema?: Schema;
     /** The registry of its nodes, if its files are scanned for them. */
     registry?: registryKey;
-    /** What the settings call it. */
-    configKey: string;
     /** The keys of its Schema that hold lines of an Object type, such as `Conditions`. */
     lineKeys(lines: LineObjectType): string[];
     /** The keys whose lines run on Triggers -> the types of those. */
     triggerTypes: Map<string, string[]>;
 }
 
+/** The file types of the Datasets in use, in the order of their list. */
+let fileTypes: Record<string, FileType> = {};
 /** Each file type, in the order of the list of file types. */
-export const FileTypeInfoMap: Record<string, FileTypeInfo> = Object.fromEntries(
-    Object.entries(fileTypes).map(([key, { title, schema }]) => [
-        key,
-        {
-            key,
-            schema: getFileSchema(key),
-            registry: isRegistryKey(key) ? key : undefined,
-            configKey: title,
-            lineKeys: (lines: LineObjectType) => getLineKeys(schema ?? key, lines),
-            triggerTypes: getTriggerTypes(schema ?? key),
-        },
-    ])
-);
+let fileTypeInfos: Record<string, FileTypeInfo> = {};
 
 /** The file type of each document asked about, or `null` for a MythicMobs file with none. */
 const known = new Map<string, FileTypeInfo | null | undefined>();
+
+/** Puts the file types of a new set of Datasets in use. Its Schemas are in use already. */
+export function setFileTypes(types: Record<string, FileType>): void {
+    fileTypes = types;
+    fileTypeInfos = Object.fromEntries(
+        Object.entries(types).map(([key, fileType]) => {
+            const name = fileType.schema ?? key;
+            return [
+                key,
+                {
+                    key,
+                    schema: getFileSchema(key, fileType),
+                    registry: isRegistryKey(key) ? key : undefined,
+                    lineKeys: (lines: LineObjectType) => getLineKeys(name, lines),
+                    triggerTypes: getTriggerTypes(name),
+                },
+            ];
+        })
+    );
+    known.clear();
+}
 ConfigProvider.registry.fileRegex.registerCallback('configChange', () => known.clear());
 ConfigProvider.registry.generic.registerCallback('configChange', () => known.clear());
 
@@ -52,11 +61,15 @@ function lookUp(uri: vscode.Uri): FileTypeInfo | null | undefined {
     const found = findFileType(uri.fsPath, {
         mythicMobs: regex.get('MythicMobs'),
         alwaysEnabled: ConfigProvider.registry.generic.get('alwaysEnabled'),
+        // A file type that the setting lacks, as it is newer than the extension, has the data's.
         types: Object.fromEntries(
-            Object.values(FileTypeInfoMap).map(({ key, configKey }) => [key, regex.get(configKey)])
+            Object.entries(fileTypes).map(([key, fileType]) => [
+                key,
+                regex.get(fileType.title) ?? getFileRegex(fileType),
+            ])
         ),
     });
-    const info = found && (found.type ? FileTypeInfoMap[found.type] : null);
+    const info = found && (found.type ? fileTypeInfos[found.type] : null);
     known.set(id, info);
     return info;
 }

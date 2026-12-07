@@ -19,8 +19,8 @@ ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `sr
 
 Two names are close:
 
-- `fileType.ts` decides the file type of a document.
-- `fileTypes.ts` is the list of file types, loaded from `data-v2/meta/filetypes.json`. The build scripts read it too, so it uses nothing of VS Code.
+- `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).
+- `fileTypes.ts` says what a file type is and makes its regex. The build scripts read it too, so it uses nothing of VS Code.
 
 `datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once: change there what is loaded, and in which order.
 

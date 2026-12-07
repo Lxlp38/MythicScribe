@@ -12,7 +12,9 @@ import { loadDatasets } from '../../../src/common/datasets/datasets';
 import { setEdcsUri } from '../../../src/common/datasets/edcsUri';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
+import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
+import { getFileType } from '../../../src/common/fileType';
+import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { getLogger } from '../../../src/common/providers/loggerProvider';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
 
@@ -22,6 +24,10 @@ suite('Loading the Datasets', () => {
     let server: http.Server;
     let context: vscode.ExtensionContext;
     let customDatasets: unknown[];
+    /** Settings of MythicScribe that a test gives, in place of the user's. */
+    let settings: Record<string, unknown>;
+    /** The settings of MythicScribe that the extension changed. */
+    let updated: string[];
     /** The files that the server sends late, after the other files are read. */
     let late: Set<string>;
     /** Called when the server is asked for a file. */
@@ -53,6 +59,8 @@ suite('Loading the Datasets', () => {
 
     setup(() => {
         customDatasets = [];
+        settings = {};
+        updated = [];
         late = new Set();
         onRequest = () => undefined;
         const getConfiguration = vscode.workspace.getConfiguration;
@@ -62,12 +70,18 @@ suite('Loading the Datasets', () => {
                 return config;
             }
             return {
-                get: (key: string, fallback?: unknown) =>
-                    key === 'customDatasets' ? customDatasets : config.get(key, fallback),
+                get: (key: string, fallback?: unknown) => {
+                    if (key === 'customDatasets') {
+                        return customDatasets;
+                    }
+                    return key in settings ? settings[key] : config.get(key, fallback);
+                },
                 has: (key: string) => config.has(key),
                 inspect: (key: string) => config.inspect(key),
-                update: (...args: Parameters<vscode.WorkspaceConfiguration['update']>) =>
-                    config.update(...args),
+                update: (...args: Parameters<vscode.WorkspaceConfiguration['update']>) => {
+                    updated.push(args[0]);
+                    return args[0] in settings ? Promise.resolve() : config.update(...args);
+                },
             } as vscode.WorkspaceConfiguration;
         });
     });
@@ -224,5 +238,65 @@ suite('Loading the Datasets', () => {
                 `${file} is not in ${logged.join('\n')}`
             );
         }
+    });
+
+    suite('the lists of the data', () => {
+        const shipped = () => path.join(context.extensionUri.fsPath, 'data-v2');
+        const shippedList = (name: string) =>
+            JSON.parse(fs.readFileSync(path.join(shipped(), 'meta', name), 'utf8'));
+
+        /** An extension that ships the same Datasets, but for these lists of `meta`. */
+        function withLists(lists: Record<string, unknown>): vscode.ExtensionContext {
+            const root = path.join(folder, 'extension');
+            if (!fs.existsSync(root)) {
+                fs.cpSync(shipped(), path.join(root, 'data-v2'), { recursive: true });
+            }
+            for (const name of ['filetypes.json', 'minecraftversions.json']) {
+                const content = lists[name] ?? shippedList(name);
+                fs.writeFileSync(path.join(root, 'data-v2/meta', name), JSON.stringify(content));
+            }
+            return { ...context, extensionUri: vscode.Uri.file(root) };
+        }
+
+        function give(given: Record<string, unknown>) {
+            settings = given;
+            ConfigProvider.registry.generic.reset();
+        }
+
+        teardown(async function () {
+            this.timeout(60000);
+            give({});
+            await loadDatasets(context);
+        });
+
+        test('latest is the newest Minecraft version of the data', async function () {
+            this.timeout(60000);
+            give({ minecraftVersion: 'latest' });
+            await loadDatasets(withLists({ 'minecraftversions.json': ['1.20.1'] }));
+            assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
+            assert.ok(
+                !valuesOf('material').includes('PALE_OAK_LOG'),
+                'material is of a version newer than 1.20.1'
+            );
+        });
+
+        test('a Minecraft version that only the data has is kept', async function () {
+            this.timeout(60000);
+            give({ minecraftVersion: '99.1' });
+            const versions = ['99.1', ...shippedList('minecraftversions.json')];
+            await loadDatasets(withLists({ 'minecraftversions.json': versions }));
+            assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
+        });
+
+        test('a file type that only the data has is found with the regex made from the data', async function () {
+            this.timeout(60000);
+            const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
+            const fileTypes = { ...shippedList('filetypes.json'), golem };
+            await loadDatasets(withLists({ 'filetypes.json': fileTypes }));
+            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const type = getFileType(uri);
+            assert.strictEqual(type?.key, 'golem');
+            assert.strictEqual(type.schema, getSchema('mob'));
+        });
     });
 });

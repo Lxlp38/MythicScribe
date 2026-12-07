@@ -1,11 +1,12 @@
 import * as assert from 'assert';
 
-import { fileTypes, getFileRegex } from '../../../src/common/fileTypes';
+import fileTypes from '../../../data-v2/meta/filetypes.json';
+import { type FileType, getFileRegex } from '../../../src/common/fileTypes';
 
 suite('File types', () => {
     /** The types whose regex a path matches. */
     function typesOf(path: string): string[] {
-        return Object.entries(fileTypes)
+        return Object.entries<FileType>(fileTypes)
             .filter(([, type]) => new RegExp(getFileRegex(type)).test(path))
             .map(([name]) => name);
     }

@@ -7,7 +7,7 @@ import {
     attributeSpecialValues,
 } from './../../src/common/datasets/enumSources';
 import { atlasDataNode } from '../../src/common/datasets/AtlasNode';
-import { MinecraftVersions } from '../../src/common/packageData';
+import minecraftVersions from '../../data-v2/meta/minecraftversions.json';
 
 interface enumInfo {
     id: string;
@@ -24,7 +24,7 @@ enum EnumType {
 export function generateEnumList() {
     console.log('Generating enum list...');
     const enums: enumInfo[] = [];
-    const targetVersion = MinecraftVersions[0]; // latest version
+    const targetVersion = minecraftVersions[0]; // latest version
     iterateOverEnum(
         enums,
         localEnums.map((file) => file.path),

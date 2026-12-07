@@ -11,7 +11,7 @@ import { mechaniclineCompletionProvider } from '../../../src/common/completions/
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
-import { FileTypeInfoMap } from '../../../src/common/fileType';
+import { getLineKeys } from '../../../src/common/datasets/schemaDatasets';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
@@ -20,6 +20,7 @@ import {
     initializePlaceholders,
 } from '../../../src/common/datasets/ScribePlaceholder';
 import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
+import { useShippedFileTypes } from '../shippedFileTypes';
 
 /** Adds an object to a registry, with attributes of these names. */
 function addObject(
@@ -60,7 +61,7 @@ function providerOf(register: () => vscode.Disposable): vscode.CompletionItemPro
 }
 
 /** The keys of mechanic lines in the Schema of mobs: the Datasets are not loaded here. */
-const mobSkillKeys = FileTypeInfoMap.mob.lineKeys('mechanic');
+const mobSkillKeys = getLineKeys('mob', 'mechanic');
 
 /** Adds a key to a list of keys for the suite. */
 function withKey(keys: string[], key: string) {
@@ -110,6 +111,8 @@ async function labelsAtEnd(
 }
 
 suite('Component Completions', () => {
+    suiteSetup(useShippedFileTypes);
+
     suite('Attribute names', () => {
         const names = ['radius', 'r', 'rad'];
 
