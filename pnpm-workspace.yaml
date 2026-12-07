@@ -3,3 +3,16 @@ allowBuilds:
   '@vscode/vsce-sign': true
   esbuild: true
   keytar: true
+
+# Pull patched versions into dev-only dependencies whose own ranges stop short
+# of the fix. To test whether an entry can go: delete it, run `pnpm install`,
+# then `pnpm audit`. Keep it if its advisories come back.
+overrides:
+  # mocha 11 brings serialize-javascript 6 (GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v,
+  # GHSA-m5mm-p8h7-m29v) and diff 7 (GHSA-73rr-hh4g-fpgx).
+  # Drop once @vscode/test-cli depends on mocha ^12.
+  '@vscode/test-cli>mocha': ^12.0.3
+  # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g
+  glob@<14.0.6: ^14.0.6
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4
+  minimatch@>=7 <11.0.8: ^11.0.8
