@@ -79,9 +79,10 @@ jobs:
   sonar:
     name: SonarQube Cloud analysis
     needs: checks
-    # Pushes to master and pull requests from this repo only. Fork and Dependabot pull requests get
-    # no SONAR_TOKEN. A release run (the workflow_call from main.yml) is a push of a tag, and skips
-    # this job so that releases never need the secret.
+    # Pushes to master and pull requests from this repo only. GitHub gives fork pull requests no
+    # OIDC token, and no source says secretless analysis works for Dependabot's. A release run (the
+    # workflow_call from main.yml) is a push of a tag, and skips this job so that releases never
+    # get a SonarQube Cloud token.
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'pull_request' &&
@@ -90,6 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # Lets the job request a GitHub OIDC token for SonarQube Cloud (secretless analysis)
 
     steps:
       - name: Checkout code
@@ -105,11 +107,13 @@ jobs:
           name: coverage-lcov
           path: coverage
 
+      # Exchanges the job's OIDC token for a short-lived SONAR_TOKEN, which the scan reads.
+      - name: Get a SonarQube Cloud token
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
+
       # Scope and exclusions are in sonar-project.properties.
       - name: SonarQube Cloud scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   workflows:
     name: Lint the workflows
