@@ -76,6 +76,41 @@ jobs:
       - name: Package the extension
         run: pnpm exec vsce package --no-dependencies
 
+  sonar:
+    name: SonarQube Cloud analysis
+    needs: checks
+    # Pushes to master and pull requests from this repo only. Fork and Dependabot pull requests get
+    # no SONAR_TOKEN. A release run (the workflow_call from main.yml) is a push of a tag, and skips
+    # this job so that releases never need the secret.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.fork == false &&
+       github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Sonar needs the history for new-code detection and blame.
+          fetch-depth: 0
+
+      - name: Download the coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-lcov
+          path: coverage
+
+      # Scope and exclusions are in sonar-project.properties.
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   workflows:
     name: Lint the workflows
     runs-on: ubuntu-latest

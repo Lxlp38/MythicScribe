@@ -30,7 +30,7 @@ This builds, then downloads about 1 GB of VS Code into `.vscode-test/` the first
 
 ## Check before you push
 
-The list of checks is the steps of [.github/workflows/ci.yml](.github/workflows/ci.yml). Each step's command also runs locally.
+The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml](.github/workflows/ci.yml). Each of their commands also runs locally.
 
 If you change data under `data-v2/` or the setting definitions, run `pnpm run scripts` to regenerate `data-v2/atlas.json`, the contributions in `package.json` and `generated/enumList/`. CI fails if they are out of date.
 
