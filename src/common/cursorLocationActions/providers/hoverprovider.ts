@@ -131,13 +131,16 @@ async function getHoverForAttribute(attribute: MythicAttribute): Promise<vscode.
     return new vscode.Hover(hoverContent);
 }
 
-/** The hover of a Schema option. Its default is Markdown already, so it is not put in code. */
+/**
+ * The hover of a Schema option, or of an Alias: the hover of its option, with the option's
+ * name. Its default is Markdown already, so it is not put in code.
+ */
 export function getHoverForFileElement(title: string, schemaElement: SchemaElement): vscode.Hover {
     const defaultLine =
         schemaElement.default !== undefined ? `\n#### Default ${schemaElement.default}\n` : '';
     const hoverContent = new vscode.MarkdownString(`
 ## [${title}](${schemaElement.link})
-${defaultLine}
+${aliasLine(schemaElement)}${defaultLine}
 ${schemaElement.description ? schemaElement.description : 'No description provided.'}
 
 ---
@@ -148,4 +151,15 @@ ${schemaElement.description ? schemaElement.description : 'No description provid
 `);
     hoverContent.isTrusted = true;
     return new vscode.Hover(hoverContent);
+}
+
+/** Which option an Alias is of, or the Aliases of an option. */
+function aliasLine({ aliasOf, aliases }: SchemaElement): string {
+    if (aliasOf) {
+        return `\n#### Alias of \`${aliasOf}\`\n`;
+    }
+    if (aliases?.length) {
+        return `\n#### Aliases ${aliases.map((alias) => `\`${alias}\``).join(', ')}\n`;
+    }
+    return '';
 }

@@ -55,7 +55,27 @@ export function convertSchema(name: string, data: SchemaDataset, sources: Schema
                 special as Schema[SchemaElementSpecialKeys.WILDKEY];
         }
     }
+    addAliases(schema, data);
     return schema;
+}
+
+/**
+ * Each Alias of an option is a key of the section, with the option's element. A key that
+ * the section has of its own wins over an Alias.
+ */
+function addAliases(schema: Schema, data: SchemaDataset): void {
+    for (const [key, { aliases }] of Object.entries(data)) {
+        if (key === ANY_NAME || !aliases?.length) {
+            continue;
+        }
+        const element = schema[key];
+        for (const alias of aliases) {
+            if (!Object.hasOwn(schema, alias)) {
+                schema[alias] = { ...element, aliasOf: key };
+            }
+        }
+        schema[key] = { ...element, aliases };
+    }
 }
 
 function convertOption(
@@ -139,10 +159,19 @@ function keysOf(schema: string, option: SchemaOption, sources: SchemaSources): S
     if (reference === undefined) {
         return own;
     }
-    return (context?: SchemaContext) => ({
-        ...findExtended(schema, reference, sources, context),
-        ...own,
-    });
+    return (context?: SchemaContext) => {
+        const extended = findExtended(schema, reference, sources, context);
+        return { ...extended, ...withoutAliasesOf(own, extended) };
+    };
+}
+
+/** The options of a section, but its Aliases that name a key of the section it extends. */
+function withoutAliasesOf(own: Schema, extended: Schema): Schema {
+    return Object.fromEntries(
+        Object.entries(own).filter(
+            ([key, element]) => !element.aliasOf || !Object.hasOwn(extended, key)
+        )
+    ) as Schema;
 }
 
 /** The options of the section that another one in `schema` extends. */

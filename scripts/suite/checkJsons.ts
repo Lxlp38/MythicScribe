@@ -1,6 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import type { SchemaDataset } from '../../src/common/datasets/types/Schema';
+
 const dataDirs = ['data-v2', 'data'].map((folder) => path.join(__dirname, '../..', folder));
 
 type Score = {
@@ -20,7 +22,11 @@ function checkJsons(dir: string, score: Score) {
         } else if (file.endsWith('.json')) {
             try {
                 const content = fs.readFileSync(filePath, 'utf-8');
-                JSON.parse(content);
+                const data = JSON.parse(content);
+                const schemaErrors = isSchemaFile(filePath) ? aliasErrors(data) : [];
+                if (schemaErrors.length > 0) {
+                    throw new Error(schemaErrors.join('\n'));
+                }
                 //console.log(`✅ ${filePath} is valid.`);
                 score.valid++;
             } catch (err) {
@@ -29,6 +35,34 @@ function checkJsons(dir: string, score: Score) {
             }
         }
     });
+}
+
+function isSchemaFile(filePath: string): boolean {
+    return filePath.split(path.sep).includes('schemas');
+}
+
+/**
+ * Where an Alias in a Schema clashes: with a key or another Alias of its section, or set on
+ * the name that the user chooses.
+ */
+export function aliasErrors(data: SchemaDataset, at = ''): string[] {
+    const errors: string[] = [];
+    const taken = new Set(Object.keys(data));
+    for (const [key, option] of Object.entries(data)) {
+        const where = at ? `${at}.${key}` : key;
+        for (const alias of option.aliases ?? []) {
+            if (key === '<name>') {
+                errors.push(`${where}: a name that the user chooses has no Aliases`);
+            } else if (taken.has(alias)) {
+                errors.push(`${where}: its Alias ${alias} is already a key or an Alias here`);
+            }
+            taken.add(alias);
+        }
+        if (option.keys) {
+            errors.push(...aliasErrors(option.keys, where));
+        }
+    }
+    return errors;
 }
 
 export function checkJsonFiles() {

@@ -111,10 +111,10 @@ function isOffered(element: SchemaElement | undefined): boolean {
     return !element || isPluginEnabled(element.plugin);
 }
 
-/** The options of a Schema that completion offers. */
+/** The options of a Schema that completion offers: of an option, not its Aliases. */
 export function offeredOptions(schema: Schema): Schema {
     return Object.fromEntries(
-        Object.entries(schema).filter(([, element]) => isOffered(element))
+        Object.entries(schema).filter(([, element]) => isOffered(element) && !element.aliasOf)
     ) as Schema;
 }
 

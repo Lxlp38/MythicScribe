@@ -5,6 +5,11 @@ import { Range, TypeWord } from './Attribute';
 export interface SchemaOption {
     type: TypeWord;
     description: string;
+    /**
+     * Its other names in the same section, which the code also reads, written as the
+     * code writes them (`Armour` for `Armor`).
+     */
+    aliases?: string[];
     /** What the option is when it is not written: its Default cell, as the wiki writes it. */
     default?: string;
     link?: string;
