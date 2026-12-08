@@ -24,11 +24,13 @@ suite('The logger of the core', () => {
     // Runs first: no test before it has set a logger in this file's bundle.
     test('logs nothing, and throws nothing, until the extension sets a logger', () => {
         const logger = getLogger();
-        logger.trace('a', 'b');
-        logger.debug('a', 'b');
-        logger.info('a');
-        logger.warn('a', { silent: true });
-        logger.error(new Error('a'), 'b');
+        assert.doesNotThrow(() => {
+            logger.trace('a', 'b');
+            logger.debug('a', 'b');
+            logger.info('a');
+            logger.warn('a', { silent: true });
+            logger.error(new Error('a'), 'b');
+        });
     });
 
     test('passes every call, with its arguments, to the logger the extension sets', () => {
