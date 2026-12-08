@@ -1,15 +1,2 @@
-import { Attribute } from './Attribute';
-
-export interface Mechanic {
-    plugin: string;
-    class: string;
-    extends?: string;
-    implements?: string[];
-    name: string[];
-    /** The Enum whose values are names of the Mechanic too. */
-    names?: string;
-    description: string | null;
-    link: string;
-    attributes: Attribute[];
-    author?: string;
-}
+// Generated from `datasets-v3.shape.json`, the Dataset shape: see `generated.ts`.
+export type { Mechanic } from './generated';
