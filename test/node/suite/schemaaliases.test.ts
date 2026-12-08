@@ -246,6 +246,7 @@ suite('Aliases of a Schema option', () => {
                     assert.match(error.message, /\/datasets\/schemas~1mob\.json\/Armor\b.*colour/);
                     assert.match(error.message, /MythicChecker changed the Dataset shape/);
                     assert.match(error.message, /`pixi run shape`.*`pnpm run scripts`/s);
+                    assert.match(error.message, /older than the shape.*`pnpm run data`/);
                     return true;
                 }
             );

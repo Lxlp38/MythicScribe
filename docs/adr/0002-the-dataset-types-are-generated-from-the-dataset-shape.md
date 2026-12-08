@@ -9,7 +9,7 @@ Decided on 2026-12-08.
 - **One repo**, either way: rejected. Merged into this one, MythicChecker's run logs and its history, which hold Plugin code, would be public, and its GitLab token would sit in a repo that outside contributors may one day push to. Merged the other way, this repo would stop being public and would share a private repo's $12 of runner time a month.
 - **The hand copy, with a test**: rejected. A test that type-checks a sample of the data finds a missing field, not a wrong optional one, and the copy still drifts.
 - **The contract in MythicScribe-Data**: rejected. That repo holds the Published datasets and nothing else (MythicChecker's ADR 0005), and moving the Python there would not end the copy.
-- **The shape published beside the data, in MythicScribe-Data**: rejected. The types are generated when the extension is built, and a change of shape that is under way has no published build yet.
+- **The shape published beside the data, in MythicScribe-Data**: rejected. The types are generated from the committed shape by `pnpm run scripts`, which packaging runs too, and a change of shape that is under way has no published build yet.
 
 ## Consequences
 

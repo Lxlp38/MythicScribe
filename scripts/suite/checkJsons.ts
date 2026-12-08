@@ -84,7 +84,8 @@ function describeShapeError({ instancePath, message, params }: ErrorObject): str
 
 /**
  * Fails when the Published datasets do not fit `datasets-v3.shape.json`: MythicChecker changed the
- * Dataset shape, and this repo has not taken the new one yet.
+ * Dataset shape, and this repo has not taken the new one yet, or the Bundled copy is older than the
+ * shape.
  */
 export function checkDatasetShape(published: unknown): void {
     if (fitsShape(published)) {
@@ -98,6 +99,7 @@ export function checkDatasetShape(published: unknown): void {
             ...errors.slice(0, SHOWN_SHAPE_ERRORS),
             ...(more > 0 ? [`and ${more} more`] : []),
             'Run `pixi run shape` in MythicChecker, then `pnpm run scripts` here.',
+            `If ${PUBLISHED_DATASETS_FILE} is older than the shape, run \`pnpm run data\` first for the newest one.`,
         ].join('\n')
     );
 }
