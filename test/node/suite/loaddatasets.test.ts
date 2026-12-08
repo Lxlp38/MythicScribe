@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
 import { loadDatasets, loadDatasetsAndCheckForNewer } from '../../../src/common/datasets/datasets';
-import { deleteEarlierStorage } from '../../../src/common/datasets/datasetCopies';
+import { deleteLeftoverStorage } from '../../../src/common/datasets/datasetCopies';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
@@ -558,9 +558,27 @@ suite('Loading the Datasets', () => {
                 await github.globalState.update(key, 'abc');
             }
             await github.globalState.update('extensionVersion', '1.7.8');
-            await deleteEarlierStorage(github);
+            await deleteLeftoverStorage(github);
             assert.ok(!fs.existsSync(cloned), 'the cloned storage is still there');
             assert.deepStrictEqual(github.globalState.keys(), ['extensionVersion']);
+        });
+
+        test('a download that a crash left half written is deleted, but not one still being written', async function () {
+            const storage = github.globalStorageUri.fsPath;
+            const left = path.join(storage, 'datasets-v3.json.1700000000000-abc.part');
+            const writing = path.join(storage, 'datasets-v3.json.1800000000000-def.part');
+            fs.writeFileSync(left, '{"shape": 3');
+            fs.writeFileSync(writing, '{"shape": 3');
+            const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+            fs.utimesSync(left, twoHoursAgo, twoHoursAgo);
+            await deleteLeftoverStorage(github);
+            assert.ok(!fs.existsSync(left), 'the part that a crash left is still there');
+            assert.ok(fs.existsSync(writing), 'the part still being written is gone');
+        });
+
+        test('the storage is cleaned when it does not exist yet', async function () {
+            fs.rmSync(github.globalStorageUri.fsPath, { recursive: true });
+            await deleteLeftoverStorage(github);
         });
     });
 });

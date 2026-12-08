@@ -21,7 +21,7 @@ import {
 } from './common/providers/loggerProvider';
 import { CustomDatasetsHandling, loadDatasetsAndCheckForNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
-import { deleteEarlierStorage } from './common/datasets/datasetCopies';
+import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
@@ -59,8 +59,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
 
     logRejection(loadDatasetsAndCheckForNewer(context), 'Error while loading datasets');
     logRejection(
-        deleteEarlierStorage(context),
-        'Error while deleting the storage of earlier versions'
+        deleteLeftoverStorage(context),
+        'Error while deleting what is left in the storage'
     );
 
     context.subscriptions.push(

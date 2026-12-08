@@ -29,6 +29,14 @@ function isFileNotFound(error: unknown): boolean {
     return error instanceof vscode.FileSystemError && error.code === 'FileNotFound';
 }
 
+/** Rethrows the error, unless it says that the file is not there. */
+function unlessFileNotFound(error: unknown): undefined {
+    if (!isFileNotFound(error)) {
+        throw error;
+    }
+    return undefined;
+}
+
 function downloadedCopyUri(context: vscode.ExtensionContext): vscode.Uri {
     return vscode.Uri.joinPath(context.globalStorageUri, PUBLISHED_DATASETS_FILE);
 }
@@ -133,6 +141,13 @@ function conditionalHeaders(
     return { 'If-None-Match': last.etag };
 }
 
+/** The name of a download being written: these, around its time and a random text. */
+const PART_PREFIX = `${PUBLISHED_DATASETS_FILE}.`;
+const PART_SUFFIX = '.part';
+
+/** A part older than this was left by a crash: no window still writes it. */
+const PART_LIFETIME_MS = 60 * 60 * 1000;
+
 /**
  * Writes the file under another name, then moves it into place: several windows can download
  * at once, and none reads half a file.
@@ -141,7 +156,7 @@ async function writeDownloadedCopy(context: vscode.ExtensionContext, text: strin
     await vscode.workspace.fs.createDirectory(context.globalStorageUri);
     const part = vscode.Uri.joinPath(
         context.globalStorageUri,
-        `${PUBLISHED_DATASETS_FILE}.${Date.now()}-${Math.random().toString(36).slice(2)}.part`
+        `${PART_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
     );
     await vscode.workspace.fs.writeFile(part, new TextEncoder().encode(text));
     try {
@@ -160,19 +175,41 @@ const EARLIER_KEYS = [
     'savedCommitHash',
 ];
 
-/** Deletes what earlier versions stored to download Datasets file by file. */
-export async function deleteEarlierStorage(context: vscode.ExtensionContext): Promise<void> {
+/**
+ * Deletes what is left in the storage: what earlier versions stored to download Datasets file by
+ * file, and the downloads that a crash left half written.
+ */
+export async function deleteLeftoverStorage(context: vscode.ExtensionContext): Promise<void> {
     const cloned = vscode.Uri.joinPath(context.globalStorageUri, 'extensionDatasetsClonedStorage');
     await Promise.all([
+        deleteLeftoverParts(context),
         ...EARLIER_KEYS.filter((key) => context.globalState.get(key) !== undefined).map((key) =>
             context.globalState.update(key, undefined)
         ),
         Promise.resolve(vscode.workspace.fs.delete(cloned, { recursive: true })).catch(
-            (error: unknown) => {
-                if (!isFileNotFound(error)) {
-                    throw error;
-                }
-            }
+            unlessFileNotFound
         ),
     ]);
+}
+
+/** A part that another window moves into place meanwhile is no longer there: that is no error. */
+async function deleteLeftoverParts(context: vscode.ExtensionContext): Promise<void> {
+    const storage = context.globalStorageUri;
+    const entries =
+        (await Promise.resolve(vscode.workspace.fs.readDirectory(storage)).catch(
+            unlessFileNotFound
+        )) ?? [];
+    const before = Date.now() - PART_LIFETIME_MS;
+    const deleteIfLeft = async (part: vscode.Uri) => {
+        if ((await vscode.workspace.fs.stat(part)).mtime < before) {
+            await vscode.workspace.fs.delete(part);
+        }
+    };
+    await Promise.all(
+        entries
+            .filter(([name]) => name.startsWith(PART_PREFIX) && name.endsWith(PART_SUFFIX))
+            .map(([name]) =>
+                deleteIfLeft(vscode.Uri.joinPath(storage, name)).catch(unlessFileNotFound)
+            )
+    );
 }
