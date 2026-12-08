@@ -92,6 +92,17 @@ jobs:
           pnpm exec vsce package --no-dependencies --out "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
+      # Packaging runs `pnpm run scripts`, which writes package.json and generated/enumList/ from
+      # the data: the release ships the generated files of its commit. What to do: docs/releasing.md.
+      - name: Check the newest data changes no tracked file
+        run: |
+          if ! git diff --quiet; then
+            git diff --stat
+            echo "::error::The newest Published datasets change the tracked files above. Run 'pnpm run scripts', commit, and tag that commit again (see docs/releasing.md)"
+            exit 1
+          fi
+          echo "The newest Published datasets change no tracked file"
+
       - name: Check the .vsix has the Published datasets, and not the data folder
         env:
           VSIX: ${{ steps.package.outputs.file }}
