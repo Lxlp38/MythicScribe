@@ -35,7 +35,7 @@ ExampleMetaskill:
 
 ### Changed
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics
-- Optimized GitHub dataset update: instead of fetching every file once a change in the remote `data` folder was detected (aka: if *any* file was modified, every file would be re-downloaded), now the remote `atlas.json` is checked, and any file with a changed hash is updated
+- With the `GitHub` dataset source, the datasets come as one file, downloaded in the background at startup and when you run "Load datasets": only when it changed, and never with `Local`. Newer datasets are used from the next start, or at once with "Reload now", file types and Minecraft versions included. A download that fails or is broken never replaces the datasets you have, and an extension update with newer built-in datasets uses those. The datasets that earlier versions downloaded, file by file, are deleted
 - The datasets have a new format, and are now read from the `data-v2` folder. The `data` folder stays for earlier versions
 - Custom Datasets have the new format too: `{ "version": 2, "data": ... }`, described in the README. Files without a version are still read in the old format
 - A Custom Dataset always wins over a built-in one of the same name: a mechanic named like a built-in one is the one that hovers and completions show, and an enum named like a built-in one replaces the values that both have. Before, which one won depended on which file loaded first

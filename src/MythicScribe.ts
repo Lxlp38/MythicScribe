@@ -19,8 +19,9 @@ import {
     openLogs,
     showInfoMessageWithOptions,
 } from './common/providers/loggerProvider';
-import { CustomDatasetsHandling, loadDatasets } from './common/datasets/datasets';
+import { CustomDatasetsHandling, loadDatasetsAndCheckForNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
+import { deleteEarlierStorage } from './common/datasets/datasetCopies';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
@@ -56,7 +57,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 
-    logRejection(loadDatasets(context), 'Error while loading datasets');
+    logRejection(loadDatasetsAndCheckForNewer(context), 'Error while loading datasets');
+    logRejection(
+        deleteEarlierStorage(context),
+        'Error while deleting the storage of earlier versions'
+    );
 
     context.subscriptions.push(
         // Completions, hovers, Links and text listeners
@@ -73,7 +78,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
             CustomDatasetsHandling.handleCreateBundleDataset(context)
         ),
         vscode.commands.registerCommand('MythicScribe.openLogs', openLogs),
-        vscode.commands.registerCommand('MythicScribe.loadDatasets', () => loadDatasets(context)),
+        vscode.commands.registerCommand('MythicScribe.loadDatasets', () =>
+            loadDatasetsAndCheckForNewer(context)
+        ),
         vscode.commands.registerCommand('MythicScribe.showNodeGraph', () => showNodeGraph(context)),
         vscode.commands.registerCommand(
             'MythicScribe.putSelectionInsideInlineMetaskill',

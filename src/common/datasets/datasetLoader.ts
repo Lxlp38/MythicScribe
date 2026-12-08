@@ -13,12 +13,8 @@ import {
     readCustomDatasets,
 } from './customDatasets';
 import { LOCAL_ENUMS_FOLDER } from './enumSources';
-import {
-    BuiltInDatasets,
-    datasetName,
-    parsePublishedDatasets,
-    PUBLISHED_DATASETS_FILE,
-} from './publishedDatasets';
+import { readPublishedDatasets } from './datasetCopies';
+import { BuiltInDatasets, datasetName } from './publishedDatasets';
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
@@ -37,6 +33,8 @@ type RegistryKey = keyof typeof ScribeMechanicHandler.registry;
 
 /** The files of a whole set of Datasets, read: nothing of them is in use yet. */
 interface DatasetFiles {
+    /** The build number of the Published datasets: none when they cannot be read. */
+    build: number | undefined;
     enums: { identifier: string; path: string; values: Enum }[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
     custom: CustomDatasetFile[];
@@ -48,12 +46,18 @@ interface DatasetFiles {
 }
 
 let latestLoad = 0;
+let buildInUse: number | undefined;
 let markLoaded: () => void;
 const loaded = new Promise<void>((resolve) => (markLoaded = resolve));
 
 /** Settles once the first set of Datasets is in use: the one signal that the Datasets are ready. */
 export function whenDatasetsLoaded(): Promise<void> {
     return loaded;
+}
+
+/** The build number of the Published datasets in use: none when they could not be read. */
+export function builtInBuild(): number | undefined {
+    return buildInUse;
 }
 
 /**
@@ -76,12 +80,14 @@ export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<
 }
 
 async function readDatasetFiles(context: vscode.ExtensionContext): Promise<DatasetFiles> {
-    const [datasets, custom] = await Promise.all([
-        readBundledCopy(context.extensionUri),
+    const [published, custom] = await Promise.all([
+        readPublishedDatasets(context),
         readCustomDatasets(),
     ]);
+    const datasets = new BuiltInDatasets(published?.datasets);
     const versions = datasets.list<string>('meta/minecraftversions.json');
     return {
+        build: published?.build,
         enums: readEnums(datasets, getMinecraftVersion(versions)),
         mechanics: readMechanics(datasets),
         custom,
@@ -91,18 +97,6 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
         placeholders: readPlaceholders(datasets),
         fileTypes: datasets.object('meta/filetypes.json'),
     };
-}
-
-/** The Bundled copy of the Published datasets: no Datasets when it cannot be read. */
-async function readBundledCopy(extensionUri: vscode.Uri): Promise<BuiltInDatasets> {
-    const uri = vscode.Uri.joinPath(extensionUri, PUBLISHED_DATASETS_FILE);
-    try {
-        const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
-        return new BuiltInDatasets(parsePublishedDatasets(text).datasets);
-    } catch (error) {
-        getLogger().error(error, `Couldn't read the Datasets of ${uri.toString()}`);
-        return new BuiltInDatasets();
-    }
 }
 
 /** The Enums: those of every Minecraft version, then those of this one. */
@@ -168,4 +162,5 @@ function useDatasets(files: DatasetFiles): void {
         getLogger().error(error, 'Error while loading placeholders');
     }
     setFileTypes(files.fileTypes);
+    buildInUse = files.build;
 }

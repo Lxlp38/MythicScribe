@@ -12,7 +12,7 @@ export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/Lxlp38/
 /** Each Dataset under its path below the Dataset root, `.json` included. */
 type DatasetsByPath = Record<string, unknown>;
 
-interface PublishedDatasets {
+export interface PublishedDatasets {
     shape: typeof DATASET_SHAPE;
     build: number;
     datasets: DatasetsByPath;
