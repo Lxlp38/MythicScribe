@@ -1,4 +1,4 @@
-import { getLogger, logRejection } from '../providers/loggerProvider';
+import { getLogger, logRejection } from '../log';
 import { insertColor } from '../color/insertColor';
 import { scriptedEnums } from './enumSources';
 import { Attribute } from './types/Attribute';

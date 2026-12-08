@@ -1,4 +1,4 @@
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { Attribute, Range, TypeWord } from './types/Attribute';
 
 /** The Java classes that say clearly what a value is. The same as in MythicChecker. */

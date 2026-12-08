@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
-import { getLogger, logRejection } from '../providers/loggerProvider';
+import { getLogger } from '../providers/loggerProvider';
+import { logRejection } from '../log';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
 import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';

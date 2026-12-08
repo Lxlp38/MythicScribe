@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import { ConfigProvider } from '../providers/configProvider';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import {
     parsePublishedDatasets,
     type PublishedDatasets,

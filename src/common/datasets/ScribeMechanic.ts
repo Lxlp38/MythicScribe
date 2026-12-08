@@ -5,7 +5,7 @@ import { retriggerCompletionsCommand } from '@common/constants';
 import { isPluginEnabled } from '../providers/configProvider';
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';

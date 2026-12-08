@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { setFileTypes } from '../fileType';
 import { type FileType } from '../fileTypes';
 import { getMinecraftVersion } from '../providers/configProvider';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { timeCounter } from '../utils/timeUtils';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {

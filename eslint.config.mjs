@@ -1,3 +1,5 @@
+import { builtinModules } from 'node:module';
+
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import { createNodeResolver, importX } from 'eslint-plugin-import-x';
@@ -7,6 +9,32 @@ import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
     'Comments (`#`) and row breaks are found in src/common/textPlaces.ts: ask it, or move the rule there.';
+
+const CORE_RULE_MESSAGE =
+    'The core imports nothing of VS Code, of the extension or of the Node built-ins: docs/adr/0001-the-core-does-not-depend-on-vs-code.md.';
+
+/**
+ * The files of the core, which the core rule below covers. Each change that frees a file of
+ * `vscode` and of the extension's modules adds it here.
+ */
+const CORE_FILES = [
+    'src/common/log.ts',
+    'src/common/fileTypes.ts',
+    'src/common/links.ts',
+    'src/common/packageData.ts',
+    'src/common/datasets/attributeValues.ts',
+    'src/common/datasets/conditionActions.ts',
+    'src/common/datasets/customDatasetParser.ts',
+    'src/common/datasets/enumSources.ts',
+    'src/common/datasets/legacyDatasets.ts',
+    'src/common/datasets/publishedDatasets.ts',
+    'src/common/datasets/schemaConversion.ts',
+    'src/common/datasets/schemaDatasets.ts',
+    'src/common/datasets/types/*.ts',
+    'src/common/utils/HangingObject.ts',
+    'src/common/utils/schemautils.ts',
+    'src/common/utils/timeUtils.ts',
+];
 
 export default [
     {
@@ -134,6 +162,40 @@ export default [
                     // `new RegExp('...')`: the string holds a `#`, a line break, or `\n` or `\r`.
                     selector: String.raw`NewExpression[callee.name='RegExp'] > Literal.arguments[value=/(?<!\[\^[^\]]*)#|\n|\r|\\[nr]/]`,
                     message: LINE_RULE_MESSAGE,
+                },
+            ],
+        },
+    },
+    // The core does not depend on VS Code. The extension's modules are matched by the end of
+    // their path, so that `@common/providers/configProvider` and `../providers/configProvider`
+    // both count. The nodeStore singleton and globalCallbacks share their modules with the
+    // NodeStore and CallbackProvider classes, which the core may import.
+    {
+        files: CORE_FILES,
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: ['vscode', ...builtinModules].map((name) => ({
+                        name,
+                        message: CORE_RULE_MESSAGE,
+                    })),
+                    patterns: [
+                        {
+                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider)|migration/migration|color/insertColor|constants)$`,
+                            message: CORE_RULE_MESSAGE,
+                        },
+                        {
+                            regex: String.raw`(^|/)nodeStore$`,
+                            importNames: ['nodeStore'],
+                            message: CORE_RULE_MESSAGE,
+                        },
+                        {
+                            regex: String.raw`(^|/)callbackProvider$`,
+                            importNames: ['globalCallbacks'],
+                            message: CORE_RULE_MESSAGE,
+                        },
+                    ],
                 },
             ],
         },

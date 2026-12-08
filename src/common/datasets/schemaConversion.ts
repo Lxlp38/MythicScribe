@@ -7,7 +7,7 @@ import {
     SchemaElementSpecialKeys,
     SchemaElementTypes,
 } from '../objectInfos';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { getListedValues } from './attributeValues';
 import type { EnumDatasetValue } from './types/Enum';
 import { TypeWord } from './types/Attribute';

@@ -17,6 +17,8 @@ Paths start at `src/common/`.
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 
+The core does not import `vscode`, the extension's modules or Node's built-ins ([ADR 0001](adr/0001-the-core-does-not-depend-on-vs-code.md)). Its files are listed in `CORE_FILES` in `eslint.config.mjs`, and ESLint rejects such an import in them. The core logs through `log.ts`, to the logger that `activate` gives it.
+
 Two names are close:
 
 - `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).

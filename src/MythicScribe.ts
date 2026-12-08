@@ -13,12 +13,8 @@ import { registerProviders } from '@common/providers/registerProviders';
 
 import { getFormatter } from './common/formatter/formatter';
 import { doVersionSpecificMigrations } from './common/migration/migration';
-import {
-    getLogger,
-    logRejection,
-    openLogs,
-    showInfoMessageWithOptions,
-} from './common/providers/loggerProvider';
+import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
+import { logRejection, setLogger } from './common/log';
 import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
@@ -33,6 +29,7 @@ export interface MythicScribeApi {
 
 export async function activate(context: vscode.ExtensionContext): Promise<MythicScribeApi> {
     const logger = getLogger();
+    setLogger(logger);
 
     logger.debug('Extension Activated');
     logger.addScribeLogLevelProvider(() => ConfigProvider.registry.generic.get('logLevel'));

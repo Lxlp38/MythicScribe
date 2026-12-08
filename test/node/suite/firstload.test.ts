@@ -9,7 +9,7 @@ import * as sinon from 'sinon';
 import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
 import { whenDatasetsLoaded } from '../../../src/common/datasets/datasetLoader';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
-import { getLogger } from '../../../src/common/providers/loggerProvider';
+import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
 import { readShippedFile } from '../shippedDatasets';
 

@@ -19,7 +19,7 @@ import { getSchema, mobVariables } from '../../../src/common/datasets/schemaData
 import { PUBLISHED_DATASETS_URL } from '../../../src/common/datasets/publishedDatasets';
 import { getFileType } from '../../../src/common/fileType';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
-import { getLogger } from '../../../src/common/providers/loggerProvider';
+import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
 import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
 

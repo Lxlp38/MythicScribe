@@ -10,7 +10,7 @@ import {
 } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
 import { parseCustomEnum, parseCustomMechanics } from './customDatasetParser';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { changeCustomDatasetsSource } from '../migration/migration';
 import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
 import { datasetName } from './publishedDatasets';

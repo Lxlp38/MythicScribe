@@ -19,7 +19,7 @@ import {
     MythicAttribute,
     ScribeMechanicHandler,
 } from '../../../src/common/datasets/ScribeMechanic';
-import { getLogger } from '../../../src/common/providers/loggerProvider';
+import { getLogger } from '../../../src/common/log';
 
 // Two Attributes in both shapes: one of an Enum, one with a Java class only.
 const oldAttributes = [

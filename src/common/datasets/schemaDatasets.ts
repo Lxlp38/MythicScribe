@@ -10,7 +10,7 @@ import {
     SchemaElementSpecialKeys,
     SchemaElementTypes,
 } from '../objectInfos';
-import { getLogger } from '../providers/loggerProvider';
+import { getLogger } from '../log';
 import { type BuiltInDatasets, META_DATASETS, SCHEMAS_FOLDER } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
 import { getScribeEnumHandler } from './ScribeEnum';
