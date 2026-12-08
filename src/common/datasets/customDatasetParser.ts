@@ -1,15 +1,19 @@
 import { LegacyEnum, LegacyMechanic, readLegacyEnum, readLegacyMechanics } from './legacyDatasets';
 import { Enum } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
+import { ScribeMechanicHandler } from './ScribeMechanic';
 
 const VERSION = 2;
 
 /** A Mechanic as users can write it. */
 type WrittenMechanic = Omit<Mechanic, 'attributes'> & Partial<Pick<Mechanic, 'attributes'>>;
 
-/** The Mechanics of a Custom dataset's file, whatever its shape. It throws when it cannot. */
+/**
+ * The Mechanics of a Custom dataset's file, whatever its shape. It throws when it cannot, or when
+ * one of them extends a Mechanic of a registry that is not known, as `nosuch:Foo`.
+ */
 export function parseCustomMechanics(content: unknown): Mechanic[] {
-    return parse(content, (data, isLegacy) => {
+    const mechanics = parse(content, (data, isLegacy) => {
         if (!Array.isArray(data)) {
             throw new Error('It is not a list of mechanics');
         }
@@ -20,6 +24,19 @@ export function parseCustomMechanics(content: unknown): Mechanic[] {
                   attributes: mechanic.attributes ?? [],
               }));
     });
+    mechanics.forEach(checkRegistryOfExtends);
+    return mechanics;
+}
+
+/** An `extends` with a registry, as `targeter:Foo`, names one of the registries. */
+function checkRegistryOfExtends({ class: name, extends: parent }: Mechanic): void {
+    if (!parent?.includes(':')) {
+        return;
+    }
+    const registry = parent.split(':')[0].toLowerCase();
+    if (!Object.hasOwn(ScribeMechanicHandler.registry, registry)) {
+        throw new Error(`${name} extends ${parent}, but no registry is called ${registry}`);
+    }
 }
 
 /** The values of a Custom dataset's Enum file, whatever its shape. It throws when it cannot. */

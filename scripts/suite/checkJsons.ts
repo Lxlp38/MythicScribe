@@ -1,7 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { PUBLISHED_DATASETS_FILE } from '../../src/common/datasets/publishedDatasets';
+import {
+    PUBLISHED_DATASETS_FILE,
+    SCHEMAS_FOLDER,
+} from '../../src/common/datasets/publishedDatasets';
 import type { SchemaDataset, SchemaOption } from '../../src/common/datasets/types/Schema';
 import { readBundledCopy } from './publishedDatasets';
 
@@ -70,7 +73,7 @@ function sectionErrors(option: SchemaOption, where: string): string[] {
  */
 function warnOfSchemaAliases() {
     const datasets = readBundledCopy();
-    for (const schema of datasets.pathsIn('schemas')) {
+    for (const schema of datasets.pathsIn(SCHEMAS_FOLDER)) {
         const errors = aliasErrors(datasets.object<SchemaDataset>(schema));
         if (errors.length > 0) {
             console.warn(

@@ -9,6 +9,9 @@ export const PUBLISHED_DATASETS_FILE = `datasets-v${DATASET_SHAPE}.json`;
 /** Where MythicChecker publishes the newest Published datasets. */
 export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/Lxlp38/MythicScribe-Data/published/${PUBLISHED_DATASETS_FILE}`;
 
+// The layout of the Published datasets: MythicChecker owns it (its ADR 0004). Every folder and
+// path of it that the extension reads is named here, and nowhere else.
+
 /** The lists that the other Datasets go by. */
 export const META_DATASETS = {
     /** The Minecraft versions, the newest first. */
@@ -16,7 +19,37 @@ export const META_DATASETS = {
     fileTypes: 'meta/filetypes.json',
     /** The Plugins, in the order the old data merges their placeholders in. */
     plugins: 'meta/plugins.json',
+    /** The keys that hold lines of each Object type. */
+    keyAliases: 'meta/keyaliases.json',
 } as const;
+
+/** The folder of the Mechanics of each registry that has its own. */
+export const MECHANIC_FOLDERS = {
+    mechanic: 'mechanics',
+    auracomponent: 'auracomponents',
+    targeter: 'targeters',
+    condition: 'conditions',
+    trigger: 'triggers',
+    aitarget: 'aitargets',
+    aigoal: 'aigoals',
+    consumeeffect: 'consumeeffects',
+} as const;
+
+/** The folder of the Schemas: the name of a Schema is its path below it. */
+export const SCHEMAS_FOLDER = 'schemas';
+
+/** The folder of the Placeholder Datasets, one per Plugin, and of the meta keywords. */
+export const PLACEHOLDERS_FOLDER = 'placeholders';
+export const META_KEYWORDS_DATASET = `${PLACEHOLDERS_FOLDER}/metakeywords.json`;
+
+/** The folder of the Enums that are the same in every Minecraft version. */
+export const VERSIONLESS_ENUMS_FOLDER = 'mythic';
+export const CONDITION_ACTIONS_DATASET = `${VERSIONLESS_ENUMS_FOLDER}/conditionaction.json`;
+
+/** The folder of the Enums of one Minecraft version. */
+export function versionEnumsFolder(minecraftVersion: string): string {
+    return `versions/${minecraftVersion}`;
+}
 
 /** Each Dataset under its path below the Dataset root, `.json` included. */
 type DatasetsByPath = Record<string, unknown>;

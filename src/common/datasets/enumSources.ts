@@ -1,7 +1,8 @@
-import { type BuiltInDatasets } from './publishedDatasets';
-
-/** The folder of the Enums that are the same in every Minecraft version. */
-const VERSIONLESS_ENUMS_FOLDER = 'mythic';
+import {
+    type BuiltInDatasets,
+    VERSIONLESS_ENUMS_FOLDER,
+    versionEnumsFolder,
+} from './publishedDatasets';
 
 /** The paths of the Enums that are the same in every Minecraft version. */
 export function versionlessEnumPaths(datasets: BuiltInDatasets): string[] {
@@ -13,7 +14,7 @@ export function versionEnumPaths(
     datasets: BuiltInDatasets,
     minecraftVersion: string | undefined
 ): string[] {
-    return minecraftVersion ? datasets.pathsIn(`versions/${minecraftVersion}`) : [];
+    return minecraftVersion ? datasets.pathsIn(versionEnumsFolder(minecraftVersion)) : [];
 }
 
 export enum scriptedEnums {

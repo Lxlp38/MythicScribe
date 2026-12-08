@@ -10,6 +10,6 @@ coverage/
 qodana.yaml
 deps-graph.svg
 .scratch/
-# The Published datasets: `pnpm run scripts` downloads them when missing, `pnpm run data` always.
+# The Published datasets: how a checkout gets them is in CONTRIBUTING.md.
 /datasets-v3.json
 /datasets-v3.json.part

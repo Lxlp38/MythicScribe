@@ -56,7 +56,8 @@ interface DatasetFiles {
 }
 
 let latestLoad = 0;
-let builtInInUse: BuiltInFiles | undefined;
+/** The files of the set of Datasets in use: none before the first set is. */
+let inUse: DatasetFiles | undefined;
 let markLoaded: () => void;
 const loaded = new Promise<void>((resolve) => (markLoaded = resolve));
 
@@ -67,17 +68,18 @@ export function whenDatasetsLoaded(): Promise<void> {
 
 /** The build number of the Published datasets in use: none when they could not be read. */
 export function builtInBuild(): number | undefined {
-    return builtInInUse?.build;
+    return inUse?.builtIn.build;
 }
 
 /**
  * Reads a whole new set of Datasets, the built-in ones and the Custom datasets, then puts it in
- * use at once, in place of the old one: until then the old set stays in use, and nothing of it
- * stays after. It is false when a later load started meanwhile, whose set is put in use instead.
+ * use at once, in place of the old one, and does nothing more: the documents are not scanned
+ * again. Until then the old set stays in use, and nothing of it stays after. It is false when a
+ * later load started meanwhile, whose set is put in use instead.
  * When no Published datasets can be read, the built-in Datasets in use stay, with the new Custom
  * datasets: broken data never replaces working data.
  */
-export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<boolean> {
+export async function readAndUseDatasets(context: vscode.ExtensionContext): Promise<boolean> {
     const load = ++latestLoad;
     const time = timeCounter();
     const files = await readDatasetFiles(context);
@@ -96,9 +98,9 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
         readPublishedDatasets(context),
         readCustomDatasets(),
     ]);
-    if (!published && builtInInUse) {
+    if (!published && inUse) {
         getLogger().warn('No Published datasets could be read: the built-in Datasets in use stay');
-        return { builtIn: builtInInUse, custom };
+        return { builtIn: inUse.builtIn, custom };
     }
     return { builtIn: readBuiltInFiles(published), custom };
 }
@@ -144,12 +146,27 @@ function readMechanics(datasets: BuiltInDatasets): BuiltInFiles['mechanics'] {
 }
 
 /**
- * Puts a set of Datasets in use, in one go, so that no one sees it half made: the Enums first,
- * as the Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest,
- * the file types last, as they use the Schemas.
+ * Puts a new set of Datasets in use, in one step, as nothing else runs meanwhile. If an error
+ * stops it halfway, it logs the error and puts back the set in use before, or empty built-in
+ * Datasets when there was none: no one sees a set made of parts of both.
+ */
+function useDatasets(files: DatasetFiles): void {
+    try {
+        putInUse(files);
+        inUse = files;
+    } catch (error) {
+        getLogger().error(error, "Couldn't load the new Datasets: the ones in use before stay");
+        putInUse(inUse ?? { builtIn: readBuiltInFiles(undefined), custom: [] });
+    }
+}
+
+/**
+ * Builds a set of Datasets into new objects and puts it in use: the Enums first, as the
+ * Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest, the
+ * file types last, as they use the Schemas.
  * The Custom datasets come after the built-in ones, so that theirs win.
  */
-function useDatasets({ builtIn, custom }: DatasetFiles): void {
+function putInUse({ builtIn, custom }: DatasetFiles): void {
     const enums = new ScribeEnumHandlerImpl();
     for (const { identifier, path, values } of builtIn.enums) {
         try {
@@ -183,5 +200,4 @@ function useDatasets({ builtIn, custom }: DatasetFiles): void {
         getLogger().error(error, 'Error while loading placeholders');
     }
     setFileTypes(builtIn.fileTypes);
-    builtInInUse = builtIn;
 }

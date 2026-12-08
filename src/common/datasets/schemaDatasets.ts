@@ -11,12 +11,10 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { getLogger } from '../providers/loggerProvider';
-import { type BuiltInDatasets } from './publishedDatasets';
+import { type BuiltInDatasets, META_DATASETS, SCHEMAS_FOLDER } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
 import { getScribeEnumHandler } from './ScribeEnum';
 import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
-
-const SCHEMAS_FOLDER = 'schemas';
 
 /** Set when the extension starts: the nodes it needs use the Schemas themselves. */
 export const mobVariables = new HangingObject<(context?: SchemaContext) => Schema>();
@@ -190,7 +188,7 @@ export function setSchemaDatasets(files: SchemaFile[]): void {
 }
 
 export function readKeyAliases(datasets: BuiltInDatasets): Record<string, string[]> {
-    return datasets.object('meta/keyaliases.json');
+    return datasets.object(META_DATASETS.keyAliases);
 }
 
 /** Puts the key aliases of a new set of Datasets in use: a list that it lacks is emptied. */

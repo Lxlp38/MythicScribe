@@ -1,4 +1,4 @@
-import { type BuiltInDatasets } from './publishedDatasets';
+import { type BuiltInDatasets, CONDITION_ACTIONS_DATASET } from './publishedDatasets';
 import { Enum, EnumDatasetValue } from './types/Enum';
 
 /** The condition actions by their names, in lower case, the short ones included. */
@@ -15,7 +15,7 @@ export function setConditionActions(data: Enum): void {
 
 /** Read with the Datasets, as the scan of the user's files needs them. */
 export function readConditionActions(datasets: BuiltInDatasets): Enum {
-    return datasets.object('mythic/conditionaction.json');
+    return datasets.object(CONDITION_ACTIONS_DATASET);
 }
 
 export function getConditionActions(): string[] {
