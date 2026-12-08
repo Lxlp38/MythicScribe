@@ -10,6 +10,7 @@ import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';
 import { ObjectType } from './types/ObjectType';
+import { MECHANIC_FOLDERS } from './publishedDatasets';
 
 export type MechanicDataset = Mechanic[];
 
@@ -292,19 +293,19 @@ export abstract class AbstractScribeMechanicRegistry {
 }
 class ScribeMechanicRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.MECHANIC;
-    override readonly folder: string | undefined = 'mechanics';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.mechanic;
 }
 class ScribeAuraComponentRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AURACOMPONENT;
-    override readonly folder: string | undefined = 'auracomponents';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.auracomponent;
 }
 class ScribeTargeterRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TARGETER;
-    override readonly folder: string | undefined = 'targeters';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.targeter;
 }
 class ScribeConditionRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONDITION;
-    override readonly folder: string | undefined = 'conditions';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.condition;
 }
 class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     override readonly type: ObjectType = ObjectType.INLINECONDITION;
@@ -322,21 +323,21 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
 }
 class ScribeTriggerRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TRIGGER;
-    override readonly folder: string | undefined = 'triggers';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.trigger;
 }
 class ScribeAITargetRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AITARGET;
-    override readonly folder: string | undefined = 'aitargets';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.aitarget;
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AIGOAL;
-    override readonly folder: string | undefined = 'aigoals';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.aigoal;
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
-    override readonly folder: string | undefined = 'consumeeffects';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.consumeeffect;
 }
 
 export class MythicMechanic {
