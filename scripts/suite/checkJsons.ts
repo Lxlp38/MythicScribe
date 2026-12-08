@@ -5,6 +5,7 @@ import Ajv2020, { type ErrorObject } from 'ajv/dist/2020';
 
 import shape from '../../datasets-v3.shape.json';
 import {
+    DATASET_SHAPE_FILE,
     PUBLISHED_DATASETS_FILE,
     SCHEMAS_FOLDER,
 } from '../../src/common/datasets/publishedDatasets';
@@ -93,7 +94,7 @@ export function checkDatasetShape(published: unknown): void {
     const more = errors.length - SHOWN_SHAPE_ERRORS;
     throw new Error(
         [
-            `The Published datasets do not fit datasets-v3.shape.json: MythicChecker changed the Dataset shape.`,
+            `The Published datasets do not fit ${DATASET_SHAPE_FILE}: MythicChecker changed the Dataset shape.`,
             ...errors.slice(0, SHOWN_SHAPE_ERRORS),
             ...(more > 0 ? [`and ${more} more`] : []),
             'Run `pixi run shape` in MythicChecker, then `pnpm run scripts` here.',
@@ -124,7 +125,7 @@ export function checkJsonFiles() {
         invalid: 0,
     };
     checkJsons(oldDataDir, score);
-    console.log(`Checking ${PUBLISHED_DATASETS_FILE} against datasets-v3.shape.json`);
+    console.log(`Checking ${PUBLISHED_DATASETS_FILE} against ${DATASET_SHAPE_FILE}`);
     checkDatasetShape(readBundledCopyFile());
     warnOfSchemaAliases();
 
