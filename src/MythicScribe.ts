@@ -4,7 +4,7 @@ import { openAuraFXWebview } from '@common/webviews/views/aurafx';
 import { openMinecraftSoundsWebview } from '@common/webviews/views/minecraftsounds';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/comment-parser';
-import { ConfigProvider } from '@common/providers/configProvider';
+import { ConfigProvider, extensionSettings } from '@common/providers/configProvider';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
 import { mobVariables } from '@common/datasets/schemaDatasets';
@@ -15,6 +15,7 @@ import { getFormatter } from './common/formatter/formatter';
 import { doVersionSpecificMigrations } from './common/migration/migration';
 import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
 import { logRejection, setLogger } from './common/log';
+import { setSettings } from './common/settings';
 import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
@@ -30,6 +31,7 @@ export interface MythicScribeApi {
 export async function activate(context: vscode.ExtensionContext): Promise<MythicScribeApi> {
     const logger = getLogger();
     setLogger(logger);
+    setSettings(extensionSettings);
 
     logger.debug('Extension Activated');
     logger.addScribeLogLevelProvider(() => ConfigProvider.registry.generic.get('logLevel'));

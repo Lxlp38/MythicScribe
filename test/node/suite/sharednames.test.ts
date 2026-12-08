@@ -9,6 +9,8 @@ import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechan
 import type { Mechanic } from '../../../src/common/datasets/types/Mechanic';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 import {
     completionProviderOf,
     hoverProviderOf,
@@ -91,6 +93,7 @@ suite('Shared names', () => {
     let plugins: unknown;
     suiteSetup(async () => {
         useShippedFileTypes();
+        setSettings(extensionSettings);
         const config = vscode.workspace.getConfiguration('MythicScribe');
         plugins = config.inspect('enabledPlugins')?.globalValue;
         await config.update(

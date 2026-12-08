@@ -2,10 +2,10 @@ import * as vscode from 'vscode';
 import { getScribeEnumHandler, AbstractScribeEnum } from '@common/datasets/ScribeEnum';
 import { retriggerCompletionsCommand } from '@common/constants';
 
-import { isPluginEnabled } from '../providers/configProvider';
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
 import { getLogger } from '../log';
+import { getSettings } from '../settings';
 import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';
@@ -190,7 +190,7 @@ export abstract class AbstractScribeMechanicRegistry {
 
     private add(mechanic: Mechanic[], custom: boolean): void {
         const added = mechanic
-            .filter((m) => isPluginEnabled(m.plugin))
+            .filter((m) => getSettings().isPluginEnabled(m.plugin))
             .map((m) => ({
                 mythicMechanic: new MythicMechanic(m, this),
                 // Read here, so that a Mechanic without names throws before any is added.

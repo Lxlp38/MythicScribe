@@ -6,6 +6,8 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 import { getFileType } from '../../../src/common/fileType';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 import { waitForMythicScript } from '..';
 import { useShippedFileTypes } from '../shippedDatasets';
 
@@ -36,6 +38,7 @@ suite('Extension Test Suite', () => {
             'Document language should be MythicScript'
         );
         useShippedFileTypes();
+        setSettings(extensionSettings);
         assert.strictEqual(
             getFileType(document.uri)?.key,
             'metaskill',

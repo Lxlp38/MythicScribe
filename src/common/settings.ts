@@ -1,0 +1,65 @@
+/**
+ * The settings the core reads. The core does not depend on VS Code
+ * (docs/adr/0001-the-core-does-not-depend-on-vs-code.md): the extension gives it its settings at
+ * activation, and until it does the core reads none, as below.
+ */
+import type { DatasetSource } from './packageData';
+
+/** What the core asks of the settings. */
+export interface CoreSettings {
+    /** Where the Datasets come from. */
+    datasetSource(): DatasetSource | undefined;
+    /**
+     * The Minecraft version in use, of the versions that the Datasets have, newest first: the
+     * extension resets a setting that names none of them.
+     */
+    minecraftVersion(versions: readonly string[]): string | undefined;
+    /** Whether the elements of a plugin are used: those of no plugin always are. */
+    isPluginEnabled(plugin: string | undefined): boolean;
+    /** The pattern of `MythicMobs`, or of a file type by its title, if the settings give one. */
+    fileRegex(name: string): string | undefined;
+    /** Whether every file counts as a MythicMobs file. */
+    alwaysEnabled(): boolean | undefined;
+    /** Calls `listener` each time a setting that the core reads may have changed. */
+    onDidChange(listener: () => void): void;
+}
+
+/** No setting set: the newest version, every plugin, and the data's patterns. */
+const noSettings: CoreSettings = {
+    datasetSource: () => undefined,
+    minecraftVersion: (versions) => versions[0],
+    isPluginEnabled: () => true,
+    fileRegex: () => undefined,
+    alwaysEnabled: () => undefined,
+    onDidChange: () => undefined,
+};
+
+let settings: CoreSettings = noSettings;
+const listeners: (() => void)[] = [];
+
+function settingsChanged(): void {
+    for (const listener of listeners) {
+        listener();
+    }
+}
+
+/** Makes the core read `newSettings`: the extension calls it at activation. */
+export function setSettings(newSettings: CoreSettings): void {
+    settings = newSettings;
+    newSettings.onDidChange(() => {
+        if (settings === newSettings) {
+            settingsChanged();
+        }
+    });
+    settingsChanged();
+}
+
+/** The settings the core reads: those the extension set, or none. */
+export function getSettings(): CoreSettings {
+    return settings;
+}
+
+/** Calls `listener` each time the settings are set, and each time they change. */
+export function onSettingsChange(listener: () => void): void {
+    listeners.push(listener);
+}

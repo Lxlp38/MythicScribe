@@ -16,7 +16,7 @@ import {
     SchemaElementSpecialKeys,
     SchemaElementTypes,
 } from '../objectInfos';
-import { isPluginEnabled } from '../providers/configProvider';
+import { getSettings } from '../settings';
 import { isCommentRow, rowsOf } from '../textPlaces';
 
 export interface SearchOptions {
@@ -108,7 +108,7 @@ export function keyOfLine(line: string): { name: string; start: number; end: num
 
 /** Whether completion offers an option: not if it is of a plugin that is off. */
 function isOffered(element: SchemaElement | undefined): boolean {
-    return !element || isPluginEnabled(element.plugin);
+    return !element || getSettings().isPluginEnabled(element.plugin);
 }
 
 /** The options of a Schema that completion offers: of an option, not its Aliases. */

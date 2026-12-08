@@ -2,8 +2,8 @@ import * as vscode from 'vscode';
 
 import { setFileTypes } from '../fileType';
 import { type FileType } from '../fileTypes';
-import { getMinecraftVersion } from '../providers/configProvider';
 import { getLogger } from '../log';
+import { getSettings } from '../settings';
 import { timeCounter } from '../utils/timeUtils';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {
@@ -111,7 +111,7 @@ function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFile
     const versions = datasets.list<string>(META_DATASETS.minecraftVersions);
     return {
         build: published?.build,
-        enums: readEnums(datasets, getMinecraftVersion(versions)),
+        enums: readEnums(datasets, getSettings().minecraftVersion(versions)),
         mechanics: readMechanics(datasets),
         schemas: readSchemaDatasets(datasets),
         keyAliases: readKeyAliases(datasets),

@@ -12,6 +12,8 @@ import {
     findOptions,
     SearchOptions,
 } from '../../../src/common/schemas/schemaElement';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 
 // The search runs on plain text: no document, no editor.
 suite('The Schema element of a place', () => {
@@ -80,6 +82,7 @@ suite('The Schema element of a place', () => {
 
     let plugins: unknown;
     suiteSetup(async () => {
+        setSettings(extensionSettings);
         const config = vscode.workspace.getConfiguration('MythicScribe');
         plugins = config.inspect('enabledPlugins')?.globalValue;
         await config.update(

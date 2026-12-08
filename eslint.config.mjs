@@ -22,6 +22,7 @@ const CORE_FILES = [
     'src/common/fileTypes.ts',
     'src/common/links.ts',
     'src/common/packageData.ts',
+    'src/common/settings.ts',
     'src/common/datasets/attributeValues.ts',
     'src/common/datasets/conditionActions.ts',
     'src/common/datasets/customDatasetParser.ts',

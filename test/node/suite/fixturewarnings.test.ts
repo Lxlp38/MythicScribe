@@ -11,6 +11,8 @@ import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 
 // The checkout, not the copy of the fixtures in dist/: the test writes the saved list there.
 const checkout = path.resolve(__dirname, '../../../..');
@@ -31,6 +33,7 @@ suite(
                 extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
                 globalStorageUri: vscode.Uri.file(storage),
             } as vscode.ExtensionContext;
+            setSettings(extensionSettings);
             mobVariables.value = getMobVariables;
             await loadDatasetsAndScan(context);
         });

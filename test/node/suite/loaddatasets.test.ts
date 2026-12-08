@@ -18,7 +18,8 @@ import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechan
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { PUBLISHED_DATASETS_URL } from '../../../src/common/datasets/publishedDatasets';
 import { getFileType } from '../../../src/common/fileType';
-import { ConfigProvider } from '../../../src/common/providers/configProvider';
+import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
 import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
@@ -62,6 +63,7 @@ suite('Loading the Datasets', () => {
             globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
         } as vscode.ExtensionContext;
         mobVariables.value = getMobVariables;
+        setSettings(extensionSettings);
     });
 
     suiteTeardown(() => {

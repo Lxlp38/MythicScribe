@@ -9,7 +9,6 @@ import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMe
 import { isSoundValue } from '@common/datasets/types/Enum';
 import { findLinks, Link, LinkFileType } from '@common/links';
 import { registryKey } from '@common/objectInfos';
-import type { ConfigProvider } from '@common/providers/configProvider';
 import {
     blankComments,
     indentPattern,
@@ -29,8 +28,9 @@ import { MobMythicNode, MythicNode } from './MythicNode';
 /** What a file type needs for its Nodes to be read: its kind of Node, and its Links. */
 export type NodeFileType = LinkFileType & { registry: registryKey };
 
-/** A kind of mark, named as in the setting that turns it on. */
-export type MarkKind = Parameters<typeof ConfigProvider.registry.decorationOptions.get>[0];
+/** A kind of mark, named as in the setting that turns it on (`decorationOptions`). */
+export type MarkKind =
+    'delayTracking' | 'soundPlayback' | 'specificSoundPlayback' | 'createMetaskillDocumentation';
 
 /** Something drawn on a range: a text after it, a CodeLens, or both. */
 export interface NodeMark {

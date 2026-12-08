@@ -13,6 +13,8 @@ import {
     PUBLISHED_DATASETS_FILE,
 } from '../../../src/common/datasets/publishedDatasets';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 
 /** Where VS Code for the Web keeps the storage of each extension. */
 const GLOBAL_STORAGE = vscode.Uri.parse('vscode-userdata:/User/globalStorage');
@@ -28,6 +30,7 @@ suite('Newer data from GitHub, in the browser', () => {
     let fetching: sinon.SinonStub<Parameters<typeof fetch>, ReturnType<typeof fetch>>;
 
     suiteSetup(async () => {
+        setSettings(extensionSettings);
         extension = vscode.extensions.getExtension('Lxlp.mythicscribe')!;
         const bundled = vscode.Uri.joinPath(extension.extensionUri, PUBLISHED_DATASETS_FILE);
         shipped = parsePublishedDatasets(

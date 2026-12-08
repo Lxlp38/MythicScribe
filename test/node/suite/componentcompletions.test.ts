@@ -12,7 +12,8 @@ import { mechanicCompletionProvider } from '../../../src/common/completions/comp
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { ConfigProvider } from '../../../src/common/providers/configProvider';
+import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/common/settings';
 import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
 import {
     initializeMetaKeywords,
@@ -74,7 +75,10 @@ async function labelsAtEnd(
 }
 
 suite('Component Completions', () => {
-    suiteSetup(useShippedFileTypes);
+    suiteSetup(() => {
+        useShippedFileTypes();
+        setSettings(extensionSettings);
+    });
 
     suite('Attribute names', () => {
         const names = ['radius', 'r', 'rad'];

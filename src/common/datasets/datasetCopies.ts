@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
-import { ConfigProvider } from '../providers/configProvider';
 import { getLogger } from '../log';
+import { getSettings } from '../settings';
 import {
     parsePublishedDatasets,
     type PublishedDatasets,
@@ -21,7 +21,7 @@ interface LastSent {
 function usesDownloads(context: vscode.ExtensionContext): boolean {
     return (
         context.extensionMode !== vscode.ExtensionMode.Test &&
-        ConfigProvider.registry.generic.get('datasetSource') === 'GitHub'
+        getSettings().datasetSource() === 'GitHub'
     );
 }
 
