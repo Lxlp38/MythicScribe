@@ -18,13 +18,14 @@ class MechanicContainer {
     values: MythicMechanic[] = [];
     nameMap: Map<string, MythicMechanic> = new Map();
     classMap: Map<string, MythicMechanic> = new Map();
-    completionsCache: vscode.CompletionItem[] = [];
+    /** The completion of each name, by the name in lower case. */
+    completionsCache: Map<string, vscode.CompletionItem> = new Map();
 
     clear() {
         this.values = [];
         this.nameMap.clear();
         this.classMap.clear();
-        this.completionsCache = [];
+        this.completionsCache.clear();
     }
 
     add(mechanic: MythicMechanic, defaultExtend?: string) {
@@ -33,7 +34,12 @@ class MechanicContainer {
             this.nameMap.set(name.toLowerCase(), mechanic);
         });
         this.classMap.set(mechanic.class.toLowerCase(), mechanic);
-        addMechanicCompletions([mechanic], this.completionsCache, defaultExtend);
+        mechanic.name.forEach((name) => {
+            this.completionsCache.set(
+                name.toLowerCase(),
+                mechanicCompletion(mechanic, name, defaultExtend)
+            );
+        });
     }
 
     getByName(name: string): MythicMechanic | undefined {
@@ -119,7 +125,7 @@ class MechanicMultiContainer {
     getCompletionsFromAllContainers(): vscode.CompletionItem[] {
         const completions: vscode.CompletionItem[] = [];
         for (const container of this.containers.values()) {
-            completions.push(...container.completionsCache);
+            completions.push(...container.completionsCache.values());
         }
         return completions;
     }
@@ -150,7 +156,7 @@ export abstract class AbstractScribeMechanicRegistry {
     private byEnumName: Map<string, MythicMechanic> = new Map();
 
     get mechanicCompletions() {
-        const completions = [...this.mechanics.completionsCache];
+        const completions = [...this.mechanics.completionsCache.values()];
         addMechanicCompletions(this.getMechanicsNamedByEnums(), completions, this.defaultExtend);
         completions.push(...this.lambdaMechanics.getCompletionsFromAllContainers());
         // console.log(
@@ -209,7 +215,9 @@ export abstract class AbstractScribeMechanicRegistry {
             }
             this.mechanics.classMap.set(className, mythicMechanic);
         }
-        const uniquePlugins = Array.from(new Set(mechanic.map((m) => m.plugin))).sort();
+        const uniquePlugins = Array.from(new Set(mechanic.map((m) => m.plugin))).sort((a, b) =>
+            a.localeCompare(b)
+        );
         getLogger().debug(
             `Added ${mechanic.length} ${this.type}s. The registering Plugins are: ${uniquePlugins.join(', ')}`
         );
@@ -238,12 +246,9 @@ export abstract class AbstractScribeMechanicRegistry {
 
     /** Offers the Mechanic by the name, in place of what was offered by it. */
     private offer(mechanic: MythicMechanic, lowerName: string): void {
-        this.mechanics.completionsCache = this.mechanics.completionsCache.filter(
-            ({ label }) =>
-                (typeof label === 'string' ? label : label.label).toLowerCase() !== lowerName
-        );
         const name = mechanic.name.find((own) => own.toLowerCase() === lowerName)!;
-        this.mechanics.completionsCache.push(
+        this.mechanics.completionsCache.set(
+            lowerName,
             mechanicCompletion(mechanic, name, this.defaultExtend)
         );
     }
@@ -549,7 +554,9 @@ class SharedMechanic extends MythicMechanic {
 
 /** The plugins of the Mechanics, in alphabetical order: `A and B`, `A, B and C`. */
 function joinedPlugins(mechanics: readonly MythicMechanic[]): string {
-    const plugins = [...new Set(mechanics.map(({ plugin }) => plugin))].sort();
+    const plugins = [...new Set(mechanics.map(({ plugin }) => plugin))].sort((a, b) =>
+        a.localeCompare(b)
+    );
     const last = plugins.pop()!;
     return plugins.length > 0 ? `${plugins.join(', ')} and ${last}` : last;
 }
