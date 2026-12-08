@@ -22,6 +22,7 @@ import { ConfigProvider, extensionSettings } from '../../../src/common/providers
 import { setSettings } from '../../../src/common/settings';
 import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
 
 // The built-in Datasets are those the extension ships with; the Custom datasets are written here.
@@ -62,7 +63,7 @@ suite('Loading the Datasets', () => {
             extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
             globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
         } as vscode.ExtensionContext;
-        mobVariables.value = getMobVariables;
+        mobVariables.value = (context) => getMobVariables(context, nodeStore);
         setSettings(extensionSettings);
     });
 

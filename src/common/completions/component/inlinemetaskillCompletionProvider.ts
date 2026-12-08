@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { nodeStore } from '@common/mythicnodes/nodeStore';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 import { getCharBefore, isUnderMechanicKey } from '@common/schemas/resolution/helpers';
 
 export function inlineMetaskillCompletionProvider() {

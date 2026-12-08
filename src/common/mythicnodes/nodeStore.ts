@@ -1,15 +1,12 @@
 /**
- * The document store: what was read of each document, its Nodes, findings and marks. It is the
+ * The document store: what was read of each document, its Nodes, Findings and marks. It is the
  * only place that replaces or forgets a document. Drawing, CodeLenses, warnings, the graph and
- * the lists of names read from it.
+ * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
+ * in the Problems panel, in `providers/nodeStoreProvider.ts`.
  */
-import * as vscode from 'vscode';
 import { ScribeMechanicHandler, type MythicMechanic } from '@common/datasets/ScribeMechanic';
 import { isLink, isNamed, kindsOf } from '@common/links';
 import { registryKey } from '@common/objectInfos';
-import { ConfigProvider } from '@common/providers/configProvider';
-import { NodeDiagnosticCollection } from '@common/providers/diagnosticProvider';
-import { toVsRange, toVsUri } from '@common/utils/vscodeValues';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
@@ -24,6 +21,16 @@ interface StoredDocument {
     brokenLinks: Finding[];
 }
 
+/** Where the store sends the Findings of each document, such as the Problems panel. */
+export interface FindingsReport {
+    /** Shows the Findings of a document, in place of those it showed before. */
+    report(uri: string, findings: Finding[]): void;
+    /** Takes away the Findings of a document. */
+    forget(uri: string): void;
+    /** Takes away the Findings of every document. */
+    forgetAll(): void;
+}
+
 /** A kind of Node and a name, as one key. */
 function nameKey(type: registryKey, name: string): string {
     return `${type}:${name}`;
@@ -36,8 +43,8 @@ export class NodeStore implements NodeLookup {
 
     constructor(
         private readonly options: {
-            /** Where the warnings go. */
-            diagnostics?: vscode.DiagnosticCollection;
+            /** Where the Findings go. */
+            findings?: FindingsReport;
             /** Whether to show the warnings now. */
             warn?: () => boolean;
             /** Whether the settings turn a kind of mark on. All are on by default. */
@@ -69,7 +76,7 @@ export class NodeStore implements NodeLookup {
     forgetDocument(uri: string): void {
         const before = this.namesIn(uri);
         this.remove(uri);
-        this.options.diagnostics?.delete(toVsUri(uri));
+        this.options.findings?.forget(uri);
         this.recheckLinksTo(before, uri);
     }
 
@@ -77,7 +84,7 @@ export class NodeStore implements NodeLookup {
         for (const { uri } of this.documents.values()) {
             this.remove(uri);
         }
-        this.options.diagnostics?.clear();
+        this.options.findings?.forgetAll();
     }
 
     /** The first Node of the kind with the name. */
@@ -122,21 +129,13 @@ export class NodeStore implements NodeLookup {
         );
     }
 
-    /** The warnings of a document: its findings and its Links that name nothing. */
-    warningsOf(uri: string): vscode.Diagnostic[] {
+    /** The Findings of a document: those of its reading and its Links that name nothing. */
+    warningsOf(uri: string): Finding[] {
         const document = this.documents.get(uri);
         if (!document) {
             return [];
         }
-        return [...document.findings, ...document.brokenLinks].map(({ range, message }) => {
-            const diagnostic = new vscode.Diagnostic(
-                toVsRange(range),
-                message,
-                vscode.DiagnosticSeverity.Warning
-            );
-            diagnostic.source = 'MythicScribe';
-            return diagnostic;
-        });
+        return [...document.findings, ...document.brokenLinks];
     }
 
     /** The marks of a document. */
@@ -164,17 +163,17 @@ export class NodeStore implements NodeLookup {
         return document.marks.length < count;
     }
 
-    /** Sends the warnings of a document where they are shown, or takes them away. */
+    /** Sends the Findings of a document where they are shown, or takes them away. */
     private publish(uri: string): void {
-        const { diagnostics, warn } = this.options;
-        if (!diagnostics) {
+        const { findings, warn } = this.options;
+        if (!findings) {
             return;
         }
         if (warn && !warn()) {
-            diagnostics.delete(toVsUri(uri));
+            findings.forget(uri);
             return;
         }
-        diagnostics.set(toVsUri(uri), this.warningsOf(uri));
+        findings.report(uri, this.warningsOf(uri));
     }
 
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
@@ -257,10 +256,3 @@ export class NodeStore implements NodeLookup {
         }
     }
 }
-
-/** The store of the extension: its warnings go to the Problems panel when the setting says so. */
-export const nodeStore = new NodeStore({
-    diagnostics: NodeDiagnosticCollection,
-    warn: () => !!ConfigProvider.registry.diagnosticsPolicy.get('enabled'),
-    showMark: (kind) => !!ConfigProvider.registry.decorationOptions.get(kind),
-});

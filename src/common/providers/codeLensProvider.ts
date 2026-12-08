@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { nodeStore } from '@common/mythicnodes/nodeStore';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 import { fromVsUri, toVsRange } from '@common/utils/vscodeValues';
 
 /** The CodeLenses of a document: the marks of the document store that have a command. */

@@ -11,6 +11,7 @@ import { whenDatasetsLoaded } from '../../../src/common/datasets/datasetLoader';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { readShippedFile } from '../shippedDatasets';
 
 // Each test file has its own copy of the extension's code: here, no Datasets have loaded yet.
@@ -19,7 +20,7 @@ suite('The first load of the Datasets', () => {
 
     suiteSetup(() => {
         folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
-        mobVariables.value = getMobVariables;
+        mobVariables.value = (context) => getMobVariables(context, nodeStore);
     });
 
     suiteTeardown(() => {

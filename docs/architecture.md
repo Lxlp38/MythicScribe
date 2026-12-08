@@ -21,6 +21,8 @@ The core does not import `vscode`, the extension's modules or Node's built-ins (
 
 The core's places are LSP `Range`s and `Position`s from `vscode-languageserver-types`, and it names documents by URI strings (`vscode-uri` where it needs a path). `mechanicLine.ts` reads a text and an offset, not a VS Code document: `keysOfLinesIn` and `readMechanicLineAt`, which take one, are in `schemas/resolution/helpers.ts`. The extension turns the core's ranges and URIs into `vscode` ones, and a document's URI into the core's, with `utils/vscodeValues.ts`.
 
+The `NodeStore` class of `mythicnodes/nodeStore.ts` is in the core: it sends the Findings of each document to the `FindingsReport` it is given. The one store of the extension, `nodeStore`, is in `providers/nodeStoreProvider.ts`. Its Findings go to the Problems panel as warnings, through `reportFindingsTo` in `providers/diagnosticProvider.ts`, and it gives itself to `setNodesInFiles` in `datasets/ScriptedEnums.ts`, whose Enums list the Nodes found in files. `activate` gives it to `getMobVariables`, which takes the store as an argument.
+
 Two names are close:
 
 - `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).

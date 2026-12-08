@@ -1,6 +1,6 @@
 import { getNodeFileType } from '@common/fileType';
 import { MobMythicNode, MythicNode } from '@common/mythicnodes/MythicNode';
-import { nodeStore, NodeStore } from '@common/mythicnodes/nodeStore';
+import { NodeStore } from '@common/mythicnodes/nodeStore';
 import { NodeFileType, readNodes } from '@common/mythicnodes/readNodes';
 import { Schema, SchemaContext, SchemaElementTypes } from '@common/objectInfos';
 
@@ -10,8 +10,8 @@ import { Schema, SchemaContext, SchemaElementTypes } from '@common/objectInfos';
  * if that document does not define it. Its templates come from the store.
  */
 export function getMobVariables(
-    context?: SchemaContext,
-    store: NodeStore = nodeStore,
+    context: SchemaContext | undefined,
+    store: NodeStore,
     fileTypeOf: (uri: string) => NodeFileType | undefined = getNodeFileType
 ): Schema {
     const mob = context?.node;

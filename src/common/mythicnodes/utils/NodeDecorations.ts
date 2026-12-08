@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 import { fromVsUri, toVsRange } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { nodeStore } from '../nodeStore';
 import type { MarkKind } from '../readNodes';
 
 /** Draws the marks of the document store in the editors. It keeps no marks of its own. */

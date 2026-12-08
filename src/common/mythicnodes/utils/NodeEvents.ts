@@ -6,8 +6,8 @@ import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
 import { timeCounter } from '@common/utils/timeUtils';
 import { fromVsUri } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { nodeStore } from '../nodeStore';
 import type { NodeFileType } from '../readNodes';
 import { drawMarks } from './NodeDecorations';
 

@@ -9,6 +9,7 @@ import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
 import { mobVariables } from '@common/datasets/schemaDatasets';
 import { getMobVariables } from '@common/schemas/actions/getMobVariables';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 import { registerProviders } from '@common/providers/registerProviders';
 
 import { getFormatter } from './common/formatter/formatter';
@@ -43,7 +44,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     nodeDecorations.addContext(context);
     loadNodeEvents(context);
 
-    mobVariables.value = getMobVariables;
+    mobVariables.value = (schemaContext) => getMobVariables(schemaContext, nodeStore);
 
     // Run pre-activation callbacks
     globalCallbacks.activation.runCallbacks('pre-activation', context);

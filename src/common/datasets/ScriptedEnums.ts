@@ -1,5 +1,5 @@
 import type { MythicNode } from '@common/mythicnodes/MythicNode';
-import { nodeStore } from '@common/mythicnodes/nodeStore';
+import { NodeStore } from '@common/mythicnodes/nodeStore';
 import { generateNumbersInRange } from '@common/utils/schemautils';
 import { Schema } from '@common/objectInfos';
 
@@ -8,6 +8,14 @@ import { getSchema } from './schemaDatasets';
 import { AbstractScribeMechanicRegistry, ScribeMechanicHandler } from './ScribeMechanic';
 import { ScribeEnumHandlerImpl } from './ScribeEnum';
 import { scriptedEnums } from './enumSources';
+
+/** The store whose Nodes the Enums of Nodes found in files list. Until it is set, an empty one. */
+let nodesInFiles = new NodeStore();
+
+/** Sets the store whose Nodes the Enums of Nodes found in files list: the extension's. */
+export function setNodesInFiles(store: NodeStore): void {
+    nodesInFiles = store;
+}
 
 function fromMechanicRegistryToEnum(
     registry: AbstractScribeMechanicRegistry,
@@ -66,12 +74,12 @@ export function addScriptedEnums(
 
     // Special cases
     enumHandler.addScriptedEnum(scriptedEnums.Item, () => {
-        const mythicitems = fromMythicNodeToEnum(nodeStore.namedNodesOf('item'));
+        const mythicitems = fromMythicNodeToEnum(nodesInFiles.namedNodesOf('item'));
         const paperitems = enumHandler.getEnum('material')!.getDataset();
         return new Map([...mythicitems, ...paperitems]);
     });
     enumHandler.addScriptedEnum(scriptedEnums.ReagentValue, () => {
-        const ret = fromMythicNodeToEnum(nodeStore.namedNodesOf('stat'));
+        const ret = fromMythicNodeToEnum(nodesInFiles.namedNodesOf('stat'));
         const ret2 = new Map<string, EnumDatasetValue>();
         ret.forEach((value, key) => {
             ret2.set('stat.' + key, value);
@@ -82,7 +90,7 @@ export function addScriptedEnums(
         return ret2;
     });
     enumHandler.addScriptedEnum(scriptedEnums.Spell, () => {
-        const metaskills = nodeStore.namedNodesOf('metaskill');
+        const metaskills = nodesInFiles.namedNodesOf('metaskill');
         const spells = new Map<string, MythicNode>();
         metaskills.forEach((value, key) => {
             if (value.metadata.get('spell') === true) {
@@ -92,20 +100,20 @@ export function addScriptedEnums(
         return fromMythicNodeToEnum(spells);
     });
     enumHandler.addScriptedEnum(scriptedEnums.Furniture, () => {
-        const items = nodeStore.namedNodesOf('item');
+        const items = nodesInFiles.namedNodesOf('item');
         const furnitures = new Map<string, MythicNode>();
         items.forEach((value, key) => {
-            if (value.getTemplatedMetadata<string>('type', nodeStore) === 'furniture') {
+            if (value.getTemplatedMetadata<string>('type', nodesInFiles) === 'furniture') {
                 furnitures.set(key, value);
             }
         });
         return fromMythicNodeToEnum(furnitures);
     });
     enumHandler.addScriptedEnum(scriptedEnums.CustomBlock, () => {
-        const items = nodeStore.namedNodesOf('item');
+        const items = nodesInFiles.namedNodesOf('item');
         const customBlocks = new Map<string, MythicNode>();
         items.forEach((value, key) => {
-            if (value.getTemplatedMetadata<string>('type', nodeStore) === 'block') {
+            if (value.getTemplatedMetadata<string>('type', nodesInFiles) === 'block') {
                 customBlocks.set(key, value);
             }
         });
@@ -119,40 +127,40 @@ export function addScriptedEnums(
 
     // Node-related datasets
     enumHandler.addScriptedEnum(scriptedEnums.Mob, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('mob'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('mob'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.MythicItem, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('item'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('item'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Metaskill, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('metaskill'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('metaskill'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Droptable, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('droptable'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('droptable'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Stat, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('stat'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('stat'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Pin, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('pin'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('pin'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.CustomPlaceholder, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('placeholder'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('placeholder'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.RandomSpawn, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('randomspawn'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('randomspawn'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.EquipmentSet, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('equipmentset'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('equipmentset'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Archetype, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('archetype'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('archetype'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Reagent, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('reagent'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('reagent'))
     );
     enumHandler.addScriptedEnum(scriptedEnums.Menu, () =>
-        fromMythicNodeToEnum(nodeStore.namedNodesOf('menu'))
+        fromMythicNodeToEnum(nodesInFiles.namedNodesOf('menu'))
     );
 
     // Schemas

@@ -35,10 +35,13 @@ const CORE_FILES = [
     'src/common/datasets/publishedDatasets.ts',
     'src/common/datasets/schemaConversion.ts',
     'src/common/datasets/schemaDatasets.ts',
+    'src/common/datasets/ScriptedEnums.ts',
     'src/common/datasets/types/*.ts',
     'src/common/mythicnodes/MythicNode.ts',
+    'src/common/mythicnodes/nodeStore.ts',
     'src/common/mythicnodes/readNodes.ts',
     'src/common/mythicnodes/comment-parser/comment-parser.ts',
+    'src/common/schemas/actions/getMobVariables.ts',
     'src/common/schemas/schemaElement.ts',
     'src/common/utils/HangingObject.ts',
     'src/common/utils/schemautils.ts',
@@ -177,8 +180,8 @@ export default [
     },
     // The core does not depend on VS Code. The extension's modules are matched by the end of
     // their path, so that `@common/providers/configProvider` and `../providers/configProvider`
-    // both count. The nodeStore singleton and globalCallbacks share their modules with the
-    // NodeStore and CallbackProvider classes, which the core may import.
+    // both count. globalCallbacks shares its module with the CallbackProvider class, which the
+    // core may import.
     {
         files: CORE_FILES,
         rules: {
@@ -191,12 +194,7 @@ export default [
                     })),
                     patterns: [
                         {
-                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues)$`,
-                            message: CORE_RULE_MESSAGE,
-                        },
-                        {
-                            regex: String.raw`(^|/)nodeStore$`,
-                            importNames: ['nodeStore'],
+                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider|nodeStoreProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues)$`,
                             message: CORE_RULE_MESSAGE,
                         },
                         {

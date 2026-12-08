@@ -5,6 +5,7 @@ import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
+import { reportFindingsTo } from '../../../src/common/providers/diagnosticProvider';
 import { mobType, nodeFileType } from '../nodeFileType';
 
 const a = 'untitled:a.yml';
@@ -17,7 +18,7 @@ suite('The document store', () => {
 
     setup(() => {
         diagnostics = vscode.languages.createDiagnosticCollection('nodestore test');
-        store = new NodeStore({ diagnostics });
+        store = new NodeStore({ findings: reportFindingsTo(diagnostics) });
     });
     teardown(() => diagnostics.dispose());
 
@@ -123,7 +124,10 @@ suite('The document store', () => {
         });
 
         test('are not sent while the setting turns them off', () => {
-            const quiet = new NodeStore({ diagnostics, warn: () => false });
+            const quiet = new NodeStore({
+                findings: reportFindingsTo(diagnostics),
+                warn: () => false,
+            });
             quiet.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
 
             assert.deepStrictEqual(warnings(a), []);

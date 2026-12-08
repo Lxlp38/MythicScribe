@@ -2,11 +2,11 @@ import * as vscode from 'vscode';
 import { getFileType } from '@common/fileType';
 import { findLinkAt, isLink, kindsOf, LinkFileType } from '@common/links';
 import { fromVsUri } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
 import { Schema, SchemaElement } from '../objectInfos';
 import { MythicNode } from '../mythicnodes/MythicNode';
-import { nodeStore } from '../mythicnodes/nodeStore';
 import { findElement } from '../schemas/schemaElement';
 import { keysOfLines, LinesOfKey, readMechanicLine } from '../mechanicLine';
 

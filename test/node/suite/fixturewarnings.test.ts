@@ -12,6 +12,7 @@ import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/common/settings';
 
@@ -35,7 +36,7 @@ suite(
                 globalStorageUri: vscode.Uri.file(storage),
             } as vscode.ExtensionContext;
             setSettings(extensionSettings);
-            mobVariables.value = getMobVariables;
+            mobVariables.value = (context) => getMobVariables(context, nodeStore);
             await loadDatasetsAndScan(context);
         });
         suiteTeardown(() => fs.rmSync(storage, { recursive: true }));

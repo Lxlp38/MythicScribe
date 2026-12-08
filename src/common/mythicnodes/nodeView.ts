@@ -3,9 +3,9 @@ import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { kindsOf } from '@common/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { MockMythicNode, MythicNode } from './MythicNode';
-import { nodeStore } from './nodeStore';
 import { extendedRegistryKey, registryKey } from '../objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
