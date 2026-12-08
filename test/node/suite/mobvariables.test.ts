@@ -1,7 +1,5 @@
 import * as assert from 'assert';
 
-import * as vscode from 'vscode';
-
 import { MobMythicNode } from '../../../src/common/mythicnodes/MythicNode';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
@@ -11,7 +9,7 @@ suite('Variables of a mob', () => {
     /** The mob of the store after reading the text. */
     function read(text: string, name: string): [MobMythicNode, NodeStore] {
         const store = new NodeStore();
-        store.replaceDocument(vscode.Uri.parse('untitled:mobs.yml'), mobType, text);
+        store.replaceDocument('untitled:mobs.yml', mobType, text);
         const mob = store.getNode('mob', name);
         assert.ok(mob instanceof MobMythicNode);
         return [mob, store];
@@ -40,9 +38,9 @@ suite('Variables of a mob', () => {
     });
 
     suite('as options', () => {
-        const base = vscode.Uri.parse('untitled:base.yml');
-        const first = vscode.Uri.parse('untitled:first.yml');
-        const second = vscode.Uri.parse('untitled:second.yml');
+        const base = 'untitled:base.yml';
+        const first = 'untitled:first.yml';
+        const second = 'untitled:second.yml';
         const firstText = 'Zed:\n  Template: base\n  Variables:\n    x: 1\n';
         const secondText = 'Zed:\n  Template: base\n  Variables:\n    y: 2\n';
         const store = new NodeStore();
@@ -51,7 +49,7 @@ suite('Variables of a mob', () => {
         store.replaceDocument(second, mobType, secondText);
 
         /** The variables offered under `Variables` of Zed, asked in the document. */
-        function offered(document?: { uri: vscode.Uri; text: string }): string[] {
+        function offered(document?: { uri: string; text: string }): string[] {
             const options = getMobVariables({ node: 'Zed', document }, store, () => mobType);
             return Object.keys(options).sort();
         }

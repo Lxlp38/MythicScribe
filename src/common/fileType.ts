@@ -2,7 +2,7 @@
  * What a document is: a MythicMobs file or not, and its file type and Schema. Providers
  * register once and ask here on each call. See "File type" in `GLOSSARY.md`.
  */
-import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 import { getFileSchema, getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
 import type { LineObjectType } from '@common/datasets/types/Schema';
 import { type FileType, getFileRegex } from '@common/fileTypes';
@@ -51,13 +51,12 @@ export function setFileTypes(types: Record<string, FileType>): void {
 onSettingsChange(() => known.clear());
 
 /** `null` for a MythicMobs file with no file type, `undefined` outside MythicMobs. */
-function lookUp(uri: vscode.Uri): FileTypeInfo | null | undefined {
-    const id = uri.toString();
-    if (known.has(id)) {
-        return known.get(id);
+function lookUp(uri: string): FileTypeInfo | null | undefined {
+    if (known.has(uri)) {
+        return known.get(uri);
     }
     const settings = getSettings();
-    const found = findFileType(uri.fsPath, {
+    const found = findFileType(URI.parse(uri).fsPath, {
         mythicMobs: settings.fileRegex('MythicMobs'),
         alwaysEnabled: settings.alwaysEnabled(),
         // A file type that the setting lacks, as it is newer than the extension, has the data's.
@@ -69,23 +68,23 @@ function lookUp(uri: vscode.Uri): FileTypeInfo | null | undefined {
         ),
     });
     const info = found && (found.type ? fileTypeInfos[found.type] : null);
-    known.set(id, info);
+    known.set(uri, info);
     return info;
 }
 
 /** Whether a document is a MythicMobs file, with a file type or not. */
-export function isMythicFile(uri: vscode.Uri): boolean {
+export function isMythicFile(uri: string): boolean {
     return lookUp(uri) !== undefined;
 }
 
 /** The file type of a document, if it is a MythicMobs file that has one. */
-export function getFileType(uri: vscode.Uri): FileTypeInfo | undefined {
+export function getFileType(uri: string): FileTypeInfo | undefined {
     return lookUp(uri) ?? undefined;
 }
 
 /** The file type of a document whose Nodes are read: one whose type is a kind of Node. */
 export function getNodeFileType(
-    uri: vscode.Uri
+    uri: string
 ): (FileTypeInfo & { registry: registryKey }) | undefined {
     const fileType = getFileType(uri);
     return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;

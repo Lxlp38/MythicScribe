@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
 import { hoverProvider } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
@@ -82,7 +83,7 @@ async function attributesAtEnd(content: string): Promise<string[]> {
 
 /** The warnings of a mob file with the text, read alone. */
 function warningsOf(text: string): string[] {
-    const uri = vscode.Uri.file('/srv/MythicMobs/Mobs/sharednames.yml');
+    const uri = URI.file('/srv/MythicMobs/Mobs/sharednames.yml').toString();
     const store = new NodeStore();
     store.replaceAll([{ uri, fileType: getNodeFileType(uri)!, text }]);
     return store.warningsOf(uri).map(({ message }) => message);

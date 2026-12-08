@@ -1,5 +1,6 @@
 import { isMythicFile } from '@common/fileType';
 import * as vscode from 'vscode';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 export type DecorationMap = {
     decorationType: vscode.TextEditorDecorationType;
@@ -37,7 +38,10 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         if (!editor) {
             return;
         }
-        if (!this.onDidChangeActiveTextEditorRetCondition() && !isMythicFile(editor.document.uri)) {
+        if (
+            !this.onDidChangeActiveTextEditorRetCondition() &&
+            !isMythicFile(fromVsUri(editor.document.uri))
+        ) {
             this.clearOldDecorations(editor);
             return;
         }

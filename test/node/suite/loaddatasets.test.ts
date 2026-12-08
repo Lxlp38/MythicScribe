@@ -328,7 +328,9 @@ suite('Loading the Datasets', () => {
             assert.strictEqual(getMechanic('brokenmechanic'), undefined);
             assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
             assert.ok(Object.keys(getSchema('mob')).length > 0, 'the Schema mob is empty');
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             assert.notStrictEqual(getFileType(uri)?.key, 'golem', 'the new file types are used');
             assert.ok(errors.called, 'the error is not logged');
         });
@@ -409,7 +411,9 @@ suite('Loading the Datasets', () => {
             const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
             const fileTypes = { ...shippedFileTypes(), golem };
             await loadDatasetsAndScan(withLists({ 'filetypes.json': fileTypes }));
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             const type = getFileType(uri);
             assert.strictEqual(type?.key, 'golem');
             assert.strictEqual(type.schema, getSchema('mob'));
@@ -600,7 +604,9 @@ suite('Loading the Datasets', () => {
             await loadDatasetsAndDownloadNewer(github);
             updated = [];
             await loadDatasetsAndScan(github);
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             assert.strictEqual(getFileType(uri)?.key, 'golem');
             assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
         });

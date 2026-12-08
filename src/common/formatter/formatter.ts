@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { parseDocument } from 'yaml';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { getDefaultIndentation } from '../utils/yamlutils';
 import { getLogger } from '../providers/loggerProvider';
@@ -122,7 +123,7 @@ class KeyList extends ArrayListNode<SchemaKey> {
 }
 
 function restoreComments(par: FormatterParameters): string {
-    const schema = getFileType(par.document.uri)?.schema;
+    const schema = getFileType(fromVsUri(par.document.uri))?.schema;
     const yamlTree = new KeyList(schema ? findKeys(par.text, schema) : []);
     const lines = par.text.split('\n');
 

@@ -1,14 +1,14 @@
-import * as vscode from 'vscode';
+import { Range } from 'vscode-languageserver-types';
 import type { Link } from '@common/links';
 import type { registryKey } from '@common/objectInfos';
 
 /** The places of the templates of a Node, by name. */
-type NodeTemplates = Map<string, vscode.Range[]>;
+type NodeTemplates = Map<string, Range[]>;
 
 /** A Link of a Node, with its place in the file. */
 export interface NodeLink {
     link: Link;
-    range: vscode.Range;
+    range: Range;
 }
 
 /** Finds a Node by its kind and name, such as the document store. */
@@ -19,7 +19,7 @@ export interface NodeLookup {
 /** A part of a Node: its text and its place in the file. */
 interface NodePart {
     text: string;
-    range: vscode.Range;
+    range: Range;
 }
 
 /** A Node as `readNodes` reads it from the text of its file. */
@@ -32,15 +32,15 @@ export class MythicNode {
 
     constructor(
         public type: registryKey,
-        public uri: vscode.Uri,
-        public range: vscode.Range,
+        public uri: string,
+        public range: Range,
         /** The comment lines above it, without their `#`. */
         public description: NodePart,
         public name: NodePart
     ) {}
 
     get hash(): string {
-        return `${this.uri.toString()}#${this.range.start.line}`;
+        return `${this.uri}#${this.range.start.line}`;
     }
 
     /** Its own metadata, or else that of its nearest template that has it. */
@@ -107,7 +107,7 @@ export class MobMythicNode extends MythicNode {
 /** A template that no file defines, for the graph. */
 export class MockMythicNode extends MythicNode {
     constructor(type: registryKey, name: string, creator: MythicNode) {
-        const nowhere = new vscode.Range(0, 0, 0, 0);
+        const nowhere = Range.create(0, 0, 0, 0);
         super(
             type,
             creator.uri,

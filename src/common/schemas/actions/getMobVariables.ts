@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { getNodeFileType } from '@common/fileType';
 import { MobMythicNode, MythicNode } from '@common/mythicnodes/MythicNode';
 import { nodeStore, NodeStore } from '@common/mythicnodes/nodeStore';
@@ -13,7 +12,7 @@ import { Schema, SchemaContext, SchemaElementTypes } from '@common/objectInfos';
 export function getMobVariables(
     context?: SchemaContext,
     store: NodeStore = nodeStore,
-    fileTypeOf: (uri: vscode.Uri) => NodeFileType | undefined = getNodeFileType
+    fileTypeOf: (uri: string) => NodeFileType | undefined = getNodeFileType
 ): Schema {
     const mob = context?.node;
     if (!mob) {
@@ -39,7 +38,7 @@ export function getMobVariables(
 function mobInDocument(
     mob: string,
     document: SchemaContext['document'],
-    fileTypeOf: (uri: vscode.Uri) => NodeFileType | undefined
+    fileTypeOf: (uri: string) => NodeFileType | undefined
 ): MythicNode | undefined {
     const fileType = document && fileTypeOf(document.uri);
     if (!document || fileType?.registry !== 'mob') {

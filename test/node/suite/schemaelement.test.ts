@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { splitCursor } from '../cursorMarker';
 import { Schema, SchemaElementSpecialKeys } from '../../../src/common/objectInfos';
@@ -71,7 +72,7 @@ suite('The Schema element of a place', () => {
                 ? ({
                       rage: { type: 'string', description: 'The rage of boss' },
                       ...(context.document && {
-                          [context.document.uri.path]: {
+                          [URI.parse(context.document.uri).path]: {
                               type: 'string',
                               description: `In a text that starts with ${context.document.text.substring(0, 5)}`,
                           },
@@ -264,7 +265,7 @@ suite('The Schema element of a place', () => {
             const variables = 'boss:\n  Variables:\n    custom: 1\n';
             assert.deepStrictEqual(options(variables + '    |'), [['rage'], 4]);
             // Asked in a document, the variables are those of that document.
-            const uri = vscode.Uri.parse('untitled:bosses.yml');
+            const uri = 'untitled:bosses.yml';
             assert.deepStrictEqual(options(variables + '    |', { uri }), [
                 ['rage', 'bosses.yml'],
                 4,

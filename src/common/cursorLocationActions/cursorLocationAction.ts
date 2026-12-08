@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { getFileType } from '@common/fileType';
 import { findLinkAt, isLink, kindsOf, LinkFileType } from '@common/links';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
 import { Schema, SchemaElement } from '../objectInfos';
@@ -25,7 +26,9 @@ export namespace CursorLocationAction {
         /** What the lines under each key are. */
         linesOf: LinesOfKey
     ) {
-        const here = findElement(document.getText(), position.line, schema, { uri: document.uri });
+        const here = findElement(document.getText(), position.line, schema, {
+            uri: fromVsUri(document.uri),
+        });
         const key = here?.key;
         if (key && position.character >= key.start && position.character < key.end) {
             return key.element ? callbacks.fileElementFunction(key.name, key.element) : undefined;
@@ -54,7 +57,7 @@ export namespace CursorLocationAction {
         position: vscode.Position,
         callback: (nodes: MythicNode[], range: vscode.Range) => vscode.ProviderResult<T>
     ) {
-        const type = getFileType(document.uri) ?? noFileType;
+        const type = getFileType(fromVsUri(document.uri)) ?? noFileType;
         const found = findLinkAt(document.getText(), document.offsetAt(position), type);
         const link =
             found && isLink(found, (kind, name) => nodeStore.hasNode(kind, name))

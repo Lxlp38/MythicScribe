@@ -5,6 +5,7 @@ import * as path from 'path';
 
 import { globSync } from 'glob';
 import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
@@ -46,9 +47,10 @@ suite(
             const documents = globSync('**/*.{yaml,yml}', { cwd: root, posix: true })
                 .sort()
                 .flatMap((file) => {
-                    const uri = vscode.Uri.file(path.join(root, file));
+                    const fsPath = path.join(root, file);
+                    const uri = URI.file(fsPath).toString();
                     const fileType = getNodeFileType(uri);
-                    const text = fs.readFileSync(uri.fsPath, 'utf8');
+                    const text = fs.readFileSync(fsPath, 'utf8');
                     return fileType ? [{ file, uri, fileType, text }] : [];
                 });
             const store = new NodeStore();

@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 
-import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { getFileType } from '../../../src/common/fileType';
 import {
@@ -59,7 +59,7 @@ suite('The settings of the core', () => {
         };
         const given = givenSettings(patterns);
         setSettings(given.settings);
-        const uri = vscode.Uri.file('/server/MythicMobs/randomspawns/spawns.yml');
+        const uri = URI.file('/server/MythicMobs/randomspawns/spawns.yml').toString();
         assert.strictEqual(getFileType(uri)?.key, 'mob');
 
         // A file type that the settings lack has the data's pattern.

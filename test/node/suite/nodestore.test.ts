@@ -1,13 +1,14 @@
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { mobType, nodeFileType } from '../nodeFileType';
 
-const a = vscode.Uri.parse('untitled:a.yml');
-const b = vscode.Uri.parse('untitled:b.yml');
+const a = 'untitled:a.yml';
+const b = 'untitled:b.yml';
 
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
@@ -21,8 +22,8 @@ suite('The document store', () => {
     teardown(() => diagnostics.dispose());
 
     /** The messages of the warnings that the store sent for a document. */
-    function warnings(uri: vscode.Uri): string[] {
-        return (diagnostics.get(uri) ?? []).map(({ message }) => message);
+    function warnings(uri: string): string[] {
+        return (diagnostics.get(vscode.Uri.parse(uri)) ?? []).map(({ message }) => message);
     }
 
     test('keeps the Nodes of each file that defines a name', () => {
@@ -32,7 +33,7 @@ suite('The document store', () => {
         assert.deepStrictEqual(
             store
                 .getNodes('mob', 'Foo')
-                .map(({ uri, name }) => `${uri.path}:${name.range.start.line}`),
+                .map(({ uri, name }) => `${URI.parse(uri).path}:${name.range.start.line}`),
             ['a.yml:0', 'b.yml:2']
         );
     });
@@ -43,7 +44,7 @@ suite('The document store', () => {
         store.replaceDocument(a, mobType, 'Renamed:\n  Health: 1\n');
 
         assert.deepStrictEqual(
-            store.getNodes('mob', 'Foo').map(({ uri }) => uri.path),
+            store.getNodes('mob', 'Foo').map(({ uri }) => URI.parse(uri).path),
             ['b.yml']
         );
         assert.strictEqual(store.getNode('mob', 'Renamed')?.uri, a);
@@ -82,7 +83,7 @@ suite('The document store', () => {
             store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
             assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
             assert.deepStrictEqual(
-                diagnostics.get(a)?.map(({ range }) => range.start.line),
+                diagnostics.get(vscode.Uri.parse(a))?.map(({ range }) => range.start.line),
                 [1]
             );
         });
@@ -104,7 +105,7 @@ suite('The document store', () => {
         test('a name that another file still defines does not warn', () => {
             store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
             store.replaceDocument(b, mobType, 'Zed:\n  Health: 1\nZed2:\n  Health: 1\n');
-            const c = vscode.Uri.parse('untitled:c.yml');
+            const c = 'untitled:c.yml';
             store.replaceDocument(c, mobType, 'Zed:\n  Health: 2\n');
             store.forgetDocument(b);
 
@@ -114,7 +115,9 @@ suite('The document store', () => {
         test('include the findings of the reading', () => {
             store.replaceDocument(a, mobType, 'A:\n  Health: 1\nB:\n  Template: A, A\n');
             assert.deepStrictEqual(
-                diagnostics.get(a)?.map(({ message, range }) => `${message} ${range.start.line}`),
+                diagnostics
+                    .get(vscode.Uri.parse(a))
+                    ?.map(({ message, range }) => `${message} ${range.start.line}`),
                 ['Duplicate template A found in mob B 3']
             );
         });
@@ -147,7 +150,7 @@ suite('The document store', () => {
         suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 
         /** The Links of the Node of a document. */
-        function links(uri: vscode.Uri): string[] {
+        function links(uri: string): string[] {
             const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
             return store.linksOf(node).map(({ link }) => `${link.registry} ${link.name}`);
         }
@@ -163,7 +166,7 @@ suite('The document store', () => {
             store.replaceDocument(a, caster, text);
             store.replaceDocument(b, nodeFileType('reagent'), 'HEALTH:\n  Display: x\n');
             store.replaceDocument(
-                vscode.Uri.parse('untitled:c.yml'),
+                'untitled:c.yml',
                 nodeFileType('enchantment'),
                 'sharpness:\n  Display: x\n'
             );

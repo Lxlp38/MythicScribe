@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { getFileType } from '@common/fileType';
 import { linesOfKeys } from '@common/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { SchemaElement } from '../../objectInfos';
 import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
@@ -15,7 +16,7 @@ export function hoverProvider() {
             document: vscode.TextDocument,
             position: vscode.Position
         ): vscode.ProviderResult<vscode.Hover> {
-            const type = getFileType(document.uri);
+            const type = getFileType(fromVsUri(document.uri));
             if (!type?.schema) {
                 return undefined;
             }

@@ -2,10 +2,11 @@ import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import type { LineObjectType } from '@common/datasets/types/Schema';
-import { keysOfLinesIn, readMechanicLine } from '@common/mechanicLine';
+import { readMechanicLine } from '@common/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,
+    keysOfLinesIn,
 } from '@common/schemas/resolution/helpers';
 
 /** The objects of a line below a key whose lines are of the Object type. */

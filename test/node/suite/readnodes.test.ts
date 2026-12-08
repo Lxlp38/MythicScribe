@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 
 import * as sinon from 'sinon';
-import * as vscode from 'vscode';
+import type { Range } from 'vscode-languageserver-types';
 
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
@@ -12,15 +12,15 @@ import { assertQuick, blankRows } from '../quick';
 
 const description = '';
 
-const uri = vscode.Uri.parse('untitled:read.yml');
+const uri = 'untitled:read.yml';
 
 /** The places of a range, as `<line>:<character>`. */
-function at(range: vscode.Range): string {
+function at(range: Range): string {
     return `${range.start.line}:${range.start.character}`;
 }
 
 /** The start and end of a range, as `<line>:<character>-<line>:<character>`. */
-function span(range: vscode.Range): string {
+function span(range: Range): string {
     return `${at(range)}-${range.end.line}:${range.end.character}`;
 }
 

@@ -3,6 +3,7 @@ import { getFileType } from '@common/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { CommentTagsSchema } from '@common/mythicnodes/comment-parser/comment-tags-schema';
 import { checkShouldPrefixCompleteExec } from '@common/schemas/resolution/helpers';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 export function commentTagsCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
@@ -13,7 +14,7 @@ export function commentTagsCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                if (getFileType(document.uri)?.key !== 'metaskill') {
+                if (getFileType(fromVsUri(document.uri))?.key !== 'metaskill') {
                     return undefined;
                 }
                 const line = document.lineAt(position.line).text;

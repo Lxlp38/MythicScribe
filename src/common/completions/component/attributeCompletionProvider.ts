@@ -8,8 +8,8 @@ import {
     checkShouldPrefixComplete,
     getCharBefore,
     getEnumCompletion,
+    readMechanicLineAt,
 } from '@common/schemas/resolution/helpers';
-import { readMechanicLineAt } from '@common/mechanicLine';
 import type { attributeAliasUsedInCompletions } from '@common/packageData';
 
 /**

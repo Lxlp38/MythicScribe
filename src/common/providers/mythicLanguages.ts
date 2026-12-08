@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { isMythicFile } from '@common/fileType';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 /** The languages of a MythicMobs file, whether the extension switched it or not. */
 const SELECTOR = ['mythicscript', 'yaml'];
@@ -17,7 +18,7 @@ export const mythicLanguages = {
             SELECTOR,
             {
                 provideCompletionItems: (document, position, token, context) =>
-                    isMythicFile(document.uri)
+                    isMythicFile(fromVsUri(document.uri))
                         ? provider.provideCompletionItems(document, position, token, context)
                         : undefined,
                 resolveCompletionItem: provider.resolveCompletionItem?.bind(provider),
@@ -29,7 +30,7 @@ export const mythicLanguages = {
     registerHoverProvider(provider: vscode.HoverProvider): vscode.Disposable {
         return vscode.languages.registerHoverProvider(SELECTOR, {
             provideHover: (document, position, token) =>
-                isMythicFile(document.uri)
+                isMythicFile(fromVsUri(document.uri))
                     ? provider.provideHover(document, position, token)
                     : undefined,
         });
@@ -39,7 +40,7 @@ export const mythicLanguages = {
     registerDefinitionProvider(provider: vscode.DefinitionProvider): vscode.Disposable {
         return vscode.languages.registerDefinitionProvider('mythicscript', {
             provideDefinition: (document, position, token) =>
-                isMythicFile(document.uri)
+                isMythicFile(fromVsUri(document.uri))
                     ? provider.provideDefinition(document, position, token)
                     : undefined,
         });

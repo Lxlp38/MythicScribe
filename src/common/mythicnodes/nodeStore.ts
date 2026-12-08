@@ -9,13 +9,14 @@ import { isLink, isNamed, kindsOf } from '@common/links';
 import { registryKey } from '@common/objectInfos';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { NodeDiagnosticCollection } from '@common/providers/diagnosticProvider';
+import { toVsRange, toVsUri } from '@common/utils/vscodeValues';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** What the store keeps of a document. */
 interface StoredDocument {
-    uri: vscode.Uri;
+    uri: string;
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
@@ -45,7 +46,7 @@ export class NodeStore implements NodeLookup {
     ) {}
 
     /** Reads the text of a document and keeps it in place of what was read before. */
-    replaceDocument(uri: vscode.Uri, fileType: NodeFileType, text: string): void {
+    replaceDocument(uri: string, fileType: NodeFileType, text: string): void {
         const before = this.namesIn(uri);
         this.remove(uri);
         const document = this.add(uri, fileType, text);
@@ -55,7 +56,7 @@ export class NodeStore implements NodeLookup {
     }
 
     /** Forgets everything and reads each document, checking the Links once all are read. */
-    replaceAll(documents: { uri: vscode.Uri; fileType: NodeFileType; text: string }[]): void {
+    replaceAll(documents: { uri: string; fileType: NodeFileType; text: string }[]): void {
         this.forgetAll();
         const added = documents.map(({ uri, fileType, text }) => this.add(uri, fileType, text));
         for (const document of added) {
@@ -65,10 +66,10 @@ export class NodeStore implements NodeLookup {
     }
 
     /** Forgets a document: its Nodes, marks, CodeLenses and warnings together. */
-    forgetDocument(uri: vscode.Uri): void {
+    forgetDocument(uri: string): void {
         const before = this.namesIn(uri);
         this.remove(uri);
-        this.options.diagnostics?.delete(uri);
+        this.options.diagnostics?.delete(toVsUri(uri));
         this.recheckLinksTo(before, uri);
     }
 
@@ -122,14 +123,14 @@ export class NodeStore implements NodeLookup {
     }
 
     /** The warnings of a document: its findings and its Links that name nothing. */
-    warningsOf(uri: vscode.Uri): vscode.Diagnostic[] {
-        const document = this.documents.get(uri.toString());
+    warningsOf(uri: string): vscode.Diagnostic[] {
+        const document = this.documents.get(uri);
         if (!document) {
             return [];
         }
         return [...document.findings, ...document.brokenLinks].map(({ range, message }) => {
             const diagnostic = new vscode.Diagnostic(
-                range,
+                toVsRange(range),
                 message,
                 vscode.DiagnosticSeverity.Warning
             );
@@ -139,12 +140,12 @@ export class NodeStore implements NodeLookup {
     }
 
     /** The marks of a document. */
-    marksOf(uri: vscode.Uri): readonly NodeMark[] {
-        return this.documents.get(uri.toString())?.marks ?? [];
+    marksOf(uri: string): readonly NodeMark[] {
+        return this.documents.get(uri)?.marks ?? [];
     }
 
     /** The marks of a document that the settings turn on. */
-    shownMarksOf(uri: vscode.Uri): NodeMark[] {
+    shownMarksOf(uri: string): NodeMark[] {
         const { showMark } = this.options;
         return this.marksOf(uri).filter(({ kind }) => !showMark || showMark(kind));
     }
@@ -153,8 +154,8 @@ export class NodeStore implements NodeLookup {
      * Drops the marks of a document that an edit made wrong, until it is read again. Says
      * whether it dropped any.
      */
-    dropMarks(uri: vscode.Uri, isWrong: (mark: NodeMark) => boolean): boolean {
-        const document = this.documents.get(uri.toString());
+    dropMarks(uri: string, isWrong: (mark: NodeMark) => boolean): boolean {
+        const document = this.documents.get(uri);
         if (!document) {
             return false;
         }
@@ -164,39 +165,39 @@ export class NodeStore implements NodeLookup {
     }
 
     /** Sends the warnings of a document where they are shown, or takes them away. */
-    private publish(uri: vscode.Uri): void {
+    private publish(uri: string): void {
         const { diagnostics, warn } = this.options;
         if (!diagnostics) {
             return;
         }
         if (warn && !warn()) {
-            diagnostics.delete(uri);
+            diagnostics.delete(toVsUri(uri));
             return;
         }
-        diagnostics.set(uri, this.warningsOf(uri));
+        diagnostics.set(toVsUri(uri), this.warningsOf(uri));
     }
 
-    private add(uri: vscode.Uri, fileType: NodeFileType, text: string): StoredDocument {
+    private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
         const reading = readNodes(text, fileType, uri);
         const document: StoredDocument = { uri, ...reading, brokenLinks: [] };
-        this.documents.set(uri.toString(), document);
+        this.documents.set(uri, document);
         for (const node of document.nodes) {
             const key = nameKey(node.type, node.name.text);
             this.named.set(key, [...(this.named.get(key) ?? []), node]);
             const mechanic = node.metadata.get('lambdaMechanic') as MythicMechanic | undefined;
             if (mechanic) {
-                ScribeMechanicHandler.registry.mechanic.addLambdaMechanic(uri.toString(), mechanic);
+                ScribeMechanicHandler.registry.mechanic.addLambdaMechanic(uri, mechanic);
             }
         }
         return document;
     }
 
-    private remove(uri: vscode.Uri): void {
-        const document = this.documents.get(uri.toString());
+    private remove(uri: string): void {
+        const document = this.documents.get(uri);
         if (!document) {
             return;
         }
-        this.documents.delete(uri.toString());
+        this.documents.delete(uri);
         for (const node of document.nodes) {
             const key = nameKey(node.type, node.name.text);
             const left = (this.named.get(key) ?? []).filter((named) => named !== node);
@@ -206,12 +207,12 @@ export class NodeStore implements NodeLookup {
                 this.named.delete(key);
             }
         }
-        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(uri.toString());
+        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(uri);
     }
 
     /** The names that a document defines. */
-    private namesIn(uri: vscode.Uri): Set<string> {
-        const nodes = this.documents.get(uri.toString())?.nodes ?? [];
+    private namesIn(uri: string): Set<string> {
+        const nodes = this.documents.get(uri)?.nodes ?? [];
         return new Set(nodes.map((node) => nameKey(node.type, node.name.text)));
     }
 
@@ -236,12 +237,12 @@ export class NodeStore implements NodeLookup {
     }
 
     /** Checks again the other documents whose Links name one of the names. */
-    private recheckLinksTo(names: Set<string>, except: vscode.Uri): void {
+    private recheckLinksTo(names: Set<string>, except: string): void {
         if (names.size === 0) {
             return;
         }
         for (const document of this.documents.values()) {
-            if (document.uri.toString() === except.toString()) {
+            if (document.uri === except) {
                 continue;
             }
             const linksToName = document.nodes.some((node) =>

@@ -19,10 +19,14 @@ const CORE_RULE_MESSAGE =
  */
 const CORE_FILES = [
     'src/common/log.ts',
+    'src/common/fileType.ts',
     'src/common/fileTypes.ts',
     'src/common/links.ts',
+    'src/common/mechanicLine.ts',
+    'src/common/objectInfos.ts',
     'src/common/packageData.ts',
     'src/common/settings.ts',
+    'src/common/textPlaces.ts',
     'src/common/datasets/attributeValues.ts',
     'src/common/datasets/conditionActions.ts',
     'src/common/datasets/customDatasetParser.ts',
@@ -32,6 +36,10 @@ const CORE_FILES = [
     'src/common/datasets/schemaConversion.ts',
     'src/common/datasets/schemaDatasets.ts',
     'src/common/datasets/types/*.ts',
+    'src/common/mythicnodes/MythicNode.ts',
+    'src/common/mythicnodes/readNodes.ts',
+    'src/common/mythicnodes/comment-parser/comment-parser.ts',
+    'src/common/schemas/schemaElement.ts',
     'src/common/utils/HangingObject.ts',
     'src/common/utils/schemautils.ts',
     'src/common/utils/timeUtils.ts',
@@ -183,7 +191,7 @@ export default [
                     })),
                     patterns: [
                         {
-                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider)|migration/migration|color/insertColor|constants)$`,
+                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues)$`,
                             message: CORE_RULE_MESSAGE,
                         },
                         {

@@ -10,8 +10,7 @@ import {
     ScribeMechanicHandler,
 } from '@common/datasets/ScribeMechanic';
 import { lineObjectTypes, type LineObjectType } from '@common/datasets/types/Schema';
-import type * as vscode from 'vscode';
-import { getFileType, type FileTypeInfo } from '@common/fileType';
+import type { FileTypeInfo } from '@common/fileType';
 import { keyAliases } from '@common/objectInfos';
 import { keyOfLine } from '@common/schemas/schemaElement';
 import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@common/textPlaces';
@@ -79,11 +78,6 @@ export function keysOfLines(
     return type ? type.lineKeys(lines) : keyAliases[aliasesOf[lines]];
 }
 
-/** The keys that hold lines of an Object type in the document, by its file type. */
-export function keysOfLinesIn(document: vscode.TextDocument, lines: LineObjectType): string[] {
-    return keysOfLines(getFileType(document.uri), lines);
-}
-
 /** What the lines under a key are in a file of the type. See `keysOfLines`. */
 export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
     return (key) => lineObjectTypes.find((lines) => keysOfLines(type, lines).includes(key));
@@ -122,18 +116,6 @@ export function readMechanicLine(
     const reader = new Reader(text, key ? rowEnd(text, key.at) : 0, lines);
     reader.readTo(endOfWord(text, offset));
     return { key: key?.name, lines, ...reader.here(offset) };
-}
-
-/** What is at the position of a mechanic line of the document, by the keys of its file type. */
-export function readMechanicLineAt(
-    document: vscode.TextDocument,
-    position: vscode.Position
-): MechanicLineHere | undefined {
-    return readMechanicLine(
-        document.getText(),
-        document.offsetAt(position),
-        linesOfKeys(getFileType(document.uri))
-    );
 }
 
 /** The nearest key in a row above the row that starts at `below`. */

@@ -3,7 +3,7 @@
  * draws nothing and warns of nothing: the document store keeps what it gives.
  * Every range is counted from the start of the file.
  */
-import * as vscode from 'vscode';
+import type { Command, Range } from 'vscode-languageserver-types';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
 import { isSoundValue } from '@common/datasets/types/Enum';
@@ -35,16 +35,16 @@ export type MarkKind =
 /** Something drawn on a range: a text after it, a CodeLens, or both. */
 export interface NodeMark {
     kind: MarkKind;
-    range: vscode.Range;
+    range: Range;
     /** The text drawn after the range. */
     after?: string;
     /** The command of the CodeLens on the range. */
-    command?: vscode.Command;
+    command?: Command;
 }
 
 /** Something wrong in the file, which becomes a warning. */
 export interface Finding {
-    range: vscode.Range;
+    range: Range;
     message: string;
 }
 
@@ -108,12 +108,12 @@ interface NodeReader {
     node: MythicNode;
     body: string;
     bodyStart: number;
-    range: (start: number, end: number) => vscode.Range;
+    range: (start: number, end: number) => Range;
     reading: FileReading;
 }
 
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
-export function readNodes(text: string, fileType: NodeFileType, uri: vscode.Uri): FileReading {
+export function readNodes(text: string, fileType: NodeFileType, uri: string): FileReading {
     const reading: FileReading = { nodes: [], findings: [], marks: [] };
     if (rowAt(text, 0) === DISABLE_PARSING) {
         return reading;

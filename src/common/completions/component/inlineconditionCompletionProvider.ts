@@ -1,9 +1,12 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { keysOfLinesIn } from '@common/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import { checkShouldComplete, getCharBefore } from '@common/schemas/resolution/helpers';
+import {
+    checkShouldComplete,
+    getCharBefore,
+    keysOfLinesIn,
+} from '@common/schemas/resolution/helpers';
 
 export function inlineConditionCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(

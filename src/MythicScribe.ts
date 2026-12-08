@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { openAuraFXWebview } from '@common/webviews/views/aurafx';
 import { openMinecraftSoundsWebview } from '@common/webviews/views/minecraftsounds';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
-import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/comment-parser';
+import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/metaskillDocumentation';
 import { ConfigProvider, extensionSettings } from '@common/providers/configProvider';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';

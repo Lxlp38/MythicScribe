@@ -3,7 +3,7 @@
  * where its Nodes start. Other modules ask here instead of writing these rules again.
  * The links module and the reader of Nodes count every place from the start of the file.
  */
-import * as vscode from 'vscode';
+import { Position, Range } from 'vscode-languageserver-types';
 
 /** A word of a text, and where it starts. */
 export interface Word {
@@ -202,9 +202,9 @@ export function nodeKeys(text: string): Word[] {
 }
 
 /** Turns offsets of a text into ranges, as a document of that text would. */
-export function rangesOf(text: string): (start: number, end: number) => vscode.Range {
+export function rangesOf(text: string): (start: number, end: number) => Range {
     const starts = lineStarts(text);
-    const positionAt = (offset: number): vscode.Position => {
+    const positionAt = (offset: number): Position => {
         let low = 0;
         let high = starts.length - 1;
         while (low < high) {
@@ -215,7 +215,7 @@ export function rangesOf(text: string): (start: number, end: number) => vscode.R
                 high = middle - 1;
             }
         }
-        return new vscode.Position(low, offset - starts[low]);
+        return Position.create(low, offset - starts[low]);
     };
-    return (start, end) => new vscode.Range(positionAt(start), positionAt(end));
+    return (start, end) => Range.create(positionAt(start), positionAt(end));
 }

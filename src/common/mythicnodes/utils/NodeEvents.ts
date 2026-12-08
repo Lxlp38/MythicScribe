@@ -5,6 +5,7 @@ import { ConfigProvider } from '@common/providers/configProvider';
 import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
 import { timeCounter } from '@common/utils/timeUtils';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { nodeStore } from '../nodeStore';
 import type { NodeFileType } from '../readNodes';
@@ -16,14 +17,16 @@ const disposables: vscode.Disposable[] = [];
 
 /** Reads the document into the store again, if its Nodes are read. */
 function readDocument(document: vscode.TextDocument): void {
-    const fileType = getNodeFileType(document.uri);
+    const uri = fromVsUri(document.uri);
+    const fileType = getNodeFileType(uri);
     if (fileType) {
-        nodeStore.replaceDocument(document.uri, fileType, document.getText());
+        nodeStore.replaceDocument(uri, fileType, document.getText());
     }
 }
 
 /** Until the document is read again, takes away the marks that an edit moved. */
 function dropMovedMarks(event: vscode.TextDocumentChangeEvent): boolean {
+    const uri = fromVsUri(event.document.uri);
     let dropped = false;
     let firstLine: number | undefined;
     for (const change of event.contentChanges) {
@@ -33,15 +36,13 @@ function dropMovedMarks(event: vscode.TextDocumentChangeEvent): boolean {
         } else {
             dropped =
                 nodeStore.dropMarks(
-                    event.document.uri,
+                    uri,
                     ({ kind, range }) => kind === 'delayTracking' && range.start.line === line
                 ) || dropped;
         }
     }
     if (firstLine !== undefined) {
-        dropped =
-            nodeStore.dropMarks(event.document.uri, ({ range }) => range.end.line >= firstLine) ||
-            dropped;
+        dropped = nodeStore.dropMarks(uri, ({ range }) => range.end.line >= firstLine) || dropped;
     }
     return dropped;
 }
@@ -86,8 +87,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidRenameFiles(
         async (event) => {
             for (const { oldUri, newUri } of event.files) {
-                nodeStore.forgetDocument(oldUri);
-                if (getNodeFileType(newUri)) {
+                nodeStore.forgetDocument(fromVsUri(oldUri));
+                if (getNodeFileType(fromVsUri(newUri))) {
                     const newDocument = await openDocumentTactfully(newUri);
                     if (newDocument) {
                         readDocument(newDocument);
@@ -103,7 +104,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidCreateFiles(
         async (event) => {
             for (const file of event.files) {
-                if (!getNodeFileType(file)) {
+                if (!getNodeFileType(fromVsUri(file))) {
                     continue;
                 }
                 const document = await openDocumentTactfully(file);
@@ -119,7 +120,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.workspace.onDidDeleteFiles(
         (event) => {
             for (const file of event.files) {
-                nodeStore.forgetDocument(file);
+                nodeStore.forgetDocument(fromVsUri(file));
             }
             drawMarks();
         },
@@ -134,7 +135,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
 
 type OpenedFile = [NodeFileType, vscode.TextDocument] | null;
 async function openFile(uri: vscode.Uri): Promise<OpenedFile> {
-    const fileType = getNodeFileType(uri);
+    const fileType = getNodeFileType(fromVsUri(uri));
     if (!fileType) {
         return null;
     }
@@ -193,7 +194,7 @@ export async function scanAllDocuments(): Promise<void> {
 
     nodeStore.replaceAll(
         openedFiles.map(([fileType, document]) => ({
-            uri: document.uri,
+            uri: fromVsUri(document.uri),
             fileType,
             text: document.getText(),
         }))

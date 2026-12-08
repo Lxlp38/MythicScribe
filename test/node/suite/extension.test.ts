@@ -40,7 +40,7 @@ suite('Extension Test Suite', () => {
         useShippedFileTypes();
         setSettings(extensionSettings);
         assert.strictEqual(
-            getFileType(document.uri)?.key,
+            getFileType(document.uri.toString())?.key,
             'metaskill',
             'The opened file should be recognized as a skill file'
         );

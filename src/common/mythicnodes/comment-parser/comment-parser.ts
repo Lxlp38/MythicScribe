@@ -1,6 +1,6 @@
 import { Mechanic } from '@common/datasets/types/Mechanic';
 import { readEnumText } from '@common/datasets/attributeValues';
-import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 import * as commentParser from 'comment-parser';
 
 const options: Parameters<typeof commentParser.parse>[1] = {};
@@ -10,7 +10,7 @@ export type CommentTags = (typeof CommentTags)[number];
 
 export function getMechanicFromComment(
     comment: string,
-    node: { name: string; documentUri: vscode.Uri }
+    node: { name: string; documentUri: string }
 ): Mechanic | undefined {
     const parsed = parseComments(comment);
     if (!parsed) {
@@ -38,9 +38,9 @@ export function getMechanicFromComment(
         plugin:
             tags.plugin[0]?.name ||
             'Local Skill at [' +
-                node.documentUri.fsPath.replaceAll('\\', '/').split('/').pop() +
+                URI.parse(node.documentUri).fsPath.replaceAll('\\', '/').split('/').pop() +
                 '](' +
-                node.documentUri.toString() +
+                node.documentUri +
                 ')',
         author: tags.author.map((authorTag) => authorTag.name).join(', ') || undefined,
         description: parsed.description.replace(/^\-/, '').trim() || '',
@@ -71,37 +71,6 @@ function parseComments(source: string) {
         return parsed[0];
     }
     return undefined;
-}
-
-export function createDocumentationFromSkillParameters(
-    parameters: string[],
-    position: vscode.Position
-) {
-    let doc = '@mechanic  ';
-    doc += '\nDescribe the metaskill here.  \n';
-    doc += '\n';
-    for (const param of parameters) {
-        doc += `@param {ParameterType} ${param} - Description of what ${param} does  \n`;
-    }
-    doc += '\n';
-    doc += '@author YourName  \n';
-    doc += '@plugin YourPluginName  \n';
-    doc += '@link http://example.com  ';
-
-    doc = doc
-        .split('\n')
-        .map((line) => '# ' + line)
-        .join('\n');
-    doc += '\n';
-
-    const editor = vscode.window.activeTextEditor;
-    if (editor) {
-        editor.edit((editBuilder) => {
-            editBuilder.insert(position, doc);
-        });
-    }
-
-    return doc;
 }
 
 // function stringifyComments(block: commentParser.Block) {

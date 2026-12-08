@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { keysOfLinesIn } from '@common/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import {
@@ -9,7 +8,11 @@ import {
 } from '@common/datasets/conditionActions';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import { checkShouldKeyComplete, getCharBefore } from '@common/schemas/resolution/helpers';
+import {
+    checkShouldKeyComplete,
+    getCharBefore,
+    keysOfLinesIn,
+} from '@common/schemas/resolution/helpers';
 
 import { addMetaskillsToConditionLine } from './inlinemetaskillCompletionProvider';
 

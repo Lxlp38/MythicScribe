@@ -10,7 +10,7 @@ Paths start at `src/common/`.
 | Which Schema rule applies here, and what can go on a new line?                                | `schemas/schemaElement.ts`         |
 | What kind of file is this, with which Schema?                                                 | `fileType.ts`                      |
 | Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts` |
-| Which object and attribute is the cursor on?                                                  | `mechanicLine.ts`                  |
+| Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                  |
 | What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                         |
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`         |
 | What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`         |
@@ -18,6 +18,8 @@ Paths start at `src/common/`.
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 
 The core does not import `vscode`, the extension's modules or Node's built-ins ([ADR 0001](adr/0001-the-core-does-not-depend-on-vs-code.md)). Its files are listed in `CORE_FILES` in `eslint.config.mjs`, and ESLint rejects such an import in them. The core logs through `log.ts`, to the logger that `activate` gives it, and reads the settings through `settings.ts`, which `activate` fills in from `providers/configProvider.ts`.
+
+The core's places are LSP `Range`s and `Position`s from `vscode-languageserver-types`, and it names documents by URI strings (`vscode-uri` where it needs a path). `mechanicLine.ts` reads a text and an offset, not a VS Code document: `keysOfLinesIn` and `readMechanicLineAt`, which take one, are in `schemas/resolution/helpers.ts`. The extension turns the core's ranges and URIs into `vscode` ones, and a document's URI into the core's, with `utils/vscodeValues.ts`.
 
 Two names are close:
 

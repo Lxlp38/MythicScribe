@@ -5,8 +5,6 @@
  *   (hover, values, Links, the formatter);
  * - what can go here: the options of a new line (completion).
  */
-import type * as vscode from 'vscode';
-
 import { isWholeFile } from '../datasets/schemaDatasets';
 import {
     getKeySchema,
@@ -29,7 +27,7 @@ export interface SearchOptions {
      * The document that the text is of. What a Schema takes from where it is asked, such as
      * the variables of a mob, is read from this text.
      */
-    uri?: vscode.Uri;
+    uri?: string;
 }
 
 /** One key of a text, and its Schema element. */

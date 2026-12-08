@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { nodeStore } from '@common/mythicnodes/nodeStore';
+import { fromVsUri, toVsRange } from '@common/utils/vscodeValues';
 
 /** The CodeLenses of a document: the marks of the document store that have a command. */
 class ScribeCodeLensProvider implements vscode.CodeLensProvider {
@@ -8,9 +9,9 @@ class ScribeCodeLensProvider implements vscode.CodeLensProvider {
 
     provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
         return nodeStore
-            .shownMarksOf(document.uri)
+            .shownMarksOf(fromVsUri(document.uri))
             .filter(({ command }) => command)
-            .map(({ range, command }) => new vscode.CodeLens(range, command));
+            .map(({ range, command }) => new vscode.CodeLens(toVsRange(range), command));
     }
 
     refresh(): void {
