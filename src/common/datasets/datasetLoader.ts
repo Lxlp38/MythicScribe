@@ -56,7 +56,8 @@ interface DatasetFiles {
 }
 
 let latestLoad = 0;
-let builtInInUse: BuiltInFiles | undefined;
+/** The files of the set of Datasets in use: none before the first set is. */
+let inUse: DatasetFiles | undefined;
 let markLoaded: () => void;
 const loaded = new Promise<void>((resolve) => (markLoaded = resolve));
 
@@ -67,7 +68,7 @@ export function whenDatasetsLoaded(): Promise<void> {
 
 /** The build number of the Published datasets in use: none when they could not be read. */
 export function builtInBuild(): number | undefined {
-    return builtInInUse?.build;
+    return inUse?.builtIn.build;
 }
 
 /**
@@ -96,9 +97,9 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
         readPublishedDatasets(context),
         readCustomDatasets(),
     ]);
-    if (!published && builtInInUse) {
+    if (!published && inUse) {
         getLogger().warn('No Published datasets could be read: the built-in Datasets in use stay');
-        return { builtIn: builtInInUse, custom };
+        return { builtIn: inUse.builtIn, custom };
     }
     return { builtIn: readBuiltInFiles(published), custom };
 }
@@ -144,12 +145,27 @@ function readMechanics(datasets: BuiltInDatasets): BuiltInFiles['mechanics'] {
 }
 
 /**
- * Puts a set of Datasets in use, in one go, so that no one sees it half made: the Enums first,
- * as the Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest,
- * the file types last, as they use the Schemas.
+ * Puts a new set of Datasets in use, in one step, as nothing else runs meanwhile. If an error
+ * stops it halfway, it logs the error and puts back the set in use before, or empty built-in
+ * Datasets when there was none: no one sees a set made of parts of both.
+ */
+function useDatasets(files: DatasetFiles): void {
+    try {
+        putInUse(files);
+        inUse = files;
+    } catch (error) {
+        getLogger().error(error, "Couldn't load the new Datasets: the ones in use before stay");
+        putInUse(inUse ?? { builtIn: readBuiltInFiles(undefined), custom: [] });
+    }
+}
+
+/**
+ * Builds a set of Datasets into new objects and puts it in use: the Enums first, as the
+ * Mechanics, the Schemas and the placeholders use them, then the Mechanics, then the rest, the
+ * file types last, as they use the Schemas.
  * The Custom datasets come after the built-in ones, so that theirs win.
  */
-function useDatasets({ builtIn, custom }: DatasetFiles): void {
+function putInUse({ builtIn, custom }: DatasetFiles): void {
     const enums = new ScribeEnumHandlerImpl();
     for (const { identifier, path, values } of builtIn.enums) {
         try {
@@ -183,5 +199,4 @@ function useDatasets({ builtIn, custom }: DatasetFiles): void {
         getLogger().error(error, 'Error while loading placeholders');
     }
     setFileTypes(builtIn.fileTypes);
-    builtInInUse = builtIn;
 }

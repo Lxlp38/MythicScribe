@@ -240,6 +240,27 @@ suite('Loading the Datasets', () => {
         }
     });
 
+    test('a Custom Mechanic that extends one of an unknown registry is skipped and logged, and the others load', async function () {
+        this.timeout(60000);
+        const unknown = { ...mechanics('unknownregistry').data[0], extends: 'nosuch:Foo' };
+        write('unknownregistry/unknown.json', { version: 2, data: [unknown] });
+        write('unknownregistry/good.json', mechanics('goodmechanic'));
+        customDatasets = [
+            customDataset('Mechanic', 'File', 'unknownregistry/unknown.json'),
+            customDataset('Mechanic', 'File', 'unknownregistry/good.json'),
+        ];
+        const errors = sinon.stub(getLogger(), 'error');
+        await loadDatasets(context);
+        assert.strictEqual(getMechanic('unknownregistry'), undefined);
+        assert.ok(getMechanic('goodmechanic'), 'goodmechanic did not load');
+        assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
+        const logged = errors.getCalls().map((call) => String(call.args[1]));
+        assert.ok(
+            logged.some((message) => message.includes('unknown.json')),
+            `unknown.json is not in ${logged.join('\n')}`
+        );
+    });
+
     /** An extension that ships this text as its Published datasets. */
     function withPublishedDatasets(text: string): vscode.ExtensionContext {
         const root = path.join(folder, 'extension');
@@ -267,6 +288,35 @@ suite('Loading the Datasets', () => {
             await loadDatasets(withDatasets({ 'mythic/onlyhere.json': onlyHere }));
             assert.deepStrictEqual(valuesOf('onlyhere'), ['ONLYHERE']);
             assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
+        });
+
+        test('an error while the new set is built leaves the old set in use, and is logged', async function () {
+            this.timeout(60000);
+            const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
+            const broken = {
+                plugin: 'MythicMobs',
+                class: 'Broken',
+                name: ['brokenmechanic'],
+                extends: 'nosuch:Foo',
+                description: '',
+                link: '',
+                attributes: [],
+            };
+            const errors = sinon.stub(getLogger(), 'error');
+            await loadDatasets(
+                withDatasets({
+                    'mythic/onlyhere.json': { ONLYHERE: { description: '' } },
+                    'mechanics/zzbroken.json': [broken],
+                    'meta/filetypes.json': { ...shippedFileTypes(), golem },
+                })
+            );
+            assert.deepStrictEqual(valuesOf('onlyhere'), [], 'the Enums of the new set are used');
+            assert.strictEqual(getMechanic('brokenmechanic'), undefined);
+            assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
+            assert.ok(Object.keys(getSchema('mob')).length > 0, 'the Schema mob is empty');
+            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            assert.notStrictEqual(getFileType(uri)?.key, 'golem', 'the new file types are used');
+            assert.ok(errors.called, 'the error is not logged');
         });
 
         const unreadable: [string, () => string][] = [
