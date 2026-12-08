@@ -1,0 +1,229 @@
+import * as assert from 'assert';
+
+import { URI } from 'vscode-uri';
+
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { Finding } from '../../../src/core/mythicnodes/readNodes';
+import { mobType, nodeFileType } from '../nodeFileType';
+
+const a = 'untitled:a.yml';
+const b = 'untitled:b.yml';
+
+// The store reads plain text: no document, no editor.
+suite('The document store', () => {
+    /** The Findings that the store reported, by document. */
+    let reported: Map<string, Finding[]>;
+    let store: NodeStore;
+
+    /** Keeps the Findings that a store reports, as the extension's warnings show them. */
+    function keepFindingsIn(found: Map<string, Finding[]>): FindingsReport {
+        return {
+            report: (uri, findings) => found.set(uri, findings),
+            forget: (uri) => found.delete(uri),
+            forgetAll: () => found.clear(),
+        };
+    }
+
+    setup(() => {
+        reported = new Map();
+        store = new NodeStore({ findings: keepFindingsIn(reported) });
+    });
+
+    /** The messages of the warnings that the store sent for a document. */
+    function warnings(uri: string): string[] {
+        return (reported.get(uri) ?? []).map(({ message }) => message);
+    }
+
+    test('keeps the Nodes of each file that defines a name', () => {
+        store.replaceDocument(a, mobType, 'Foo:\n  Health: 1\n');
+        store.replaceDocument(b, mobType, 'Bar:\n  Health: 1\nFoo:\n  Health: 2\n');
+
+        assert.deepStrictEqual(
+            store
+                .getNodes('mob', 'Foo')
+                .map(({ uri, name }) => `${URI.parse(uri).path}:${name.range.start.line}`),
+            ['a.yml:0', 'b.yml:2']
+        );
+    });
+
+    test('a name stays while another file defines it (B5)', () => {
+        store.replaceDocument(a, mobType, 'Foo:\n  Health: 1\n');
+        store.replaceDocument(b, mobType, 'Foo:\n  Health: 2\n');
+        store.replaceDocument(a, mobType, 'Renamed:\n  Health: 1\n');
+
+        assert.deepStrictEqual(
+            store.getNodes('mob', 'Foo').map(({ uri }) => URI.parse(uri).path),
+            ['b.yml']
+        );
+        assert.strictEqual(store.getNode('mob', 'Renamed')?.uri, a);
+    });
+
+    test('a kind of Node keeps its own names', () => {
+        store.replaceDocument(a, mobType, 'Foo:\n  Health: 1\n');
+        store.replaceDocument(b, nodeFileType('metaskill'), 'Foo:\n  Skills: []\n');
+
+        assert.strictEqual(store.getNode('mob', 'Foo')?.uri, a);
+        assert.strictEqual(store.getNode('metaskill', 'Foo')?.uri, b);
+        assert.deepStrictEqual(
+            store.nodesOf('mob').map(({ name }) => name.text),
+            ['Foo']
+        );
+    });
+
+    test('metadata comes from the templates, also when two are templates of each other', () => {
+        const item = nodeFileType('item', {
+            Template: { type: 'csv', of: 'item', description: '' },
+        });
+        store.replaceDocument(
+            a,
+            item,
+            'Chair:\n  Type: FURNITURE\nSeat:\n  Template: Chair\n' +
+                'A:\n  Template: B\nB:\n  Template: A\n'
+        );
+        const type = (name: string) =>
+            store.getNode('item', name)?.getTemplatedMetadata<string>('type', store);
+
+        assert.deepStrictEqual([type('Seat'), type('A')], ['furniture', undefined]);
+    });
+
+    suite('Warnings', () => {
+        test('a Link to a name that no file defines warns', () => {
+            store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+            assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
+            assert.deepStrictEqual(
+                reported.get(a)?.map(({ range }) => range.start.line),
+                [1]
+            );
+        });
+
+        test('go away when another file adds the name, and come back when it goes', () => {
+            store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+
+            store.replaceDocument(b, mobType, 'Zed:\n  Health: 1\n');
+            assert.deepStrictEqual(warnings(a), []);
+
+            store.replaceDocument(b, mobType, 'Other:\n  Health: 1\n');
+            assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
+
+            store.replaceDocument(b, mobType, 'Zed:\n  Health: 1\n');
+            store.forgetDocument(b);
+            assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
+        });
+
+        test('a name that another file still defines does not warn', () => {
+            store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+            store.replaceDocument(b, mobType, 'Zed:\n  Health: 1\nZed2:\n  Health: 1\n');
+            const c = 'untitled:c.yml';
+            store.replaceDocument(c, mobType, 'Zed:\n  Health: 2\n');
+            store.forgetDocument(b);
+
+            assert.deepStrictEqual(warnings(a), []);
+        });
+
+        test('include the findings of the reading', () => {
+            store.replaceDocument(a, mobType, 'A:\n  Health: 1\nB:\n  Template: A, A\n');
+            assert.deepStrictEqual(
+                reported.get(a)?.map(({ message, range }) => `${message} ${range.start.line}`),
+                ['Duplicate template A found in mob B 3']
+            );
+        });
+
+        test('are not sent while the setting turns them off', () => {
+            const quiet = new NodeStore({
+                findings: keepFindingsIn(reported),
+                warn: () => false,
+            });
+            quiet.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+
+            assert.deepStrictEqual(warnings(a), []);
+            assert.deepStrictEqual(
+                quiet.findingsOf(a).map(({ message }) => message),
+                ['Unresolved mob at Rider -> Zed']
+            );
+        });
+    });
+
+    suite('Built-in names', () => {
+        const description = '';
+        const caster = nodeFileType('mob', {
+            Cost: { type: 'list', of: 'reagent', description },
+            Enchantments: { type: 'list', of: 'enchantment', description },
+        });
+        const text =
+            'Caster:\n  Cost:\n  - HEALTH 5\n  - NOPE 1\n  Enchantments:\n  - sharpness 1\n';
+
+        suiteSetup(() => {
+            getScribeEnumHandler().addLambdaEnum('builtinreagent', ['HEALTH']);
+            getScribeEnumHandler().addLambdaEnum('enchantment', ['SHARPNESS']);
+        });
+        suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
+
+        /** The Links of the Node of a document. */
+        function links(uri: string): string[] {
+            const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
+            return store.linksOf(node).map(({ link }) => `${link.registry} ${link.name}`);
+        }
+
+        test('a reagent or enchantment name that only a list knows is no Link', () => {
+            store.replaceDocument(a, caster, text);
+
+            assert.deepStrictEqual(links(a), ['reagent NOPE']);
+            assert.deepStrictEqual(warnings(a), ['Unresolved reagent at Caster -> NOPE']);
+        });
+
+        test('it is a Link once a file defines the Node', () => {
+            store.replaceDocument(a, caster, text);
+            store.replaceDocument(b, nodeFileType('reagent'), 'HEALTH:\n  Display: x\n');
+            store.replaceDocument(
+                'untitled:c.yml',
+                nodeFileType('enchantment'),
+                'sharpness:\n  Display: x\n'
+            );
+
+            assert.deepStrictEqual(links(a), [
+                'reagent HEALTH',
+                'reagent NOPE',
+                'enchantment sharpness',
+            ]);
+        });
+    });
+
+    suite('Forgetting a document (B10)', () => {
+        const skill = nodeFileType('metaskill', {});
+        const text = 'Fire:\n  Skills:\n  - delay 20\n  - skill:NoSuchSkill\n';
+
+        test('forgets its Nodes, marks, CodeLenses and warnings together', () => {
+            store.replaceDocument(a, skill, text + 'Doc:\n  Skills:\n  - damage{a=<skill.x>}\n');
+            assert.ok(store.marksOf(a).some(({ command }) => command));
+            assert.notDeepStrictEqual(warnings(a), []);
+
+            store.forgetDocument(a);
+
+            assert.strictEqual(store.getNode('metaskill', 'Fire'), undefined);
+            assert.deepStrictEqual(store.marksOf(a), []);
+            assert.deepStrictEqual(store.findingsOf(a), []);
+            assert.deepStrictEqual(warnings(a), []);
+        });
+
+        test('forgetting all of them forgets their warnings too', () => {
+            store.replaceDocument(a, skill, text);
+            store.replaceDocument(b, mobType, 'Rider:\n  Mount: Zed\n');
+
+            store.forgetAll();
+
+            assert.deepStrictEqual(store.nodesOf('metaskill'), []);
+            assert.deepStrictEqual(store.marksOf(a), []);
+            assert.deepStrictEqual([warnings(a), warnings(b)], [[], []]);
+        });
+    });
+
+    test('reading all documents at once checks each Link against every file', () => {
+        store.replaceAll([
+            { uri: a, fileType: mobType, text: 'Rider:\n  Mount: Zed\n  Template: Base\n' },
+            { uri: b, fileType: mobType, text: 'Zed:\n  Health: 1\n' },
+        ]);
+        assert.deepStrictEqual(warnings(a), []);
+        assert.deepStrictEqual(warnings(b), []);
+    });
+});

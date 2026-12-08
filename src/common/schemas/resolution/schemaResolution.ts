@@ -1,13 +1,14 @@
 import * as vscode from 'vscode';
 import { retriggerCompletionsCommand } from '@common/constants';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 import {
     SchemaElement,
     SchemaElementSpecialKeys,
     WildKeySchemaElement,
     Schema,
-} from '../../objectInfos';
-import { findElement, findOptions } from '../schemaElement';
+} from '../../../core/objectInfos';
+import { findElement, findOptions } from '../../../core/schemas/schemaElement';
 import { isEmptyLine, getIndentation, getDefaultIndentation } from '../../utils/yamlutils';
 import { getHandlerForElement } from './schemaElementResolutionMapping';
 import { handleArrayKeySchemaKey } from './helpers';
@@ -46,7 +47,7 @@ function resolveStructureCompletion(
     const column = getIndentation(document.lineAt(position.line).text);
     const found = findOptions(document.getText(), position.line, column, schema, {
         indent: getDefaultIndentation(),
-        uri: document.uri,
+        uri: fromVsUri(document.uri),
     });
     if (!found) {
         return undefined;
@@ -128,7 +129,9 @@ async function resolveValueCompletion(
     context: vscode.CompletionContext,
     schema: Schema
 ): Promise<vscode.CompletionItem[] | undefined> {
-    const found = findElement(document.getText(), position.line, schema, { uri: document.uri });
+    const found = findElement(document.getText(), position.line, schema, {
+        uri: fromVsUri(document.uri),
+    });
     if (!found?.element || !found.offered) {
         return undefined;
     }

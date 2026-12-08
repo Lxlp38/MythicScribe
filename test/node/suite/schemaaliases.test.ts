@@ -4,15 +4,15 @@ import * as vscode from 'vscode';
 
 import { aliasErrors, checkDatasetShape } from '../../../scripts/suite/checkJsons';
 import { getHoverForFileElement } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { convertSchema } from '../../../src/common/datasets/schemaConversion';
-import { getSchema } from '../../../src/common/datasets/schemaDatasets';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { addScriptedEnums } from '../../../src/common/datasets/ScriptedEnums';
-import { SchemaDataset } from '../../../src/common/datasets/types/Schema';
-import { getKeySchema, Schema, SchemaElementTypes } from '../../../src/common/objectInfos';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { convertSchema } from '../../../src/core/datasets/schemaConversion';
+import { getSchema } from '../../../src/core/datasets/schemaDatasets';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { addScriptedEnums } from '../../../src/core/datasets/ScriptedEnums';
+import { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { getKeySchema, Schema, SchemaElementTypes } from '../../../src/core/objectInfos';
 import { generateFileCompletion } from '../../../src/common/schemas/resolution/schemaResolution';
-import { findOptions } from '../../../src/common/schemas/schemaElement';
+import { findOptions } from '../../../src/core/schemas/schemaElement';
 
 // An Alias is another name of an option in the same section: the same option, which
 // completion does not offer.

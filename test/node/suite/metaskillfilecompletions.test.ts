@@ -4,7 +4,7 @@ import path from 'path';
 import * as vscode from 'vscode';
 
 import { getDocumentLastPosition, waitForMythicScript } from '..';
-import { shippedDatasets } from '../shippedDatasets';
+import { shippedDatasets } from '../../core/shippedDatasets';
 
 suite('Metaskill File Completions', () => {
     setup(async () => {

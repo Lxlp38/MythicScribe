@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
+import { fromVsUri, toVsRange } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { nodeStore } from '../nodeStore';
-import type { MarkKind } from '../readNodes';
+import type { MarkKind } from '../../../core/mythicnodes/readNodes';
 
 /** Draws the marks of the document store in the editors. It keeps no marks of its own. */
 class NodeDecorations {
@@ -43,7 +44,7 @@ class NodeDecorations {
 
     /** Draws the marks of the editor's document that the settings turn on, and only those. */
     public draw(editor: vscode.TextEditor) {
-        const marks = nodeStore.shownMarksOf(editor.document.uri);
+        const marks = nodeStore.shownMarksOf(fromVsUri(editor.document.uri));
         for (const kind of Object.keys(this.registry) as MarkKind[]) {
             const shown = marks.filter((mark) => mark.kind === kind);
             if (shown.length === 0 && !this.types.has(kind)) {
@@ -52,7 +53,7 @@ class NodeDecorations {
             editor.setDecorations(
                 this.typeOf(kind),
                 shown.map(({ range, after }) => ({
-                    range,
+                    range: toVsRange(range),
                     renderOptions: after ? { after: { contentText: after } } : undefined,
                 }))
             );

@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { generateFileCompletion } from '@common/schemas/resolution/schemaResolution';
+import { fileTypeOf } from '@common/utils/vscodeValues';
 
 /** The options of the Schema of the document's file type. */
 export function genericFileCompletionProvider() {
@@ -13,7 +13,7 @@ export function genericFileCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                const schema = getFileType(document.uri)?.schema;
+                const schema = fileTypeOf(document)?.schema;
                 if (!schema) {
                     return undefined;
                 }

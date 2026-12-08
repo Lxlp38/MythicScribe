@@ -3,26 +3,27 @@ import * as vscode from 'vscode';
 import { openAuraFXWebview } from '@common/webviews/views/aurafx';
 import { openMinecraftSoundsWebview } from '@common/webviews/views/minecraftsounds';
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
-import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/comment-parser';
-import { ConfigProvider } from '@common/providers/configProvider';
+import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/metaskillDocumentation';
+import { ConfigProvider, extensionSettings } from '@common/providers/configProvider';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
-import { mobVariables } from '@common/datasets/schemaDatasets';
-import { getMobVariables } from '@common/schemas/actions/getMobVariables';
+import { mobVariables } from '@core/datasets/schemaDatasets';
+import { getMobVariables } from '@core/schemas/actions/getMobVariables';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 import { registerProviders } from '@common/providers/registerProviders';
 
 import { getFormatter } from './common/formatter/formatter';
 import { doVersionSpecificMigrations } from './common/migration/migration';
-import {
-    getLogger,
-    logRejection,
-    openLogs,
-    showInfoMessageWithOptions,
-} from './common/providers/loggerProvider';
+import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
+import { logRejection, setLogger } from './core/log';
+import { setSettings } from './core/settings';
 import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
-import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
-import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
+import { whenDatasetsLoaded } from './core/datasets/datasetLoader';
+import { deleteLeftoverStorage } from './core/datasets/datasetCopies';
+import { datasetHostOf } from './common/datasets/extensionDatasetHost';
 import { scribeColorProvider } from './common/color/colorprovider';
+import { insertColor } from './common/color/insertColor';
+import { setColorInserter } from './core/datasets/ScribeEnum';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
 
@@ -33,6 +34,9 @@ export interface MythicScribeApi {
 
 export async function activate(context: vscode.ExtensionContext): Promise<MythicScribeApi> {
     const logger = getLogger();
+    setLogger(logger);
+    setSettings(extensionSettings);
+    setColorInserter(insertColor);
 
     logger.debug('Extension Activated');
     logger.addScribeLogLevelProvider(() => ConfigProvider.registry.generic.get('logLevel'));
@@ -44,7 +48,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     nodeDecorations.addContext(context);
     loadNodeEvents(context);
 
-    mobVariables.value = getMobVariables;
+    mobVariables.value = (schemaContext) => getMobVariables(schemaContext, nodeStore);
 
     // Run pre-activation callbacks
     globalCallbacks.activation.runCallbacks('pre-activation', context);
@@ -59,7 +63,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
 
     logRejection(loadDatasetsAndDownloadNewer(context), 'Error while loading datasets');
     logRejection(
-        deleteLeftoverStorage(context),
+        deleteLeftoverStorage(datasetHostOf(context)),
         'Error while deleting what is left in the storage'
     );
 

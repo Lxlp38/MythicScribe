@@ -10,16 +10,17 @@ import {
 import { mechaniclineCompletionProvider } from '../../../src/common/completions/component/mechaniclineCompletionProvider';
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
-import { keyAliases } from '../../../src/common/objectInfos';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { ConfigProvider } from '../../../src/common/providers/configProvider';
+import { keyAliases } from '../../../src/core/objectInfos';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/core/settings';
 import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
 import {
     initializeMetaKeywords,
     initializePlaceholders,
-} from '../../../src/common/datasets/ScribePlaceholder';
-import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
-import { useShippedFileTypes } from '../shippedDatasets';
+} from '../../../src/core/datasets/ScribePlaceholder';
+import { MetaKeyword } from '../../../src/core/datasets/types/Placeholder';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 import { completionProviderOf, mobSkillKeys, newFile, withKey } from '../editorProviders';
 
 /** Adds an object to a registry, with attributes of these names. */
@@ -54,6 +55,17 @@ async function labelsAtEnd(
     triggerCharacter?: string,
     folder?: string
 ): Promise<string[] | undefined> {
+    const items = await itemsAtEnd(register, content, triggerCharacter, folder);
+    return items?.map((item) => item.label.toString());
+}
+
+/** The completions a provider offers at the end of the text. */
+async function itemsAtEnd(
+    register: () => vscode.Disposable,
+    content: string,
+    triggerCharacter?: string,
+    folder?: string
+): Promise<vscode.CompletionItem[] | undefined> {
     const document = await newFile(content, folder);
     const items = await completionProviderOf(register).provideCompletionItems(
         document,
@@ -70,11 +82,14 @@ async function labelsAtEnd(
     if (!items) {
         return undefined;
     }
-    return (Array.isArray(items) ? items : items.items).map((item) => item.label.toString());
+    return Array.isArray(items) ? items : items.items;
 }
 
 suite('Component Completions', () => {
-    suiteSetup(useShippedFileTypes);
+    suiteSetup(() => {
+        useShippedFileTypes();
+        setSettings(extensionSettings);
+    });
 
     suite('Attribute names', () => {
         const names = ['radius', 'r', 'rad'];
@@ -172,6 +187,21 @@ suite('Component Completions', () => {
                 ),
                 ['incombat']
             );
+        });
+
+        // A Mechanic's completion is made when the Datasets load, and converted for VS Code once.
+        test('a second request gets the same completion objects for the Mechanics', async () => {
+            const skillIn = async () => {
+                const items = await itemsAtEnd(
+                    () => mechanicCompletionProvider('mechanic'),
+                    'test:\n  Skills:\n  - ',
+                    ' '
+                );
+                return items?.find(({ label }) => label === 'skill');
+            };
+            const first = await skillIn();
+            assert.ok(first);
+            assert.strictEqual(await skillIn(), first);
         });
     });
 

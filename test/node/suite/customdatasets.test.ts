@@ -12,14 +12,14 @@ import {
     addCustomEnums,
     addCustomMechanics,
     readCustomDatasets,
-    removeCustomDataset,
-} from '../../../src/common/datasets/customDatasets';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import {
-    MythicAttribute,
-    ScribeMechanicHandler,
-} from '../../../src/common/datasets/ScribeMechanic';
-import { getLogger } from '../../../src/common/providers/loggerProvider';
+} from '../../../src/core/datasets/customDatasets';
+import { removeCustomDataset } from '../../../src/common/datasets/customDatasetCommands';
+import { extensionFiles } from '../../../src/common/datasets/extensionDatasetHost';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getLogger } from '../../../src/core/log';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/core/settings';
 
 // Two Attributes in both shapes: one of an Enum, one with a Java class only.
 const oldAttributes = [
@@ -170,6 +170,7 @@ suite('Custom Datasets', () => {
             response.end(fs.readFileSync(path.join(folder, path.basename(request.url!))));
         });
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+        setSettings(extensionSettings);
     });
 
     suiteTeardown(() => {
@@ -206,7 +207,7 @@ suite('Custom Datasets', () => {
             has: () => true,
         } as unknown as vscode.WorkspaceConfiguration);
         // As the loader adds them, after the built-in Datasets.
-        const files = await readCustomDatasets();
+        const files = await readCustomDatasets({ files: extensionFiles, fetch });
         addCustomEnums(getScribeEnumHandler(), files);
         addCustomMechanics(files);
     }

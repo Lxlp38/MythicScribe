@@ -21,6 +21,7 @@
 			"@web/*": ["./src/web/*"],
 			"@webviews/*": ["./src/webviews/*"],
 			"@common/*": ["./src/common/*"],
+			"@core/*": ["./src/core/*"],
 		},
 		"sourceMap": true,
 		"strict": true,

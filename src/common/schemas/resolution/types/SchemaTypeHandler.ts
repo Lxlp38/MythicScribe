@@ -1,4 +1,4 @@
-import { SchemaElement } from '@common/objectInfos';
+import { SchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
 
 import { CompletionSchemaContext } from './CompletionSchemaContext';

@@ -1,0 +1,55 @@
+import * as fs from 'fs';
+import * as path from 'path';
+
+import {
+    BuiltInDatasets,
+    META_DATASETS,
+    parsePublishedDatasets,
+    PUBLISHED_DATASETS_FILE,
+} from '../../src/core/datasets/publishedDatasets';
+import { setFileTypes } from '../../src/core/fileType';
+import { type FileType } from '../../src/core/fileTypes';
+
+/**
+ * The root of this checkout: the folder of the extension. The tests run from `test/` under `tsx`,
+ * and from `dist/` in VS Code, so it is the nearest folder up that holds a `package.json`.
+ */
+export function checkoutRoot(): string {
+    let folder = __dirname;
+    while (!fs.existsSync(path.join(folder, 'package.json'))) {
+        const parent = path.dirname(folder);
+        if (parent === folder) {
+            throw new Error(`No package.json above ${__dirname}`);
+        }
+        folder = parent;
+    }
+    return folder;
+}
+
+/**
+ * The Published datasets that the extension ships: the Bundled copy of this checkout. CI runs the
+ * tests on the newest one, so a test checks only what new data will not change.
+ */
+export function readShippedFile() {
+    const text = fs.readFileSync(path.join(checkoutRoot(), PUBLISHED_DATASETS_FILE), 'utf8');
+    return parsePublishedDatasets(text);
+}
+
+/** The Datasets that the extension ships. */
+export function shippedDatasets(): BuiltInDatasets {
+    return new BuiltInDatasets(readShippedFile().datasets);
+}
+
+/** The file types that the extension ships. */
+export function shippedFileTypes(): Record<string, FileType> {
+    return shippedDatasets().object(META_DATASETS.fileTypes);
+}
+
+/**
+ * Puts the file types that the extension ships in use. They come with the Datasets, and in the
+ * VS Code test run each test file has its own copy of the extension's code: a test file that
+ * loads no Datasets needs this.
+ */
+export function useShippedFileTypes(): void {
+    setFileTypes(shippedFileTypes());
+}

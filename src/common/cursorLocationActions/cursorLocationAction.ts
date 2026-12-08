@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
-import { findLinkAt, isLink, kindsOf, LinkFileType } from '@common/links';
+import { findLinkAt, isLink, kindsOf, LinkFileType } from '@core/links';
+import { fileTypeOf, fromVsUri } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
-import { Schema, SchemaElement } from '../objectInfos';
-import { MythicNode } from '../mythicnodes/MythicNode';
-import { nodeStore } from '../mythicnodes/nodeStore';
-import { findElement } from '../schemas/schemaElement';
-import { keysOfLines, LinesOfKey, readMechanicLine } from '../mechanicLine';
+import { MythicMechanic, MythicAttribute } from '../../core/datasets/ScribeMechanic';
+import { Schema, SchemaElement } from '../../core/objectInfos';
+import { MythicNode } from '../../core/mythicnodes/MythicNode';
+import { findElement } from '../../core/schemas/schemaElement';
+import { keysOfLines, LinesOfKey, readMechanicLine } from '../../core/mechanicLine';
 
 type SchemaCallbacks<T> = {
     /** On the name of a key: the key and its element. */
@@ -25,7 +25,9 @@ export namespace CursorLocationAction {
         /** What the lines under each key are. */
         linesOf: LinesOfKey
     ) {
-        const here = findElement(document.getText(), position.line, schema, { uri: document.uri });
+        const here = findElement(document.getText(), position.line, schema, {
+            uri: fromVsUri(document.uri),
+        });
         const key = here?.key;
         if (key && position.character >= key.start && position.character < key.end) {
             return key.element ? callbacks.fileElementFunction(key.name, key.element) : undefined;
@@ -54,7 +56,7 @@ export namespace CursorLocationAction {
         position: vscode.Position,
         callback: (nodes: MythicNode[], range: vscode.Range) => vscode.ProviderResult<T>
     ) {
-        const type = getFileType(document.uri) ?? noFileType;
+        const type = fileTypeOf(document) ?? noFileType;
         const found = findLinkAt(document.getText(), document.offsetAt(position), type);
         const link =
             found && isLink(found, (kind, name) => nodeStore.hasNode(kind, name))

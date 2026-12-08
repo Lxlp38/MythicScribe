@@ -11,15 +11,17 @@ import {
     parsePublishedDatasets,
     type PublishedDatasets,
     PUBLISHED_DATASETS_FILE,
-} from '../../../src/common/datasets/publishedDatasets';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+} from '../../../src/core/datasets/publishedDatasets';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/core/settings';
 
 /** Where VS Code for the Web keeps the storage of each extension. */
 const GLOBAL_STORAGE = vscode.Uri.parse('vscode-userdata:/User/globalStorage');
 
-// The web build's own copy of the download (process.env.RUNTIME_ENV is 'web' in this bundle),
-// with the setting GitHub, its default. GitHub is the network: fetch answers as
-// raw.githubusercontent.com would.
+// The web build's own copy of the download (process.env.RUNTIME_ENV is 'web' in this bundle, so
+// its Dataset host says it runs in the browser), with the setting GitHub, its default. GitHub is
+// the network: fetch answers as raw.githubusercontent.com would.
 suite('Newer data from GitHub, in the browser', () => {
     let extension: vscode.Extension<unknown>;
     let shipped: PublishedDatasets;
@@ -28,6 +30,7 @@ suite('Newer data from GitHub, in the browser', () => {
     let fetching: sinon.SinonStub<Parameters<typeof fetch>, ReturnType<typeof fetch>>;
 
     suiteSetup(async () => {
+        setSettings(extensionSettings);
         extension = vscode.extensions.getExtension('Lxlp.mythicscribe')!;
         const bundled = vscode.Uri.joinPath(extension.extensionUri, PUBLISHED_DATASETS_FILE);
         shipped = parsePublishedDatasets(

@@ -1,8 +1,11 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from './loggerProvider';
-import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../packageData';
+import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../../core/packageData';
 import { CallbackProvider } from './callbackProvider';
+import type { MarkKind } from '../../core/mythicnodes/readNodes';
+import type { CoreSettings } from '../../core/settings';
+import { customDatasetsOfSettings } from '../datasets/customDatasetCommands';
 
 class ConfigCache<
     T extends Record<string, string | boolean | number | undefined>,
@@ -108,7 +111,7 @@ const nodeGraphConfigCache = {
     wheelSensitivity: undefined as number | undefined,
 };
 
-const decorationOptions = {
+const decorationOptions: Record<MarkKind, boolean | undefined> = {
     delayTracking: undefined as boolean | undefined,
     soundPlayback: undefined as boolean | undefined,
     specificSoundPlayback: undefined as boolean | undefined,
@@ -185,7 +188,7 @@ export const ConfigProvider = new ConfigProviderImpl();
  * `latest` is the newest of them. A version that they lack resets the setting to `latest`,
  * unless they have none.
  */
-export function getMinecraftVersion(versions: readonly string[]): string | undefined {
+function getMinecraftVersion(versions: readonly string[]): string | undefined {
     const config = vscode.workspace.getConfiguration('MythicScribe');
     const value = ConfigProvider.registry.generic.get('minecraftVersion');
 
@@ -228,9 +231,14 @@ function getEnabledPlugins(): { [key: string]: boolean } {
 }
 
 let enabledPluginsCacheWasModified = false;
-const enabledPluginsCache: { [key: string]: boolean | undefined } = getEnabledPlugins();
+/** Read at the first question, so that importing this file reads no setting. */
+let enabledPluginsCache: { [key: string]: boolean | undefined } | undefined;
+function getEnabledPluginsCache(): { [key: string]: boolean | undefined } {
+    enabledPluginsCache ??= getEnabledPlugins();
+    return enabledPluginsCache;
+}
 function setEnabledPlugin(plugin: string, enabled: boolean = true) {
-    enabledPluginsCache[plugin] = enabled;
+    getEnabledPluginsCache()[plugin] = enabled;
     enabledPluginsCacheWasModified = true;
 }
 
@@ -238,7 +246,7 @@ export async function finallySetEnabledPlugins() {
     if (enabledPluginsCacheWasModified) {
         await vscode.workspace
             .getConfiguration('MythicScribe')
-            .update('enabledPlugins', enabledPluginsCache);
+            .update('enabledPlugins', getEnabledPluginsCache());
         enabledPluginsCacheWasModified = false;
     }
 }
@@ -254,12 +262,13 @@ export async function finallySetEnabledPlugins() {
  * @param plugin - The name of the plugin to check, or `undefined` to default to enabled.
  * @returns `true` if the plugin is enabled, `false` otherwise.
  */
-export function isPluginEnabled(plugin: string | undefined) {
+function isPluginEnabled(plugin: string | undefined) {
     if (plugin === undefined) {
         return true;
     }
-    if (enabledPluginsCache[plugin] !== undefined) {
-        return enabledPluginsCache[plugin];
+    const cache = getEnabledPluginsCache();
+    if (cache[plugin] !== undefined) {
+        return cache[plugin];
     }
 
     const enabledPlugins = getEnabledPlugins();
@@ -267,10 +276,23 @@ export function isPluginEnabled(plugin: string | undefined) {
 
     if (maybePlugin === undefined) {
         setEnabledPlugin(plugin, true);
-        enabledPluginsCache[plugin] = true;
         return true;
     }
 
-    enabledPluginsCache[plugin] = maybePlugin;
+    cache[plugin] = maybePlugin;
     return maybePlugin;
 }
+
+/** The settings that the core reads, from those of the extension: `activate` gives them to it. */
+export const extensionSettings: CoreSettings = {
+    datasetSource: () => ConfigProvider.registry.generic.get('datasetSource'),
+    minecraftVersion: getMinecraftVersion,
+    isPluginEnabled,
+    fileRegex: (name) => ConfigProvider.registry.fileRegex.get(name),
+    alwaysEnabled: () => ConfigProvider.registry.generic.get('alwaysEnabled'),
+    customDatasets: customDatasetsOfSettings,
+    onDidChange(listener) {
+        ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);
+        ConfigProvider.registry.generic.registerCallback('configChange', listener);
+    },
+};

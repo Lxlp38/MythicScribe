@@ -1,0 +1,484 @@
+/**
+ * The one reader of a mechanic line, such as `- damage{amount=1} @Self ~onTimer ?incombat`.
+ * It reads plain text and says what the cursor is on: which object, of which Object type,
+ * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
+ */
+import { attributeSpecialValues } from '@core/datasets/enumSources';
+import {
+    MythicAttribute,
+    MythicMechanic,
+    ScribeMechanicHandler,
+} from '@core/datasets/ScribeMechanic';
+import { lineObjectTypes, type LineObjectType } from '@core/datasets/types/Schema';
+import type { FileTypeInfo } from '@core/fileType';
+import { keyAliases } from '@core/objectInfos';
+import { keyOfLine } from '@core/schemas/schemaElement';
+import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@core/textPlaces';
+
+/** The Object types of what a mechanic line names. */
+export type LineObjectKind = keyof typeof ScribeMechanicHandler.registry;
+
+/** What the lines under a key are, or undefined if they are not mechanic lines. */
+export type LinesOfKey = (key: string) => LineObjectType | undefined;
+
+/** A mechanic, targeter, trigger, condition and so on, that a line names. */
+interface LineObject {
+    /** As written, without its prefix (`@`, `~`, `?`, `?!`, `?~`, `?~!`) or a trigger's argument. */
+    name: string;
+    /** Unknown for the first word of an entry under a key that holds no mechanic lines. */
+    type?: LineObjectKind;
+    /** What the dataset says about it, if it knows the name. */
+    mechanic?: MythicMechanic;
+    /** The metaskill that a `skill:Name` names. */
+    metaskill?: string;
+    /** Where the name starts and ends in the text. */
+    start: number;
+    end: number;
+}
+
+interface LineAttribute {
+    name: string;
+    /** What the dataset says about it, if it knows the object and the name. */
+    attribute?: MythicAttribute;
+    /** Where the name starts and ends in the text. */
+    start: number;
+    end: number;
+}
+
+/** What is at a place of a mechanic line. */
+export interface MechanicLineHere {
+    /** The key above the line, if there is one. */
+    key?: string;
+    /** What the key above holds. */
+    lines?: LineObjectType;
+    /**
+     * What the cursor is on: the name of an object (also where a name can start), the name
+     * of an attribute, a value, or something else of the line.
+     */
+    on: 'object' | 'attribute' | 'value' | 'line';
+    /** The object whose name the cursor is on, or in whose braces it is. */
+    object?: LineObject;
+    /** The attribute whose name or value the cursor is on. */
+    attribute?: LineAttribute;
+    /**
+     * Outside braces: the objects that the entry the cursor is in names before the word at the
+     * cursor, such as the mechanic, the targeter and the conditions.
+     */
+    objects?: LineObject[];
+}
+
+/**
+ * The keys that hold lines of an Object type in a file of the type: only what its Schema
+ * says. In a file with no type, the global list of `meta/keyaliases.json` says it.
+ */
+export function keysOfLines(
+    type: Pick<FileTypeInfo, 'lineKeys'> | null | undefined,
+    lines: LineObjectType
+): string[] {
+    return type ? type.lineKeys(lines) : keyAliases[aliasesOf[lines]];
+}
+
+/** What the lines under a key are in a file of the type. See `keysOfLines`. */
+export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
+    return (key) => lineObjectTypes.find((lines) => keysOfLines(type, lines).includes(key));
+}
+
+const aliasesOf: Record<LineObjectType, keyof typeof keyAliases> = {
+    mechanic: 'Skills',
+    condition: 'Conditions',
+    aigoal: 'AIGoalSelectors',
+    aitarget: 'AITargetSelectors',
+    consumeeffect: 'ConsumeEffects',
+};
+
+/**
+ * What is at `offset` of a mechanic line of the text. The line is read from the key above
+ * it, so it may span several rows. Undefined on the key itself.
+ */
+export function readMechanicLine(
+    text: string,
+    offset: number,
+    linesOf: LinesOfKey
+): MechanicLineHere | undefined {
+    const start = rowStart(text, offset);
+    const rowKey = keyOfLine(text.substring(start, rowEnd(text, offset)));
+    if (rowKey) {
+        // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
+        if (offset - start <= rowKey.end) {
+            return undefined;
+        }
+        const reader = new Reader(text, start + rowKey.end + 1);
+        reader.readTo(endOfWord(text, offset));
+        return { key: rowKey.name, ...reader.here(offset) };
+    }
+    const key = keyAbove(text, start);
+    const lines = key && linesOf(key.name);
+    const reader = new Reader(text, key ? rowEnd(text, key.at) : 0, lines);
+    reader.readTo(endOfWord(text, offset));
+    return { key: key?.name, lines, ...reader.here(offset) };
+}
+
+/** The nearest key in a row above the row that starts at `below`. */
+function keyAbove(text: string, below: number): { name: string; at: number } | undefined {
+    let end = below - 1;
+    while (end > 0) {
+        const start = rowStart(text, end);
+        const key = keyOfLine(text.substring(start, end));
+        if (key) {
+            return { name: key.name, at: start };
+        }
+        end = start - 1;
+    }
+    return undefined;
+}
+
+/** Ends a word, a name or a value: all but the spaces are taken by the reader. */
+const STOPS = new Set('{}[]()|&;,="');
+const isSpace = (char: string) => char === ' ' || char === '\t' || char === '\r' || char === '\n';
+
+function endOfWord(text: string, offset: number): number {
+    let end = offset;
+    while (end < text.length && !isSpace(text[end]) && !STOPS.has(text[end])) {
+        end++;
+    }
+    return end;
+}
+
+/** A list of entries: the lines under a key, or a list in a value. */
+interface ListFrame {
+    kind: 'list';
+    /** What the first word of an entry is. */
+    type?: LineObjectKind;
+    /** Whether the next word is the name of an object of the type. */
+    expectName: boolean;
+    /** Ends at a `]`; the lines under a key end with the text. */
+    nested: boolean;
+    word?: Word;
+    /** The objects of the entry that is read, up to its word. */
+    objects: LineObject[];
+}
+
+/** The braces of an object. */
+interface ArgsFrame {
+    kind: 'args';
+    object?: LineObject;
+    attribute?: LineAttribute;
+}
+
+/** The value of an attribute, up to the next `;` or `}`. */
+interface ValueFrame {
+    kind: 'value';
+    word?: Word;
+    /** Whether it has more than spaces. */
+    started: boolean;
+}
+
+/** Text that is skipped up to its end: a quote, or braces that are not of an object. */
+interface SkipFrame {
+    kind: 'skip';
+    closer: string;
+}
+
+type Frame = ListFrame | ArgsFrame | ValueFrame | SkipFrame;
+
+/** Reads a mechanic line from its start, and keeps what it is in as a stack of frames. */
+class Reader {
+    private stack: Frame[];
+    private at: number;
+    /** Where the dash of the entry that is read stands. */
+    private entryIndent = Infinity;
+
+    constructor(
+        private readonly text: string,
+        start: number,
+        private readonly lines?: LineObjectType
+    ) {
+        this.stack = [this.rootFrame()];
+        this.at = start;
+    }
+
+    private rootFrame(): ListFrame {
+        return { kind: 'list', type: this.lines, expectName: false, nested: false, objects: [] };
+    }
+
+    private get top(): Frame {
+        return this.stack[this.stack.length - 1];
+    }
+
+    readTo(end: number) {
+        for (; this.at < end; this.at++) {
+            const char = this.text[this.at];
+            if (char === '\n') {
+                this.newRow(end);
+            } else {
+                this.read(char, end);
+            }
+        }
+    }
+
+    /** Skips the comment rows, and starts over at the dash of a new entry. */
+    private newRow(end: number) {
+        this.endWord();
+        let next = this.at + 1;
+        while (next < end) {
+            const nextEnd = Math.min(rowEnd(this.text, next), end);
+            const row = this.text.substring(next, nextEnd);
+            if (!isCommentRow(row)) {
+                const content = row.trimStart();
+                const indent = row.length - content.length;
+                if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
+                    this.stack = [this.rootFrame()];
+                }
+                return;
+            }
+            this.at = nextEnd;
+            next = nextEnd + 1;
+        }
+    }
+
+    private read(char: string, end: number) {
+        const frame = this.top;
+        switch (frame.kind) {
+            case 'skip':
+                if (char === frame.closer) {
+                    this.stack.pop();
+                } else if (frame.closer !== '"') {
+                    this.skipOpened(char);
+                }
+                return;
+            case 'list':
+                return this.readList(frame, char, end);
+            case 'args':
+                return this.readArgs(frame, char);
+            case 'value':
+                return this.readValue(frame, char);
+        }
+    }
+
+    /** Opens a skipped part, if the character opens one. */
+    private skipOpened(char: string): boolean {
+        const closer = { '{': '}', '[': ']', '"': '"' }[char];
+        if (closer) {
+            this.stack.push({ kind: 'skip', closer });
+        }
+        return closer !== undefined;
+    }
+
+    private readList(frame: ListFrame, char: string, end: number) {
+        if (isSpace(char)) {
+            this.endWord();
+        } else if (frame.word) {
+            this.readListWord(frame, frame.word, char, end);
+        } else {
+            this.readListStart(frame, char, end);
+        }
+    }
+
+    /** Goes on with the word that is being read in a list. */
+    private readListWord(frame: ListFrame, word: Word, char: string, end: number) {
+        if (char === '{') {
+            const object = this.objectOf(word, frame);
+            this.endWord();
+            this.stack.push({ kind: 'args', object });
+        } else if (STOPS.has(char)) {
+            this.endWord();
+            this.readList(frame, char, end);
+        } else {
+            word.text += char;
+        }
+    }
+
+    /** Reads the character of a list that is outside of any word. */
+    private readListStart(frame: ListFrame, char: string, end: number) {
+        const next = this.text[this.at + 1];
+        if (char === '-' && (this.at + 1 >= end || isSpace(next))) {
+            this.startEntry(frame);
+        } else if (startsComment(this.text, this.at)) {
+            this.at = rowEnd(this.text, this.at) - 1;
+        } else if (char === '(' || char === '|' || char === '&') {
+            frame.expectName = true;
+        } else if (char === ']' && frame.nested) {
+            this.stack.pop();
+        } else if (!this.skipOpened(char) && !STOPS.has(char)) {
+            frame.word = { text: char, start: this.at };
+        }
+    }
+
+    /** Starts a new entry of the list, at a `-`. */
+    private startEntry(frame: ListFrame) {
+        if (!frame.nested) {
+            this.entryIndent = this.at - rowStart(this.text, this.at);
+        }
+        frame.objects = [];
+        frame.expectName = true;
+    }
+
+    private readArgs(frame: ArgsFrame, char: string) {
+        if (char === '}') {
+            this.stack.pop();
+        } else if (char === ';') {
+            frame.attribute = undefined;
+        } else if (char === '=') {
+            frame.attribute ??= this.attributeOf(frame, '', this.at);
+            this.stack.push({ kind: 'value', started: false });
+        } else if (isSpace(char)) {
+            return;
+        } else if (!this.skipOpened(char)) {
+            if (frame.attribute && frame.attribute.end === this.at) {
+                frame.attribute = this.attributeOf(
+                    frame,
+                    frame.attribute.name + char,
+                    frame.attribute.start
+                );
+            } else {
+                frame.attribute = this.attributeOf(frame, char, this.at);
+            }
+        }
+    }
+
+    private attributeOf(frame: ArgsFrame, name: string, start: number): LineAttribute {
+        return {
+            name,
+            attribute: name ? frame.object?.mechanic?.getAttributeByName(name) : undefined,
+            start,
+            end: start + name.length,
+        };
+    }
+
+    private readValue(frame: ValueFrame, char: string) {
+        if (char === ';' || char === '}') {
+            this.stack.pop();
+            this.readArgs(this.top as ArgsFrame, char);
+            return;
+        }
+        if (char === '[' && !frame.started) {
+            this.stack.push({
+                kind: 'list',
+                type: this.listType(),
+                expectName: false,
+                nested: true,
+                objects: [],
+            });
+        } else if (char === '{' && frame.word) {
+            const object = this.objectOf(frame.word);
+            this.stack.push(object ? { kind: 'args', object } : { kind: 'skip', closer: '}' });
+        } else if (isSpace(char) || char === ',') {
+            frame.word = undefined;
+            return;
+        } else if (!this.skipOpened(char)) {
+            if (frame.word) {
+                frame.word.text += char;
+            } else {
+                frame.word = { text: char, start: this.at };
+            }
+        }
+        if (char === '[' || char === '{' || char === '"') {
+            frame.word = undefined;
+        }
+        frame.started = true;
+    }
+
+    /** What the entries of a list in the value of the attribute that is read are. */
+    private listType(): LineObjectKind {
+        const args = this.stack[this.stack.length - 2] as ArgsFrame;
+        switch (args.attribute?.attribute?.specialValue) {
+            case attributeSpecialValues.conditions:
+                return 'condition';
+            case attributeSpecialValues.auracomponents:
+                return 'auracomponent';
+            default:
+                return 'mechanic';
+        }
+    }
+
+    private endWord() {
+        const frame = this.top;
+        if (frame.kind === 'list' && frame.word) {
+            const object = this.objectOf(frame.word, frame);
+            if (object) {
+                frame.objects.push(object);
+                frame.expectName = false;
+            }
+            frame.word = undefined;
+        } else if (frame.kind === 'value') {
+            frame.word = undefined;
+        }
+    }
+
+    /**
+     * The object that a word names, by its prefix. In a list, a word without one names an
+     * object of the list's type where a name is expected, or before braces.
+     */
+    private objectOf(word: Word, list?: ListFrame): LineObject | undefined {
+        const prefix = word.text.match(/^(@|~|\?~?!?)?/)![0];
+        let name = word.text.substring(prefix.length);
+        let type: LineObjectKind | undefined;
+        if (prefix === '@') {
+            type = 'targeter';
+        } else if (!list) {
+            return undefined;
+        } else if (prefix === '~') {
+            type = 'trigger';
+            name = name.split(':')[0];
+        } else if (prefix) {
+            type = 'inlinecondition';
+        } else if (list.expectName || this.text[word.start + word.text.length] === '{') {
+            type = list.type;
+        } else {
+            return undefined;
+        }
+        const start = word.start + prefix.length;
+        return { name, type, ...this.mechanicOf(name, type), start, end: start + name.length };
+    }
+
+    private mechanicOf(name: string, type?: LineObjectKind) {
+        if (!type) {
+            return {};
+        }
+        const registry = ScribeMechanicHandler.registry[type];
+        const mechanic = registry.getMechanicByName(name);
+        if (mechanic || type !== 'mechanic' || !name.toLowerCase().startsWith('skill:')) {
+            return { mechanic };
+        }
+        return { mechanic: registry.getMechanicByName('skill'), metaskill: name.substring(6) };
+    }
+
+    /** What the cursor is on, once the line is read up to the end of the word at it. */
+    here(offset: number): Omit<MechanicLineHere, 'key' | 'lines'> {
+        const frame = this.top;
+        if (frame.kind === 'list') {
+            const object = frame.word
+                ? frame.word.start <= offset && this.objectOf(frame.word, frame)
+                : frame.expectName && {
+                      name: '',
+                      type: frame.type,
+                      ...this.mechanicOf('', frame.type),
+                      start: offset,
+                      end: offset,
+                  };
+            const objects = [...frame.objects];
+            return object ? { on: 'object', object, objects } : { on: 'line', objects };
+        }
+        if (frame.kind === 'value' && frame.word && frame.word.start <= offset) {
+            const object = this.objectOf(frame.word);
+            if (object) {
+                return { on: 'object', object };
+            }
+        }
+        for (let i = this.stack.length - 1; i >= 0; i--) {
+            const below = this.stack[i];
+            if (below.kind === 'args') {
+                const attribute = below.attribute ?? this.attributeOf(below, '', offset);
+                return {
+                    on: i === this.stack.length - 1 ? 'attribute' : 'value',
+                    object: below.object,
+                    attribute,
+                };
+            }
+            if (below.kind === 'list') {
+                return { on: 'line' };
+            }
+        }
+        return { on: 'line' };
+    }
+}

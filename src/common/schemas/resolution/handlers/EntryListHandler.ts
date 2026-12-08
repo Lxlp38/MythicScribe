@@ -1,4 +1,4 @@
-import { EntrySchemaElement, SchemaElement } from '@common/objectInfos';
+import { EntrySchemaElement, SchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
 import { retriggerCompletionsCommand } from '@common/constants';
 

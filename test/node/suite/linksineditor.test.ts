@@ -165,6 +165,33 @@ suite('Links in the editor', () => {
             assert.deepStrictEqual(found, ['testdroptable.yml:0']);
         });
 
+        test('a metaskill with parameters has a CodeLens on its name that documents them', async () => {
+            const text =
+                'Other:\n  Skills:\n  - delay 1\nAsk:\n  Skills:\n  - message{m=<skill.who>}\n';
+            const document = await open(SKILL, text);
+            const lenses = () =>
+                vscode.commands.executeCommand<vscode.CodeLens[]>(
+                    'vscode.executeCodeLensProvider',
+                    document.uri
+                );
+            const found = await eventually(
+                async () =>
+                    (await lenses()).map(
+                        ({ range, command }) => `${range.start.line} ${command?.title}`
+                    ),
+                (shown) => shown.length > 0
+            );
+            assert.deepStrictEqual(found, ['3 🛈 Create Metaskill Documentation']);
+
+            const [{ command }] = await lenses();
+            await vscode.commands.executeCommand(command!.command, ...command!.arguments!);
+            const written = await eventually(
+                async () => [document.lineAt(3).text],
+                ([line]) => line !== 'Ask:'
+            );
+            assert.deepStrictEqual(written, ['# @mechanic  ']);
+        });
+
         test('Go to Definition lists each file that defines the name', async () => {
             const second = await createFile('mobs/secondmob.yml', 'Zed:\n  Health: 2\n');
             try {

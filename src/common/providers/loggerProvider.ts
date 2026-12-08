@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import { LogLevel } from '@common/packageData';
+import { LogLevel } from '@core/packageData';
+import type { CoreLogger, LogOptions } from '@core/log';
 
 /**
  * What the logger needs from a callback provider. Typed here, not imported from callbackProvider,
@@ -7,10 +8,6 @@ import { LogLevel } from '@common/packageData';
  */
 type ConfigChangeRegistrar = {
     registerCallback(key: 'configChange', callback: () => void): symbol;
-};
-
-type logOptions = {
-    silent?: boolean;
 };
 
 const LogLevelAssociation: Record<LogLevel, vscode.LogLevel> = {
@@ -21,7 +18,11 @@ const LogLevelAssociation: Record<LogLevel, vscode.LogLevel> = {
     trace: vscode.LogLevel.Trace,
 } as const;
 
-export class Logger {
+/**
+ * The extension's logger, which `activate` gives the core: it writes to an output channel, and
+ * `info`, `warn` and `error` also show a message unless `silent`.
+ */
+export class Logger implements CoreLogger {
     private outputChannel: vscode.OutputChannel;
     private logLevel: vscode.LogLevel;
     private configCallbackProvider?: ConfigChangeRegistrar;
@@ -82,7 +83,7 @@ export class Logger {
         this.log(message.join(' '), vscode.LogLevel.Debug);
     }
 
-    info(message: string, options: logOptions = {}): void {
+    info(message: string, options: LogOptions = {}): void {
         this.log(message, vscode.LogLevel.Info);
         if (options.silent) {
             return;
@@ -114,7 +115,7 @@ export class Logger {
         });
     }
 
-    warn(message: string, options: logOptions = {}): void {
+    warn(message: string, options: LogOptions = {}): void {
         this.log(message, vscode.LogLevel.Warning);
         if (options.silent) {
             return;
@@ -122,7 +123,7 @@ export class Logger {
         vscode.window.showWarningMessage(message);
     }
 
-    error(error: unknown, message: string = 'An error occurred:', options: logOptions = {}): void {
+    error(error: unknown, message: string = 'An error occurred:', options: LogOptions = {}): void {
         message = message.trim();
         let finalMessage: string;
         if (error instanceof Error) {
@@ -183,13 +184,6 @@ export function getLogger(loggerKey: keyof typeof Loggers = 'MythicScribe'): Log
         Loggers[loggerKey] = new Logger(loggerKey);
     }
     return Loggers[loggerKey];
-}
-
-/** Logs the error that a promise no one awaits rejects with. */
-export function logRejection(promise: Promise<unknown>, message: string): void {
-    promise.catch((error: unknown) => {
-        getLogger().error(error, message);
-    });
 }
 
 /**

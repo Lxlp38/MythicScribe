@@ -1,15 +1,19 @@
 import * as vscode from 'vscode';
-import { keysOfLinesIn } from '@common/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
 import {
     getArgumentEnum,
     getConditionActions,
     isConditionAction,
-} from '@common/datasets/conditionActions';
+} from '@core/datasets/conditionActions';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import { checkShouldKeyComplete, getCharBefore } from '@common/schemas/resolution/helpers';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
+import {
+    checkShouldKeyComplete,
+    getCharBefore,
+    keysOfLinesIn,
+} from '@common/schemas/resolution/helpers';
 
 import { addMetaskillsToConditionLine } from './inlinemetaskillCompletionProvider';
 
@@ -83,7 +87,9 @@ function getConditionCompletionItems(
 
     handleBracketsCompletions(document.lineAt(position.line).text, completionItems, context);
 
-    completionItems.push(...ScribeMechanicHandler.registry.condition.mechanicCompletions);
+    completionItems.push(
+        ...ScribeMechanicHandler.registry.condition.mechanicCompletions.map(toVsCompletionItem)
+    );
     return completionItems;
 }
 

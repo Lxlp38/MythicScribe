@@ -1,11 +1,12 @@
 import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { kindsOf } from '@common/links';
+import { kindsOf } from '@core/links';
+import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
+import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { MockMythicNode, MythicNode } from './MythicNode';
-import { nodeStore } from './nodeStore';
-import { extendedRegistryKey, registryKey } from '../objectInfos';
+import { MockMythicNode, MythicNode } from '../../core/mythicnodes/MythicNode';
+import { extendedRegistryKey, registryKey } from '../../core/objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
 const webViewDisposables: vscode.Disposable[] = [];
@@ -232,7 +233,7 @@ function fetchSelectedElements(selectedElements: selectedElementsType) {
                 return [];
             }
             const activeDocument = activeEditor.document;
-            const activeDocumentUri = activeDocument.uri.toString();
+            const activeDocumentUri = fromVsUri(activeDocument.uri);
             openUris.push(activeDocumentUri);
             break;
         case selectedElementsType.openDocuments:
@@ -240,7 +241,7 @@ function fetchSelectedElements(selectedElements: selectedElementsType) {
                 group.tabs.forEach((tab) => {
                     if (tab.input instanceof vscode.TabInputText) {
                         const uri = tab.input.uri;
-                        openUris.push(uri.toString());
+                        openUris.push(fromVsUri(uri));
                     }
                 });
             });
@@ -298,7 +299,7 @@ function buildCytoscapeElements(
                 edges: [],
             };
         }
-        iterableNodes = iterableNodes.filter((node) => openUris.includes(node.uri.toString()));
+        iterableNodes = iterableNodes.filter((node) => openUris.includes(node.uri));
     }
 
     buildCytoscapeElements_CollectElements(iterableKeys, iterableNodes, cyNodesMap, cyEdges);
@@ -481,8 +482,9 @@ function processMessage(
                     if (!node) {
                         return;
                     }
-                    vscode.window.showTextDocument(node.uri, {
-                        selection: new vscode.Range(node.name.range.start, node.name.range.start),
+                    const start = toVsPosition(node.name.range.start);
+                    vscode.window.showTextDocument(toVsUri(node.uri), {
+                        selection: new vscode.Range(start, start),
                     });
                     break;
                 case 'goToEdge':
@@ -506,7 +508,9 @@ function processMessage(
                         }
                         const template = sourceNode.templates.get(target.name)?.[0];
                         if (template) {
-                            vscode.window.showTextDocument(sourceNode.uri, { selection: template });
+                            vscode.window.showTextDocument(toVsUri(sourceNode.uri), {
+                                selection: toVsRange(template),
+                            });
                         }
                         return;
                     }
@@ -522,7 +526,9 @@ function processMessage(
                                 link.name === source.name && kindsOf(link).includes(source.registry)
                         );
                     if (link) {
-                        vscode.window.showTextDocument(targetNode.uri, { selection: link.range });
+                        vscode.window.showTextDocument(toVsUri(targetNode.uri), {
+                            selection: toVsRange(link.range),
+                        });
                     }
                     break;
                 case 'discoverNode':

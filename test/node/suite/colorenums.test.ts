@@ -3,7 +3,7 @@ import * as assert from 'assert';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 
 // Asking a colour Enum for its values opens the colour picker; it has no values to complete.
 suite('Colour Enums', () => {

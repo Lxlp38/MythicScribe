@@ -1,8 +1,8 @@
 import { retriggerCompletionsCommand } from '@common/constants';
-import { ListSchemaElement, EntrySchemaElement, getKeySchema } from '@common/objectInfos';
+import { ListSchemaElement, EntrySchemaElement, getKeySchema } from '@core/objectInfos';
 import * as vscode from 'vscode';
 
-import { offeredOptions } from '../../schemaElement';
+import { offeredOptions } from '../../../../core/schemas/schemaElement';
 import { SchemaTypeHandler } from '../types/SchemaTypeHandler';
 import { getListCompletionNeededSpaces, generateEnumCompletions } from '../helpers';
 import { CompletionSchemaContext } from '../types/CompletionSchemaContext';

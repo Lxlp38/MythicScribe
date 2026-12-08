@@ -1,16 +1,16 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { MythicAttribute } from '@common/datasets/ScribeMechanic';
-import type { EnumDatasetValue } from '@common/datasets/types/Enum';
+import { MythicAttribute } from '@core/datasets/ScribeMechanic';
+import type { EnumDatasetValue } from '@core/datasets/types/Enum';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ConfigProvider } from '@common/providers/configProvider';
 import {
     checkShouldPrefixComplete,
     getCharBefore,
     getEnumCompletion,
+    readMechanicLineAt,
 } from '@common/schemas/resolution/helpers';
-import { readMechanicLineAt } from '@common/mechanicLine';
-import type { attributeAliasUsedInCompletions } from '@common/packageData';
+import type { attributeAliasUsedInCompletions } from '@core/packageData';
 
 /**
  * The name an attribute's completion inserts, and the names its label lists, per the setting

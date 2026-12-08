@@ -726,7 +726,8 @@
     "buildtag": "vsce package --no-dependencies",
     "pretest": "pnpm run compile",
     "test": "node ./dist/node/test/runTests.js",
-    "test:coverage": "pnpm run compile && c8 node ./dist/node/test/runTests.js",
+    "test:core": "mocha --ui tdd --timeout 10000 --require tsx/cjs --extension ts test/core/suite",
+    "test:coverage": "pnpm run compile && c8 pnpm run test:core && c8 --clean=false node ./dist/node/test/runTests.js",
     "test:web": "pnpm run compile && tsx ./test/web/runTests.ts",
     "openweb": "pnpm run compile && vscode-test-web --extensionPath .",
     "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
@@ -774,6 +775,8 @@
     "cytoscape-fcose": "^2.2.0",
     "p-limit": "^7.3.3",
     "path-browserify": "^1.0.1",
+    "vscode-languageserver-types": "^3.18.6",
+    "vscode-uri": "^3.2.0",
     "yaml": "^2.7.0"
   }
 }

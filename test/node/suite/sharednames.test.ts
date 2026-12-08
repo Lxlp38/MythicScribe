@@ -1,14 +1,18 @@
 import * as assert from 'assert';
 
 import * as vscode from 'vscode';
+import { URI } from 'vscode-uri';
 
 import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
 import { hoverProvider } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
-import { addCustomMechanics } from '../../../src/common/datasets/customDatasets';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import type { Mechanic } from '../../../src/common/datasets/types/Mechanic';
-import { getNodeFileType } from '../../../src/common/fileType';
-import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
+import { addCustomMechanics } from '../../../src/core/datasets/customDatasets';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import type { Mechanic } from '../../../src/core/datasets/types/Mechanic';
+import { getNodeFileType } from '../../../src/core/fileType';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/core/settings';
+import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
 import {
     completionProviderOf,
     hoverProviderOf,
@@ -16,7 +20,7 @@ import {
     newFile,
     withKey,
 } from '../editorProviders';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 
 // Plugins of these tests only, so that new data cannot change what they check.
 const PLUGIN_A = 'SharedNamesA';
@@ -44,9 +48,11 @@ const registry = () => ScribeMechanicHandler.registry.mechanic;
 
 /** The completions of Mechanics, each as `<label>` or `<label> (<description of the label>)`. */
 function offered(): string[] {
-    return registry().mechanicCompletions.map(({ label }) =>
-        typeof label === 'string' ? label : `${label.label} (${label.description})`
-    );
+    return registry()
+        .mechanicCompletions.map(toVsCompletionItem)
+        .map(({ label }) =>
+            typeof label === 'string' ? label : `${label.label} (${label.description})`
+        );
 }
 
 /** The text of the hover at the `|` in the text of a mob file. */
@@ -78,12 +84,12 @@ async function attributesAtEnd(content: string): Promise<string[]> {
     return list.map((item) => item.label.toString());
 }
 
-/** The warnings of a mob file with the text, read alone. */
-function warningsOf(text: string): string[] {
-    const uri = vscode.Uri.file('/srv/MythicMobs/Mobs/sharednames.yml');
+/** The Findings of a mob file with the text, read alone. */
+function findingsOf(text: string): string[] {
+    const uri = URI.file('/srv/MythicMobs/Mobs/sharednames.yml').toString();
     const store = new NodeStore();
     store.replaceAll([{ uri, fileType: getNodeFileType(uri)!, text }]);
-    return store.warningsOf(uri).map(({ message }) => message);
+    return store.findingsOf(uri).map(({ message }) => message);
 }
 
 suite('Shared names', () => {
@@ -91,6 +97,7 @@ suite('Shared names', () => {
     let plugins: unknown;
     suiteSetup(async () => {
         useShippedFileTypes();
+        setSettings(extensionSettings);
         const config = vscode.workspace.getConfiguration('MythicScribe');
         plugins = config.inspect('enabledPlugins')?.globalValue;
         await config.update(
@@ -140,7 +147,7 @@ suite('Shared names', () => {
             /Attribute.*\n.*radius/
         );
         assert.deepStrictEqual(
-            warningsOf('Zed:\n  Type: ZOMBIE\n  Skills:\n  - share{power=1;radius=2}'),
+            findingsOf('Zed:\n  Type: ZOMBIE\n  Skills:\n  - share{power=1;radius=2}'),
             []
         );
     });

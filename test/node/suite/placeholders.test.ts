@@ -7,8 +7,9 @@ import {
     initializePlaceholders,
     mergePlaceholderDatasets,
     parseWrittenPlaceholder,
-} from '../../../src/common/datasets/ScribePlaceholder';
-import { Placeholder } from '../../../src/common/datasets/types/Placeholder';
+} from '../../../src/core/datasets/ScribePlaceholder';
+import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
+import { Placeholder } from '../../../src/core/datasets/types/Placeholder';
 
 function placeholder(fields: Partial<Placeholder> = {}): Placeholder {
     return { aliases: [], description: '', returnType: 'ALL', ...fields };
@@ -22,7 +23,7 @@ function isOfKind(kind: string, value: string): boolean {
 /** What completes after `<caster.`. */
 function casterCompletionItems(): vscode.CompletionItem[] {
     const [caster] = parseWrittenPlaceholder('caster');
-    return caster.generateCompletions();
+    return caster.generateCompletions().map(toVsCompletionItem);
 }
 
 function casterCompletions(): string[] {
@@ -123,7 +124,7 @@ suite('Meta keywords', () => {
             },
         ]);
         const [, absorption] = parseWrittenPlaceholder('caster.absorption');
-        const [round] = absorption.generateCompletions();
+        const [round] = absorption.generateCompletions().map(toVsCompletionItem);
         assert.strictEqual(round.label, 'round');
         assert.deepStrictEqual(shownWith(round), {
             text: 'The value rounded to an integer',

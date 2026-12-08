@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import type { LineObjectType } from '@common/datasets/types/Schema';
-import { keysOfLinesIn, readMechanicLine } from '@common/mechanicLine';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
+import type { LineObjectType } from '@core/datasets/types/Schema';
+import { readMechanicLine } from '@core/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,
+    keysOfLinesIn,
 } from '@common/schemas/resolution/helpers';
 
 /** The objects of a line below a key whose lines are of the Object type. */
@@ -42,7 +44,9 @@ export function mechanicCompletionProvider(lines: LineObjectType) {
                     () => lines
                 );
                 const type = (line?.on === 'object' && line.object?.type) || lines;
-                return ScribeMechanicHandler.registry[type].mechanicCompletions;
+                return ScribeMechanicHandler.registry[type].mechanicCompletions.map(
+                    toVsCompletionItem
+                );
             },
         },
         '-',

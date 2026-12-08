@@ -12,16 +12,19 @@ import {
     loadDatasetsAndScan,
     loadDatasetsAndDownloadNewer,
 } from '../../../src/common/datasets/datasets';
-import { deleteLeftoverStorage } from '../../../src/common/datasets/datasetCopies';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
-import { PUBLISHED_DATASETS_URL } from '../../../src/common/datasets/publishedDatasets';
-import { getFileType } from '../../../src/common/fileType';
-import { ConfigProvider } from '../../../src/common/providers/configProvider';
-import { getLogger } from '../../../src/common/providers/loggerProvider';
-import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
-import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
+import { deleteLeftoverStorage } from '../../../src/core/datasets/datasetCopies';
+import { datasetHostOf } from '../../../src/common/datasets/extensionDatasetHost';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getSchema, mobVariables } from '../../../src/core/datasets/schemaDatasets';
+import { PUBLISHED_DATASETS_URL } from '../../../src/core/datasets/publishedDatasets';
+import { getFileType } from '../../../src/core/fileType';
+import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
+import { setSettings } from '../../../src/core/settings';
+import { getLogger } from '../../../src/core/log';
+import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
+import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
+import { readShippedFile, shippedDatasets, shippedFileTypes } from '../../core/shippedDatasets';
 
 // The built-in Datasets are those the extension ships with; the Custom datasets are written here.
 suite('Loading the Datasets', () => {
@@ -61,7 +64,8 @@ suite('Loading the Datasets', () => {
             extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
             globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
         } as vscode.ExtensionContext;
-        mobVariables.value = getMobVariables;
+        mobVariables.value = (context) => getMobVariables(context, nodeStore);
+        setSettings(extensionSettings);
     });
 
     suiteTeardown(() => {
@@ -326,7 +330,9 @@ suite('Loading the Datasets', () => {
             assert.strictEqual(getMechanic('brokenmechanic'), undefined);
             assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
             assert.ok(Object.keys(getSchema('mob')).length > 0, 'the Schema mob is empty');
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             assert.notStrictEqual(getFileType(uri)?.key, 'golem', 'the new file types are used');
             assert.ok(errors.called, 'the error is not logged');
         });
@@ -407,7 +413,9 @@ suite('Loading the Datasets', () => {
             const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
             const fileTypes = { ...shippedFileTypes(), golem };
             await loadDatasetsAndScan(withLists({ 'filetypes.json': fileTypes }));
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             const type = getFileType(uri);
             assert.strictEqual(type?.key, 'golem');
             assert.strictEqual(type.schema, getSchema('mob'));
@@ -598,7 +606,9 @@ suite('Loading the Datasets', () => {
             await loadDatasetsAndDownloadNewer(github);
             updated = [];
             await loadDatasetsAndScan(github);
-            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            const uri = vscode.Uri.file(
+                path.join(folder, 'MythicMobs', 'Golems', 'big.yml')
+            ).toString();
             assert.strictEqual(getFileType(uri)?.key, 'golem');
             assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
         });
@@ -620,7 +630,7 @@ suite('Loading the Datasets', () => {
                 await github.globalState.update(key, 'abc');
             }
             await github.globalState.update('extensionVersion', '1.7.8');
-            await deleteLeftoverStorage(github);
+            await deleteLeftoverStorage(datasetHostOf(github));
             assert.ok(!fs.existsSync(cloned), 'the cloned storage is still there');
             assert.deepStrictEqual(github.globalState.keys(), ['extensionVersion']);
         });
@@ -633,14 +643,14 @@ suite('Loading the Datasets', () => {
             fs.writeFileSync(writing, '{"shape": 3');
             const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
             fs.utimesSync(left, twoHoursAgo, twoHoursAgo);
-            await deleteLeftoverStorage(github);
+            await deleteLeftoverStorage(datasetHostOf(github));
             assert.ok(!fs.existsSync(left), 'the part that a crash left is still there');
             assert.ok(fs.existsSync(writing), 'the part still being written is gone');
         });
 
         test('the storage is cleaned when it does not exist yet', async function () {
             fs.rmSync(github.globalStorageUri.fsPath, { recursive: true });
-            await assert.doesNotReject(deleteLeftoverStorage(github));
+            await assert.doesNotReject(deleteLeftoverStorage(datasetHostOf(github)));
         });
     });
 });

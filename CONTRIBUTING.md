@@ -26,6 +26,14 @@ Each one first runs the default build task, `pnpm run build`. To rebuild wheneve
 
 ## Test
 
+The tests under `test/core/` check the core, the code that imports nothing of VS Code ([ADR 0001](docs/adr/0001-the-core-does-not-depend-on-vs-code.md)). They run in plain Node, with no build and no VS Code:
+
+```
+pnpm run test:core
+```
+
+The tests under `test/node/` run in VS Code:
+
 ```
 pnpm test
 ```
@@ -46,7 +54,7 @@ The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml
 
 If you change the setting definitions, or newer data changes the lists in them, run `pnpm run scripts` to regenerate the contributions in `package.json` and `generated/enumList/`. CI runs on the newest `datasets-v3.json`, and fails if they are out of date.
 
-The Dataset types in `src/common/datasets/types/` are generated from `datasets-v3.shape.json`, the Dataset shape, which MythicChecker writes at the root of this checkout. CI fails if the types are out of date. `pnpm run scripts` also checks `datasets-v3.json` against the shape, and fails when it does not fit, naming the first places that do not: MythicChecker has changed the shape and this repo has not taken it yet. When MythicChecker changes the shape, run `pixi run shape` there, then `pnpm run scripts` here, and commit both files. `pnpm run scripts` checks the data before it generates the types, so if your `datasets-v3.json` is older than the new shape, first run `pnpm run data` for the newest one, or MythicChecker's `pixi run start` for data you made yourself.
+The Dataset types in `src/core/datasets/types/` are generated from `datasets-v3.shape.json`, the Dataset shape, which MythicChecker writes at the root of this checkout. CI fails if the types are out of date. `pnpm run scripts` also checks `datasets-v3.json` against the shape, and fails when it does not fit, naming the first places that do not: MythicChecker has changed the shape and this repo has not taken it yet. When MythicChecker changes the shape, run `pixi run shape` there, then `pnpm run scripts` here, and commit both files. `pnpm run scripts` checks the data before it generates the types, so if your `datasets-v3.json` is older than the new shape, first run `pnpm run data` for the newest one, or MythicChecker's `pixi run start` for data you made yourself.
 
 Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 

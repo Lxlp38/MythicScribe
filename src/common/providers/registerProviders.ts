@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { isMythicFile } from '@common/fileType';
+import { isMythicFile } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
 import { triggerfileCompletionProvider } from '@common/completions/file/triggerfileCompletionProvider';
@@ -22,6 +22,7 @@ import { hoverProvider } from '@common/cursorLocationActions/providers/hoverprov
 import { definitionProvider } from '@common/cursorLocationActions/providers/definitionProvider';
 import { removeBracketsTextListener } from '@common/textchanges/bracketsremover';
 import { shortcutsProvider } from '@common/textchanges/shortcuts';
+import { fromVsUri } from '@common/utils/vscodeValues';
 
 /**
  * Every provider and listener of the editor, each registered once. Each asks the file type
@@ -70,7 +71,7 @@ function switchLanguage(document: vscode.TextDocument) {
     if (
         ConfigProvider.registry.generic.get('enableMythicScriptSyntax') &&
         document.languageId === 'yaml' &&
-        isMythicFile(document.uri)
+        isMythicFile(fromVsUri(document.uri))
     ) {
         vscode.languages.setTextDocumentLanguage(document, 'mythicscript');
     }

@@ -24,6 +24,10 @@ _Avoid_: synonym, alternate key
 A place in a config file that names a **Node**, whether or not a file defines it.
 _Avoid_: edge, reference
 
+**Finding**:
+A problem that MythicScribe reports in a config file, such as a **Link** that names no **Node** or a template defined twice.
+_Avoid_: diagnostic, problem, warning
+
 **Mechanic line**:
 One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word.
 _Avoid_: skill line

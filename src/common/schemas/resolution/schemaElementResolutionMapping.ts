@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { EntrySchemaElement, SchemaElementTypes } from '@common/objectInfos';
+import { EntrySchemaElement, SchemaElementTypes } from '@core/objectInfos';
 import { retriggerCompletionsCommand } from '@common/constants';
 
 import { BooleanHandler } from './handlers/BooleanHandler';

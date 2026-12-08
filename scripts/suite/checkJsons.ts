@@ -8,8 +8,8 @@ import {
     DATASET_SHAPE_FILE,
     PUBLISHED_DATASETS_FILE,
     SCHEMAS_FOLDER,
-} from '../../src/common/datasets/publishedDatasets';
-import type { SchemaDataset, SchemaOption } from '../../src/common/datasets/types/Schema';
+} from '../../src/core/datasets/publishedDatasets';
+import type { SchemaDataset, SchemaOption } from '../../src/core/datasets/types/Schema';
 import { readBundledCopy, readBundledCopyFile } from './publishedDatasets';
 
 /** How many of the places that do not fit the Dataset shape its error names. */

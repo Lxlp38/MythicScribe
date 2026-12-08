@@ -1,3 +1,5 @@
+import { builtinModules } from 'node:module';
+
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import { createNodeResolver, importX } from 'eslint-plugin-import-x';
@@ -6,7 +8,10 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
-    'Comments (`#`) and row breaks are found in src/common/textPlaces.ts: ask it, or move the rule there.';
+    'Comments (`#`) and row breaks are found in src/core/textPlaces.ts: ask it, or move the rule there.';
+
+const CORE_RULE_MESSAGE =
+    'The core imports nothing of VS Code, of the extension or of the Node built-ins: docs/adr/0001-the-core-does-not-depend-on-vs-code.md.';
 
 export default [
     {
@@ -75,7 +80,7 @@ export default [
             'import-x/no-unresolved': [
                 'error',
                 {
-                    ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/'],
+                    ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/', '^@core/'],
                 },
             ],
             'import-x/no-duplicates': 'warn',
@@ -121,7 +126,7 @@ export default [
     // keeps it out of a word, so it does not count.
     {
         files: ['src/**/*.ts', 'src/**/*.js'],
-        ignores: ['src/common/textPlaces.ts'],
+        ignores: ['src/core/textPlaces.ts'],
         rules: {
             'no-restricted-syntax': [
                 'error',
@@ -134,6 +139,42 @@ export default [
                     // `new RegExp('...')`: the string holds a `#`, a line break, or `\n` or `\r`.
                     selector: String.raw`NewExpression[callee.name='RegExp'] > Literal.arguments[value=/(?<!\[\^[^\]]*)#|\n|\r|\\[nr]/]`,
                     message: LINE_RULE_MESSAGE,
+                },
+            ],
+        },
+    },
+    // The core does not depend on VS Code: it imports nothing of `vscode`, of the Node built-ins
+    // or of the rest of `src/`, where the extension is. An import through an alias is matched by
+    // its name, a relative one by the file it resolves to.
+    {
+        files: ['src/core/**/*.ts'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: ['vscode', ...builtinModules].map((name) => ({
+                        name,
+                        message: CORE_RULE_MESSAGE,
+                    })),
+                    patterns: [
+                        {
+                            regex: String.raw`^node:|^@(common|node|web|webviews)/`,
+                            message: CORE_RULE_MESSAGE,
+                        },
+                    ],
+                },
+            ],
+            'import-x/no-restricted-paths': [
+                'error',
+                {
+                    zones: [
+                        {
+                            target: './src/core',
+                            from: './src',
+                            except: ['./core'],
+                            message: CORE_RULE_MESSAGE,
+                        },
+                    ],
                 },
             ],
         },

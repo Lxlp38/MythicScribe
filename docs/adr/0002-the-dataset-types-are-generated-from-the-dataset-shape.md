@@ -1,6 +1,6 @@
 # The Dataset types are generated from the Dataset shape
 
-MythicChecker decides the **Dataset shape** in its `dataset_contract.py` (its ADR 0004), and its repo stays private because it reads the Plugins' private code (its ADR 0005). The two repos stay apart. MythicChecker exports the shape as a JSON Schema, `datasets-v3.shape.json`, which it writes at the root of this repo, where it is committed; the Dataset types in `src/common/datasets/types/` are generated from it, and CI fails when the newest **Published datasets** do not fit it. We did this because the types were a hand copy of the contract that drifted (the `sounds` of the `sound` Enum, the `type` of an Enum's `argument`), and each change of the shape took a pair of branches, one in each repo.
+MythicChecker decides the **Dataset shape** in its `dataset_contract.py` (its ADR 0004), and its repo stays private because it reads the Plugins' private code (its ADR 0005). The two repos stay apart. MythicChecker exports the shape as a JSON Schema, `datasets-v3.shape.json`, which it writes at the root of this repo, where it is committed; the Dataset types in `src/core/datasets/types/` are generated from it, and CI fails when the newest **Published datasets** do not fit it. We did this because the types were a hand copy of the contract that drifted (the `sounds` of the `sound` Enum, the `type` of an Enum's `argument`), and each change of the shape took a pair of branches, one in each repo.
 
 Decided on 2026-12-08.
 

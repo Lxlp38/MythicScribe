@@ -1,5 +1,5 @@
 import { retriggerCompletionsCommand } from '@common/constants';
-import { EnumSchemaElement } from '@common/objectInfos';
+import { EnumSchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
 
 import { SchemaTypeHandler } from '../types/SchemaTypeHandler';

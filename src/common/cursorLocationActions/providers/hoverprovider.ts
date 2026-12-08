@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
-import { linesOfKeys } from '@common/mechanicLine';
+import { linesOfKeys } from '@core/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
+import { fileTypeOf } from '@common/utils/vscodeValues';
 
-import { SchemaElement } from '../../objectInfos';
-import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
+import { SchemaElement } from '../../../core/objectInfos';
+import { MythicAttribute, MythicMechanic } from '../../../core/datasets/ScribeMechanic';
 import { CursorLocationAction } from '../cursorLocationAction';
-import { MythicNode } from '../../mythicnodes/MythicNode';
+import { MythicNode } from '../../../core/mythicnodes/MythicNode';
 
 /** The hovers of a document whose file type has a Schema. */
 export function hoverProvider() {
@@ -15,7 +15,7 @@ export function hoverProvider() {
             document: vscode.TextDocument,
             position: vscode.Position
         ): vscode.ProviderResult<vscode.Hover> {
-            const type = getFileType(document.uri);
+            const type = fileTypeOf(document);
             if (!type?.schema) {
                 return undefined;
             }

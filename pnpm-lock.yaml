@@ -189,6 +189,12 @@ importers:
       path-browserify:
         specifier: ^1.0.1
         version: 1.0.1
+      vscode-languageserver-types:
+        specifier: ^3.18.6
+        version: 3.18.6
+      vscode-uri:
+        specifier: ^3.2.0
+        version: 3.2.0
       yaml:
         specifier: ^2.7.0
         version: 2.9.1
@@ -3555,8 +3561,11 @@ packages:
     resolution: {integrity: sha512-Ck0EJbAGxHwprkzFO966t4/5QkRuzh+/I1RxhLgUKKwEn+Cd8NwM60mE3AqBZg5gYODoXW0EFsQvbZjRlvdqbg==}
     engines: {node: '>=4'}
 
-  vscode-uri@3.1.0:
-    resolution: {integrity: sha512-/BpdSx+yCQGnCvecbyXdxHDkuk55/G3xwnC0GqY4gmQ3j+A+g8kzzgB4Nk/SINjqn6+waqw3EgbVF2QKExkRxQ==}
+  vscode-languageserver-types@3.18.6:
+    resolution: {integrity: sha512-DEDtik4YupS+nOg4JxqJ2H5ec/m4tTD9a5mGcBVGYkQKZQo1AIF3ZToiP8+A0kUzyhyqX5dMnPDEnhtmzts7GA==}
+
+  vscode-uri@3.2.0:
+    resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
   walk-up-path@4.0.0:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
@@ -4457,7 +4466,7 @@ snapshots:
       playwright: 1.65.2
       tar-fs: 3.1.4(bare-buffer@3.7.4)
       tinyglobby: 0.2.17
-      vscode-uri: 3.1.0
+      vscode-uri: 3.2.0
     transitivePeerDependencies:
       - bare-abort-controller
       - bare-buffer
@@ -7110,7 +7119,9 @@ snapshots:
 
   version-range@4.15.0: {}
 
-  vscode-uri@3.1.0: {}
+  vscode-languageserver-types@3.18.6: {}
+
+  vscode-uri@3.2.0: {}
 
   walk-up-path@4.0.0: {}
 
