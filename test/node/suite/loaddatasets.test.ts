@@ -16,6 +16,7 @@ import { deleteLeftoverStorage } from '../../../src/common/datasets/datasetCopie
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
+import { PUBLISHED_DATASETS_URL } from '../../../src/common/datasets/publishedDatasets';
 import { getFileType } from '../../../src/common/fileType';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { getLogger } from '../../../src/common/providers/loggerProvider';
@@ -42,10 +43,14 @@ suite('Loading the Datasets', () => {
         server = http.createServer((request, response) => {
             onRequest();
             const file = request.url!.slice(1);
-            setTimeout(
-                () => response.end(fs.readFileSync(path.join(folder, file))),
-                late.has(file) ? 1000 : 0
-            );
+            const served = path.resolve(folder, file);
+            const relative = path.relative(folder, served);
+            if (relative.startsWith('..') || path.isAbsolute(relative)) {
+                response.statusCode = 404;
+                response.end();
+                return;
+            }
+            setTimeout(() => response.end(fs.readFileSync(served)), late.has(file) ? 1000 : 0);
         });
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
         context = {
@@ -543,7 +548,7 @@ suite('Loading the Datasets', () => {
                 assert.ok(!offered(), 'Reload now is offered');
                 const logged = errors.getCalls().map((call) => String(call.args[1]));
                 assert.ok(
-                    logged.some((message) => message.includes('raw.githubusercontent.com')),
+                    logged.some((message) => message.includes(PUBLISHED_DATASETS_URL)),
                     `the download is not in ${logged.join(', ')}`
                 );
             });
@@ -631,7 +636,7 @@ suite('Loading the Datasets', () => {
 
         test('the storage is cleaned when it does not exist yet', async function () {
             fs.rmSync(github.globalStorageUri.fsPath, { recursive: true });
-            await deleteLeftoverStorage(github);
+            await assert.doesNotReject(deleteLeftoverStorage(github));
         });
     });
 });

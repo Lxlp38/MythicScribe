@@ -52,7 +52,9 @@ function offered(): string[] {
 /** The text of the hover at the `|` in the text of a mob file. */
 async function hoverAt(textWithCursor: string): Promise<string> {
     const offset = textWithCursor.indexOf('|');
-    const document = await newFile(textWithCursor.replace('|', ''));
+    const document = await newFile(
+        textWithCursor.slice(0, offset) + textWithCursor.slice(offset + 1)
+    );
     const hover = await hoverProviderOf(hoverProvider).provideHover(
         document,
         document.positionAt(offset),
