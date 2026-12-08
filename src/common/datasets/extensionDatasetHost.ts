@@ -4,7 +4,7 @@
  */
 import * as vscode from 'vscode';
 
-import { type CoreFileSystem, type DatasetHost } from './datasetHost';
+import { type CoreFileSystem, type DatasetHost } from '../../core/datasets/datasetHost';
 
 function isFileNotFound(error: unknown): boolean {
     return error instanceof vscode.FileSystemError && error.code === 'FileNotFound';

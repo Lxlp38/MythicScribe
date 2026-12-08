@@ -1,8 +1,8 @@
-import { getNodeFileType } from '@common/fileType';
-import { MobMythicNode, MythicNode } from '@common/mythicnodes/MythicNode';
-import { NodeStore } from '@common/mythicnodes/nodeStore';
-import { NodeFileType, readNodes } from '@common/mythicnodes/readNodes';
-import { Schema, SchemaContext, SchemaElementTypes } from '@common/objectInfos';
+import { getNodeFileType } from '@core/fileType';
+import { MobMythicNode, MythicNode } from '@core/mythicnodes/MythicNode';
+import { NodeStore } from '@core/mythicnodes/nodeStore';
+import { NodeFileType, readNodes } from '@core/mythicnodes/readNodes';
+import { Schema, SchemaContext, SchemaElementTypes } from '@core/objectInfos';
 
 /**
  * The variables that a mob takes from its templates and does not set, as options. The mob is

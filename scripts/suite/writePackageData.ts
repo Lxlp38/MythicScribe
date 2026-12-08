@@ -7,9 +7,9 @@ import {
     CustomDatasetSource,
     DatasetSource,
     LogLevel,
-} from './../../src/common/packageData';
-import { type FileType, getFileRegex } from './../../src/common/fileTypes';
-import { META_DATASETS } from './../../src/common/datasets/publishedDatasets';
+} from '../../src/core/packageData';
+import { type FileType, getFileRegex } from '../../src/core/fileTypes';
+import { META_DATASETS } from '../../src/core/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 type SettingValues = { [key: string]: { values: readonly string[]; default?: string } };

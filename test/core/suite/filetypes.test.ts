@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 
-import { getFileRegex } from '../../../src/common/fileTypes';
+import { getFileRegex } from '../../../src/core/fileTypes';
 import { shippedFileTypes } from '../shippedDatasets';
 
 suite('File types', () => {

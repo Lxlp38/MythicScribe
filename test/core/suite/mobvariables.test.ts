@@ -1,8 +1,8 @@
 import * as assert from 'assert';
 
-import { MobMythicNode } from '../../../src/common/mythicnodes/MythicNode';
-import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
-import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { MobMythicNode } from '../../../src/core/mythicnodes/MythicNode';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { mobType } from '../nodeFileType';
 
 suite('Variables of a mob', () => {

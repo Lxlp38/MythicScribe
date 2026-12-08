@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 
-import { CoreLogger, getLogger, logRejection, setLogger } from '../../../src/common/log';
+import { CoreLogger, getLogger, logRejection, setLogger } from '../../../src/core/log';
 
 /** A logger that keeps what it is asked to log. */
 function recordingLogger() {

@@ -3,7 +3,7 @@ import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 import { fromVsUri, toVsRange } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import type { MarkKind } from '../readNodes';
+import type { MarkKind } from '../../../core/mythicnodes/readNodes';
 
 /** Draws the marks of the document store in the editors. It keeps no marks of its own. */
 class NodeDecorations {

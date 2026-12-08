@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
+import { getFileType } from '@core/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 import { fromVsUri } from '@common/utils/vscodeValues';
 
-import { MythicMechanic, ScribeMechanicHandler } from '../../datasets/ScribeMechanic';
+import { MythicMechanic, ScribeMechanicHandler } from '../../../core/datasets/ScribeMechanic';
 import * as yamlutils from '../../utils/yamlutils';
 
 /** The Triggers of a line, by the key above it in the Schema of the file type. */

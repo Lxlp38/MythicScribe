@@ -4,11 +4,11 @@
  * Every range is counted from the start of the file.
  */
 import type { Command, Range } from 'vscode-languageserver-types';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import { isSoundValue } from '@common/datasets/types/Enum';
-import { findLinks, Link, LinkFileType } from '@common/links';
-import { registryKey } from '@common/objectInfos';
+import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
+import { MythicMechanic, ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
+import { isSoundValue } from '@core/datasets/types/Enum';
+import { findLinks, Link, LinkFileType } from '@core/links';
+import { registryKey } from '@core/objectInfos';
 import {
     blankComments,
     indentPattern,
@@ -20,7 +20,7 @@ import {
     startsComment,
     uncommentRows,
     Word,
-} from '@common/textPlaces';
+} from '@core/textPlaces';
 
 import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';

@@ -1,5 +1,5 @@
-import { setNodesInFiles } from '@common/datasets/ScriptedEnums';
-import { NodeStore } from '@common/mythicnodes/nodeStore';
+import { setNodesInFiles } from '@core/datasets/ScriptedEnums';
+import { NodeStore } from '@core/mythicnodes/nodeStore';
 
 import { ConfigProvider } from './configProvider';
 import { NodeDiagnosticCollection, reportFindingsTo } from './diagnosticProvider';

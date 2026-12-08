@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { isMythicFile } from '@common/fileType';
+import { isMythicFile } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
 import { triggerfileCompletionProvider } from '@common/completions/file/triggerfileCompletionProvider';

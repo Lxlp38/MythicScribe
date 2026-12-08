@@ -7,10 +7,10 @@ import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
 import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
-import { whenDatasetsLoaded } from '../../../src/common/datasets/datasetLoader';
-import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
-import { getLogger } from '../../../src/common/log';
-import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
+import { whenDatasetsLoaded } from '../../../src/core/datasets/datasetLoader';
+import { mobVariables } from '../../../src/core/datasets/schemaDatasets';
+import { getLogger } from '../../../src/core/log';
+import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { readShippedFile } from '../../core/shippedDatasets';
 

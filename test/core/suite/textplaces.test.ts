@@ -9,7 +9,7 @@ import {
     rowAt,
     rowStart,
     uncommentRows,
-} from '../../../src/common/textPlaces';
+} from '../../../src/core/textPlaces';
 
 // Places in plain text: no document, no editor.
 suite('Places in a text', () => {

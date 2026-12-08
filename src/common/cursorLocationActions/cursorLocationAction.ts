@@ -1,14 +1,14 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
-import { findLinkAt, isLink, kindsOf, LinkFileType } from '@common/links';
+import { getFileType } from '@core/fileType';
+import { findLinkAt, isLink, kindsOf, LinkFileType } from '@core/links';
 import { fromVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { MythicMechanic, MythicAttribute } from '../datasets/ScribeMechanic';
-import { Schema, SchemaElement } from '../objectInfos';
-import { MythicNode } from '../mythicnodes/MythicNode';
-import { findElement } from '../schemas/schemaElement';
-import { keysOfLines, LinesOfKey, readMechanicLine } from '../mechanicLine';
+import { MythicMechanic, MythicAttribute } from '../../core/datasets/ScribeMechanic';
+import { Schema, SchemaElement } from '../../core/objectInfos';
+import { MythicNode } from '../../core/mythicnodes/MythicNode';
+import { findElement } from '../../core/schemas/schemaElement';
+import { keysOfLines, LinesOfKey, readMechanicLine } from '../../core/mechanicLine';
 
 type SchemaCallbacks<T> = {
     /** On the name of a key: the key and its element. */

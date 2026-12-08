@@ -1,7 +1,7 @@
-import { convertSchema } from '../../src/common/datasets/schemaConversion';
-import type { SchemaDataset } from '../../src/common/datasets/types/Schema';
-import type { NodeFileType } from '../../src/common/mythicnodes/readNodes';
-import type { registryKey } from '../../src/common/objectInfos';
+import { convertSchema } from '../../src/core/datasets/schemaConversion';
+import type { SchemaDataset } from '../../src/core/datasets/types/Schema';
+import type { NodeFileType } from '../../src/core/mythicnodes/readNodes';
+import type { registryKey } from '../../src/core/objectInfos';
 
 const description = '';
 

@@ -7,9 +7,9 @@ import {
     initializePlaceholders,
     mergePlaceholderDatasets,
     parseWrittenPlaceholder,
-} from '../../../src/common/datasets/ScribePlaceholder';
+} from '../../../src/core/datasets/ScribePlaceholder';
 import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
-import { Placeholder } from '../../../src/common/datasets/types/Placeholder';
+import { Placeholder } from '../../../src/core/datasets/types/Placeholder';
 
 function placeholder(fields: Partial<Placeholder> = {}): Placeholder {
     return { aliases: [], description: '', returnType: 'ALL', ...fields };

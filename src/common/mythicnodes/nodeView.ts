@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { kindsOf } from '@common/links';
+import { kindsOf } from '@core/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { MockMythicNode, MythicNode } from './MythicNode';
-import { extendedRegistryKey, registryKey } from '../objectInfos';
+import { MockMythicNode, MythicNode } from '../../core/mythicnodes/MythicNode';
+import { extendedRegistryKey, registryKey } from '../../core/objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
 const webViewDisposables: vscode.Disposable[] = [];

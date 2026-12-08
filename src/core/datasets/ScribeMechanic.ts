@@ -3,7 +3,7 @@ import {
     CompletionItemKind,
     InsertTextFormat,
 } from 'vscode-languageserver-types';
-import { getScribeEnumHandler, AbstractScribeEnum } from '@common/datasets/ScribeEnum';
+import { getScribeEnumHandler, AbstractScribeEnum } from '@core/datasets/ScribeEnum';
 
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';

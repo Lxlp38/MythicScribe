@@ -1,4 +1,4 @@
-import { isMythicFile } from '@common/fileType';
+import { isMythicFile } from '@core/fileType';
 import * as vscode from 'vscode';
 import { fromVsUri } from '@common/utils/vscodeValues';
 

@@ -8,50 +8,10 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import eslintPluginRegexp from 'eslint-plugin-regexp';
 
 const LINE_RULE_MESSAGE =
-    'Comments (`#`) and row breaks are found in src/common/textPlaces.ts: ask it, or move the rule there.';
+    'Comments (`#`) and row breaks are found in src/core/textPlaces.ts: ask it, or move the rule there.';
 
 const CORE_RULE_MESSAGE =
     'The core imports nothing of VS Code, of the extension or of the Node built-ins: docs/adr/0001-the-core-does-not-depend-on-vs-code.md.';
-
-/** The files of the core, which the core rule below covers. */
-const CORE_FILES = [
-    'src/common/log.ts',
-    'src/common/completionCommands.ts',
-    'src/common/fileType.ts',
-    'src/common/fileTypes.ts',
-    'src/common/links.ts',
-    'src/common/mechanicLine.ts',
-    'src/common/objectInfos.ts',
-    'src/common/packageData.ts',
-    'src/common/settings.ts',
-    'src/common/textPlaces.ts',
-    'src/common/datasets/attributeValues.ts',
-    'src/common/datasets/conditionActions.ts',
-    'src/common/datasets/customDatasetParser.ts',
-    'src/common/datasets/customDatasets.ts',
-    'src/common/datasets/datasetCopies.ts',
-    'src/common/datasets/datasetHost.ts',
-    'src/common/datasets/datasetLoader.ts',
-    'src/common/datasets/enumSources.ts',
-    'src/common/datasets/legacyDatasets.ts',
-    'src/common/datasets/publishedDatasets.ts',
-    'src/common/datasets/schemaConversion.ts',
-    'src/common/datasets/schemaDatasets.ts',
-    'src/common/datasets/ScribeEnum.ts',
-    'src/common/datasets/ScribeMechanic.ts',
-    'src/common/datasets/ScribePlaceholder.ts',
-    'src/common/datasets/ScriptedEnums.ts',
-    'src/common/datasets/types/*.ts',
-    'src/common/mythicnodes/MythicNode.ts',
-    'src/common/mythicnodes/nodeStore.ts',
-    'src/common/mythicnodes/readNodes.ts',
-    'src/common/mythicnodes/comment-parser/comment-parser.ts',
-    'src/common/schemas/actions/getMobVariables.ts',
-    'src/common/schemas/schemaElement.ts',
-    'src/common/utils/HangingObject.ts',
-    'src/common/utils/schemautils.ts',
-    'src/common/utils/timeUtils.ts',
-];
 
 export default [
     {
@@ -120,7 +80,7 @@ export default [
             'import-x/no-unresolved': [
                 'error',
                 {
-                    ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/'],
+                    ignore: ['^vscode$', '^@node/', '^@webview/', '^@common/', '^@core/'],
                 },
             ],
             'import-x/no-duplicates': 'warn',
@@ -166,7 +126,7 @@ export default [
     // keeps it out of a word, so it does not count.
     {
         files: ['src/**/*.ts', 'src/**/*.js'],
-        ignores: ['src/common/textPlaces.ts'],
+        ignores: ['src/core/textPlaces.ts'],
         rules: {
             'no-restricted-syntax': [
                 'error',
@@ -183,12 +143,11 @@ export default [
             ],
         },
     },
-    // The core does not depend on VS Code. The extension's modules are matched by the end of
-    // their path, so that `@common/providers/configProvider` and `../providers/configProvider`
-    // both count. globalCallbacks shares its module with the CallbackProvider class, which the
-    // core may import.
+    // The core does not depend on VS Code: it imports nothing of `vscode`, of the Node built-ins
+    // or of the rest of `src/`, where the extension is. An import through an alias is matched by
+    // its name, a relative one by the file it resolves to.
     {
-        files: CORE_FILES,
+        files: ['src/core/**/*.ts'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -199,12 +158,20 @@ export default [
                     })),
                     patterns: [
                         {
-                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider|nodeStoreProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues|datasets/(datasets|customDatasetCommands|extensionDatasetHost))$`,
+                            regex: String.raw`^node:|^@(common|node|web|webviews)/`,
                             message: CORE_RULE_MESSAGE,
                         },
+                    ],
+                },
+            ],
+            'import-x/no-restricted-paths': [
+                'error',
+                {
+                    zones: [
                         {
-                            regex: String.raw`(^|/)callbackProvider$`,
-                            importNames: ['globalCallbacks'],
+                            target: './src/core',
+                            from: './src',
+                            except: ['./core'],
                             message: CORE_RULE_MESSAGE,
                         },
                     ],

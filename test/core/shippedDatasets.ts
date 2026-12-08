@@ -6,9 +6,9 @@ import {
     META_DATASETS,
     parsePublishedDatasets,
     PUBLISHED_DATASETS_FILE,
-} from '../../src/common/datasets/publishedDatasets';
-import { setFileTypes } from '../../src/common/fileType';
-import { type FileType } from '../../src/common/fileTypes';
+} from '../../src/core/datasets/publishedDatasets';
+import { setFileTypes } from '../../src/core/fileType';
+import { type FileType } from '../../src/core/fileTypes';
 
 /**
  * The root of this checkout: the folder of the extension. The tests run from `test/` under `tsx`,

@@ -4,9 +4,9 @@ import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { getDefaultIndentation } from '../utils/yamlutils';
 import { getLogger } from '../providers/loggerProvider';
-import { SchemaElementTypes } from '../objectInfos';
-import { getFileType } from '../fileType';
-import { findKeys, SchemaKey } from '../schemas/schemaElement';
+import { SchemaElementTypes } from '../../core/objectInfos';
+import { getFileType } from '../../core/fileType';
+import { findKeys, SchemaKey } from '../../core/schemas/schemaElement';
 import { ArrayListNode } from '../utils/genericDataStructures';
 
 export type Comment = {

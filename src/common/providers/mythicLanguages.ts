@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { isMythicFile } from '@common/fileType';
+import { isMythicFile } from '@core/fileType';
 import { fromVsUri } from '@common/utils/vscodeValues';
 
 /** The languages of a MythicMobs file, whether the extension switched it or not. */

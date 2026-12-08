@@ -11,10 +11,10 @@ import {
     parsePublishedDatasets,
     type PublishedDatasets,
     PUBLISHED_DATASETS_FILE,
-} from '../../../src/common/datasets/publishedDatasets';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
+} from '../../../src/core/datasets/publishedDatasets';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
-import { setSettings } from '../../../src/common/settings';
+import { setSettings } from '../../../src/core/settings';
 
 /** Where VS Code for the Web keeps the storage of each extension. */
 const GLOBAL_STORAGE = vscode.Uri.parse('vscode-userdata:/User/globalStorage');

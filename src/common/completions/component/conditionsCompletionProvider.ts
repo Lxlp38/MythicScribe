@@ -5,9 +5,9 @@ import {
     getArgumentEnum,
     getConditionActions,
     isConditionAction,
-} from '@common/datasets/conditionActions';
+} from '@core/datasets/conditionActions';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { toVsCompletionItem } from '@common/utils/vscodeValues';
 import {
     checkShouldKeyComplete,

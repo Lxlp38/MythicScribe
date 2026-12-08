@@ -6,7 +6,7 @@ import {
     parsePublishedDatasets,
     PUBLISHED_DATASETS_FILE,
     PUBLISHED_DATASETS_URL,
-} from '../../src/common/datasets/publishedDatasets';
+} from '../../src/core/datasets/publishedDatasets';
 import { messageOf } from '../messageOf';
 
 /** The Bundled copy: the file at the root of the checkout, which the `.vsix` packs. */

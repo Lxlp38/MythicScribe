@@ -3,17 +3,17 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { splitCursor } from '../../core/cursorMarker';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';
 import {
     keysOfLines,
     linesOfKeys,
     MechanicLineHere,
     readMechanicLine,
-} from '../../../src/common/mechanicLine';
-import type { LineObjectType } from '../../../src/common/datasets/types/Schema';
-import { keyAliases } from '../../../src/common/objectInfos';
+} from '../../../src/core/mechanicLine';
+import type { LineObjectType } from '../../../src/core/datasets/types/Schema';
+import { keyAliases } from '../../../src/core/objectInfos';
 
 type Registry = keyof typeof ScribeMechanicHandler.registry;
 

@@ -4,10 +4,10 @@ import {
     MythicAttribute,
     MythicMechanic,
     ScribeMechanicHandler,
-} from '../../../src/common/datasets/ScribeMechanic';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { Attribute } from '../../../src/common/datasets/types/Attribute';
-import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
+} from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { Attribute } from '../../../src/core/datasets/types/Attribute';
+import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 
 function attribute(fields: Partial<Attribute>): MythicAttribute {
     const mechanic = new MythicMechanic(

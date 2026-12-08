@@ -7,8 +7,8 @@ import {
     SchemaElementSpecialKeys,
     WildKeySchemaElement,
     Schema,
-} from '../../objectInfos';
-import { findElement, findOptions } from '../schemaElement';
+} from '../../../core/objectInfos';
+import { findElement, findOptions } from '../../../core/schemas/schemaElement';
 import { isEmptyLine, getIndentation, getDefaultIndentation } from '../../utils/yamlutils';
 import { getHandlerForElement } from './schemaElementResolutionMapping';
 import { handleArrayKeySchemaKey } from './helpers';

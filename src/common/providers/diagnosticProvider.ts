@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import type { FindingsReport } from '@common/mythicnodes/nodeStore';
-import type { Finding } from '@common/mythicnodes/readNodes';
+import type { FindingsReport } from '@core/mythicnodes/nodeStore';
+import type { Finding } from '@core/mythicnodes/readNodes';
 import { toVsRange, toVsUri } from '@common/utils/vscodeValues';
 
 /** The warnings of the document store. */

@@ -1,4 +1,4 @@
-import { CsvSchemaElement } from '@common/objectInfos';
+import { CsvSchemaElement } from '@core/objectInfos';
 
 import { SchemaTypeHandler } from '../types/SchemaTypeHandler';
 import { generateEnumCompletions } from '../helpers';

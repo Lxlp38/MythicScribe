@@ -3,17 +3,17 @@
  * It reads plain text and says what the cursor is on: which object, of which Object type,
  * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
  */
-import { attributeSpecialValues } from '@common/datasets/enumSources';
+import { attributeSpecialValues } from '@core/datasets/enumSources';
 import {
     MythicAttribute,
     MythicMechanic,
     ScribeMechanicHandler,
-} from '@common/datasets/ScribeMechanic';
-import { lineObjectTypes, type LineObjectType } from '@common/datasets/types/Schema';
-import type { FileTypeInfo } from '@common/fileType';
-import { keyAliases } from '@common/objectInfos';
-import { keyOfLine } from '@common/schemas/schemaElement';
-import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@common/textPlaces';
+} from '@core/datasets/ScribeMechanic';
+import { lineObjectTypes, type LineObjectType } from '@core/datasets/types/Schema';
+import type { FileTypeInfo } from '@core/fileType';
+import { keyAliases } from '@core/objectInfos';
+import { keyOfLine } from '@core/schemas/schemaElement';
+import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@core/textPlaces';
 
 /** The Object types of what a mechanic line names. */
 export type LineObjectKind = keyof typeof ScribeMechanicHandler.registry;

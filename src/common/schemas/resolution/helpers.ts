@@ -1,20 +1,20 @@
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import { ArrayKeySchemaElement, SchemaElement } from '@common/objectInfos';
+import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
+import { ArrayKeySchemaElement, SchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
-import { EnumDatasetValue } from '@common/datasets/types/Enum';
+import { EnumDatasetValue } from '@core/datasets/types/Enum';
 import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
-import { getFileType } from '@common/fileType';
-import type { LineObjectType } from '@common/datasets/types/Schema';
+import { getFileType } from '@core/fileType';
+import type { LineObjectType } from '@core/datasets/types/Schema';
 import {
     keysOfLines,
     linesOfKeys,
     readMechanicLine,
     type MechanicLineHere,
-} from '@common/mechanicLine';
+} from '@core/mechanicLine';
 import { fromVsUri } from '@common/utils/vscodeValues';
 
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
-import { isInComment as isInCommentOfRow } from '../../textPlaces';
+import { isInComment as isInCommentOfRow } from '../../../core/textPlaces';
 
 /** Whether the position is in a comment of its row. */
 export function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {

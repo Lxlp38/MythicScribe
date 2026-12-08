@@ -5,13 +5,13 @@ import { URI } from 'vscode-uri';
 
 import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
 import { hoverProvider } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
-import { addCustomMechanics } from '../../../src/common/datasets/customDatasets';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import type { Mechanic } from '../../../src/common/datasets/types/Mechanic';
-import { getNodeFileType } from '../../../src/common/fileType';
-import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
+import { addCustomMechanics } from '../../../src/core/datasets/customDatasets';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import type { Mechanic } from '../../../src/core/datasets/types/Mechanic';
+import { getNodeFileType } from '../../../src/core/fileType';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
-import { setSettings } from '../../../src/common/settings';
+import { setSettings } from '../../../src/core/settings';
 import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
 import {
     completionProviderOf,

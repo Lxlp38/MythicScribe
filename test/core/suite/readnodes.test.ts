@@ -3,10 +3,10 @@ import * as assert from 'assert';
 import * as sinon from 'sinon';
 import type { Range } from 'vscode-languageserver-types';
 
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import type { AbstractScribeEnum } from '../../../src/common/datasets/ScribeEnum';
-import { readNodes } from '../../../src/common/mythicnodes/readNodes';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { AbstractScribeEnum } from '../../../src/core/datasets/ScribeEnum';
+import { readNodes } from '../../../src/core/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
 import { assertQuick, blankRows } from '../quick';
 

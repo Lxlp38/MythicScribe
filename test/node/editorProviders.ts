@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { getLineKeys } from '../../src/common/datasets/schemaDatasets';
+import { getLineKeys } from '../../src/core/datasets/schemaDatasets';
 
 /** The provider that a function registers through `vscode.languages`, caught instead of registered. */
 function caught<P>(

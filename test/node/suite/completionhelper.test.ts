@@ -13,8 +13,8 @@ import {
     addMechanicCompletions,
     MythicAttribute,
     MythicMechanic,
-} from '../../../src/common/datasets/ScribeMechanic';
-import { retriggerCompletionsCommand } from '../../../src/common/completionCommands';
+} from '../../../src/core/datasets/ScribeMechanic';
+import { retriggerCompletionsCommand } from '../../../src/core/completionCommands';
 import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
 
 /** The completions of the Mechanics by their names, as VS Code gets them. */

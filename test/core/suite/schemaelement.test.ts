@@ -3,16 +3,16 @@ import * as assert from 'assert';
 import { URI } from 'vscode-uri';
 
 import { splitCursor } from '../cursorMarker';
-import { Schema, SchemaElementSpecialKeys } from '../../../src/common/objectInfos';
-import { convertSchema } from '../../../src/common/datasets/schemaConversion';
-import { SchemaDataset, SchemaOption } from '../../../src/common/datasets/types/Schema';
+import { Schema, SchemaElementSpecialKeys } from '../../../src/core/objectInfos';
+import { convertSchema } from '../../../src/core/datasets/schemaConversion';
+import { SchemaDataset, SchemaOption } from '../../../src/core/datasets/types/Schema';
 import {
     findElement,
     findKeys,
     findOptions,
     SearchOptions,
-} from '../../../src/common/schemas/schemaElement';
-import { setSettings } from '../../../src/common/settings';
+} from '../../../src/core/schemas/schemaElement';
+import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 
 // The search runs on plain text: no document, no editor.

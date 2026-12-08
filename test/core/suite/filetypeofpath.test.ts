@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 
 import packageJson from '../../../package.json';
-import { FilePatterns, findFileType } from '../../../src/common/fileType';
+import { FilePatterns, findFileType } from '../../../src/core/fileType';
 
 // The rule runs on plain paths and patterns: no document, no settings.
 suite('The file type of a path', () => {

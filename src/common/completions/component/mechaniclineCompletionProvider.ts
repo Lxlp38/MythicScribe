@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import * as yamlutils from '@common/utils/yamlutils';
-import { getFileType } from '@common/fileType';
-import { LineObjectKind } from '@common/mechanicLine';
+import { getFileType } from '@core/fileType';
+import { LineObjectKind } from '@core/mechanicLine';
 import { retriggerCompletionsCommand } from '@common/constants';
 import {
     getCharBefore,

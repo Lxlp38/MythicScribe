@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { toVsCompletionItem } from '@common/utils/vscodeValues';
-import type { LineObjectType } from '@common/datasets/types/Schema';
-import { readMechanicLine } from '@common/mechanicLine';
+import type { LineObjectType } from '@core/datasets/types/Schema';
+import { readMechanicLine } from '@core/mechanicLine';
 import {
     checkShouldKeyComplete,
     getListCompletionNeededSpaces,

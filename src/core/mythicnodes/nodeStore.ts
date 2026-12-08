@@ -4,9 +4,9 @@
  * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
  * in the Problems panel, in `providers/nodeStoreProvider.ts`.
  */
-import { ScribeMechanicHandler, type MythicMechanic } from '@common/datasets/ScribeMechanic';
-import { isLink, isNamed, kindsOf } from '@common/links';
-import { registryKey } from '@common/objectInfos';
+import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
+import { isLink, isNamed, kindsOf } from '@core/links';
+import { registryKey } from '@core/objectInfos';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';

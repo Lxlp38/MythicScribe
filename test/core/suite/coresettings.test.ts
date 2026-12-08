@@ -2,13 +2,13 @@ import * as assert from 'assert';
 
 import { URI } from 'vscode-uri';
 
-import { getFileType } from '../../../src/common/fileType';
+import { getFileType } from '../../../src/core/fileType';
 import {
     CoreSettings,
     getSettings,
     onSettingsChange,
     setSettings,
-} from '../../../src/common/settings';
+} from '../../../src/core/settings';
 import { useShippedFileTypes } from '../shippedDatasets';
 
 /** Settings that a test gives the core, and that it can say have changed. */

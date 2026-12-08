@@ -6,11 +6,11 @@ import path from 'path';
 
 import * as vscode from 'vscode';
 
-import { type MechanicDataset } from './ScribeMechanic';
-import { getLogger } from '../log';
+import { type MechanicDataset } from '../../core/datasets/ScribeMechanic';
+import { getLogger } from '../../core/log';
 import { changeCustomDatasetsSource } from '../migration/migration';
-import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
-import { type CustomDataset } from '../settings';
+import { CustomDatasetElementType, CustomDatasetSource } from '../../core/packageData';
+import { type CustomDataset } from '../../core/settings';
 
 const validConfigurationTargets = [
     { label: 'Global', target: vscode.ConfigurationTarget.Global },

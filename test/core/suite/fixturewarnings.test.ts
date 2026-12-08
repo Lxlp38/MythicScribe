@@ -6,12 +6,12 @@ import * as path from 'path';
 import { globSync } from 'glob';
 import { URI } from 'vscode-uri';
 
-import { readAndUseDatasets } from '../../../src/common/datasets/datasetLoader';
-import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
-import { getNodeFileType } from '../../../src/common/fileType';
-import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
-import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
-import { setSettings } from '../../../src/common/settings';
+import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
+import { mobVariables } from '../../../src/core/datasets/schemaDatasets';
+import { getNodeFileType } from '../../../src/core/fileType';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
+import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { nodeDatasetHost } from '../nodeDatasetHost';
 import { checkoutRoot } from '../shippedDatasets';

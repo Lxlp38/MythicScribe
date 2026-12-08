@@ -1,6 +1,6 @@
 import { Range } from 'vscode-languageserver-types';
-import type { Link } from '@common/links';
-import type { registryKey } from '@common/objectInfos';
+import type { Link } from '@core/links';
+import type { registryKey } from '@core/objectInfos';
 
 /** The places of the templates of a Node, by name. */
 type NodeTemplates = Map<string, Range[]>;

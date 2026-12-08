@@ -2,7 +2,7 @@ import * as fs from 'fs/promises';
 
 import { URI } from 'vscode-uri';
 
-import { type CoreFileSystem, type DatasetHost } from '../../src/common/datasets/datasetHost';
+import { type CoreFileSystem, type DatasetHost } from '../../src/core/datasets/datasetHost';
 import { checkoutRoot } from './shippedDatasets';
 
 const fsPath = (uri: string) => URI.parse(uri).fsPath;

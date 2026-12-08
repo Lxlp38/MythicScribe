@@ -1,5 +1,5 @@
 import packageJson from '../../package.json';
-import { type CoreSettings } from '../../src/common/settings';
+import { type CoreSettings } from '../../src/core/settings';
 
 const settings = packageJson.contributes.configuration.properties;
 const fileRegex: Record<string, string | undefined> = settings['MythicScribe.fileRegex'].default;

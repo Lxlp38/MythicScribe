@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
+import { getFileType } from '@core/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { generateFileCompletion } from '@common/schemas/resolution/schemaResolution';
 import { fromVsUri } from '@common/utils/vscodeValues';

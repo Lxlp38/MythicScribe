@@ -2,13 +2,13 @@ import * as assert from 'assert';
 
 import { splitCursor } from '../cursorMarker';
 import { assertQuick, blankRows } from '../quick';
-import { setConditionActions } from '../../../src/common/datasets/conditionActions';
-import { convertSchema } from '../../../src/common/datasets/schemaConversion';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { initializePlaceholders } from '../../../src/common/datasets/ScribePlaceholder';
-import type { Enum } from '../../../src/common/datasets/types/Enum';
-import type { SchemaDataset } from '../../../src/common/datasets/types/Schema';
+import { setConditionActions } from '../../../src/core/datasets/conditionActions';
+import { convertSchema } from '../../../src/core/datasets/schemaConversion';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { initializePlaceholders } from '../../../src/core/datasets/ScribePlaceholder';
+import type { Enum } from '../../../src/core/datasets/types/Enum';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import {
     findLinkAt,
     findLinks,
@@ -18,7 +18,7 @@ import {
     kindsOf,
     Link,
     LinkFileType,
-} from '../../../src/common/links';
+} from '../../../src/core/links';
 
 const description = '';
 

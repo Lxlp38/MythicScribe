@@ -6,8 +6,8 @@ import {
     attributeSpecialValues,
     versionEnumPaths,
     versionlessEnumPaths,
-} from './../../src/common/datasets/enumSources';
-import { datasetName, META_DATASETS } from '../../src/common/datasets/publishedDatasets';
+} from '../../src/core/datasets/enumSources';
+import { datasetName, META_DATASETS } from '../../src/core/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 interface enumInfo {

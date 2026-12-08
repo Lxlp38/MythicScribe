@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 
-import type { CommentTags } from './comment-parser';
+import type { CommentTags } from '../../../core/mythicnodes/comment-parser/comment-parser';
 
 export const CommentTagsSchema: Record<
     CommentTags,

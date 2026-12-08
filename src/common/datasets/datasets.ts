@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from '../providers/loggerProvider';
-import { logRejection } from '../log';
+import { logRejection } from '../../core/log';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
 import {
     addCustomDataset,
@@ -9,8 +9,8 @@ import {
     removeCustomDataset,
 } from './customDatasetCommands';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { builtInBuild, readAndUseDatasets } from './datasetLoader';
-import { downloadNewerDatasets } from './datasetCopies';
+import { builtInBuild, readAndUseDatasets } from '../../core/datasets/datasetLoader';
+import { downloadNewerDatasets } from '../../core/datasets/datasetCopies';
 import { datasetHostOf } from './extensionDatasetHost';
 
 /**

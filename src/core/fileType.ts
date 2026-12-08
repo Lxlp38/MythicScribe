@@ -3,11 +3,11 @@
  * register once and ask here on each call. See "File type" in `GLOSSARY.md`.
  */
 import { URI } from 'vscode-uri';
-import { getFileSchema, getLineKeys, getTriggerTypes } from '@common/datasets/schemaDatasets';
-import type { LineObjectType } from '@common/datasets/types/Schema';
-import { type FileType, getFileRegex } from '@common/fileTypes';
-import { isRegistryKey, Schema, registryKey } from '@common/objectInfos';
-import { getSettings, onSettingsChange } from '@common/settings';
+import { getFileSchema, getLineKeys, getTriggerTypes } from '@core/datasets/schemaDatasets';
+import type { LineObjectType } from '@core/datasets/types/Schema';
+import { type FileType, getFileRegex } from '@core/fileTypes';
+import { isRegistryKey, Schema, registryKey } from '@core/objectInfos';
+import { getSettings, onSettingsChange } from '@core/settings';
 
 export interface FileTypeInfo {
     key: string;

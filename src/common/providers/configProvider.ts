@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from './loggerProvider';
-import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../packageData';
+import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../../core/packageData';
 import { CallbackProvider } from './callbackProvider';
-import type { MarkKind } from '../mythicnodes/readNodes';
-import type { CoreSettings } from '../settings';
+import type { MarkKind } from '../../core/mythicnodes/readNodes';
+import type { CoreSettings } from '../../core/settings';
 import { customDatasetsOfSettings } from '../datasets/customDatasetCommands';
 
 class ConfigCache<

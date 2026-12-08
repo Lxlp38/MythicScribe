@@ -10,16 +10,16 @@ import {
 import { mechaniclineCompletionProvider } from '../../../src/common/completions/component/mechaniclineCompletionProvider';
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
-import { keyAliases } from '../../../src/common/objectInfos';
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
+import { keyAliases } from '../../../src/core/objectInfos';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
-import { setSettings } from '../../../src/common/settings';
+import { setSettings } from '../../../src/core/settings';
 import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
 import {
     initializeMetaKeywords,
     initializePlaceholders,
-} from '../../../src/common/datasets/ScribePlaceholder';
-import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
+} from '../../../src/core/datasets/ScribePlaceholder';
+import { MetaKeyword } from '../../../src/core/datasets/types/Placeholder';
 import { useShippedFileTypes } from '../../core/shippedDatasets';
 import { completionProviderOf, mobSkillKeys, newFile, withKey } from '../editorProviders';
 

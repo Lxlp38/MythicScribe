@@ -2,9 +2,9 @@ import * as assert from 'assert';
 
 import { URI } from 'vscode-uri';
 
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { FindingsReport, NodeStore } from '../../../src/common/mythicnodes/nodeStore';
-import { Finding } from '../../../src/common/mythicnodes/readNodes';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { Finding } from '../../../src/core/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
 
 const a = 'untitled:a.yml';

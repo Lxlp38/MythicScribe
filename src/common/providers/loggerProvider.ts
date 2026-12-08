@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { LogLevel } from '@common/packageData';
-import type { CoreLogger, LogOptions } from '@common/log';
+import { LogLevel } from '@core/packageData';
+import type { CoreLogger, LogOptions } from '@core/log';
 
 /**
  * What the logger needs from a callback provider. Typed here, not imported from callbackProvider,

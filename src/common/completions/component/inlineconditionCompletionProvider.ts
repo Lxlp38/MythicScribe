@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { toVsCompletionItem } from '@common/utils/vscodeValues';
 import {
     checkShouldComplete,

@@ -4,7 +4,7 @@ import {
     parseWrittenPlaceholder,
     ScribePlaceholderRoot,
     withoutAttributes,
-} from '@common/datasets/ScribePlaceholder';
+} from '@core/datasets/ScribePlaceholder';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
 import { toVsCompletionItem } from '@common/utils/vscodeValues';
 

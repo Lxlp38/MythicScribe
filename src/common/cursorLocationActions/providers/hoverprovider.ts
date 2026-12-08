@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
-import { linesOfKeys } from '@common/mechanicLine';
+import { getFileType } from '@core/fileType';
+import { linesOfKeys } from '@core/mechanicLine';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { fromVsUri } from '@common/utils/vscodeValues';
 
-import { SchemaElement } from '../../objectInfos';
-import { MythicAttribute, MythicMechanic } from '../../datasets/ScribeMechanic';
+import { SchemaElement } from '../../../core/objectInfos';
+import { MythicAttribute, MythicMechanic } from '../../../core/datasets/ScribeMechanic';
 import { CursorLocationAction } from '../cursorLocationAction';
-import { MythicNode } from '../../mythicnodes/MythicNode';
+import { MythicNode } from '../../../core/mythicnodes/MythicNode';
 
 /** The hovers of a document whose file type has a Schema. */
 export function hoverProvider() {

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { retriggerCompletionsCommand } from '@common/constants';
-import { isMythicFile } from '@common/fileType';
+import { isMythicFile } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { fromVsUri } from '@common/utils/vscodeValues';
 

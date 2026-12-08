@@ -1,4 +1,4 @@
-import { HangingObject } from '@common/utils/HangingObject';
+import { HangingObject } from '@core/utils/HangingObject';
 
 import { type FileType } from '../fileTypes';
 import {

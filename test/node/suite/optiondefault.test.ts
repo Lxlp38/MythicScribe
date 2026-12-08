@@ -2,8 +2,8 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
-import { convertSchema } from '../../../src/common/datasets/schemaConversion';
-import { SchemaDataset } from '../../../src/common/datasets/types/Schema';
+import { convertSchema } from '../../../src/core/datasets/schemaConversion';
+import { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { getHoverForFileElement } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
 import { generateFileCompletion } from '../../../src/common/schemas/resolution/schemaResolution';
 

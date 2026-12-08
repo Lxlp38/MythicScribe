@@ -12,17 +12,14 @@ import {
     addCustomEnums,
     addCustomMechanics,
     readCustomDatasets,
-} from '../../../src/common/datasets/customDatasets';
+} from '../../../src/core/datasets/customDatasets';
 import { removeCustomDataset } from '../../../src/common/datasets/customDatasetCommands';
 import { extensionFiles } from '../../../src/common/datasets/extensionDatasetHost';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import {
-    MythicAttribute,
-    ScribeMechanicHandler,
-} from '../../../src/common/datasets/ScribeMechanic';
-import { getLogger } from '../../../src/common/log';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getLogger } from '../../../src/core/log';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
-import { setSettings } from '../../../src/common/settings';
+import { setSettings } from '../../../src/core/settings';
 
 // Two Attributes in both shapes: one of an Enum, one with a Java class only.
 const oldAttributes = [

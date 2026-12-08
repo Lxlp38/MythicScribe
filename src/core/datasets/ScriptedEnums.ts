@@ -1,7 +1,7 @@
-import type { MythicNode } from '@common/mythicnodes/MythicNode';
-import { NodeStore } from '@common/mythicnodes/nodeStore';
-import { generateNumbersInRange } from '@common/utils/schemautils';
-import { Schema } from '@common/objectInfos';
+import type { MythicNode } from '@core/mythicnodes/MythicNode';
+import { NodeStore } from '@core/mythicnodes/nodeStore';
+import { generateNumbersInRange } from '@core/utils/schemautils';
+import { Schema } from '@core/objectInfos';
 
 import { EnumDatasetValue } from './types/Enum';
 import { getSchema } from './schemaDatasets';

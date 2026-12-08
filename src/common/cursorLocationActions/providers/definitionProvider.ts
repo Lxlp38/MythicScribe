@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { toVsRange, toVsUri } from '@common/utils/vscodeValues';
 
-import { MythicNode } from '../../mythicnodes/MythicNode';
+import { MythicNode } from '../../../core/mythicnodes/MythicNode';
 import { CursorLocationAction } from '../cursorLocationAction';
 
 export function definitionProvider() {

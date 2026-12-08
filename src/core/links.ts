@@ -3,19 +3,19 @@
  * text of a file type. The scan, hover, Go to Definition, the graph and the warnings use it.
  * See "Link" in `GLOSSARY.md`.
  */
-import { getArgumentEnum, getConditionActions } from '@common/datasets/conditionActions';
-import { parseWrittenPlaceholder, PlaceholderNode } from '@common/datasets/ScribePlaceholder';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import type { FileTypeInfo } from '@common/fileType';
-import { linesOfKeys, LinesOfKey, readMechanicLine } from '@common/mechanicLine';
+import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionActions';
+import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
+import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
+import type { FileTypeInfo } from '@core/fileType';
+import { linesOfKeys, LinesOfKey, readMechanicLine } from '@core/mechanicLine';
 import {
     isRegistryKey,
     registryKey,
     Schema,
     SchemaElement,
     SchemaElementTypes,
-} from '@common/objectInfos';
-import { findKeys } from '@common/schemas/schemaElement';
+} from '@core/objectInfos';
+import { findKeys } from '@core/schemas/schemaElement';
 import {
     blankComments,
     keyRows,
@@ -24,7 +24,7 @@ import {
     opensCommentRow,
     rowsOf,
     type Word,
-} from '@common/textPlaces';
+} from '@core/textPlaces';
 
 /** Where a Link is written. */
 type LinkKind =

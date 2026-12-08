@@ -5,9 +5,9 @@ import {
     Schema,
     SchemaElement,
     SchemaElementTypes,
-} from '../../../src/common/objectInfos';
-import { convertSchema, SchemaSources } from '../../../src/common/datasets/schemaConversion';
-import { SchemaDataset, SchemaOption } from '../../../src/common/datasets/types/Schema';
+} from '../../../src/core/objectInfos';
+import { convertSchema, SchemaSources } from '../../../src/core/datasets/schemaConversion';
+import { SchemaDataset, SchemaOption } from '../../../src/core/datasets/types/Schema';
 
 suite('Schema conversion', () => {
     const others: Record<string, Schema> = {};

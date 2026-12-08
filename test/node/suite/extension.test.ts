@@ -5,9 +5,9 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
-import { getFileType } from '../../../src/common/fileType';
+import { getFileType } from '../../../src/core/fileType';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
-import { setSettings } from '../../../src/common/settings';
+import { setSettings } from '../../../src/core/settings';
 import { waitForMythicScript } from '..';
 import { useShippedFileTypes } from '../../core/shippedDatasets';
 

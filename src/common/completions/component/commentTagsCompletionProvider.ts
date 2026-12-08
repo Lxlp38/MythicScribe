@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@common/fileType';
+import { getFileType } from '@core/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { CommentTagsSchema } from '@common/mythicnodes/comment-parser/comment-tags-schema';
 import { checkShouldPrefixCompleteExec } from '@common/schemas/resolution/helpers';

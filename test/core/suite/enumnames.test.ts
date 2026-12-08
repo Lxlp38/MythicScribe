@@ -1,9 +1,9 @@
 import * as assert from 'assert';
 
-import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
-import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { Enum } from '../../../src/common/datasets/types/Enum';
-import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { Enum } from '../../../src/core/datasets/types/Enum';
+import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 
 function effect(fields: Partial<Mechanic>): Mechanic {
     return {
