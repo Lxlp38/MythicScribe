@@ -9,6 +9,15 @@ export const PUBLISHED_DATASETS_FILE = `datasets-v${DATASET_SHAPE}.json`;
 /** Where MythicChecker publishes the newest Published datasets. */
 export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/Lxlp38/MythicScribe-Data/published/${PUBLISHED_DATASETS_FILE}`;
 
+/** The lists that the other Datasets go by. */
+export const META_DATASETS = {
+    /** The Minecraft versions, the newest first. */
+    minecraftVersions: 'meta/minecraftversions.json',
+    fileTypes: 'meta/filetypes.json',
+    /** The Plugins, in the order the old data merges their placeholders in. */
+    plugins: 'meta/plugins.json',
+} as const;
+
 /** Each Dataset under its path below the Dataset root, `.json` included. */
 type DatasetsByPath = Record<string, unknown>;
 

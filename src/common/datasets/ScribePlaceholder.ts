@@ -4,14 +4,12 @@ import { retriggerCompletionsCommand } from '@common/constants';
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { type BuiltInDatasets, datasetName } from './publishedDatasets';
+import { type BuiltInDatasets, datasetName, META_DATASETS } from './publishedDatasets';
 import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 
 /** The folder of the Placeholder Datasets and of the Meta keyword Dataset. */
 const PLACEHOLDER_FOLDER = 'placeholders';
 const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
-/** The Plugins, in the order the old data merges their placeholders in. */
-const PLUGIN_LIST_FILE = 'meta/plugins.json';
 
 /**
  * `text` without its attributes: each `{...}` group, from a `{` to the next `}`, so the text
@@ -465,7 +463,7 @@ export interface PlaceholderFiles {
 export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
     return {
         metaKeywords: datasets.list<MetaKeyword>(META_KEYWORD_FILE),
-        plugins: datasets.list<string>(PLUGIN_LIST_FILE),
+        plugins: datasets.list<string>(META_DATASETS.plugins),
         datasets: datasets
             .pathsIn(PLACEHOLDER_FOLDER)
             .filter((path) => path !== META_KEYWORD_FILE)

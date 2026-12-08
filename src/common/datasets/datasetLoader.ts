@@ -12,9 +12,14 @@ import {
     type CustomDatasetFile,
     readCustomDatasets,
 } from './customDatasets';
-import { LOCAL_ENUMS_FOLDER } from './enumSources';
+import { versionEnumPaths, versionlessEnumPaths } from './enumSources';
 import { readPublishedDatasets } from './datasetCopies';
-import { BuiltInDatasets, datasetName, type PublishedDatasets } from './publishedDatasets';
+import {
+    BuiltInDatasets,
+    datasetName,
+    META_DATASETS,
+    type PublishedDatasets,
+} from './publishedDatasets';
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
@@ -101,7 +106,7 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
 /** The built-in Datasets of these Published datasets: empty ones when there are none. */
 function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFiles {
     const datasets = new BuiltInDatasets(published?.datasets);
-    const versions = datasets.list<string>('meta/minecraftversions.json');
+    const versions = datasets.list<string>(META_DATASETS.minecraftVersions);
     return {
         build: published?.build,
         enums: readEnums(datasets, getMinecraftVersion(versions)),
@@ -110,7 +115,7 @@ function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFile
         keyAliases: readKeyAliases(datasets),
         conditionActions: readConditionActions(datasets),
         placeholders: readPlaceholders(datasets),
-        fileTypes: datasets.object('meta/filetypes.json'),
+        fileTypes: datasets.object(META_DATASETS.fileTypes),
     };
 }
 
@@ -119,12 +124,13 @@ function readEnums(
     datasets: BuiltInDatasets,
     minecraftVersion: string | undefined
 ): BuiltInFiles['enums'] {
-    const versionPaths = minecraftVersion ? datasets.pathsIn(`versions/${minecraftVersion}`) : [];
-    return [...datasets.pathsIn(LOCAL_ENUMS_FOLDER), ...versionPaths].map((path) => ({
-        identifier: datasetName(path),
-        path,
-        values: datasets.object<Enum>(path),
-    }));
+    return [...versionlessEnumPaths(datasets), ...versionEnumPaths(datasets, minecraftVersion)].map(
+        (path) => ({
+            identifier: datasetName(path),
+            path,
+            values: datasets.object<Enum>(path),
+        })
+    );
 }
 
 function readMechanics(datasets: BuiltInDatasets): BuiltInFiles['mechanics'] {

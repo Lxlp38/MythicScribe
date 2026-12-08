@@ -9,6 +9,7 @@ import {
     LogLevel,
 } from './../../src/common/packageData';
 import { type FileType, getFileRegex } from './../../src/common/fileTypes';
+import { META_DATASETS } from './../../src/common/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 type SettingValues = { [key: string]: { values: readonly string[]; default?: string } };
@@ -25,9 +26,9 @@ const settingValues = (minecraftVersions: string[]): SettingValues => ({
 export function writePackageData() {
     console.log('Writing package data...');
     const datasets = readBundledCopy();
-    const fileTypes = datasets.object<Record<string, FileType>>('meta/filetypes.json');
-    const plugins = datasets.list<string>('meta/plugins.json');
-    const map = settingValues(datasets.list<string>('meta/minecraftversions.json'));
+    const fileTypes = datasets.object<Record<string, FileType>>(META_DATASETS.fileTypes);
+    const plugins = datasets.list<string>(META_DATASETS.plugins);
+    const map = settingValues(datasets.list<string>(META_DATASETS.minecraftVersions));
     let count = 0;
     const packageJsonPath = path.resolve(__dirname, '../../package.json');
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));

@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 
 import {
     BuiltInDatasets,
+    META_DATASETS,
     parsePublishedDatasets,
     PUBLISHED_DATASETS_FILE,
 } from '../../src/common/datasets/publishedDatasets';
@@ -28,7 +29,7 @@ export function shippedDatasets(): BuiltInDatasets {
 
 /** The file types that the extension ships. */
 export function shippedFileTypes(): Record<string, FileType> {
-    return shippedDatasets().object('meta/filetypes.json');
+    return shippedDatasets().object(META_DATASETS.fileTypes);
 }
 
 /**

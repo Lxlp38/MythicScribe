@@ -2,11 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
-    LOCAL_ENUMS_FOLDER,
     scriptedEnums,
     attributeSpecialValues,
+    versionEnumPaths,
+    versionlessEnumPaths,
 } from './../../src/common/datasets/enumSources';
-import { datasetName } from '../../src/common/datasets/publishedDatasets';
+import { datasetName, META_DATASETS } from '../../src/common/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 interface enumInfo {
@@ -25,11 +26,11 @@ export function generateEnumList() {
     console.log('Generating enum list...');
     const enums: enumInfo[] = [];
     const datasets = readBundledCopy();
-    const targetVersion = datasets.list<string>('meta/minecraftversions.json')[0]; // latest version
-    iterateOverEnum(enums, datasets.pathsIn(LOCAL_ENUMS_FOLDER), EnumType.Static);
+    const latestVersion = datasets.list<string>(META_DATASETS.minecraftVersions)[0];
+    iterateOverEnum(enums, versionlessEnumPaths(datasets), EnumType.Static);
     iterateOverEnum(
         enums,
-        datasets.pathsIn(`versions/${targetVersion}`).map(datasetName),
+        versionEnumPaths(datasets, latestVersion).map(datasetName),
         EnumType.Volatile
     );
     iterateOverEnum(enums, Object.keys(scriptedEnums), EnumType.Scripted);
