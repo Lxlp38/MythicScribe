@@ -25,6 +25,10 @@ function usesDownloads(context: vscode.ExtensionContext): boolean {
     );
 }
 
+function isFileNotFound(error: unknown): boolean {
+    return error instanceof vscode.FileSystemError && error.code === 'FileNotFound';
+}
+
 function downloadedCopyUri(context: vscode.ExtensionContext): vscode.Uri {
     return vscode.Uri.joinPath(context.globalStorageUri, PUBLISHED_DATASETS_FILE);
 }
@@ -56,8 +60,7 @@ async function readCopy(
             new TextDecoder().decode(await vscode.workspace.fs.readFile(uri))
         );
     } catch (error) {
-        const missing = error instanceof vscode.FileSystemError && error.code === 'FileNotFound';
-        if (mayBeMissing && missing) {
+        if (mayBeMissing && isFileNotFound(error)) {
             getLogger().debug('There are no Published datasets at', uri.toString());
         } else {
             getLogger().error(error, `Couldn't read the Datasets of ${uri.toString()}`);
@@ -166,7 +169,7 @@ export async function deleteEarlierStorage(context: vscode.ExtensionContext): Pr
         ),
         Promise.resolve(vscode.workspace.fs.delete(cloned, { recursive: true })).catch(
             (error: unknown) => {
-                if (!(error instanceof vscode.FileSystemError && error.code === 'FileNotFound')) {
+                if (!isFileNotFound(error)) {
                     throw error;
                 }
             }

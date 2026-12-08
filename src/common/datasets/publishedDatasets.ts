@@ -67,9 +67,16 @@ function comparePaths(a: string, b: string): number {
     return left.length - right.length;
 }
 
-/** The name of a Dataset: that of its file, in lower case, without the extension. */
+/**
+ * The name of a Dataset, from its path or its link: that of its file, in lower case, without
+ * `.json`.
+ */
 export function datasetName(path: string): string {
-    return path.split('/').pop()!.split('.')[0].toLowerCase();
+    return path
+        .split('/')
+        .pop()!
+        .replace(/\.json$/, '')
+        .toLowerCase();
 }
 
 /**

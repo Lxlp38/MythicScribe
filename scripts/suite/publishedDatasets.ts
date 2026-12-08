@@ -7,13 +7,10 @@ import {
     PUBLISHED_DATASETS_FILE,
     PUBLISHED_DATASETS_URL,
 } from '../../src/common/datasets/publishedDatasets';
+import { messageOf } from '../messageOf';
 
 /** The Bundled copy: the file at the root of the checkout, which the `.vsix` packs. */
 const bundledCopy = path.join(__dirname, '../..', PUBLISHED_DATASETS_FILE);
-
-function messageOf(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
-}
 
 /** The Datasets of the Bundled copy, for the scripts that write `package.json` and the enum list. */
 export function readBundledCopy(): BuiltInDatasets {

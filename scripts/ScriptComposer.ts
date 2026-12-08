@@ -1,3 +1,5 @@
+import { messageOf } from './messageOf';
+
 type Callback = () => unknown;
 
 export default class ScriptComposer {
@@ -21,7 +23,7 @@ export default class ScriptComposer {
                 await callback();
             } catch (error) {
                 console.error(`${this.name}: Error executing ${callback.name}`);
-                console.error(error instanceof Error ? error.message : error);
+                console.error(messageOf(error));
                 process.exitCode = 1;
                 return;
             }

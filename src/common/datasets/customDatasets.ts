@@ -13,6 +13,7 @@ import { parseCustomEnum, parseCustomMechanics } from './customDatasetParser';
 import { getLogger } from '../providers/loggerProvider';
 import { changeCustomDatasetsSource } from '../migration/migration';
 import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
+import { datasetName } from './publishedDatasets';
 import { type Enum } from './types/Enum';
 
 interface CustomDataset {
@@ -364,11 +365,7 @@ async function readCustomDatasetEntry(
     try {
         const content = await readCustomDatasetJson(entry);
         if (entry.elementType === 'Enum') {
-            const identifier = entry.pathOrUrl
-                .split('/')
-                .reverse()[0]
-                .replace('.json', '')
-                .toLowerCase();
+            const identifier = datasetName(entry.pathOrUrl);
             const values = parseCustomEnum(content);
             return [{ elementType: 'Enum', source: entry.pathOrUrl, identifier, values }];
         }
