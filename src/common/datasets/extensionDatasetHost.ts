@@ -55,6 +55,8 @@ export function datasetHostOf(context: vscode.ExtensionContext): DatasetHost {
         storageFolder: context.globalStorageUri.toString(),
         kept: context.globalState,
         testMode: context.extensionMode === vscode.ExtensionMode.Test,
+        // The build says it: esbuild writes 'web' here in the web build.
+        runtime: process.env.RUNTIME_ENV === 'web' ? 'web' : 'desktop',
         files: extensionFiles,
         // The global fetch of the moment of each call, not of this one.
         fetch: (input, init) => fetch(input, init),

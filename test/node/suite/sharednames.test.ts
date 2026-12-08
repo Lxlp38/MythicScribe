@@ -84,12 +84,12 @@ async function attributesAtEnd(content: string): Promise<string[]> {
     return list.map((item) => item.label.toString());
 }
 
-/** The warnings of a mob file with the text, read alone. */
-function warningsOf(text: string): string[] {
+/** The Findings of a mob file with the text, read alone. */
+function findingsOf(text: string): string[] {
     const uri = URI.file('/srv/MythicMobs/Mobs/sharednames.yml').toString();
     const store = new NodeStore();
     store.replaceAll([{ uri, fileType: getNodeFileType(uri)!, text }]);
-    return store.warningsOf(uri).map(({ message }) => message);
+    return store.findingsOf(uri).map(({ message }) => message);
 }
 
 suite('Shared names', () => {
@@ -147,7 +147,7 @@ suite('Shared names', () => {
             /Attribute.*\n.*radius/
         );
         assert.deepStrictEqual(
-            warningsOf('Zed:\n  Type: ZOMBIE\n  Skills:\n  - share{power=1;radius=2}'),
+            findingsOf('Zed:\n  Type: ZOMBIE\n  Skills:\n  - share{power=1;radius=2}'),
             []
         );
     });

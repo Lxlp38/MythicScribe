@@ -48,6 +48,7 @@ export function nodeDatasetHost(storage: string): DatasetHost {
             },
         },
         testMode: true,
+        runtime: 'desktop',
         files: nodeFiles,
         fetch: (input, init) => fetch(input, init),
     };

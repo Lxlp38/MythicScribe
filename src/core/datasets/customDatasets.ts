@@ -11,7 +11,7 @@ import { datasetName } from './publishedDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
-/** What reading the Custom datasets needs: the files of the files, and fetch for the links. */
+/** The host's `files` read the Custom datasets of paths, and its `fetch` those of links. */
 type CustomDatasetReading = Pick<DatasetHost, 'files' | 'fetch'>;
 
 type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;

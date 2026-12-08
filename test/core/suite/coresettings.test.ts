@@ -1,4 +1,5 @@
 import * as assert from 'assert';
+import { createRequire } from 'module';
 
 import { URI } from 'vscode-uri';
 
@@ -26,11 +27,26 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
     return { settings, changed: () => listeners.forEach((listener) => listener()) };
 }
 
+/**
+ * The core's settings as the extension finds them at activation: those of a copy of the module
+ * loaded again, which no test has set. The core's tests share one process, and the module of the
+ * others is left as it was.
+ */
+function settingsBeforeAnySet(): CoreSettings {
+    const load = createRequire(__filename);
+    const file = load.resolve('../../../src/core/settings');
+    const loaded = load.cache[file];
+    delete load.cache[file];
+    try {
+        return (load(file) as { getSettings: typeof getSettings }).getSettings();
+    } finally {
+        load.cache[file] = loaded;
+    }
+}
+
 suite('The settings of the core', () => {
-    // Runs first. The core's tests share one process and run file by file, in the order of
-    // their names: no file before this one sets settings.
     test('until the extension sets settings, the core reads none', () => {
-        const settings = getSettings();
+        const settings = settingsBeforeAnySet();
         assert.strictEqual(settings.datasetSource(), undefined);
         assert.strictEqual(settings.minecraftVersion(['1.21', '1.20']), '1.21');
         assert.strictEqual(settings.isPluginEnabled('MythicCrucible'), true);

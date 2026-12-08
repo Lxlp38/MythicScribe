@@ -125,7 +125,7 @@ function conditionalHeaders(
 ): Record<string, string> {
     // In the browser, GitHub refuses the preflight request that If-None-Match causes; the
     // browser's own cache does the same work.
-    if (process.env.RUNTIME_ENV === 'web') {
+    if (host.runtime === 'web') {
         return {};
     }
     const last = host.kept.get<LastSent>(LAST_SENT);

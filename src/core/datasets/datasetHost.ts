@@ -1,7 +1,7 @@
 /**
  * What the core asks of the place it runs in to read, download and keep the Datasets. The core
  * does not depend on VS Code (docs/adr/0001-the-core-does-not-depend-on-vs-code.md): the extension
- * gives it VS Code's file system and storage, in `datasets/extensionDatasetHost.ts`.
+ * gives it VS Code's file system and storage, in `src/common/datasets/extensionDatasetHost.ts`.
  */
 
 /** The files the core reads and writes, named by URI strings. */
@@ -38,6 +38,8 @@ export interface DatasetHost {
     kept: KeptValues;
     /** In Test mode, only the Bundled copy is used. */
     testMode: boolean;
+    /** Where the extension runs: on the desktop, or in the browser (VS Code for the Web). */
+    runtime: 'desktop' | 'web';
     files: CoreFileSystem;
     /** Downloads the Published datasets, and the Custom datasets of links. */
     fetch: typeof fetch;

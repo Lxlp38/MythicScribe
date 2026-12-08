@@ -1,7 +1,10 @@
 import * as vscode from 'vscode';
 
-/** Writes a color where the cursor is and opens the color picker. */
-export async function insertColor(position?: vscode.Position, color: string = '#000000') {
+/**
+ * Writes a color where the cursor is and opens the color picker. The colour Enums of
+ * `src/core/datasets/ScribeEnum.ts` say which color.
+ */
+export async function insertColor(color: string, position?: vscode.Position) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
         return;

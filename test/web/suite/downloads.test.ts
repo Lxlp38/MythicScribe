@@ -19,9 +19,9 @@ import { setSettings } from '../../../src/core/settings';
 /** Where VS Code for the Web keeps the storage of each extension. */
 const GLOBAL_STORAGE = vscode.Uri.parse('vscode-userdata:/User/globalStorage');
 
-// The web build's own copy of the download (process.env.RUNTIME_ENV is 'web' in this bundle),
-// with the setting GitHub, its default. GitHub is the network: fetch answers as
-// raw.githubusercontent.com would.
+// The web build's own copy of the download (process.env.RUNTIME_ENV is 'web' in this bundle, so
+// its Dataset host says it runs in the browser), with the setting GitHub, its default. GitHub is
+// the network: fetch answers as raw.githubusercontent.com would.
 suite('Newer data from GitHub, in the browser', () => {
     let extension: vscode.Extension<unknown>;
     let shipped: PublishedDatasets;

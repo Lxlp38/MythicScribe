@@ -138,7 +138,7 @@ suite('The document store', () => {
 
             assert.deepStrictEqual(warnings(a), []);
             assert.deepStrictEqual(
-                quiet.warningsOf(a).map(({ message }) => message),
+                quiet.findingsOf(a).map(({ message }) => message),
                 ['Unresolved mob at Rider -> Zed']
             );
         });
@@ -202,7 +202,7 @@ suite('The document store', () => {
 
             assert.strictEqual(store.getNode('metaskill', 'Fire'), undefined);
             assert.deepStrictEqual(store.marksOf(a), []);
-            assert.deepStrictEqual(store.warningsOf(a), []);
+            assert.deepStrictEqual(store.findingsOf(a), []);
             assert.deepStrictEqual(warnings(a), []);
         });
 

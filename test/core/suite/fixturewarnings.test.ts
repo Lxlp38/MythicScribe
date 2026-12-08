@@ -54,7 +54,7 @@ suite(
             store.replaceAll(documents);
             return documents.flatMap(({ file, uri }) =>
                 store
-                    .warningsOf(uri)
+                    .findingsOf(uri)
                     .map(({ range, message }) => ({ line: range.start.line + 1, message }))
                     .sort((a, b) => a.line - b.line || a.message.localeCompare(b.message))
                     .map(({ line, message }) => `${file}:${line}: ${message}`)

@@ -2,7 +2,7 @@
  * The document store: what was read of each document, its Nodes, Findings and marks. It is the
  * only place that replaces or forgets a document. Drawing, CodeLenses, warnings, the graph and
  * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
- * in the Problems panel, in `providers/nodeStoreProvider.ts`.
+ * in the Problems panel, in `src/common/providers/nodeStoreProvider.ts`.
  */
 import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
@@ -130,7 +130,7 @@ export class NodeStore implements NodeLookup {
     }
 
     /** The Findings of a document: those of its reading and its Links that name nothing. */
-    warningsOf(uri: string): Finding[] {
+    findingsOf(uri: string): Finding[] {
         const document = this.documents.get(uri);
         if (!document) {
             return [];
@@ -173,7 +173,7 @@ export class NodeStore implements NodeLookup {
             findings.forget(uri);
             return;
         }
-        findings.report(uri, this.warningsOf(uri));
+        findings.report(uri, this.findingsOf(uri));
     }
 
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {

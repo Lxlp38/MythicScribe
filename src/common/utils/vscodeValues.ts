@@ -1,8 +1,8 @@
 /**
  * Turns the core's values into `vscode` ones, and back: its LSP ranges and positions, its URI
  * strings and its completions. The extension converts here where it hands a core result to VS
- * Code, or a document's URI to the core. Both count positions in UTF-16 code units, so nothing
- * shifts.
+ * Code, or a document's URI to the core, as `fileTypeOf` does to ask the file type of a document.
+ * Both count positions in UTF-16 code units, so nothing shifts.
  */
 import {
     type CompletionItem,
@@ -13,6 +13,7 @@ import {
     type Range,
 } from 'vscode-languageserver-types';
 import * as vscode from 'vscode';
+import { type FileTypeInfo, getFileType } from '@core/fileType';
 
 export function toVsPosition({ line, character }: Position): vscode.Position {
     return new vscode.Position(line, character);
@@ -29,6 +30,11 @@ export function toVsUri(uri: string): vscode.Uri {
 /** The URI of a document as the core names it. */
 export function fromVsUri(uri: vscode.Uri): string {
     return uri.toString();
+}
+
+/** The file type of a document, if it is a MythicMobs file that has one. */
+export function fileTypeOf(document: vscode.TextDocument): FileTypeInfo | undefined {
+    return getFileType(fromVsUri(document.uri));
 }
 
 const vsCompletionItems = new WeakMap<CompletionItem, vscode.CompletionItem>();

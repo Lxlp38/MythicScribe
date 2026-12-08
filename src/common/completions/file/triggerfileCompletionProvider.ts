@@ -1,9 +1,8 @@
 import * as vscode from 'vscode';
-import { getFileType } from '@core/fileType';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
-import { fromVsUri } from '@common/utils/vscodeValues';
+import { fileTypeOf } from '@common/utils/vscodeValues';
 
 import { MythicMechanic, ScribeMechanicHandler } from '../../../core/datasets/ScribeMechanic';
 import * as yamlutils from '../../utils/yamlutils';
@@ -18,7 +17,7 @@ export function triggerfileCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                const type = getFileType(fromVsUri(document.uri));
+                const type = fileTypeOf(document);
                 if (!type?.schema) {
                     return undefined;
                 }

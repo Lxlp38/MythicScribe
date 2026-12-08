@@ -3,7 +3,6 @@ import { ArrayKeySchemaElement, SchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
 import { EnumDatasetValue } from '@core/datasets/types/Enum';
 import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
-import { getFileType } from '@core/fileType';
 import type { LineObjectType } from '@core/datasets/types/Schema';
 import {
     keysOfLines,
@@ -11,7 +10,7 @@ import {
     readMechanicLine,
     type MechanicLineHere,
 } from '@core/mechanicLine';
-import { fromVsUri } from '@common/utils/vscodeValues';
+import { fileTypeOf } from '@common/utils/vscodeValues';
 
 import { CompletionSchemaContext } from './types/CompletionSchemaContext';
 import { isInComment as isInCommentOfRow } from '../../../core/textPlaces';
@@ -23,7 +22,7 @@ export function isInComment(document: vscode.TextDocument, position: vscode.Posi
 
 /** The keys that hold lines of an Object type in the document, by its file type. */
 export function keysOfLinesIn(document: vscode.TextDocument, lines: LineObjectType): string[] {
-    return keysOfLines(getFileType(fromVsUri(document.uri)), lines);
+    return keysOfLines(fileTypeOf(document), lines);
 }
 
 /** What is at the position of a mechanic line of the document, by the keys of its file type. */
@@ -34,7 +33,7 @@ export function readMechanicLineAt(
     return readMechanicLine(
         document.getText(),
         document.offsetAt(position),
-        linesOfKeys(getFileType(fromVsUri(document.uri)))
+        linesOfKeys(fileTypeOf(document))
     );
 }
 

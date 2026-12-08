@@ -36,7 +36,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     const logger = getLogger();
     setLogger(logger);
     setSettings(extensionSettings);
-    setColorInserter((color) => insertColor(undefined, color));
+    setColorInserter(insertColor);
 
     logger.debug('Extension Activated');
     logger.addScribeLogLevelProvider(() => ConfigProvider.registry.generic.get('logLevel'));
