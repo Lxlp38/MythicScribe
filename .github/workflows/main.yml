@@ -81,8 +81,7 @@ jobs:
           # Chromium is only for `pnpm run openweb`, which no workflow runs.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
-      # Always the newest Published datasets. The step fails, saying why, when the download fails or
-      # is not whole, valid JSON of the shape this version reads, with a build number.
+      # Always the newest Published datasets. When the step fails, and why: docs/releasing.md.
       - name: Download the Published datasets
         run: pnpm run data
 

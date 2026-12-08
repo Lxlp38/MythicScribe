@@ -29,8 +29,7 @@ export function readBundledCopy(): BuiltInDatasets {
 
 /**
  * Downloads the newest Published datasets in place of the Bundled copy. It fails, saying why, when
- * the download fails or is not whole, valid JSON of the shape this version reads, with a build
- * number: the earlier file then stays.
+ * the download fails or `parsePublishedDatasets` refuses it: the earlier file then stays.
  */
 export async function downloadPublishedDatasets(): Promise<void> {
     console.log(`Downloading ${PUBLISHED_DATASETS_URL}`);
