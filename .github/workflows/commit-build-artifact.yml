@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         env:
-          # Chromium is only for `pnpm run openweb`, which no workflow runs.
+          # Chromium is only for `pnpm run openweb` and the web tests, which this job does not run.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Package the extension

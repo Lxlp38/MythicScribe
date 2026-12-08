@@ -30,11 +30,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # Also downloads Playwright's Chromium, for the web tests.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        env:
-          # Chromium is only for `pnpm run openweb`, which no workflow runs.
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Type-check
         run: pnpm run check-types
@@ -65,6 +63,10 @@ jobs:
       - name: Test
         # Compiles, then runs the tests under c8 (settings in .c8rc.json), which writes coverage/lcov.info.
         run: xvfb-run -a pnpm run test:coverage
+
+      - name: Test the web build
+        # Runs test/web/ in VS Code for the Web, in a headless Chromium.
+        run: pnpm run test:web
 
       # The sonar job scans with this report.
       - name: Upload the coverage report
