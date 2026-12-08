@@ -11,7 +11,7 @@ has_unstaged() {
 pnpm run check-types
 
 # Regenerate only when a source of the generated files is part of the commit (deletions count).
-if git diff --cached --name-only | grep -qE '^(data/|data-v2/|scripts/|src/common/packageData\.ts$|src/common/fileTypes\.ts$|src/common/datasets/)'; then
+if git diff --cached --name-only | grep -qE '^(data/|scripts/|src/common/packageData\.ts$|src/common/fileTypes\.ts$|src/common/datasets/)'; then
     pnpm run scripts
     for file in package.json generated/enumList/enumList.json generated/enumList/enumList.md generated/enumList/enumList.txt; do
         if has_unstaged "$file"; then

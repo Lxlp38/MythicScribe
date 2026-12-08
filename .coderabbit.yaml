@@ -21,8 +21,6 @@ reviews:
     - "!pnpm-lock.yaml"
     - "!generated/**"
     - "!data/**"
-    - "!data-v2/versions/**"
-    - "!data-v2/atlas.json"
     - "!assets/**"
     - "!demos/**"
 
@@ -47,12 +45,6 @@ reviews:
         Tests run with Mocha inside VS Code. A bug fix needs a test that fails without the fix,
         named after the behaviour it checks. Flag tests that assert nothing, that pass whatever
         the code does, or that depend on the order of other tests.
-    - path: "data-v2/**/*.json"
-      instructions: |
-        Hand-written datasets of MythicMobs mechanics, conditions, targeters and schemas.
-        scripts/suite/checkJsons.ts checks their shape in CI. Check that names, aliases and
-        descriptions are consistent with neighbouring entries, and flag typos in user-facing
-        descriptions.
     - path: "package.json"
       instructions: |
         Parts of contributes.configuration are written by scripts/suite/writePackageData.ts.

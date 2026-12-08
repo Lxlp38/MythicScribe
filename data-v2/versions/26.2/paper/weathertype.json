@@ -1,8 +1,0 @@
-{
-    "CLEAR": {
-        "description": "Clear weather, clouds but no rain."
-    },
-    "DOWNFALL": {
-        "description": "Raining or snowing depending on biome."
-    }
-}

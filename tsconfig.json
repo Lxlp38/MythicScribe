@@ -21,7 +21,6 @@
 			"@web/*": ["./src/web/*"],
 			"@webviews/*": ["./src/webviews/*"],
 			"@common/*": ["./src/common/*"],
-			"@data/*": ["./data-v2/*"],
 		},
 		"sourceMap": true,
 		"strict": true,
@@ -36,5 +35,5 @@
 		"noUnusedLocals": true,
 	},
 	"exclude": ["node_modules"],
-	"include": ["src/**/*", "test/**/*", "data-v2/**/*", "scripts/**/*"]
+	"include": ["src/**/*", "test/**/*", "scripts/**/*"]
 }

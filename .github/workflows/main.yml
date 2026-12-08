@@ -93,7 +93,7 @@ jobs:
           pnpm exec vsce package --no-dependencies --out "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
-      - name: Check the .vsix has the Published datasets, and no data folder
+      - name: Check the .vsix has the Published datasets, and not the data folder
         env:
           VSIX: ${{ steps.package.outputs.file }}
         run: |
@@ -102,11 +102,11 @@ jobs:
             echo "::error::$VSIX has no extension/datasets-v3.json"
             exit 1
           fi
-          if grep -qE "^extension/data(-v2)?/" <<< "$files"; then
-            echo "::error::$VSIX has files of data/ or data-v2/"
+          if grep -qE "^extension/data/" <<< "$files"; then
+            echo "::error::$VSIX has files of data/"
             exit 1
           fi
-          echo "$VSIX has datasets-v3.json, and no data folder"
+          echo "$VSIX has datasets-v3.json, and not the data folder"
 
       - name: Create the GitHub release with the .vsix
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5

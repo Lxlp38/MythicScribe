@@ -1,9 +1,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { PUBLISHED_DATASETS_FILE } from '../../src/common/datasets/publishedDatasets';
 import type { SchemaDataset, SchemaOption } from '../../src/common/datasets/types/Schema';
+import { readBundledCopy } from './publishedDatasets';
 
-const dataDirs = ['data-v2', 'data'].map((folder) => path.join(__dirname, '../..', folder));
+/** The Datasets that versions up to 1.7.8 download, which stay as they are. */
+const oldDataDir = path.join(__dirname, '../..', 'data');
 
 type Score = {
     valid: number;
@@ -21,13 +24,7 @@ function checkJsons(dir: string, score: Score) {
             checkJsons(filePath, score);
         } else if (file.endsWith('.json')) {
             try {
-                const content = fs.readFileSync(filePath, 'utf-8');
-                const data = JSON.parse(content);
-                const schemaErrors = isSchemaFile(filePath) ? aliasErrors(data) : [];
-                if (schemaErrors.length > 0) {
-                    throw new Error(schemaErrors.join('\n'));
-                }
-                //console.log(`✅ ${filePath} is valid.`);
+                JSON.parse(fs.readFileSync(filePath, 'utf-8'));
                 score.valid++;
             } catch (err) {
                 console.error(`❌ Error in ${filePath}:`, err);
@@ -35,12 +32,6 @@ function checkJsons(dir: string, score: Score) {
             }
         }
     });
-}
-
-const schemasDir = path.join(__dirname, '../../data-v2/schemas');
-
-function isSchemaFile(filePath: string): boolean {
-    return !path.relative(schemasDir, filePath).startsWith('..');
 }
 
 /**
@@ -73,13 +64,30 @@ function sectionErrors(option: SchemaOption, where: string): string[] {
     ];
 }
 
+/**
+ * Warns of each Schema of the Bundled copy whose Aliases clash. It fails nothing: MythicChecker
+ * makes the Schemas, so a clash is fixed there, and the published data cannot wait for it.
+ */
+function warnOfSchemaAliases() {
+    const datasets = readBundledCopy();
+    for (const schema of datasets.pathsIn('schemas')) {
+        const errors = aliasErrors(datasets.object<SchemaDataset>(schema));
+        if (errors.length > 0) {
+            console.warn(
+                `⚠️ Aliases that clash in ${schema} of ${PUBLISHED_DATASETS_FILE}, for MythicChecker to fix:\n${errors.join('\n')}`
+            );
+        }
+    }
+}
+
 export function checkJsonFiles() {
-    console.log('Checking JSON files in data directories:', dataDirs.join(', '));
+    console.log(`Checking the JSON files in ${oldDataDir}`);
     const score = {
         valid: 0,
         invalid: 0,
     };
-    dataDirs.forEach((dir) => checkJsons(dir, score));
+    checkJsons(oldDataDir, score);
+    warnOfSchemaAliases();
 
     console.log(`Summary: ${score.valid} valid JSON files, ${score.invalid} invalid JSON files.`);
     if (score.invalid > 0) {

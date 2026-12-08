@@ -12,6 +12,8 @@ Without the variable, the install also downloads Chromium, which only `pnpm run 
 
 The extension loads its built-in Datasets from `datasets-v3.json` at the root of the checkout, which git ignores. Get it once with `pnpm run data`, which always downloads the newest one; `pnpm run scripts` downloads it only when it is missing.
 
+To try Datasets that you made yourself, run MythicChecker's `pixi run start` next to this checkout: it writes over the file, with build number 0. A development window loads them when `MythicScribe.datasetSource` is `Local` there. `pnpm run data` brings back the published one.
+
 ## Run the extension
 
 Open the repo in VS Code and press F5, or pick a configuration in the Run and Debug view ([.vscode/launch.json](.vscode/launch.json)):
