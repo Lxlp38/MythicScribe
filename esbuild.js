@@ -110,6 +110,12 @@ async function main() {
                   // exports of the bundle, `run`, with Mocha. It sets the global `mocha` instead.
                   module: 'undefined',
               },
+              // The tests import Node's `assert`, which the browser lacks: test/web/assert.ts
+              // stands in for it.
+              alias: {
+                  ...webOptions.alias,
+                  assert: path.resolve(__dirname, 'test/web/assert.ts'),
+              },
           });
     const webViews = await esbuild.context({
         entryPoints: ['src/webviews/nodegraph.js'],

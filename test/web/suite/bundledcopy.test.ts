@@ -1,6 +1,7 @@
+import * as assert from 'assert';
+
 import * as vscode from 'vscode';
 
-import * as assert from '../assert';
 import type { MythicScribeApi } from '../../../src/MythicScribe';
 
 // The extension itself runs here, in the browser, on the Bundled copy: Test mode never downloads.
