@@ -26,6 +26,14 @@ Each one first runs the default build task, `pnpm run build`. To rebuild wheneve
 
 ## Test
 
+The tests under `test/core/` check the core, the code that imports nothing of VS Code ([ADR 0001](docs/adr/0001-the-core-does-not-depend-on-vs-code.md)). They run in plain Node, with no build and no VS Code:
+
+```
+pnpm run test:core
+```
+
+The tests under `test/node/` run in VS Code:
+
 ```
 pnpm test
 ```

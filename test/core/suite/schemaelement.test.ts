@@ -1,6 +1,5 @@
 import * as assert from 'assert';
 
-import * as vscode from 'vscode';
 import { URI } from 'vscode-uri';
 
 import { splitCursor } from '../cursorMarker';
@@ -13,8 +12,8 @@ import {
     findOptions,
     SearchOptions,
 } from '../../../src/common/schemas/schemaElement';
-import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/common/settings';
+import { defaultSettings } from '../defaultSettings';
 
 // The search runs on plain text: no document, no editor.
 suite('The Schema element of a place', () => {
@@ -81,22 +80,7 @@ suite('The Schema element of a place', () => {
                 : {},
     } as Parameters<typeof convertSchema>[2]);
 
-    let plugins: unknown;
-    suiteSetup(async () => {
-        setSettings(extensionSettings);
-        const config = vscode.workspace.getConfiguration('MythicScribe');
-        plugins = config.inspect('enabledPlugins')?.globalValue;
-        await config.update(
-            'enabledPlugins',
-            { ...(plugins as object), [OFF]: false },
-            vscode.ConfigurationTarget.Global
-        );
-    });
-    suiteTeardown(() =>
-        vscode.workspace
-            .getConfiguration('MythicScribe')
-            .update('enabledPlugins', plugins, vscode.ConfigurationTarget.Global)
-    );
+    suiteSetup(() => setSettings(defaultSettings({ isPluginEnabled: (plugin) => plugin !== OFF })));
 
     /** The text without `|`, and the line and column where `|` was. */
     function place(text: string): { text: string; line: number; character: number } {

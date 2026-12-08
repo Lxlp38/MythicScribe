@@ -24,7 +24,7 @@ import { setSettings } from '../../../src/common/settings';
 import { getLogger } from '../../../src/common/log';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
 import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
-import { readShippedFile, shippedDatasets, shippedFileTypes } from '../shippedDatasets';
+import { readShippedFile, shippedDatasets, shippedFileTypes } from '../../core/shippedDatasets';
 
 // The built-in Datasets are those the extension ships with; the Custom datasets are written here.
 suite('Loading the Datasets', () => {

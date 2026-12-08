@@ -20,7 +20,7 @@ import {
     newFile,
     withKey,
 } from '../editorProviders';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 
 // Plugins of these tests only, so that new data cannot change what they check.
 const PLUGIN_A = 'SharedNamesA';

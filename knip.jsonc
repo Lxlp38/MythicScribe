@@ -6,6 +6,8 @@
         "test/node/runTests.ts",
         "test/node/index.ts",
         "test/node/suite/*.ts",
+        // package.json's test:core runs them with mocha.
+        "test/core/suite/*.ts",
         // VS Code's Testing view reads it; it is the only user of @vscode/test-cli.
         ".vscode-test.mjs",
         // esbuild.js aliases `assert` to it in the web tests, which knip does not read.

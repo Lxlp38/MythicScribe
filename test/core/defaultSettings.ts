@@ -1,0 +1,24 @@
+import packageJson from '../../package.json';
+import { type CoreSettings } from '../../src/common/settings';
+
+const settings = packageJson.contributes.configuration.properties;
+const fileRegex: Record<string, string | undefined> = settings['MythicScribe.fileRegex'].default;
+const enabledPlugins: Record<string, boolean | undefined> =
+    settings['MythicScribe.enabledPlugins'].default;
+
+/**
+ * The settings that the extension gives the core when the user set none, with `datasetSource`
+ * set to `Local`, as the VS Code test run sets it: the tests run on the data of this checkout.
+ */
+export function defaultSettings(more: Partial<CoreSettings> = {}): CoreSettings {
+    return {
+        datasetSource: () => 'Local',
+        minecraftVersion: (versions) => versions[0],
+        isPluginEnabled: (plugin) => plugin === undefined || enabledPlugins[plugin] !== false,
+        fileRegex: (name) => fileRegex[name],
+        alwaysEnabled: () => settings['MythicScribe.alwaysEnabled'].default,
+        customDatasets: () => Promise.resolve([]),
+        onDidChange: () => undefined,
+        ...more,
+    };
+}

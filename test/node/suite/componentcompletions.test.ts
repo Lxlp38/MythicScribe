@@ -20,7 +20,7 @@ import {
     initializePlaceholders,
 } from '../../../src/common/datasets/ScribePlaceholder';
 import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 import { completionProviderOf, mobSkillKeys, newFile, withKey } from '../editorProviders';
 
 /** Adds an object to a registry, with attributes of these names. */

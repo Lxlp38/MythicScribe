@@ -27,7 +27,8 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
 }
 
 suite('The settings of the core', () => {
-    // Runs first: no test before it has set settings in this file's bundle.
+    // Runs first. The core's tests share one process and run file by file, in the order of
+    // their names: no file before this one sets settings.
     test('until the extension sets settings, the core reads none', () => {
         const settings = getSettings();
         assert.strictEqual(settings.datasetSource(), undefined);

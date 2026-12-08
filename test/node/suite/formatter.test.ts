@@ -5,7 +5,7 @@ import {
     type Comment,
     tokenizeComments,
 } from '../../../src/common/formatter/formatter';
-import { assertQuick, blankRows } from '../quick';
+import { assertQuick, blankRows } from '../../core/quick';
 
 /** The text with its comments taken out, by row, and the comments taken out. */
 function tokenize(...rows: string[]): { rows: string[]; comments: Comment[] } {

@@ -1,11 +1,10 @@
 import * as assert from 'assert';
 
-import * as vscode from 'vscode';
 import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
-import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
-import { reportFindingsTo } from '../../../src/common/providers/diagnosticProvider';
+import { FindingsReport, NodeStore } from '../../../src/common/mythicnodes/nodeStore';
+import { Finding } from '../../../src/common/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
 
 const a = 'untitled:a.yml';
@@ -13,18 +12,27 @@ const b = 'untitled:b.yml';
 
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
-    let diagnostics: vscode.DiagnosticCollection;
+    /** The Findings that the store reported, by document. */
+    let reported: Map<string, Finding[]>;
     let store: NodeStore;
 
+    /** Keeps the Findings that a store reports, as the extension's warnings show them. */
+    function keepFindingsIn(found: Map<string, Finding[]>): FindingsReport {
+        return {
+            report: (uri, findings) => found.set(uri, findings),
+            forget: (uri) => found.delete(uri),
+            forgetAll: () => found.clear(),
+        };
+    }
+
     setup(() => {
-        diagnostics = vscode.languages.createDiagnosticCollection('nodestore test');
-        store = new NodeStore({ findings: reportFindingsTo(diagnostics) });
+        reported = new Map();
+        store = new NodeStore({ findings: keepFindingsIn(reported) });
     });
-    teardown(() => diagnostics.dispose());
 
     /** The messages of the warnings that the store sent for a document. */
     function warnings(uri: string): string[] {
-        return (diagnostics.get(vscode.Uri.parse(uri)) ?? []).map(({ message }) => message);
+        return (reported.get(uri) ?? []).map(({ message }) => message);
     }
 
     test('keeps the Nodes of each file that defines a name', () => {
@@ -84,7 +92,7 @@ suite('The document store', () => {
             store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
             assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
             assert.deepStrictEqual(
-                diagnostics.get(vscode.Uri.parse(a))?.map(({ range }) => range.start.line),
+                reported.get(a)?.map(({ range }) => range.start.line),
                 [1]
             );
         });
@@ -116,16 +124,14 @@ suite('The document store', () => {
         test('include the findings of the reading', () => {
             store.replaceDocument(a, mobType, 'A:\n  Health: 1\nB:\n  Template: A, A\n');
             assert.deepStrictEqual(
-                diagnostics
-                    .get(vscode.Uri.parse(a))
-                    ?.map(({ message, range }) => `${message} ${range.start.line}`),
+                reported.get(a)?.map(({ message, range }) => `${message} ${range.start.line}`),
                 ['Duplicate template A found in mob B 3']
             );
         });
 
         test('are not sent while the setting turns them off', () => {
             const quiet = new NodeStore({
-                findings: reportFindingsTo(diagnostics),
+                findings: keepFindingsIn(reported),
                 warn: () => false,
             });
             quiet.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');

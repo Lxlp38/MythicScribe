@@ -2,7 +2,7 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
-import { splitCursor } from '../cursorMarker';
+import { splitCursor } from '../../core/cursorMarker';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { Mechanic } from '../../../src/common/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';

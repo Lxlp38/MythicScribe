@@ -3,7 +3,7 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
-import { splitCursor } from '../cursorMarker';
+import { splitCursor } from '../../core/cursorMarker';
 import type { MythicScribeApi } from '../../../src/MythicScribe';
 import { waitForMythicScript } from '..';
 

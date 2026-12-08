@@ -9,7 +9,7 @@ import { getFileType } from '../../../src/common/fileType';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/common/settings';
 import { waitForMythicScript } from '..';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 
 suite('Extension Test Suite', () => {
     vscode.window.showInformationMessage('Start all tests.');

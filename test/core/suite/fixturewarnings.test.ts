@@ -4,26 +4,25 @@ import * as os from 'os';
 import * as path from 'path';
 
 import { globSync } from 'glob';
-import * as vscode from 'vscode';
 import { URI } from 'vscode-uri';
 
-import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
+import { readAndUseDatasets } from '../../../src/common/datasets/datasetLoader';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/common/schemas/actions/getMobVariables';
-import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
-import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/common/settings';
+import { defaultSettings } from '../defaultSettings';
+import { nodeDatasetHost } from '../nodeDatasetHost';
+import { checkoutRoot } from '../shippedDatasets';
 
-// The checkout, not the copy of the fixtures in dist/: the test writes the saved list there.
-const checkout = path.resolve(__dirname, '../../../..');
+const checkout = checkoutRoot();
 const root = path.join(checkout, 'test/fixtures/mythicmobs');
 const saved = path.join(checkout, 'test/fixtures/mythicmobs-warnings.txt');
 
 suite(
     'The warnings of the fixture folder. To change the saved list on purpose, run ' +
-        '`UPDATE_FIXTURE_WARNINGS=1 pnpm test`: it writes test/fixtures/mythicmobs-warnings.txt',
+        '`UPDATE_FIXTURE_WARNINGS=1 pnpm run test:core`: it writes test/fixtures/mythicmobs-warnings.txt',
     () => {
         let storage: string;
 
@@ -31,13 +30,10 @@ suite(
         suiteSetup(async function () {
             this.timeout(60000);
             storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
-            const context = {
-                extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
-                globalStorageUri: vscode.Uri.file(storage),
-            } as vscode.ExtensionContext;
-            setSettings(extensionSettings);
-            mobVariables.value = (context) => getMobVariables(context, nodeStore);
-            await loadDatasetsAndScan(context);
+            setSettings(defaultSettings());
+            const nodes = new NodeStore();
+            mobVariables.value = (context) => getMobVariables(context, nodes);
+            await readAndUseDatasets(nodeDatasetHost(storage));
         });
         suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
 
