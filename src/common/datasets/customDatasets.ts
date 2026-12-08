@@ -339,6 +339,8 @@ type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
 export type CustomDatasetFile =
     | { elementType: 'Enum'; source: string; identifier: string; values: Enum }
     | { elementType: MechanicElementType; source: string; mechanics: Mechanic[] };
+type EnumFile = Extract<CustomDatasetFile, { elementType: 'Enum' }>;
+type MechanicFile = Exclude<CustomDatasetFile, EnumFile>;
 
 /**
  * The files of the Custom datasets of the settings, in their order, those of a Bundle in its
@@ -395,16 +397,10 @@ async function readCustomDatasetJson(entry: CustomDataset): Promise<unknown> {
  * over a built-in one. One that cannot be read is left out, and its error goes to the log.
  */
 export function addCustomEnums(handler: ScribeEnumHandlerImpl, files: CustomDatasetFile[]) {
-    for (const file of files) {
-        if (file.elementType !== 'Enum') {
-            continue;
-        }
-        try {
-            handler.addEnum(file.identifier, file.source, file.values);
-        } catch (error) {
-            getLogger().error(error, `Couldn't load the custom dataset ${file.source}`);
-        }
-    }
+    addEach(
+        files.filter((file): file is EnumFile => file.elementType === 'Enum'),
+        (file) => handler.addEnum(file.identifier, file.source, file.values)
+    );
 }
 
 const CustomDatasetElementTypeAssociationMap: Record<
@@ -426,14 +422,20 @@ const CustomDatasetElementTypeAssociationMap: Record<
  * left out, and its error goes to the log.
  */
 export function addCustomMechanics(files: CustomDatasetFile[]) {
-    for (const file of files) {
-        if (file.elementType === 'Enum') {
-            continue;
-        }
-        try {
+    addEach(
+        files.filter((file): file is MechanicFile => file.elementType !== 'Enum'),
+        (file) =>
             CustomDatasetElementTypeAssociationMap[file.elementType]().addMechanic(
                 ...file.mechanics
-            );
+            )
+    );
+}
+
+/** Adds each of these files: one that cannot be added is left out, and its error goes to the log. */
+function addEach<T extends CustomDatasetFile>(files: T[], add: (file: T) => void): void {
+    for (const file of files) {
+        try {
+            add(file);
         } catch (error) {
             getLogger().error(error, `Couldn't load the custom dataset ${file.source}`);
         }
