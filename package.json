@@ -248,7 +248,7 @@
             "GitHub"
           ],
           "default": "GitHub",
-          "description": "Select what dataset to use: `GitHub` fetches the latest datasets from the repository, while `Local` uses the native one that came bundled with the extension"
+          "description": "Select what dataset to use: `GitHub` downloads newer datasets in the background, and uses them from the next start, while `Local` uses the ones that came bundled with the extension"
         },
         "MythicScribe.enableShortcuts": {
           "title": "Enable Shortcuts",

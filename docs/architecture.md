@@ -22,7 +22,7 @@ Two names are close:
 - `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).
 - `fileTypes.ts` says what a file type is and makes its regex. The build scripts read it too, so it uses nothing of VS Code.
 
-`datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once: change there what is loaded, and in which order. It reads the built-in ones from the Bundled copy through `datasets/publishedDatasets.ts`, which says what a Published datasets file is (its shape and its checks) and finds its Datasets by path. The build scripts read the file with it too, so it uses nothing of VS Code.
+`datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once: change there what is loaded, and in which order. It reads the built-in ones through `datasets/datasetCopies.ts`, which chooses between the Bundled copy and the Downloaded copy and downloads newer data, and `datasets/publishedDatasets.ts`, which says what a Published datasets file is (its shape and its checks) and finds its Datasets by path. The build scripts read the file with it too, so it uses nothing of VS Code.
 
 Providers register once, in `providers/registerProviders.ts`, and answer only for MythicMobs files.
 

@@ -8,7 +8,8 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { loadDatasets } from '../../../src/common/datasets/datasets';
+import { loadDatasets, loadDatasetsAndCheckForNewer } from '../../../src/common/datasets/datasets';
+import { deleteEarlierStorage } from '../../../src/common/datasets/datasetCopies';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
@@ -347,6 +348,218 @@ suite('Loading the Datasets', () => {
             const type = getFileType(uri);
             assert.strictEqual(type?.key, 'golem');
             assert.strictEqual(type.schema, getSchema('mob'));
+        });
+    });
+
+    // GitHub is the network: fetch answers as raw.githubusercontent.com would.
+    suite('newer data from GitHub', () => {
+        let shipped: ReturnType<typeof readShippedFile>;
+        /** The extension as installed, with the setting GitHub and its own storage. */
+        let github: vscode.ExtensionContext;
+        let fetching: sinon.SinonStub<Parameters<typeof fetch>, ReturnType<typeof fetch>>;
+        let offers: sinon.SinonStub;
+
+        suiteSetup(() => {
+            shipped = readShippedFile();
+        });
+
+        setup(() => {
+            settings = { datasetSource: 'GitHub' };
+            ConfigProvider.registry.generic.reset();
+            const storage = fs.mkdtempSync(path.join(folder, 'storage-'));
+            github = {
+                ...context,
+                extensionMode: vscode.ExtensionMode.Production,
+                globalStorageUri: vscode.Uri.file(storage),
+                globalState: memento(),
+            } as vscode.ExtensionContext;
+            fetching = sinon.stub(globalThis, 'fetch');
+            offers = sinon.stub(vscode.window, 'showInformationMessage').resolves(undefined);
+        });
+
+        teardown(async function () {
+            this.timeout(60000);
+            settings = {};
+            ConfigProvider.registry.generic.reset();
+            await loadDatasets(context);
+        });
+
+        function memento(): vscode.Memento {
+            const values = new Map<string, unknown>();
+            return {
+                keys: () => [...values.keys()],
+                get: (key: string, fallback?: unknown) =>
+                    values.has(key) ? values.get(key) : fallback,
+                update: (key: string, value: unknown) => {
+                    if (value === undefined) {
+                        values.delete(key);
+                    } else {
+                        values.set(key, value);
+                    }
+                    return Promise.resolve();
+                },
+            } as vscode.Memento;
+        }
+
+        /** The text of Published datasets of this build: the shipped ones, with these Datasets. */
+        function published(build: number, datasets: Record<string, unknown> = {}): string {
+            return JSON.stringify({
+                ...shipped,
+                build,
+                datasets: { ...shipped.datasets, ...datasets },
+            });
+        }
+
+        function sent(text: string, etag = '"first"'): Response {
+            return new Response(text, { status: 200, headers: { ETag: etag } });
+        }
+
+        const downloaded = { 'mythic/downloaded.json': { DOWNLOADED: { description: '' } } };
+
+        function offered(): boolean {
+            return offers.getCalls().some((call) => call.args.includes('Reload now'));
+        }
+
+        test('newer data is offered, and used once the Datasets are loaded again', async function () {
+            this.timeout(60000);
+            fetching.resolves(sent(published(shipped.build + 1, downloaded)));
+            await loadDatasetsAndCheckForNewer(github);
+            assert.deepStrictEqual(valuesOf('downloaded'), [], 'the new data is used at once');
+            assert.ok(offered(), 'Reload now is not offered');
+            await loadDatasets(github);
+            assert.deepStrictEqual(valuesOf('downloaded'), ['DOWNLOADED']);
+        });
+
+        test('nothing is downloaded with Local, or in Test mode', async function () {
+            this.timeout(60000);
+            fetching.resolves(sent(published(shipped.build + 1, downloaded)));
+            settings = { datasetSource: 'Local' };
+            ConfigProvider.registry.generic.reset();
+            await loadDatasetsAndCheckForNewer(github);
+            settings = { datasetSource: 'GitHub' };
+            ConfigProvider.registry.generic.reset();
+            await loadDatasetsAndCheckForNewer({
+                ...github,
+                extensionMode: vscode.ExtensionMode.Test,
+            } as vscode.ExtensionContext);
+            assert.strictEqual(fetching.callCount, 0);
+            assert.ok(!offered(), 'Reload now is offered');
+        });
+
+        test('a file that has not changed is not sent again', async function () {
+            this.timeout(60000);
+            fetching.resolves(sent(published(shipped.build + 1, downloaded), '"first"'));
+            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasets(github);
+            offers.resetHistory();
+            fetching.resolves(new Response(null, { status: 304 }));
+            await loadDatasetsAndCheckForNewer(github);
+            const headers = new Headers(fetching.lastCall.args[1]?.headers);
+            assert.strictEqual(headers.get('If-None-Match'), '"first"');
+            assert.ok(!offered(), 'Reload now is offered');
+            assert.deepStrictEqual(valuesOf('downloaded'), ['DOWNLOADED']);
+        });
+
+        const failures: [string, () => Promise<Response>][] = [
+            ['offline', () => Promise.reject(new TypeError('fetch failed'))],
+            ['404', () => Promise.resolve(new Response('404: Not Found', { status: 404 }))],
+            ['429', () => Promise.resolve(new Response('', { status: 429 }))],
+            [
+                'half a file',
+                () => Promise.resolve(sent(published(shipped.build + 2).slice(0, 100_000))),
+            ],
+            ['wrong JSON', () => Promise.resolve(sent('<html>Rate limited</html>'))],
+            [
+                'a wrong shape number',
+                () => Promise.resolve(sent(JSON.stringify({ ...shipped, shape: 4, build: 99 }))),
+            ],
+        ];
+        for (const [failure, answer] of failures) {
+            test(`${failure} keeps the earlier copy, and is logged`, async function () {
+                this.timeout(60000);
+                fetching.resolves(sent(published(shipped.build + 1, downloaded)));
+                await loadDatasetsAndCheckForNewer(github);
+                await loadDatasets(github);
+                offers.resetHistory();
+                fetching.callsFake(answer);
+                const errors = sinon.stub(getLogger(), 'error');
+                await loadDatasetsAndCheckForNewer(github);
+                await loadDatasets(github);
+                assert.deepStrictEqual(valuesOf('downloaded'), ['DOWNLOADED']);
+                assert.ok(!offered(), 'Reload now is offered');
+                const logged = errors.getCalls().map((call) => String(call.args[1]));
+                assert.ok(
+                    logged.some((message) => message.includes('raw.githubusercontent.com')),
+                    `the download is not in ${logged.join(', ')}`
+                );
+            });
+        }
+
+        test('an extension update with newer bundled data uses that', async function () {
+            this.timeout(60000);
+            fetching.resolves(sent(published(shipped.build + 1, downloaded)));
+            await loadDatasetsAndCheckForNewer(github);
+            const bundled = { 'mythic/bundled.json': { BUNDLED: { description: '' } } };
+            const newer = withPublishedDatasets(published(shipped.build + 2, bundled));
+            await loadDatasets({ ...github, extensionUri: newer.extensionUri });
+            assert.deepStrictEqual(valuesOf('bundled'), ['BUNDLED']);
+            assert.deepStrictEqual(valuesOf('downloaded'), []);
+        });
+
+        test('a Downloaded copy that cannot be read counts as missing', async function () {
+            this.timeout(60000);
+            const copy = path.join(github.globalStorageUri.fsPath, 'datasets-v3.json');
+            fs.writeFileSync(copy, published(shipped.build + 1, downloaded).slice(0, 100_000));
+            sinon.stub(getLogger(), 'error');
+            await loadDatasets(github);
+            assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
+        });
+
+        test('loading again applies the file types and Minecraft versions of new data', async function () {
+            this.timeout(60000);
+            const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
+            const versions = [
+                '99.1',
+                ...shippedDatasets().list<string>('meta/minecraftversions.json'),
+            ];
+            settings = { ...settings, minecraftVersion: '99.1' };
+            ConfigProvider.registry.generic.reset();
+            fetching.resolves(
+                sent(
+                    published(shipped.build + 1, {
+                        'meta/filetypes.json': { ...shippedFileTypes(), golem },
+                        'meta/minecraftversions.json': versions,
+                    })
+                )
+            );
+            await loadDatasetsAndCheckForNewer(github);
+            updated = [];
+            await loadDatasets(github);
+            const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
+            assert.strictEqual(getFileType(uri)?.key, 'golem');
+            assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
+        });
+
+        test('the storage of earlier versions is deleted', async function () {
+            const cloned = path.join(
+                github.globalStorageUri.fsPath,
+                'extensionDatasetsClonedStorage'
+            );
+            fs.mkdirSync(path.join(cloned, 'data-v2'), { recursive: true });
+            fs.writeFileSync(path.join(cloned, 'data-v2', 'atlas.json'), '{}');
+            const keys = [
+                'latestDataV2CommitHash',
+                'savedDataV2CommitHash',
+                'latestCommitHash',
+                'savedCommitHash',
+            ];
+            for (const key of keys) {
+                await github.globalState.update(key, 'abc');
+            }
+            await github.globalState.update('extensionVersion', '1.7.8');
+            await deleteEarlierStorage(github);
+            assert.ok(!fs.existsSync(cloned), 'the cloned storage is still there');
+            assert.deepStrictEqual(github.globalState.keys(), ['extensionVersion']);
         });
     });
 });
