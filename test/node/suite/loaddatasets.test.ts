@@ -13,6 +13,7 @@ import {
     loadDatasetsAndDownloadNewer,
 } from '../../../src/common/datasets/datasets';
 import { deleteLeftoverStorage } from '../../../src/common/datasets/datasetCopies';
+import { datasetHostOf } from '../../../src/common/datasets/extensionDatasetHost';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { getSchema, mobVariables } from '../../../src/common/datasets/schemaDatasets';
@@ -629,7 +630,7 @@ suite('Loading the Datasets', () => {
                 await github.globalState.update(key, 'abc');
             }
             await github.globalState.update('extensionVersion', '1.7.8');
-            await deleteLeftoverStorage(github);
+            await deleteLeftoverStorage(datasetHostOf(github));
             assert.ok(!fs.existsSync(cloned), 'the cloned storage is still there');
             assert.deepStrictEqual(github.globalState.keys(), ['extensionVersion']);
         });
@@ -642,14 +643,14 @@ suite('Loading the Datasets', () => {
             fs.writeFileSync(writing, '{"shape": 3');
             const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
             fs.utimesSync(left, twoHoursAgo, twoHoursAgo);
-            await deleteLeftoverStorage(github);
+            await deleteLeftoverStorage(datasetHostOf(github));
             assert.ok(!fs.existsSync(left), 'the part that a crash left is still there');
             assert.ok(fs.existsSync(writing), 'the part still being written is gone');
         });
 
         test('the storage is cleaned when it does not exist yet', async function () {
             fs.rmSync(github.globalStorageUri.fsPath, { recursive: true });
-            await assert.doesNotReject(deleteLeftoverStorage(github));
+            await assert.doesNotReject(deleteLeftoverStorage(datasetHostOf(github)));
         });
     });
 });

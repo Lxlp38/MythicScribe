@@ -1,7 +1,8 @@
-import * as vscode from 'vscode';
+import { URI, Utils } from 'vscode-uri';
 
 import { getLogger } from '../log';
 import { getSettings } from '../settings';
+import { type CoreFileSystem, type DatasetHost } from './datasetHost';
 import {
     parsePublishedDatasets,
     type PublishedDatasets,
@@ -18,27 +19,17 @@ interface LastSent {
 }
 
 /** With the setting GitHub, out of Test mode: Test mode runs on the file in the folder. */
-function usesDownloads(context: vscode.ExtensionContext): boolean {
-    return (
-        context.extensionMode !== vscode.ExtensionMode.Test &&
-        getSettings().datasetSource() === 'GitHub'
-    );
+function usesDownloads(host: DatasetHost): boolean {
+    return !host.testMode && getSettings().datasetSource() === 'GitHub';
 }
 
-function isFileNotFound(error: unknown): boolean {
-    return error instanceof vscode.FileSystemError && error.code === 'FileNotFound';
+/** The URI of a file in a folder. */
+function inFolder(folder: string, name: string): string {
+    return Utils.joinPath(URI.parse(folder), name).toString();
 }
 
-/** Rethrows the error, unless it says that the file is not there. */
-function unlessFileNotFound(error: unknown): undefined {
-    if (!isFileNotFound(error)) {
-        throw error;
-    }
-    return undefined;
-}
-
-function downloadedCopyUri(context: vscode.ExtensionContext): vscode.Uri {
-    return vscode.Uri.joinPath(context.globalStorageUri, PUBLISHED_DATASETS_FILE);
+function downloadedCopyUri(host: DatasetHost): string {
+    return inFolder(host.storageFolder, PUBLISHED_DATASETS_FILE);
 }
 
 /**
@@ -46,13 +37,13 @@ function downloadedCopyUri(context: vscode.ExtensionContext): vscode.Uri {
  * Downloaded copy if its build number is higher. A copy that cannot be read counts as missing.
  */
 export async function readPublishedDatasets(
-    context: vscode.ExtensionContext
+    host: DatasetHost
 ): Promise<PublishedDatasets | undefined> {
-    const bundled = readCopy(vscode.Uri.joinPath(context.extensionUri, PUBLISHED_DATASETS_FILE));
-    if (!usesDownloads(context)) {
+    const bundled = readCopy(host.files, inFolder(host.bundledFolder, PUBLISHED_DATASETS_FILE));
+    if (!usesDownloads(host)) {
         return bundled;
     }
-    const downloaded = readCopy(downloadedCopyUri(context), { mayBeMissing: true });
+    const downloaded = readCopy(host.files, downloadedCopyUri(host), { mayBeMissing: true });
     const copies = await Promise.all([bundled, downloaded]);
     return copies.reduce((higher, copy) =>
         copy && (!higher || copy.build > higher.build) ? copy : higher
@@ -60,19 +51,22 @@ export async function readPublishedDatasets(
 }
 
 async function readCopy(
-    uri: vscode.Uri,
+    files: CoreFileSystem,
+    uri: string,
     { mayBeMissing = false } = {}
 ): Promise<PublishedDatasets | undefined> {
     try {
-        return parsePublishedDatasets(
-            new TextDecoder().decode(await vscode.workspace.fs.readFile(uri))
-        );
-    } catch (error) {
-        if (mayBeMissing && isFileNotFound(error)) {
-            getLogger().debug('There are no Published datasets at', uri.toString());
-        } else {
-            getLogger().error(error, `Couldn't read the Datasets of ${uri.toString()}`);
+        const text = await files.readFile(uri);
+        if (text === undefined && mayBeMissing) {
+            getLogger().debug('There are no Published datasets at', uri);
+            return undefined;
         }
+        if (text === undefined) {
+            throw new Error(`There is no file at ${uri}`);
+        }
+        return parsePublishedDatasets(text);
+    } catch (error) {
+        getLogger().error(error, `Couldn't read the Datasets of ${uri}`);
         return undefined;
     }
 }
@@ -83,15 +77,15 @@ async function readCopy(
  * and the logs say why.
  */
 export async function downloadNewerDatasets(
-    context: vscode.ExtensionContext,
+    host: DatasetHost,
     buildInUse: number | undefined
 ): Promise<boolean> {
-    if (!usesDownloads(context)) {
+    if (!usesDownloads(host)) {
         return false;
     }
     try {
-        const response = await fetch(PUBLISHED_DATASETS_URL, {
-            headers: conditionalHeaders(context, buildInUse),
+        const response = await host.fetch(PUBLISHED_DATASETS_URL, {
+            headers: conditionalHeaders(host, buildInUse),
         });
         if (response.status === 304) {
             getLogger().debug('The Published datasets on GitHub have not changed');
@@ -104,11 +98,11 @@ export async function downloadNewerDatasets(
         const { build } = parsePublishedDatasets(text);
         const newer = buildInUse === undefined || build > buildInUse;
         if (newer) {
-            await writeDownloadedCopy(context, text);
+            await writeDownloadedCopy(host, text);
         }
         const etag = response.headers.get('ETag');
         if (etag) {
-            await context.globalState.update(LAST_SENT, { etag, build } satisfies LastSent);
+            await host.kept.update(LAST_SENT, { etag, build } satisfies LastSent);
         }
         return newer;
     } catch (error) {
@@ -126,7 +120,7 @@ export async function downloadNewerDatasets(
  * than the data in use: GitHub then answers 304, with no data.
  */
 function conditionalHeaders(
-    context: vscode.ExtensionContext,
+    host: DatasetHost,
     buildInUse: number | undefined
 ): Record<string, string> {
     // In the browser, GitHub refuses the preflight request that If-None-Match causes; the
@@ -134,7 +128,7 @@ function conditionalHeaders(
     if (process.env.RUNTIME_ENV === 'web') {
         return {};
     }
-    const last = context.globalState.get<LastSent>(LAST_SENT);
+    const last = host.kept.get<LastSent>(LAST_SENT);
     if (!last || buildInUse === undefined || last.build > buildInUse) {
         return {};
     }
@@ -152,17 +146,18 @@ const PART_LIFETIME_MS = 60 * 60 * 1000;
  * Writes the file under another name, then moves it into place: several windows can download
  * at once, and none reads half a file.
  */
-async function writeDownloadedCopy(context: vscode.ExtensionContext, text: string): Promise<void> {
-    await vscode.workspace.fs.createDirectory(context.globalStorageUri);
-    const part = vscode.Uri.joinPath(
-        context.globalStorageUri,
+async function writeDownloadedCopy(host: DatasetHost, text: string): Promise<void> {
+    const { files, storageFolder } = host;
+    await files.createDirectory(storageFolder);
+    const part = inFolder(
+        storageFolder,
         `${PART_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
     );
-    await vscode.workspace.fs.writeFile(part, new TextEncoder().encode(text));
+    await files.writeFile(part, text);
     try {
-        await vscode.workspace.fs.rename(part, downloadedCopyUri(context), { overwrite: true });
+        await files.rename(part, downloadedCopyUri(host));
     } catch (error) {
-        await Promise.resolve(vscode.workspace.fs.delete(part)).catch(() => undefined);
+        await files.delete(part).catch(() => undefined);
         throw error;
     }
 }
@@ -179,37 +174,30 @@ const EARLIER_KEYS = [
  * Deletes what is left in the storage: what earlier versions stored to download Datasets file by
  * file, and the downloads that a crash left half written.
  */
-export async function deleteLeftoverStorage(context: vscode.ExtensionContext): Promise<void> {
-    const cloned = vscode.Uri.joinPath(context.globalStorageUri, 'extensionDatasetsClonedStorage');
+export async function deleteLeftoverStorage(host: DatasetHost): Promise<void> {
+    const { files, kept, storageFolder } = host;
     await Promise.all([
-        deleteLeftoverParts(context),
-        ...EARLIER_KEYS.filter((key) => context.globalState.get(key) !== undefined).map((key) =>
-            context.globalState.update(key, undefined)
+        deleteLeftoverParts(files, storageFolder),
+        ...EARLIER_KEYS.filter((key) => kept.get(key) !== undefined).map((key) =>
+            kept.update(key, undefined)
         ),
-        Promise.resolve(vscode.workspace.fs.delete(cloned, { recursive: true })).catch(
-            unlessFileNotFound
-        ),
+        files.delete(inFolder(storageFolder, 'extensionDatasetsClonedStorage')),
     ]);
 }
 
 /** A part that another window moves into place meanwhile is no longer there: that is no error. */
-async function deleteLeftoverParts(context: vscode.ExtensionContext): Promise<void> {
-    const storage = context.globalStorageUri;
-    const entries =
-        (await Promise.resolve(vscode.workspace.fs.readDirectory(storage)).catch(
-            unlessFileNotFound
-        )) ?? [];
+async function deleteLeftoverParts(files: CoreFileSystem, storage: string): Promise<void> {
+    const names = await files.readDirectory(storage);
     const before = Date.now() - PART_LIFETIME_MS;
-    const deleteIfLeft = async (part: vscode.Uri) => {
-        if ((await vscode.workspace.fs.stat(part)).mtime < before) {
-            await vscode.workspace.fs.delete(part);
+    const deleteIfLeft = async (part: string) => {
+        const modified = await files.modified(part);
+        if (modified !== undefined && modified < before) {
+            await files.delete(part);
         }
     };
     await Promise.all(
-        entries
-            .filter(([name]) => name.startsWith(PART_PREFIX) && name.endsWith(PART_SUFFIX))
-            .map(([name]) =>
-                deleteIfLeft(vscode.Uri.joinPath(storage, name)).catch(unlessFileNotFound)
-            )
+        names
+            .filter((name) => name.startsWith(PART_PREFIX) && name.endsWith(PART_SUFFIX))
+            .map((name) => deleteIfLeft(inFolder(storage, name)))
     );
 }

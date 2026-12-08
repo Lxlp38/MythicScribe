@@ -13,10 +13,7 @@ const LINE_RULE_MESSAGE =
 const CORE_RULE_MESSAGE =
     'The core imports nothing of VS Code, of the extension or of the Node built-ins: docs/adr/0001-the-core-does-not-depend-on-vs-code.md.';
 
-/**
- * The files of the core, which the core rule below covers. Each change that frees a file of
- * `vscode` and of the extension's modules adds it here.
- */
+/** The files of the core, which the core rule below covers. */
 const CORE_FILES = [
     'src/common/log.ts',
     'src/common/completionCommands.ts',
@@ -31,6 +28,10 @@ const CORE_FILES = [
     'src/common/datasets/attributeValues.ts',
     'src/common/datasets/conditionActions.ts',
     'src/common/datasets/customDatasetParser.ts',
+    'src/common/datasets/customDatasets.ts',
+    'src/common/datasets/datasetCopies.ts',
+    'src/common/datasets/datasetHost.ts',
+    'src/common/datasets/datasetLoader.ts',
     'src/common/datasets/enumSources.ts',
     'src/common/datasets/legacyDatasets.ts',
     'src/common/datasets/publishedDatasets.ts',
@@ -198,7 +199,7 @@ export default [
                     })),
                     patterns: [
                         {
-                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider|nodeStoreProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues)$`,
+                            regex: String.raw`^node:|(^|/)(providers/(loggerProvider|configProvider|diagnosticProvider|nodeStoreProvider)|migration/migration|color/insertColor|constants|utils/vscodeValues|datasets/(datasets|customDatasetCommands|extensionDatasetHost))$`,
                             message: CORE_RULE_MESSAGE,
                         },
                         {

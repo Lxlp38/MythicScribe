@@ -1,5 +1,3 @@
-import * as vscode from 'vscode';
-
 import { setFileTypes } from '../fileType';
 import { type FileType } from '../fileTypes';
 import { getLogger } from '../log';
@@ -14,6 +12,7 @@ import {
 } from './customDatasets';
 import { versionEnumPaths, versionlessEnumPaths } from './enumSources';
 import { readPublishedDatasets } from './datasetCopies';
+import { type DatasetHost } from './datasetHost';
 import {
     BuiltInDatasets,
     datasetName,
@@ -78,11 +77,12 @@ export function builtInBuild(): number | undefined {
  * later load started meanwhile, whose set is put in use instead.
  * When no Published datasets can be read, the built-in Datasets in use stay, with the new Custom
  * datasets: broken data never replaces working data.
+ * The host gives the copies of the Published datasets, and reads the files of the Custom datasets.
  */
-export async function readAndUseDatasets(context: vscode.ExtensionContext): Promise<boolean> {
+export async function readAndUseDatasets(host: DatasetHost): Promise<boolean> {
     const load = ++latestLoad;
     const time = timeCounter();
-    const files = await readDatasetFiles(context);
+    const files = await readDatasetFiles(host);
     if (load !== latestLoad) {
         getLogger().debug('A later load of the Datasets replaces this one');
         return false;
@@ -93,10 +93,10 @@ export async function readAndUseDatasets(context: vscode.ExtensionContext): Prom
     return true;
 }
 
-async function readDatasetFiles(context: vscode.ExtensionContext): Promise<DatasetFiles> {
+async function readDatasetFiles(host: DatasetHost): Promise<DatasetFiles> {
     const [published, custom] = await Promise.all([
-        readPublishedDatasets(context),
-        readCustomDatasets(),
+        readPublishedDatasets(host),
+        readCustomDatasets(host),
     ]);
     if (!published && inUse) {
         getLogger().warn('No Published datasets could be read: the built-in Datasets in use stay');

@@ -5,6 +5,7 @@ import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../pac
 import { CallbackProvider } from './callbackProvider';
 import type { MarkKind } from '../mythicnodes/readNodes';
 import type { CoreSettings } from '../settings';
+import { customDatasetsOfSettings } from '../datasets/customDatasetCommands';
 
 class ConfigCache<
     T extends Record<string, string | boolean | number | undefined>,
@@ -289,6 +290,7 @@ export const extensionSettings: CoreSettings = {
     isPluginEnabled,
     fileRegex: (name) => ConfigProvider.registry.fileRegex.get(name),
     alwaysEnabled: () => ConfigProvider.registry.generic.get('alwaysEnabled'),
+    customDatasets: customDatasetsOfSettings,
     onDidChange(listener) {
         ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);
         ConfigProvider.registry.generic.registerCallback('configChange', listener);

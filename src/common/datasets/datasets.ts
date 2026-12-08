@@ -3,10 +3,15 @@ import * as vscode from 'vscode';
 import { getLogger } from '../providers/loggerProvider';
 import { logRejection } from '../log';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
-import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
+import {
+    addCustomDataset,
+    createBundleDataset,
+    removeCustomDataset,
+} from './customDatasetCommands';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
 import { builtInBuild, readAndUseDatasets } from './datasetLoader';
 import { downloadNewerDatasets } from './datasetCopies';
+import { datasetHostOf } from './extensionDatasetHost';
 
 /**
  * Loads the Datasets ({@link readAndUseDatasets}), then updates the enabled Plugins and, with
@@ -19,7 +24,7 @@ export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
         ConfigProvider.registry.generic.get('datasetSource') || 'undefined'
     );
 
-    if (!(await readAndUseDatasets(context))) {
+    if (!(await readAndUseDatasets(datasetHostOf(context)))) {
         return;
     }
 
@@ -54,7 +59,7 @@ export namespace CustomDatasetsHandling {
  */
 export async function loadDatasetsAndDownloadNewer(context: vscode.ExtensionContext) {
     await loadDatasetsAndScan(context);
-    if (await downloadNewerDatasets(context, builtInBuild())) {
+    if (await downloadNewerDatasets(datasetHostOf(context), builtInBuild())) {
         // Settles when the user answers the notice: not awaited.
         logRejection(
             getLogger().options(

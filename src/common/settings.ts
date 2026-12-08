@@ -3,7 +3,14 @@
  * (docs/adr/0001-the-core-does-not-depend-on-vs-code.md): the extension gives it its settings at
  * activation, and until it does the core reads none, as below.
  */
-import type { DatasetSource } from './packageData';
+import type { CustomDatasetElementType, CustomDatasetSource, DatasetSource } from './packageData';
+
+/** A Custom dataset, as the settings list it: a file, a link, or a Bundle of others. */
+export interface CustomDataset {
+    elementType: CustomDatasetElementType;
+    source?: CustomDatasetSource;
+    pathOrUrl: string;
+}
 
 /** What the core asks of the settings. */
 export interface CoreSettings {
@@ -20,17 +27,20 @@ export interface CoreSettings {
     fileRegex(name: string): string | undefined;
     /** Whether every file counts as a MythicMobs file. */
     alwaysEnabled(): boolean | undefined;
+    /** The Custom datasets, in their order. */
+    customDatasets(): Promise<CustomDataset[]>;
     /** Calls `listener` each time a setting that the core reads may have changed. */
     onDidChange(listener: () => void): void;
 }
 
-/** No setting set: the newest version, every plugin, and the data's patterns. */
+/** No setting set: the newest version, every plugin, the data's patterns, no Custom dataset. */
 const noSettings: CoreSettings = {
     datasetSource: () => undefined,
     minecraftVersion: (versions) => versions[0],
     isPluginEnabled: () => true,
     fileRegex: () => undefined,
     alwaysEnabled: () => undefined,
+    customDatasets: () => Promise.resolve([]),
     onDidChange: () => undefined,
 };
 

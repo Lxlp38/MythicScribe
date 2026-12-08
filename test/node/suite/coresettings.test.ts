@@ -20,6 +20,7 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
         isPluginEnabled: () => true,
         fileRegex: (name) => fileRegex[name],
         alwaysEnabled: () => false,
+        customDatasets: () => Promise.resolve([]),
         onDidChange: (listener) => listeners.push(listener),
     };
     return { settings, changed: () => listeners.forEach((listener) => listener()) };

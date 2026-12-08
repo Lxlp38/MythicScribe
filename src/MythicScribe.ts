@@ -20,6 +20,7 @@ import { setSettings } from './common/settings';
 import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
+import { datasetHostOf } from './common/datasets/extensionDatasetHost';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { insertColor } from './common/color/insertColor';
 import { setColorInserter } from './common/datasets/ScribeEnum';
@@ -62,7 +63,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
 
     logRejection(loadDatasetsAndDownloadNewer(context), 'Error while loading datasets');
     logRejection(
-        deleteLeftoverStorage(context),
+        deleteLeftoverStorage(datasetHostOf(context)),
         'Error while deleting what is left in the storage'
     );
 
