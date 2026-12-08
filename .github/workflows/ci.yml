@@ -51,7 +51,7 @@ jobs:
       - name: Check the generated files are up to date
         run: |
           pnpm run scripts
-          paths=(package.json generated/enumList)
+          paths=(package.json generated/enumList src/common/datasets/types/generated.ts)
           git diff --exit-code -- "${paths[@]}"
           status="$(git status --porcelain -- "${paths[@]}")"
           if [ -n "$status" ]; then

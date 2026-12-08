@@ -97,6 +97,7 @@ ExampleMetaskill:
 - Attribute completions failing when a custom dataset has an attribute with no names
 - Typing and formatting slowing down by seconds in a file with a long run of blank rows or spaces, or a long word after `@` in a comment
 - Completions after a placeholder with two meta keywords that take arguments, such as `<caster.var.x.indexof{value=a}.formatted.remove{value=b}.`, following the first one instead of the last
+- A sound that a Custom Dataset adds to the `sound` Enum without its sound files stopping the reading of a file that plays it, so the names, links and marks of that file went missing. Such a sound now has no playback button
 
 ## [1.7.8]
 

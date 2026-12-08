@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { MythicMechanic, ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
-import type { EnumDatasetValue } from '@common/datasets/types/Enum';
+import { isSoundValue } from '@common/datasets/types/Enum';
 import { findLinks, Link, LinkFileType } from '@common/links';
 import { registryKey } from '@common/objectInfos';
 import type { ConfigProvider } from '@common/providers/configProvider';
@@ -278,12 +278,10 @@ function readSounds({ node, body, bodyStart, range, reading }: NodeReader): void
         const valueOf = (names: string[]) =>
             args.find(([attribute]) => names.includes(attribute.toLowerCase()))?.[1];
         const sound = valueOf(info.sound)?.replace(/^minecraft:/gm, '');
-        const firstSound =
-            sound &&
-            (
-                getScribeEnumHandler().getEnum('sound')?.getDataset().get(sound.toLowerCase()) as
-                    (EnumDatasetValue & { sounds: string[] }) | undefined
-            )?.sounds[0];
+        const value = sound
+            ? getScribeEnumHandler().getEnum('sound')?.getDataset().get(sound.toLowerCase())
+            : undefined;
+        const firstSound = isSoundValue(value) ? value.sounds[0] : undefined;
         if (!firstSound) {
             continue;
         }

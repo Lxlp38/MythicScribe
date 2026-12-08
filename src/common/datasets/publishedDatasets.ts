@@ -6,6 +6,9 @@ const DATASET_SHAPE = 3;
 /** The Published datasets file: the Bundled copy is at the root of the extension. */
 export const PUBLISHED_DATASETS_FILE = `datasets-v${DATASET_SHAPE}.json`;
 
+/** The Dataset shape: the JSON Schema of the Published datasets, which MythicChecker writes here. */
+export const DATASET_SHAPE_FILE = `datasets-v${DATASET_SHAPE}.shape.json`;
+
 /** Where MythicChecker publishes the newest Published datasets. */
 export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/Lxlp38/MythicScribe-Data/published/${PUBLISHED_DATASETS_FILE}`;
 

@@ -1,0 +1,659 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "The one file that holds every Dataset, which MythicScribe downloads.",
+    "properties": {
+        "shape": {
+            "const": 3,
+            "description": "The number of the Dataset shape, which is also in the file name.",
+            "type": "integer"
+        },
+        "build": {
+            "description": "Which of two files is newer: a higher number.",
+            "minimum": 0,
+            "type": "integer"
+        },
+        "datasets": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/DatasetsByPath"
+                }
+            ],
+            "description": "Every Dataset, by its path under the Dataset root."
+        }
+    },
+    "required": [
+        "shape",
+        "build",
+        "datasets"
+    ],
+    "title": "PublishedDatasets",
+    "type": "object",
+    "$defs": {
+        "Argument": {
+            "additionalProperties": false,
+            "description": "What a value takes after it.",
+            "properties": {
+                "enum": {
+                    "description": "The Enum that an `enum` is a value of; one with no name has `values` instead.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "of": {
+                    "description": "What each element of a `list` or `csv` is: a value of this Enum, a line of this Object type (only in a `list`), or a built-in type (`TypeWord`).",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "values": {
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/Range"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                "type": {
+                    "$ref": "#/$defs/TypeWord"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "Argument",
+            "type": "object"
+        },
+        "Attribute": {
+            "additionalProperties": false,
+            "description": "A named option that a Mechanic, or a value of an Enum, accepts.",
+            "properties": {
+                "enum": {
+                    "description": "The Enum that an `enum` is a value of; one with no name has `values` instead.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "of": {
+                    "description": "What each element of a `list` or `csv` is: a value of this Enum, a line of this Object type (only in a `list`), or a built-in type (`TypeWord`).",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "values": {
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/Range"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                "name": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "type": {
+                    "$ref": "#/$defs/TypeWord"
+                },
+                "codeType": {
+                    "description": "The Java class that the Plugin reads it as, such as `PlaceholderInteger`.",
+                    "type": "string"
+                },
+                "description": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "link": {
+                    "type": "string"
+                },
+                "default_value": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "inheritable": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "name",
+                "description",
+                "default_value"
+            ],
+            "title": "Attribute",
+            "type": "object"
+        },
+        "DatasetsByPath": {
+            "description": "Each Dataset, by its path under the Dataset root, with the type of the Datasets of that path.",
+            "type": "object",
+            "patternProperties": {
+                "^(aigoals|aitargets|auracomponents|conditions|consumeeffects|mechanics|targeters|triggers)/[^/]+$": {
+                    "$ref": "#/$defs/MechanicDataset"
+                },
+                "^placeholders/metakeywords\\.json$": {
+                    "$ref": "#/$defs/MetaKeywordDataset"
+                },
+                "^placeholders/(?!metakeywords\\.json$)[^/]+$": {
+                    "$ref": "#/$defs/PlaceholderDataset"
+                },
+                "^versions/[^/]+/minecraft/sound\\.json$": {
+                    "$ref": "#/$defs/SoundDataset"
+                },
+                "^meta/filetypes\\.json$": {
+                    "$ref": "#/$defs/FileTypeDataset"
+                },
+                "^meta/(?!filetypes\\.json$)[^/]+$": {
+                    "$ref": "#/$defs/MetaDataset"
+                },
+                "^schemas/.+$": {
+                    "$ref": "#/$defs/SchemaDataset"
+                },
+                "^(mythic/.+|versions/[^/]+/(?!minecraft/sound\\.json$).+)$": {
+                    "$ref": "#/$defs/Enum"
+                }
+            },
+            "additionalProperties": false,
+            "title": "DatasetsByPath"
+        },
+        "Enum": {
+            "additionalProperties": {
+                "$ref": "#/$defs/EnumDatasetValue"
+            },
+            "description": "The values of an Enum, by their keys.",
+            "type": "object",
+            "title": "Enum"
+        },
+        "EnumDatasetValue": {
+            "additionalProperties": false,
+            "description": "A value of an Enum, under its key.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "attributes": {
+                    "items": {
+                        "$ref": "#/$defs/Attribute"
+                    },
+                    "type": "array"
+                },
+                "argument": {
+                    "allOf": [
+                        {
+                            "$ref": "#/$defs/Argument"
+                        }
+                    ],
+                    "description": "Such as the metaskill after the condition action `cast`."
+                }
+            },
+            "title": "EnumDatasetValue",
+            "type": "object"
+        },
+        "FileType": {
+            "additionalProperties": false,
+            "description": "A type of config file: where its files are, and which Schema they have.",
+            "properties": {
+                "title": {
+                    "description": "What MythicScribe's settings call it.",
+                    "type": "string"
+                },
+                "plugin": {
+                    "type": "string"
+                },
+                "folder": {
+                    "description": "The folder of a pack whose files are of this type.",
+                    "type": "string"
+                },
+                "file": {
+                    "description": "The one file of a pack that is of this type.",
+                    "type": "string"
+                },
+                "identifiers": {
+                    "description": "What comes before the extension of a file in the folder `Files`: `x.mob.yml`.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "schema": {
+                    "description": "Its Schema: the path below `schemas/`.",
+                    "type": "string"
+                },
+                "sections": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Top-level keys whose own keys are entries -> the Schema of those.",
+                    "type": "object"
+                },
+                "wholeFile": {
+                    "description": "The Schema is that of the file, not of each of its top-level keys.",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "title",
+                "plugin"
+            ],
+            "title": "FileType",
+            "type": "object"
+        },
+        "FileTypeDataset": {
+            "additionalProperties": {
+                "$ref": "#/$defs/FileType"
+            },
+            "description": "Every type of config file, by its key.",
+            "type": "object",
+            "title": "FileTypeDataset"
+        },
+        "Mechanic": {
+            "additionalProperties": false,
+            "description": "One entry of an Object type, such as a mechanic, a targeter or a\ncondition, with its names, description and Attributes.",
+            "properties": {
+                "plugin": {
+                    "type": "string"
+                },
+                "class": {
+                    "type": "string"
+                },
+                "extends": {
+                    "type": "string"
+                },
+                "implements": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "name": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "names": {
+                    "description": "The Enum whose values are names of the Mechanic too.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "description": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "link": {
+                    "type": "string"
+                },
+                "attributes": {
+                    "items": {
+                        "$ref": "#/$defs/Attribute"
+                    },
+                    "type": "array"
+                },
+                "author": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "plugin",
+                "class",
+                "name",
+                "description",
+                "link",
+                "attributes"
+            ],
+            "title": "Mechanic",
+            "type": "object"
+        },
+        "MechanicDataset": {
+            "description": "The Mechanics of one Object type that one Plugin has.",
+            "items": {
+                "$ref": "#/$defs/Mechanic"
+            },
+            "type": "array",
+            "title": "MechanicDataset"
+        },
+        "MetaDataset": {
+            "anyOf": [
+                {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                {
+                    "additionalProperties": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "type": "object"
+                }
+            ],
+            "description": "A list of names, or of names by key, that describes the Datasets or the config files.",
+            "title": "MetaDataset"
+        },
+        "MetaKeyword": {
+            "additionalProperties": false,
+            "description": "A Meta keyword, in the one Dataset that lists them all.",
+            "properties": {
+                "keyword": {
+                    "description": "Without its dot: `add{amount=[Integer]}`.",
+                    "type": "string"
+                },
+                "originType": {
+                    "description": "The type it applies to, `ALL` for every type.",
+                    "type": "string"
+                },
+                "returnType": {
+                    "type": "string"
+                },
+                "returnValue": {
+                    "description": "What it returns: the text of the `Return Value` column.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "keyword",
+                "originType",
+                "returnType",
+                "returnValue"
+            ],
+            "title": "MetaKeyword",
+            "type": "object"
+        },
+        "MetaKeywordDataset": {
+            "description": "Every Meta keyword.",
+            "items": {
+                "$ref": "#/$defs/MetaKeyword"
+            },
+            "type": "array",
+            "title": "MetaKeywordDataset"
+        },
+        "Placeholder": {
+            "additionalProperties": false,
+            "description": "A Placeholder, under its name (`caster.absorption`) in its Plugin's Dataset.",
+            "properties": {
+                "aliases": {
+                    "description": "Its other names, written as its name is.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "returnType": {
+                    "description": "The type of what it returns, which its Meta keywords apply to; `ALL` when the\nwiki does not say.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "aliases",
+                "description",
+                "returnType"
+            ],
+            "title": "Placeholder",
+            "type": "object"
+        },
+        "PlaceholderDataset": {
+            "additionalProperties": {
+                "$ref": "#/$defs/Placeholder"
+            },
+            "description": "The Placeholders of one Plugin, by their names.",
+            "type": "object",
+            "title": "PlaceholderDataset"
+        },
+        "Range": {
+            "additionalProperties": false,
+            "description": "Every number from one to another, written with that many decimals.\nFor a `vector`, every `x,y,z` point with each axis in the range.",
+            "properties": {
+                "from": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ]
+                },
+                "to": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "number"
+                        }
+                    ]
+                },
+                "step": {
+                    "anyOf": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                        }
+                    ]
+                },
+                "decimals": {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "from",
+                "to",
+                "step"
+            ],
+            "title": "Range",
+            "type": "object"
+        },
+        "SchemaDataset": {
+            "additionalProperties": {
+                "$ref": "#/$defs/SchemaElement"
+            },
+            "description": "The options that one type of config file, or one section of it, can have.",
+            "type": "object",
+            "title": "SchemaDataset"
+        },
+        "SchemaElement": {
+            "additionalProperties": false,
+            "description": "An option of a Schema, or a part of its lines.",
+            "properties": {
+                "enum": {
+                    "description": "The Enum that an `enum` is a value of; one with no name has `values` instead.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "of": {
+                    "description": "What each element of a `list` or `csv` is: a value of this Enum, a line of this Object type (only in a `list`), or a built-in type (`TypeWord`).",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "values": {
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/Range"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                },
+                "type": {
+                    "$ref": "#/$defs/TypeWord"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "aliases": {
+                    "description": "Its other names in the same section, which the code also reads or the `Aliases`\ncolumn of its table gives, written as the code writes them (`Armour` for `Armor`).",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "default": {
+                    "type": "string",
+                    "description": "What the option is when it is not written: its Default cell, as the wiki writes\nit (ADR 0008)."
+                },
+                "link": {
+                    "type": "string"
+                },
+                "plugin": {
+                    "type": "string"
+                },
+                "display": {
+                    "type": "string"
+                },
+                "names": {
+                    "description": "The Enum that the name of a `<name>` option comes from.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                },
+                "maxDepth": {
+                    "type": "boolean"
+                },
+                "extends": {
+                    "description": "Where a section takes options from, beside its own `keys`: the path of another\nsection from its Schema on (`item.Attributes.All`), `self` for the whole Schema\nthat holds the section, or `mobvariables` for the mob's own variables.",
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "keys": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/SchemaElement"
+                    },
+                    "description": "The section's own options, or those of each entry of `sections`. `<name>` is any\nname that the user chooses.",
+                    "type": "object"
+                },
+                "parts": {
+                    "description": "What each line is made of, in order.",
+                    "items": {
+                        "$ref": "#/$defs/SchemaElement"
+                    },
+                    "type": "array"
+                },
+                "triggers": {
+                    "description": "The Trigger types that the lines of a `list` of mechanics run on.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "type",
+                "description"
+            ],
+            "title": "SchemaElement",
+            "type": "object"
+        },
+        "SoundDataset": {
+            "additionalProperties": {
+                "$ref": "#/$defs/SoundValue"
+            },
+            "description": "The Enum of the sound events of one Minecraft version.",
+            "type": "object",
+            "title": "SoundDataset"
+        },
+        "SoundValue": {
+            "additionalProperties": false,
+            "description": "A sound event of Minecraft, under its key, with the sound files it plays.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "attributes": {
+                    "items": {
+                        "$ref": "#/$defs/Attribute"
+                    },
+                    "type": "array"
+                },
+                "argument": {
+                    "allOf": [
+                        {
+                            "$ref": "#/$defs/Argument"
+                        }
+                    ],
+                    "description": "Such as the metaskill after the condition action `cast`."
+                },
+                "sounds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "sounds"
+            ],
+            "title": "SoundValue",
+            "type": "object"
+        },
+        "TypeWord": {
+            "description": "What a value is. A `csv` is several values on one line, separated by commas. `sections` is a list whose entries are sections, all with the same options.",
+            "enum": [
+                "boolean",
+                "string",
+                "integer",
+                "float",
+                "vector",
+                "rgb",
+                "enum",
+                "list",
+                "csv",
+                "section",
+                "sections",
+                "map",
+                "tuple"
+            ],
+            "type": "string",
+            "title": "TypeWord"
+        }
+    }
+}

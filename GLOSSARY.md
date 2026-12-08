@@ -40,8 +40,12 @@ _Avoid_: data file
 A **Dataset** that the user adds, from a file or a link. Where it and a built-in **Dataset** of the same name both define a name or value, its own is used.
 _Avoid_: user dataset
 
+**Dataset shape**:
+The fields and types that each kind of built-in **Dataset** may have. MythicChecker decides it, and each shape has a number; a new shape gets a new **Published datasets** file.
+_Avoid_: schema (a Schema is a kind of Dataset), contract
+
 **Published datasets**:
-The one file that holds every built-in **Dataset**, with the number of its shape and a build number, higher in each newer one. MythicChecker publishes it. A version of the extension reads one shape only, from its **Bundled copy** or its **Downloaded copy**.
+The one file that holds every built-in **Dataset**, with the number of its **Dataset shape** and a build number, higher in each newer one. MythicChecker publishes it. A version of the extension reads one shape only, from its **Bundled copy** or its **Downloaded copy**.
 _Avoid_: atlas, bundle (a kind of **Custom dataset**)
 
 **Bundled copy**:

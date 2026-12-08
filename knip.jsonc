@@ -14,6 +14,8 @@
     "project": ["src/**/*.{ts,js}", "test/**/*.ts", "scripts/**/*.ts"],
     // esbuild.js aliases `path` to it in the web build, which knip does not read.
     "ignoreDependencies": ["path-browserify"],
+    // Generated from the Dataset shape, with a type for each of its `$defs`, used or not.
+    "ignoreIssues": { "src/common/datasets/types/generated.ts": ["types"] },
     // A cmd.exe builtin that `watch:clear` runs, not a package.
     "ignoreBinaries": ["cls"]
 }

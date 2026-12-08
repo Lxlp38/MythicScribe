@@ -1,12 +1,12 @@
-import { Attribute } from './Attribute';
+// The types are generated from `datasets-v3.shape.json`, the Dataset shape: see `generated.ts`.
+import type { EnumDatasetValue, SoundValue } from './generated';
 
-export interface Enum {
-    [key: string]: EnumDatasetValue;
-}
-export interface EnumDatasetValue {
-    description?: string;
-    name?: string[];
-    attributes?: Attribute[];
-    /** What comes after the value, such as the metaskill after `cast`. */
-    argument?: Pick<Attribute, 'type' | 'enum' | 'of' | 'values'>;
+export type { Enum, EnumDatasetValue, SoundValue } from './generated';
+
+/**
+ * Whether a value of the `sound` Enum declares its sound files. A custom Dataset can add a
+ * value without them.
+ */
+export function isSoundValue(value: EnumDatasetValue | undefined): value is SoundValue {
+    return value !== undefined && 'sounds' in value && Array.isArray(value.sounds);
 }
