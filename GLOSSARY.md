@@ -55,3 +55,7 @@ _Avoid_: EDCS, cloned storage, GitHub data
 **Built-in name**:
 A name that a plugin or Minecraft already knows, so no **Node** has to define it. A Built-in name of a reagent or an enchantment is a **Link** only while a file defines the **Node**.
 _Avoid_: vanilla name, hardcoded name
+
+**Shared name**:
+A name that two enabled plugins both give to something of the same **Object type**, so a **Mechanic line** that uses it could mean either. A **Custom dataset** that uses the name makes it its own.
+_Avoid_: collision, duplicate name
