@@ -37,7 +37,7 @@ Data that the extension reads about the names that a plugin or Minecraft knows, 
 _Avoid_: data file
 
 **Custom dataset**:
-A **Dataset** that the user adds, from a file or a link. It wins over a built-in **Dataset** of the same name.
+A **Dataset** that the user adds, from a file or a link. Where it and a built-in **Dataset** of the same name both define a name or value, its own is used.
 _Avoid_: user dataset
 
 **Published datasets**:
@@ -49,7 +49,7 @@ The **Published datasets** that ship inside the extension.
 _Avoid_: local data
 
 **Downloaded copy**:
-The **Published datasets** that the extension downloaded after it was installed, kept until a newer one replaces it. Of it and the **Bundled copy**, the one with the higher build number is used.
+The **Published datasets** that the extension downloaded after it was installed, kept until a newer one replaces it.
 _Avoid_: EDCS, cloned storage, GitHub data
 
 **Built-in name**:
