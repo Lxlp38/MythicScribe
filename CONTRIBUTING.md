@@ -46,6 +46,8 @@ The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml
 
 If you change the setting definitions, or newer data changes the lists in them, run `pnpm run scripts` to regenerate the contributions in `package.json` and `generated/enumList/`. CI runs on the newest `datasets-v3.json`, and fails if they are out of date.
 
+`pnpm run scripts` also checks `datasets-v3.json` against the Dataset shape, `datasets-v3.shape.json`, and fails when it does not fit, naming the first places that do not. Then MythicChecker has changed the shape and this repo has not taken it yet: run `pixi run shape` in MythicChecker, which writes the new shape here, then `pnpm run scripts`, and commit what changes.
+
 Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 
 ## Release

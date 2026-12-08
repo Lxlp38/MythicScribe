@@ -2,7 +2,7 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
-import { aliasErrors } from '../../../scripts/suite/checkJsons';
+import { aliasErrors, checkDatasetShape } from '../../../scripts/suite/checkJsons';
 import { getHoverForFileElement } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { convertSchema } from '../../../src/common/datasets/schemaConversion';
@@ -226,6 +226,29 @@ suite('Aliases of a Schema option', () => {
                 '<name>': { type: 'string', description: 'd', aliases: ['x'] },
             });
             assert.strictEqual(errors.length, 1);
+        });
+    });
+
+    suite('the check of the Dataset shape', () => {
+        function published(schema: unknown) {
+            return { shape: 3, build: 0, datasets: { 'schemas/mob.json': schema } };
+        }
+
+        test('passes Published datasets that fit it', () => {
+            assert.doesNotThrow(() => checkDatasetShape(published(data)));
+        });
+
+        test('fails a Dataset with a field that the shape lacks, and says what to run', () => {
+            const armor = { ...data.Armor, colour: 'red' };
+            assert.throws(
+                () => checkDatasetShape(published({ ...data, Armor: armor })),
+                (error: Error) => {
+                    assert.match(error.message, /\/datasets\/schemas~1mob\.json\/Armor\b.*colour/);
+                    assert.match(error.message, /MythicChecker changed the Dataset shape/);
+                    assert.match(error.message, /`pixi run shape`.*`pnpm run scripts`/s);
+                    return true;
+                }
+            );
         });
     });
 });

@@ -1,12 +1,20 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import Ajv2020, { type ErrorObject } from 'ajv/dist/2020';
+
+import shape from '../../datasets-v3.shape.json';
 import {
     PUBLISHED_DATASETS_FILE,
     SCHEMAS_FOLDER,
 } from '../../src/common/datasets/publishedDatasets';
 import type { SchemaDataset, SchemaOption } from '../../src/common/datasets/types/Schema';
-import { readBundledCopy } from './publishedDatasets';
+import { readBundledCopy, readBundledCopyFile } from './publishedDatasets';
+
+/** How many of the places that do not fit the Dataset shape its error names. */
+const SHOWN_SHAPE_ERRORS = 5;
+
+const fitsShape = new Ajv2020({ allErrors: true }).compile(shape);
 
 /** The Datasets that versions up to 1.7.8 download, which stay as they are. */
 const oldDataDir = path.join(__dirname, '../..', 'data');
@@ -67,6 +75,32 @@ function sectionErrors(option: SchemaOption, where: string): string[] {
     ];
 }
 
+/** A place in the Published datasets that does not fit the Dataset shape, and why. */
+function describeShapeError({ instancePath, message, params }: ErrorObject): string {
+    const field = 'additionalProperty' in params ? `: ${params.additionalProperty}` : '';
+    return `${instancePath || '/'} ${message}${field}`;
+}
+
+/**
+ * Fails when the Published datasets do not fit `datasets-v3.shape.json`: MythicChecker changed the
+ * Dataset shape, and this repo has not taken the new one yet.
+ */
+export function checkDatasetShape(published: unknown): void {
+    if (fitsShape(published)) {
+        return;
+    }
+    const errors = (fitsShape.errors ?? []).map(describeShapeError);
+    const more = errors.length - SHOWN_SHAPE_ERRORS;
+    throw new Error(
+        [
+            `The Published datasets do not fit datasets-v3.shape.json: MythicChecker changed the Dataset shape.`,
+            ...errors.slice(0, SHOWN_SHAPE_ERRORS),
+            ...(more > 0 ? [`and ${more} more`] : []),
+            'Run `pixi run shape` in MythicChecker, then `pnpm run scripts` here.',
+        ].join('\n')
+    );
+}
+
 /**
  * Warns of each Schema of the Bundled copy whose Aliases clash. It fails nothing: MythicChecker
  * makes the Schemas, so a clash is fixed there, and the published data cannot wait for it.
@@ -90,6 +124,8 @@ export function checkJsonFiles() {
         invalid: 0,
     };
     checkJsons(oldDataDir, score);
+    console.log(`Checking ${PUBLISHED_DATASETS_FILE} against datasets-v3.shape.json`);
+    checkDatasetShape(readBundledCopyFile());
     warnOfSchemaAliases();
 
     console.log(`Summary: ${score.valid} valid JSON files, ${score.invalid} invalid JSON files.`);
