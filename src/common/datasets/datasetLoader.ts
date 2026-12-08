@@ -14,7 +14,7 @@ import {
 } from './customDatasets';
 import { LOCAL_ENUMS_FOLDER } from './enumSources';
 import { readPublishedDatasets } from './datasetCopies';
-import { BuiltInDatasets, datasetName } from './publishedDatasets';
+import { BuiltInDatasets, datasetName, type PublishedDatasets } from './publishedDatasets';
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
@@ -31,13 +31,12 @@ import { type Mechanic } from './types/Mechanic';
 
 type RegistryKey = keyof typeof ScribeMechanicHandler.registry;
 
-/** The files of a whole set of Datasets, read: nothing of them is in use yet. */
-interface DatasetFiles {
+/** The files of the built-in Datasets, read from one Published datasets file. */
+interface BuiltInFiles {
     /** The build number of the Published datasets: none when they cannot be read. */
     build: number | undefined;
     enums: { identifier: string; path: string; values: Enum }[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
-    custom: CustomDatasetFile[];
     schemas: SchemaFile[];
     keyAliases: Record<string, string[]>;
     conditionActions: Enum;
@@ -45,8 +44,14 @@ interface DatasetFiles {
     fileTypes: Record<string, FileType>;
 }
 
+/** The files of a whole set of Datasets, read: nothing of them is in use yet. */
+interface DatasetFiles {
+    builtIn: BuiltInFiles;
+    custom: CustomDatasetFile[];
+}
+
 let latestLoad = 0;
-let buildInUse: number | undefined;
+let builtInInUse: BuiltInFiles | undefined;
 let markLoaded: () => void;
 const loaded = new Promise<void>((resolve) => (markLoaded = resolve));
 
@@ -57,13 +62,15 @@ export function whenDatasetsLoaded(): Promise<void> {
 
 /** The build number of the Published datasets in use: none when they could not be read. */
 export function builtInBuild(): number | undefined {
-    return buildInUse;
+    return builtInInUse?.build;
 }
 
 /**
  * Reads a whole new set of Datasets, the built-in ones and the Custom datasets, then puts it in
  * use at once, in place of the old one: until then the old set stays in use, and nothing of it
  * stays after. It is false when a later load started meanwhile, whose set is put in use instead.
+ * When no Published datasets can be read, the built-in Datasets in use stay, with the new Custom
+ * datasets: broken data never replaces working data.
  */
 export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<boolean> {
     const load = ++latestLoad;
@@ -84,13 +91,21 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
         readPublishedDatasets(context),
         readCustomDatasets(),
     ]);
+    if (!published && builtInInUse) {
+        getLogger().warn('No Published datasets could be read: the built-in Datasets in use stay');
+        return { builtIn: builtInInUse, custom };
+    }
+    return { builtIn: readBuiltInFiles(published), custom };
+}
+
+/** The built-in Datasets of these Published datasets: empty ones when there are none. */
+function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFiles {
     const datasets = new BuiltInDatasets(published?.datasets);
     const versions = datasets.list<string>('meta/minecraftversions.json');
     return {
         build: published?.build,
         enums: readEnums(datasets, getMinecraftVersion(versions)),
         mechanics: readMechanics(datasets),
-        custom,
         schemas: readSchemaDatasets(datasets),
         keyAliases: readKeyAliases(datasets),
         conditionActions: readConditionActions(datasets),
@@ -103,7 +118,7 @@ async function readDatasetFiles(context: vscode.ExtensionContext): Promise<Datas
 function readEnums(
     datasets: BuiltInDatasets,
     minecraftVersion: string | undefined
-): DatasetFiles['enums'] {
+): BuiltInFiles['enums'] {
     const versionPaths = minecraftVersion ? datasets.pathsIn(`versions/${minecraftVersion}`) : [];
     return [...datasets.pathsIn(LOCAL_ENUMS_FOLDER), ...versionPaths].map((path) => ({
         identifier: datasetName(path),
@@ -112,7 +127,7 @@ function readEnums(
     }));
 }
 
-function readMechanics(datasets: BuiltInDatasets): DatasetFiles['mechanics'] {
+function readMechanics(datasets: BuiltInDatasets): BuiltInFiles['mechanics'] {
     return Object.entries(ScribeMechanicHandler.registry).flatMap(([key, registry]) =>
         (registry.folder ? datasets.pathsIn(registry.folder) : []).map((path) => ({
             registry: key as RegistryKey,
@@ -128,9 +143,9 @@ function readMechanics(datasets: BuiltInDatasets): DatasetFiles['mechanics'] {
  * the file types last, as they use the Schemas.
  * The Custom datasets come after the built-in ones, so that theirs win.
  */
-function useDatasets(files: DatasetFiles): void {
+function useDatasets({ builtIn, custom }: DatasetFiles): void {
     const enums = new ScribeEnumHandlerImpl();
-    for (const { identifier, path, values } of files.enums) {
+    for (const { identifier, path, values } of builtIn.enums) {
         try {
             enums.addEnum(identifier, path, values);
         } catch (error) {
@@ -139,28 +154,28 @@ function useDatasets(files: DatasetFiles): void {
     }
     enums.initializeScriptedEnums();
     addScriptedEnums(enums, ScribeMechanicHandler);
-    addCustomEnums(enums, files.custom);
+    addCustomEnums(enums, custom);
     setScribeEnumHandler(enums);
 
     ScribeMechanicHandler.replaceRegistries();
-    for (const { registry, path, mechanics } of files.mechanics) {
+    for (const { registry, path, mechanics } of builtIn.mechanics) {
         try {
             ScribeMechanicHandler.registry[registry].addMechanic(...mechanics);
         } catch (error) {
             getLogger().error(error, `Failed to load the ${registry} dataset ${path}`);
         }
     }
-    addCustomMechanics(files.custom);
+    addCustomMechanics(custom);
     ScribeMechanicHandler.finalize();
 
-    setSchemaDatasets(files.schemas);
-    setKeyAliases(files.keyAliases);
-    setConditionActions(files.conditionActions);
+    setSchemaDatasets(builtIn.schemas);
+    setKeyAliases(builtIn.keyAliases);
+    setConditionActions(builtIn.conditionActions);
     try {
-        setPlaceholders(files.placeholders);
+        setPlaceholders(builtIn.placeholders);
     } catch (error) {
         getLogger().error(error, 'Error while loading placeholders');
     }
-    setFileTypes(files.fileTypes);
-    buildInUse = files.build;
+    setFileTypes(builtIn.fileTypes);
+    builtInInUse = builtIn;
 }

@@ -278,14 +278,15 @@ suite('Loading the Datasets', () => {
             ['that is not whole', () => '{"shape": 3, "build": 1, "datasets": {'],
         ];
         for (const [what, text] of unreadable) {
-            test(`a file ${what} is not read, and the Custom datasets still load`, async function () {
+            test(`a file ${what} does not replace the built-in Datasets in use, and the Custom datasets still load`, async function () {
                 this.timeout(60000);
                 const enumFile = { version: 2, data: { GOOD: { description: '' } } };
                 write('unreadable/goodenum.json', enumFile);
                 customDatasets = [customDataset('Enum', 'File', 'unreadable/goodenum.json')];
                 const errors = sinon.stub(getLogger(), 'error');
                 await loadDatasets(withPublishedDatasets(text()));
-                assert.deepStrictEqual(valuesOf('material'), []);
+                assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
+                assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
                 assert.deepStrictEqual(valuesOf('goodenum'), ['GOOD']);
                 const logged = errors.getCalls().map((call) => String(call.args[1]));
                 assert.ok(
