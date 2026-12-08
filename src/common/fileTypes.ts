@@ -1,22 +1,8 @@
 // The build scripts read this file too, so it uses nothing of VS Code.
+import type { FileType } from './datasets/types/generated';
 
-/** A type of config file. Follows `dataset_contract.py` of MythicChecker. */
-export interface FileType {
-    /** What the settings call it. */
-    title: string;
-    plugin: string;
-    /** The folder of a pack whose files are of this type. */
-    folder?: string;
-    /** The one file of a pack that is of this type. */
-    file?: string;
-    /** What comes before the extension of a file in the folder `Files`: `x.mob.yml`. */
-    identifiers?: string[];
-    schema?: string;
-    /** Top-level keys whose own keys are entries -> the Schema of those. */
-    sections?: Record<string, string>;
-    /** The Schema is that of the file, not of each of its top-level keys. */
-    wholeFile?: boolean;
-}
+/** A type of config file, generated from `datasets-v3.shape.json`, the Dataset shape. */
+export type { FileType };
 
 const SEPARATOR = '[\\\\\\/]';
 const EXTENSION = '\\.(yaml|yml|txt)$';
