@@ -42,14 +42,18 @@ suite('Loading the Datasets', () => {
         folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
         server = http.createServer((request, response) => {
             onRequest();
-            const file = request.url!.slice(1);
-            const served = path.resolve(folder, file);
-            const relative = path.relative(folder, served);
-            if (relative.startsWith('..') || path.isAbsolute(relative)) {
+            // Only a file written in the folder is sent: the path is that of the file found, never
+            // one built from the request.
+            const file = fs
+                .readdirSync(folder, { recursive: true, encoding: 'utf8' })
+                .map((name) => name.split(path.sep).join('/'))
+                .find((name) => name === request.url!.slice(1));
+            if (file === undefined) {
                 response.statusCode = 404;
                 response.end();
                 return;
             }
+            const served = path.join(folder, file);
             setTimeout(() => response.end(fs.readFileSync(served)), late.has(file) ? 1000 : 0);
         });
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
