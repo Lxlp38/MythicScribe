@@ -7,7 +7,9 @@
         "test/node/index.ts",
         "test/node/suite/*.ts",
         // VS Code's Testing view reads it; it is the only user of @vscode/test-cli.
-        ".vscode-test.mjs"
+        ".vscode-test.mjs",
+        // esbuild.js aliases `assert` to it in the web tests, which knip does not read.
+        "test/web/assert.ts"
     ],
     "project": ["src/**/*.{ts,js}", "test/**/*.ts", "scripts/**/*.ts"],
     // esbuild.js aliases `path` to it in the web build, which knip does not read.

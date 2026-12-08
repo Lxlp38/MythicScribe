@@ -9,10 +9,12 @@ import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
 import {
-    loadCustomDatasets,
+    addCustomEnums,
+    addCustomMechanics,
+    readCustomDatasets,
     removeCustomDataset,
 } from '../../../src/common/datasets/customDatasets';
-import { getScribeEnumHandler, onEnumLoaded } from '../../../src/common/datasets/ScribeEnum';
+import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import {
     MythicAttribute,
     ScribeMechanicHandler,
@@ -178,7 +180,6 @@ suite('Custom Datasets', () => {
     setup(() => {
         ScribeMechanicHandler.emptyDatasets();
         const handler = getScribeEnumHandler();
-        handler.context.value = {} as vscode.ExtensionContext;
         handler.emptyDatasets();
         handler.initializeScriptedEnums();
         handler.addLambdaEnum('material', ['STONE', 'DIRT']);
@@ -204,7 +205,10 @@ suite('Custom Datasets', () => {
             update: () => Promise.resolve(),
             has: () => true,
         } as unknown as vscode.WorkspaceConfiguration);
-        await loadCustomDatasets();
+        // As the loader adds them, after the built-in Datasets.
+        const files = await readCustomDatasets();
+        addCustomEnums(getScribeEnumHandler(), files);
+        addCustomMechanics(files);
     }
 
     function loaded(name: string) {
@@ -241,7 +245,7 @@ suite('Custom Datasets', () => {
                     pathOrUrl: pathOrUrl(source, `${name}enum.json`),
                 });
                 const found = getScribeEnumHandler().getEnum(`${name}enum`)!;
-                const dataset = await found.waitForDataset();
+                const dataset = found.getDataset();
                 assert.deepStrictEqual(Array.from(dataset.keys()), ['FIRST', 'SECOND', 'ALIAS']);
                 // The Enum's Attributes have the new shape, whatever the file has.
                 assert.deepStrictEqual(
@@ -351,7 +355,7 @@ suite('Custom Datasets', () => {
             source: 'File',
             pathOrUrl: pathOrUrl('File', 'versions.json'),
         });
-        const dataset = await getScribeEnumHandler().getEnum('versions')!.waitForDataset();
+        const dataset = getScribeEnumHandler().getEnum('versions')!.getDataset();
         assert.deepStrictEqual(Array.from(dataset.keys()), ['version', 'data']);
         sinon.assert.notCalled(errors);
     });
@@ -426,52 +430,39 @@ suite('Custom Datasets', () => {
 
     test('an Enum with the name of an existing Enum adds its values to it', async () => {
         write('material.json', { version: 2, data: { GRASS: { description: '' } } });
-        const expanded = new Promise<void>((resolve) => {
-            const listener = onEnumLoaded((loadedEnum) => {
-                if (loadedEnum === getScribeEnumHandler().getEnum('material')) {
-                    listener.dispose();
-                    resolve();
-                }
-            });
-        });
         await load({
             elementType: 'Enum',
             source: 'File',
             pathOrUrl: pathOrUrl('File', 'material.json'),
         });
-        await expanded;
         const dataset = getScribeEnumHandler().getEnum('material')!.getDataset();
         assert.deepStrictEqual(Array.from(dataset.keys()), ['STONE', 'DIRT', 'GRASS']);
         sinon.assert.notCalled(errors);
     });
 
-    test('an Enum with an unknown version is reported, and is empty', async () => {
+    test('an Enum with an unknown version is reported, and left out', async () => {
         write('unknownenum.json', { version: 3, data: enumValues([]) });
         await load({
             elementType: 'Enum',
             source: 'File',
             pathOrUrl: pathOrUrl('File', 'unknownenum.json'),
         });
-        const dataset = await getScribeEnumHandler().getEnum('unknownenum')!.waitForDataset();
-        assert.strictEqual(dataset.size, 0);
+        assert.strictEqual(getScribeEnumHandler().getEnum('unknownenum'), undefined);
         sinon.assert.calledOnce(errors);
+        assert.match(String(errors.firstCall.args[1]), /unknownenum\.json/);
     });
 
-    test('an Enum that cannot be read is reported, and stops no one waiting for it', async () => {
+    test('an Enum that cannot be read is reported, and adds nothing to the Enum of its name', async () => {
         // A name that is no list: the file parses, and reading the value's names fails.
-        write('unreadableenum.json', { version: 2, data: { A: { name: 'b' } } });
-        const announced = getScribeEnumHandler().enumCallback.register('unreadableenum');
+        write('material.json', { version: 2, data: { GRASS: { name: 'b' } } });
         await load({
             elementType: 'Enum',
             source: 'File',
-            pathOrUrl: pathOrUrl('File', 'unreadableenum.json'),
+            pathOrUrl: pathOrUrl('File', 'material.json'),
         });
-        await getScribeEnumHandler().getEnum('unreadableenum')!.waitForDataset();
-        // Placeholders wait on this callback: it runs with what loaded, by the time loading ends.
-        const announcedEnum = await Promise.race([announced, Promise.resolve(undefined)]);
-        assert.strictEqual(announcedEnum, getScribeEnumHandler().getEnum('unreadableenum'));
-        assert.deepStrictEqual(Array.from(announcedEnum!.getDataset().keys()), ['A']);
+        const dataset = getScribeEnumHandler().getEnum('material')!.getDataset();
+        assert.deepStrictEqual(Array.from(dataset.keys()), ['STONE', 'DIRT']);
         sinon.assert.calledOnce(errors);
-        assert.match(String(errors.firstCall.args[1]), /unreadableenum\.json/);
+        assert.match(String(errors.firstCall.args[1]), /material\.json/);
     });
 });

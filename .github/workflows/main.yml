@@ -78,8 +78,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
         env:
-          # Chromium is only for `pnpm run openweb`, which no workflow runs.
+          # Chromium is only for `pnpm run openweb` and the web tests, which this job does not run.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # Always the newest Published datasets. When the step fails, and why: docs/releasing.md.
+      - name: Download the Published datasets
+        run: pnpm run data
 
       - name: Package the extension
         id: package
@@ -87,6 +91,32 @@ jobs:
           file="mythicscribe-${GITHUB_REF_NAME#v}.vsix"
           pnpm exec vsce package --no-dependencies --out "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      # Packaging runs `pnpm run scripts`, which writes package.json and generated/enumList/ from
+      # the data: the release ships the generated files of its commit. What to do: docs/releasing.md.
+      - name: Check the newest data changes no tracked file
+        run: |
+          if ! git diff --quiet; then
+            git diff --stat
+            echo "::error::The newest Published datasets change the tracked files above. Run 'pnpm run scripts', commit, and tag that commit again (see docs/releasing.md)"
+            exit 1
+          fi
+          echo "The newest Published datasets change no tracked file"
+
+      - name: Check the .vsix has the Published datasets, and not the data folder
+        env:
+          VSIX: ${{ steps.package.outputs.file }}
+        run: |
+          files="$(unzip -Z1 "$VSIX")"
+          if ! grep -qx "extension/datasets-v3.json" <<< "$files"; then
+            echo "::error::$VSIX has no extension/datasets-v3.json"
+            exit 1
+          fi
+          if grep -qE "^extension/data/" <<< "$files"; then
+            echo "::error::$VSIX has files of data/"
+            exit 1
+          fi
+          echo "$VSIX has datasets-v3.json, and not the data folder"
 
       - name: Create the GitHub release with the .vsix
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5

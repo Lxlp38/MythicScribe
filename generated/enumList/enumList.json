@@ -1,312 +1,467 @@
 [
   {
     "id": "achievementcriteria",
-    "path": "data-v2/mythic/achievementcriteria.json",
+    "path": "mythic/achievementcriteria.json",
     "type": "Static"
   },
   {
     "id": "audience",
-    "path": "data-v2/mythic/audience.json",
+    "path": "mythic/audience.json",
+    "type": "Static"
+  },
+  {
+    "id": "builtinreagent",
+    "path": "mythic/builtinreagent.json",
     "type": "Static"
   },
   {
     "id": "chargerestoreorder",
-    "path": "data-v2/mythic/chargerestoreorder.json",
+    "path": "mythic/chargerestoreorder.json",
+    "type": "Static"
+  },
+  {
+    "id": "clickcomboinput",
+    "path": "mythic/clickcomboinput.json",
     "type": "Static"
   },
   {
     "id": "clickcombomode",
-    "path": "data-v2/mythic/clickcombomode.json",
+    "path": "mythic/clickcombomode.json",
     "type": "Static"
   },
   {
     "id": "comparevalues_operator",
-    "path": "data-v2/mythic/comparevalues_operator.json",
+    "path": "mythic/comparevalues_operator.json",
     "type": "Static"
   },
   {
     "id": "conditionaction",
-    "path": "data-v2/mythic/conditionaction.json",
+    "path": "mythic/conditionaction.json",
     "type": "Static"
   },
   {
     "id": "cooldownmode",
-    "path": "data-v2/mythic/cooldownmode.json",
+    "path": "mythic/cooldownmode.json",
     "type": "Static"
   },
   {
     "id": "culltype",
-    "path": "data-v2/mythic/culltype.json",
+    "path": "mythic/culltype.json",
+    "type": "Static"
+  },
+  {
+    "id": "customblock_addon",
+    "path": "mythic/customblock_addon.json",
+    "type": "Static"
+  },
+  {
+    "id": "customblocktype",
+    "path": "mythic/customblocktype.json",
     "type": "Static"
   },
   {
     "id": "despawnmode",
-    "path": "data-v2/mythic/despawnmode.json",
+    "path": "mythic/despawnmode.json",
     "type": "Static"
   },
   {
     "id": "dropmethod",
-    "path": "data-v2/mythic/dropmethod.json",
+    "path": "mythic/dropmethod.json",
     "type": "Static"
   },
   {
     "id": "droptype",
-    "path": "data-v2/mythic/droptype.json",
+    "path": "mythic/droptype.json",
+    "type": "Static"
+  },
+  {
+    "id": "easing",
+    "path": "mythic/easing.json",
+    "type": "Static"
+  },
+  {
+    "id": "enchantmentslot",
+    "path": "mythic/enchantmentslot.json",
     "type": "Static"
   },
   {
     "id": "mythicbukkitattributes",
-    "path": "data-v2/mythic/enums/mythicbukkitattributes.json",
+    "path": "mythic/enums/mythicbukkitattributes.json",
     "type": "Static"
   },
   {
     "id": "equipslot",
-    "path": "data-v2/mythic/equipslot.json",
+    "path": "mythic/equipslot.json",
     "type": "Static"
   },
   {
     "id": "experiencecurvetype",
-    "path": "data-v2/mythic/experiencecurvetype.json",
+    "path": "mythic/experiencecurvetype.json",
     "type": "Static"
   },
   {
     "id": "experiencesourcetype",
-    "path": "data-v2/mythic/experiencesourcetype.json",
+    "path": "mythic/experiencesourcetype.json",
     "type": "Static"
   },
   {
     "id": "fluid",
-    "path": "data-v2/mythic/fluid.json",
+    "path": "mythic/fluid.json",
     "type": "Static"
   },
   {
     "id": "furnitureorientation",
-    "path": "data-v2/mythic/furnitureorientation.json",
+    "path": "mythic/furnitureorientation.json",
     "type": "Static"
   },
   {
     "id": "furnitureplacement",
-    "path": "data-v2/mythic/furnitureplacement.json",
+    "path": "mythic/furnitureplacement.json",
     "type": "Static"
   },
   {
     "id": "furnituretype",
-    "path": "data-v2/mythic/furnituretype.json",
+    "path": "mythic/furnituretype.json",
     "type": "Static"
   },
   {
     "id": "glowcolor",
-    "path": "data-v2/mythic/glowcolor.json",
+    "path": "mythic/glowcolor.json",
+    "type": "Static"
+  },
+  {
+    "id": "haspoints_metric",
+    "path": "mythic/haspoints_metric.json",
     "type": "Static"
   },
   {
     "id": "itemtype",
-    "path": "data-v2/mythic/itemtype.json",
+    "path": "mythic/itemtype.json",
+    "type": "Static"
+  },
+  {
+    "id": "lootdistributionmode",
+    "path": "mythic/lootdistributionmode.json",
+    "type": "Static"
+  },
+  {
+    "id": "lootgenerationaction",
+    "path": "mythic/lootgenerationaction.json",
+    "type": "Static"
+  },
+  {
+    "id": "addcounter_mode",
+    "path": "mythic/mechanicScoped/addcounter_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "addcounter_scope",
+    "path": "mythic/mechanicScoped/addcounter_scope.json",
     "type": "Static"
   },
   {
     "id": "addtrade_action",
-    "path": "data-v2/mythic/mechanicScoped/addtrade_action.json",
+    "path": "mythic/mechanicScoped/addtrade_action.json",
+    "type": "Static"
+  },
+  {
+    "id": "blockdrops_spawnerusemode",
+    "path": "mythic/mechanicScoped/blockdrops_spawnerusemode.json",
+    "type": "Static"
+  },
+  {
+    "id": "curezombievillager_mode",
+    "path": "mythic/mechanicScoped/curezombievillager_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "curseitem_mode",
+    "path": "mythic/mechanicScoped/curseitem_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "curseitem_type",
+    "path": "mythic/mechanicScoped/curseitem_type.json",
     "type": "Static"
   },
   {
     "id": "displaytransformation_action",
-    "path": "data-v2/mythic/mechanicScoped/displaytransformation_action.json",
+    "path": "mythic/mechanicScoped/displaytransformation_action.json",
     "type": "Static"
   },
   {
     "id": "displaytransformation_type",
-    "path": "data-v2/mythic/mechanicScoped/displaytransformation_type.json",
+    "path": "mythic/mechanicScoped/displaytransformation_type.json",
+    "type": "Static"
+  },
+  {
+    "id": "enchant_mode",
+    "path": "mythic/mechanicScoped/enchant_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "enchantattribute_mode",
+    "path": "mythic/mechanicScoped/enchantattribute_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "enchantimmunity_mode",
+    "path": "mythic/mechanicScoped/enchantimmunity_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "enchantitemattribute_mode",
+    "path": "mythic/mechanicScoped/enchantitemattribute_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "experience_mode",
+    "path": "mythic/mechanicScoped/experience_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "experience_unit",
+    "path": "mythic/mechanicScoped/experience_unit.json",
+    "type": "Static"
+  },
+  {
+    "id": "fireenchanttrigger_mode",
+    "path": "mythic/mechanicScoped/fireenchanttrigger_mode.json",
     "type": "Static"
   },
   {
     "id": "modifyprojectile_action",
-    "path": "data-v2/mythic/mechanicScoped/modifyprojectile_action.json",
+    "path": "mythic/mechanicScoped/modifyprojectile_action.json",
     "type": "Static"
   },
   {
     "id": "modifyprojectile_trait",
-    "path": "data-v2/mythic/mechanicScoped/modifyprojectile_trait.json",
+    "path": "mythic/mechanicScoped/modifyprojectile_trait.json",
+    "type": "Static"
+  },
+  {
+    "id": "mount_mode",
+    "path": "mythic/mechanicScoped/mount_mode.json",
+    "type": "Static"
+  },
+  {
+    "id": "partyteleport_destination",
+    "path": "mythic/mechanicScoped/partyteleport_destination.json",
+    "type": "Static"
+  },
+  {
+    "id": "playerstat_mode",
+    "path": "mythic/mechanicScoped/playerstat_mode.json",
     "type": "Static"
   },
   {
     "id": "projectile_bullettype",
-    "path": "data-v2/mythic/mechanicScoped/projectile_bullettype.json",
+    "path": "mythic/mechanicScoped/projectile_bullettype.json",
     "type": "Static"
   },
   {
     "id": "projectile_highaccuracymode",
-    "path": "data-v2/mythic/mechanicScoped/projectile_highaccuracymode.json",
+    "path": "mythic/mechanicScoped/projectile_highaccuracymode.json",
     "type": "Static"
   },
   {
     "id": "projectile_surfacemode",
-    "path": "data-v2/mythic/mechanicScoped/projectile_surfacemode.json",
+    "path": "mythic/mechanicScoped/projectile_surfacemode.json",
     "type": "Static"
   },
   {
     "id": "projectile_type",
-    "path": "data-v2/mythic/mechanicScoped/projectile_type.json",
-    "type": "Static"
-  },
-  {
-    "id": "sethealth_action",
-    "path": "data-v2/mythic/mechanicScoped/sethealth_action.json",
+    "path": "mythic/mechanicScoped/projectile_type.json",
     "type": "Static"
   },
   {
     "id": "setlevel_action",
-    "path": "data-v2/mythic/mechanicScoped/setlevel_action.json",
+    "path": "mythic/mechanicScoped/setlevel_action.json",
     "type": "Static"
   },
   {
     "id": "setmaxhealth_mode",
-    "path": "data-v2/mythic/mechanicScoped/setmaxhealth_mode.json",
+    "path": "mythic/mechanicScoped/setmaxhealth_mode.json",
     "type": "Static"
   },
   {
     "id": "setspeed_type",
-    "path": "data-v2/mythic/mechanicScoped/setspeed_type.json",
+    "path": "mythic/mechanicScoped/setspeed_type.json",
     "type": "Static"
   },
   {
     "id": "shoot_type",
-    "path": "data-v2/mythic/mechanicScoped/shoot_type.json",
+    "path": "mythic/mechanicScoped/shoot_type.json",
     "type": "Static"
   },
   {
     "id": "shootfireball_type",
-    "path": "data-v2/mythic/mechanicScoped/shootfireball_type.json",
+    "path": "mythic/mechanicScoped/shootfireball_type.json",
+    "type": "Static"
+  },
+  {
+    "id": "sound_emitter",
+    "path": "mythic/mechanicScoped/sound_emitter.json",
     "type": "Static"
   },
   {
     "id": "threat_mode",
-    "path": "data-v2/mythic/mechanicScoped/threat_mode.json",
+    "path": "mythic/mechanicScoped/threat_mode.json",
     "type": "Static"
   },
   {
     "id": "time_mode",
-    "path": "data-v2/mythic/mechanicScoped/time_mode.json",
+    "path": "mythic/mechanicScoped/time_mode.json",
     "type": "Static"
   },
   {
     "id": "togglesitting_mode",
-    "path": "data-v2/mythic/mechanicScoped/togglesitting_mode.json",
+    "path": "mythic/mechanicScoped/togglesitting_mode.json",
     "type": "Static"
   },
   {
     "id": "velocity_mode",
-    "path": "data-v2/mythic/mechanicScoped/velocity_mode.json",
+    "path": "mythic/mechanicScoped/velocity_mode.json",
     "type": "Static"
   },
   {
     "id": "mythicentity",
-    "path": "data-v2/mythic/mythicentity.json",
+    "path": "mythic/mythicentity.json",
     "type": "Static"
   },
   {
     "id": "paperattributeoperation",
-    "path": "data-v2/mythic/paperattributeoperation.json",
+    "path": "mythic/paperattributeoperation.json",
     "type": "Static"
   },
   {
     "id": "particle",
-    "path": "data-v2/mythic/particle.json",
+    "path": "mythic/particle.json",
+    "type": "Static"
+  },
+  {
+    "id": "profileloadingstrategy",
+    "path": "mythic/profileloadingstrategy.json",
+    "type": "Static"
+  },
+  {
+    "id": "projectilehittype",
+    "path": "mythic/projectilehittype.json",
     "type": "Static"
   },
   {
     "id": "quickcastactivator",
-    "path": "data-v2/mythic/quickcastactivator.json",
+    "path": "mythic/quickcastactivator.json",
+    "type": "Static"
+  },
+  {
+    "id": "quickcastdisplaylocation",
+    "path": "mythic/quickcastdisplaylocation.json",
     "type": "Static"
   },
   {
     "id": "quickcastmethod",
-    "path": "data-v2/mythic/quickcastmethod.json",
+    "path": "mythic/quickcastmethod.json",
     "type": "Static"
   },
   {
     "id": "randomspawnaction",
-    "path": "data-v2/mythic/randomspawnaction.json",
+    "path": "mythic/randomspawnaction.json",
     "type": "Static"
   },
   {
     "id": "randomspawngeneratortype",
-    "path": "data-v2/mythic/randomspawngeneratortype.json",
+    "path": "mythic/randomspawngeneratortype.json",
     "type": "Static"
   },
   {
     "id": "randomspawnpositiontype",
-    "path": "data-v2/mythic/randomspawnpositiontype.json",
+    "path": "mythic/randomspawnpositiontype.json",
     "type": "Static"
   },
   {
     "id": "recipetype",
-    "path": "data-v2/mythic/recipetype.json",
+    "path": "mythic/recipetype.json",
     "type": "Static"
   },
   {
     "id": "scoreaction",
-    "path": "data-v2/mythic/scoreaction.json",
+    "path": "mythic/scoreaction.json",
     "type": "Static"
   },
   {
     "id": "shape",
-    "path": "data-v2/mythic/shape.json",
+    "path": "mythic/shape.json",
     "type": "Static"
   },
   {
     "id": "shapeadv",
-    "path": "data-v2/mythic/shapeadv.json",
+    "path": "mythic/shapeadv.json",
+    "type": "Static"
+  },
+  {
+    "id": "sharedexperiencemode",
+    "path": "mythic/sharedexperiencemode.json",
     "type": "Static"
   },
   {
     "id": "spellconcurrentpolicy",
-    "path": "data-v2/mythic/spellconcurrentpolicy.json",
+    "path": "mythic/spellconcurrentpolicy.json",
     "type": "Static"
   },
   {
     "id": "spellreagenttiming",
-    "path": "data-v2/mythic/spellreagenttiming.json",
+    "path": "mythic/spellreagenttiming.json",
     "type": "Static"
   },
   {
     "id": "spellusabilitytiming",
-    "path": "data-v2/mythic/spellusabilitytiming.json",
+    "path": "mythic/spellusabilitytiming.json",
     "type": "Static"
   },
   {
     "id": "statexecutionpoint",
-    "path": "data-v2/mythic/statexecutionpoint.json",
+    "path": "mythic/statexecutionpoint.json",
     "type": "Static"
   },
   {
     "id": "statsmodifier",
-    "path": "data-v2/mythic/statsmodifier.json",
+    "path": "mythic/statsmodifier.json",
     "type": "Static"
   },
   {
     "id": "stattype",
-    "path": "data-v2/mythic/stattype.json",
+    "path": "mythic/stattype.json",
+    "type": "Static"
+  },
+  {
+    "id": "swaplevelmode",
+    "path": "mythic/swaplevelmode.json",
     "type": "Static"
   },
   {
     "id": "targetfilter",
-    "path": "data-v2/mythic/targetfilter.json",
+    "path": "mythic/targetfilter.json",
     "type": "Static"
   },
   {
     "id": "targetfiltersorter",
-    "path": "data-v2/mythic/targetfiltersorter.json",
+    "path": "mythic/targetfiltersorter.json",
+    "type": "Static"
+  },
+  {
+    "id": "variablecontains_comparetype",
+    "path": "mythic/variablecontains_comparetype.json",
     "type": "Static"
   },
   {
     "id": "variablescope",
-    "path": "data-v2/mythic/variablescope.json",
+    "path": "mythic/variablescope.json",
     "type": "Static"
   },
   {
     "id": "variabletype",
-    "path": "data-v2/mythic/variabletype.json",
+    "path": "mythic/variabletype.json",
     "type": "Static"
   },
   {

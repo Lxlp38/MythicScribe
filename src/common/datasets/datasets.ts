@@ -1,142 +1,26 @@
 import * as vscode from 'vscode';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
-import { atlasJsonRemoteUrl, GITHUB_API_COMMITS_URL } from '@common/constants';
-import { filesToUpdateProvider } from '@common/stateDataProvider';
 
 import { getLogger, logRejection } from '../providers/loggerProvider';
-import { ScribeMechanicHandler } from './ScribeMechanic';
-import { ensureComponentsExist, fetchJsonFromURL } from '../utils/uriutils';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
-import {
-    addCustomDataset,
-    createBundleDataset,
-    loadCustomDatasets,
-    removeCustomDataset,
-} from './customDatasets';
+import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { getEdcsUri } from './edcsUri';
-import { addScriptedEnums } from './ScriptedEnums';
-import { loadConditionActions } from './conditionActions';
-import { loadPlaceholders } from './ScribePlaceholder';
-import { loadKeyAliases, loadSchemaDatasets } from './schemaDatasets';
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeHash, AtlasDirectoryNode, AtlasRootNodeImpl } from './types/AtlasNode';
+import { builtInBuild, readAndUseDatasets } from './datasetLoader';
+import { downloadNewerDatasets } from './datasetCopies';
 
-// Not the keys of earlier versions, whose hashes are of the folder `data`.
-const LATEST_COMMIT_HASH = 'latestDataV2CommitHash';
-const SAVED_COMMIT_HASH = 'savedDataV2CommitHash';
-
-export async function loadDatasets(context: vscode.ExtensionContext) {
-    filesToUpdateProvider.clear();
+/**
+ * Loads the Datasets ({@link readAndUseDatasets}), then updates the enabled Plugins and, with
+ * `parseOnStartup`, scans the documents again: what changing the Custom datasets runs. A load
+ * that a later one replaces stops there.
+ */
+export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
     getLogger().debug(
         'Loading datasets from',
         ConfigProvider.registry.generic.get('datasetSource') || 'undefined'
     );
 
-    if (ConfigProvider.registry.generic.get('datasetSource') === 'GitHub') {
-        await initializeExtensionDatasetsClonedStorage();
-        const latestCommitHash = context.globalState.get<string>(LATEST_COMMIT_HASH);
-        const savedCommitHash = context.globalState.get<string>(SAVED_COMMIT_HASH);
-        if (!savedCommitHash || latestCommitHash !== savedCommitHash) {
-            getLogger().debug(
-                'Commit hash mismatch, updating datasets',
-                savedCommitHash?.toString() || 'undefined',
-                '-->',
-                latestCommitHash?.toString() || 'undefined'
-            );
-
-            const localFiles: Map<string, AtlasFileNodeHash> = new Map();
-            atlasDataNode.getFiles().forEach((file) => {
-                localFiles.set(file.path, file.getHash());
-            });
-            try {
-                // Fetch the atlas.json from GitHub
-                const atlasRemoteJson =
-                    await fetchJsonFromURL<AtlasDirectoryNode>(atlasJsonRemoteUrl);
-                if (!atlasRemoteJson) {
-                    throw new Error('Failed to fetch atlas.json from remote URL');
-                }
-                const atlasRemoteNode = new AtlasRootNodeImpl(
-                    atlasRemoteJson as unknown as AtlasDirectoryNode
-                );
-
-                // Compare with local atlas.json
-                const remoteFiles: Map<string, AtlasFileNodeHash> = new Map();
-                atlasRemoteNode.getFiles().forEach((file) => {
-                    getLogger().trace(
-                        'Found remote file: ' + file.path + ' with hash: ' + file.getHash()
-                    );
-                    remoteFiles.set(file.path, file.getHash());
-                });
-
-                const filesToUpdate: Set<string> = new Set();
-
-                // Determine which files need to be updated
-                localFiles.forEach((hash, path) => {
-                    const remoteHash = remoteFiles.get(path);
-                    getLogger().trace(
-                        `Comparing file: ${path}, local hash: ${hash}, remote hash: ${remoteHash}`
-                    );
-                    if (remoteHash && remoteHash !== hash) {
-                        filesToUpdate.add(path);
-                    }
-                });
-
-                // // Detect new files in remote that don't exist locally
-                // remoteFiles.forEach((hash, path) => {
-                //     if (!localFiles.has(path)) {
-                //         filesToUpdate.add(path);
-                //     }
-                // });
-
-                // Notify about files to update
-                filesToUpdate.forEach((filePath) => {
-                    getLogger().trace('File needs to update:', filePath);
-                    filesToUpdateProvider.run(filePath, 'shouldUpdate');
-                });
-                filesToUpdateProvider.setDefault('isFineAsIs');
-            } catch (error) {
-                getLogger().error(error, `Error fetching atlas.json`);
-                // If there's an error, assume all files need to be updated
-                filesToUpdateProvider.setDefault('shouldUpdate');
-            }
-            await context.globalState.update(SAVED_COMMIT_HASH, latestCommitHash);
-        } else {
-            filesToUpdateProvider.setDefault('isFineAsIs');
-            getLogger().debug('Commit hash matches, no need to update datasets');
-        }
-        logRejection(
-            fetchNextHash(latestCommitHash || '', context),
-            'Error while checking for the next dataset commit'
-        );
-    } else {
-        filesToUpdateProvider.setDefault('isFineAsIs');
+    if (!(await readAndUseDatasets(context))) {
+        return;
     }
-
-    // Load Enums
-    const enumHandler = getScribeEnumHandler();
-    enumHandler.loadEnumDatasets();
-    addScriptedEnums(enumHandler, ScribeMechanicHandler);
-
-    // Load Mechanic Datasets
-    const results = await Promise.allSettled([
-        ScribeMechanicHandler.loadMechanicDatasets(context),
-        loadCustomDatasets(),
-        loadSchemaDatasets(context),
-        loadKeyAliases(context),
-        loadConditionActions(context),
-    ]);
-    results.forEach((result) => {
-        if (result.status === 'rejected') {
-            getLogger().error(result.reason, 'Error while loading datasets');
-        }
-    });
-    // Finalize Mechanic Datasets
-    ScribeMechanicHandler.finalize();
-    // After the custom datasets, whose Enums are segments of placeholders too
-    await loadPlaceholders(context).catch((error) =>
-        getLogger().error(error, 'Error while loading placeholders')
-    );
 
     // Updates the plugins list based on newly found ones in datasets
     await finallySetEnabledPlugins();
@@ -145,91 +29,38 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
     }
 }
 
-async function fetchNextHash(latestCommitHash: string, ctx: vscode.ExtensionContext) {
-    const nextCommitHash = await fetchLatestCommitHash();
-    if (nextCommitHash && nextCommitHash !== latestCommitHash) {
-        getLogger().debug('Next commit hash:', nextCommitHash);
-        await ctx.globalState.update(LATEST_COMMIT_HASH, nextCommitHash);
-        // Settles when the user answers the notice: not awaited.
-        logRejection(
-            getLogger().options(
-                'New dataset update has been found. It will be applied the next time the datasets are loaded',
-                {
-                    'Reload Datasets Now': {
-                        type: 'command',
-                        target: 'MythicScribe.loadDatasets',
-                    },
-                }
-            ),
-            'Error while offering to reload the datasets'
-        );
-    }
-}
-
-async function initializeExtensionDatasetsClonedStorage() {
-    getLogger().debug('Initializing extension datasets cloned storage');
-    await ensureComponentsExist(getEdcsUri());
-}
-
-export async function clearExtensionDatasetsClonedStorage() {
-    getLogger().debug('Clearing extension datasets cloned storage');
-    const exists = await vscode.workspace.fs.stat(getEdcsUri()).then(
-        () => true,
-        () => false
-    );
-    if (exists) {
-        await vscode.workspace.fs.delete(getEdcsUri(), { recursive: true });
-    }
-    await initializeExtensionDatasetsClonedStorage();
-}
-
-// Function to fetch the latest commit hash from GitHub
-async function fetchLatestCommitHash(): Promise<string | null> {
-    getLogger().debug('Fetching latest commit hash from GitHub');
-    try {
-        const response = await fetch(GITHUB_API_COMMITS_URL);
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0 && typeof data[0].sha === 'string') {
-            getLogger().debug('Latest commit hash fetched: ' + data[0].sha);
-            return data[0].sha;
-        } else {
-            if (
-                typeof data === 'object' &&
-                data !== null &&
-                'message' in data &&
-                typeof data.message === 'string'
-            ) {
-                if (data.message.includes('rate limit exceeded')) {
-                    throw new Error(
-                        'GitHub API rate limit exceeded. Are you using a VPN or proxy?'
-                    );
-                }
-                throw new Error(
-                    'Error fetching latest commit hash. The request returned the following message: ' +
-                        data.message
-                );
-            }
-            throw new Error('Unexpected data format: ' + JSON.stringify(data));
-        }
-    } catch (error) {
-        getLogger().error(error, 'Error fetching latest commit hash');
-        return null;
-    }
-}
-
 export namespace CustomDatasetsHandling {
     export async function handleRemoveCustomDataset(ctx: vscode.ExtensionContext) {
         await removeCustomDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
     }
 
     export async function handleCreateBundleDataset(ctx: vscode.ExtensionContext) {
         await createBundleDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
     }
 
     export async function handleAddCustomDataset(ctx: vscode.ExtensionContext) {
         await addCustomDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
+    }
+}
+
+/**
+ * {@link loadDatasetsAndScan}, then, with the setting GitHub, downloads newer Datasets: at startup
+ * and when the user loads the Datasets. Newer ones are used once the Datasets load again, so that
+ * suggestions do not change while someone types: it offers to do that now.
+ */
+export async function loadDatasetsAndDownloadNewer(context: vscode.ExtensionContext) {
+    await loadDatasetsAndScan(context);
+    if (await downloadNewerDatasets(context, builtInBuild())) {
+        // Settles when the user answers the notice: not awaited.
+        logRejection(
+            getLogger().options(
+                'MythicScribe downloaded newer datasets. They are used from the next start.',
+                { 'Reload now': { type: 'command', target: 'MythicScribe.loadDatasets' } }
+            ),
+            'Error while offering to reload the datasets'
+        );
     }
 }

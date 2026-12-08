@@ -7,22 +7,28 @@ import {
     CustomDatasetSource,
     DatasetSource,
     LogLevel,
-    MinecraftVersions,
 } from './../../src/common/packageData';
-import { fileTypes, getFileRegex } from './../../src/common/fileTypes';
-import plugins from '../../data-v2/meta/plugins.json';
+import { type FileType, getFileRegex } from './../../src/common/fileTypes';
+import { META_DATASETS } from './../../src/common/datasets/publishedDatasets';
+import { readBundledCopy } from './publishedDatasets';
 
-const map: { [key: string]: { values: readonly string[]; default?: string } } = {
-    minecraftVersion: { values: ['latest', ...MinecraftVersions] },
+type SettingValues = { [key: string]: { values: readonly string[]; default?: string } };
+
+const settingValues = (minecraftVersions: string[]): SettingValues => ({
+    minecraftVersion: { values: ['latest', ...minecraftVersions] },
     datasetSource: { values: DatasetSource, default: 'GitHub' },
     attributeAliasUsedInCompletions: { values: attributeAliasUsedInCompletions },
     'customDatasets.elementType': { values: CustomDatasetElementType },
     'customDatasets.source': { values: CustomDatasetSource },
     logLevel: { values: LogLevel, default: 'debug' },
-};
+});
 
 export function writePackageData() {
     console.log('Writing package data...');
+    const datasets = readBundledCopy();
+    const fileTypes = datasets.object<Record<string, FileType>>(META_DATASETS.fileTypes);
+    const plugins = datasets.list<string>(META_DATASETS.plugins);
+    const map = settingValues(datasets.list<string>(META_DATASETS.minecraftVersions));
     let count = 0;
     const packageJsonPath = path.resolve(__dirname, '../../package.json');
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));

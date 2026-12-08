@@ -248,7 +248,7 @@
             "GitHub"
           ],
           "default": "GitHub",
-          "description": "Select what dataset to use: `GitHub` fetches the latest datasets from the repository, while `Local` uses the native one that came bundled with the extension"
+          "description": "Select what dataset to use: `GitHub` downloads newer datasets in the background, and uses them from the next start, while `Local` uses the ones that came bundled with the extension"
         },
         "MythicScribe.enableShortcuts": {
           "title": "Enable Shortcuts",
@@ -727,8 +727,10 @@
     "pretest": "pnpm run compile",
     "test": "node ./dist/node/test/runTests.js",
     "test:coverage": "pnpm run compile && c8 node ./dist/node/test/runTests.js",
+    "test:web": "pnpm run compile && tsx ./test/web/runTests.ts",
     "openweb": "pnpm run compile && vscode-test-web --extensionPath .",
     "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
+    "data": "tsx ./scripts/downloadDatasets.ts",
     "prepare": "husky"
   },
   "devDependencies": {

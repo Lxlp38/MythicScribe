@@ -103,6 +103,8 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 
 Files without a `version` are read in the old format, so datasets you already have still work.
 
+A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. A dataset that cannot be read is left out, and its error goes to the logs.
+
 Earlier versions of MythicScribe cannot read files with a `version`.
 
 

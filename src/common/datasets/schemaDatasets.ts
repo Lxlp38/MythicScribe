@@ -1,7 +1,6 @@
-import * as vscode from 'vscode';
 import { HangingObject } from '@common/utils/HangingObject';
 
-import { fileTypes } from '../fileTypes';
+import { type FileType } from '../fileTypes';
 import {
     getKeySchema,
     keyAliases,
@@ -12,14 +11,10 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { getLogger } from '../providers/loggerProvider';
-import { atlasDataNode } from './AtlasNode';
+import { type BuiltInDatasets, META_DATASETS, SCHEMAS_FOLDER } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
 import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
-
-const SCHEMAS_FOLDER = 'schemas';
 
 /** Set when the extension starts: the nodes it needs use the Schemas themselves. */
 export const mobVariables = new HangingObject<(context?: SchemaContext) => Schema>();
@@ -49,8 +44,10 @@ export function getSchema(name: string): Schema {
 }
 
 /** The Schema of a file type, or undefined if it has none. */
-export function getFileSchema(type: string): Schema | undefined {
-    const { schema: name, sections, wholeFile } = fileTypes[type];
+export function getFileSchema(
+    type: string,
+    { schema: name, sections, wholeFile }: FileType
+): Schema | undefined {
     if (!name && !sections) {
         return undefined;
     }
@@ -147,43 +144,56 @@ function replaceArray<T>(array: T[], values: T[]): void {
 }
 
 /** The name of a Schema: its path below the folder of the Schemas. */
-function getSchemaName(file: AtlasFileNodeImpl): string {
-    const path = file.path.split('/');
-    return path
-        .slice(path.indexOf(SCHEMAS_FOLDER) + 1)
-        .join('/')
-        .replace(/\.json$/, '');
+function getSchemaName(path: string): string {
+    return path.slice(SCHEMAS_FOLDER.length + 1).replace(/\.json$/, '');
 }
 
-export async function loadSchemaDatasets(context: vscode.ExtensionContext): Promise<void> {
-    const files = atlasDataNode.getNode(SCHEMAS_FOLDER)?.getFiles() ?? [];
-    await Promise.all(
-        files.map(async (file) => {
-            const name = getSchemaName(file);
-            try {
-                const data = await new ScribeCloneableFile<SchemaDataset>(
-                    context,
-                    file
-                ).getObject();
-                setSchema(name, data);
-            } catch (error) {
-                getLogger().error(error, `Failed to load the Schema ${name}`);
-            }
-        })
-    );
+/** A Schema file of the Datasets, read. */
+export interface SchemaFile {
+    name: string;
+    data: SchemaDataset;
+}
+
+export function readSchemaDatasets(datasets: BuiltInDatasets): SchemaFile[] {
+    return datasets.pathsIn(SCHEMAS_FOLDER).map((path) => ({
+        name: getSchemaName(path),
+        data: datasets.object<SchemaDataset>(path),
+    }));
+}
+
+/** The names of the Schemas that the Datasets in use have. */
+let loadedSchemas = new Set<string>();
+
+/**
+ * Puts the Schemas of a new set of Datasets in use: a Schema that the old set had and the new
+ * one lacks is emptied. The Enums of the new set are in use already.
+ */
+export function setSchemaDatasets(files: SchemaFile[]): void {
+    const names = new Set(files.map(({ name }) => name));
+    for (const name of loadedSchemas) {
+        if (!names.has(name)) {
+            setSchema(name, {});
+        }
+    }
+    loadedSchemas = names;
+    for (const { name, data } of files) {
+        try {
+            setSchema(name, data);
+        } catch (error) {
+            getLogger().error(error, `Failed to load the Schema ${name}`);
+        }
+    }
     updateLineKeys();
     getLogger().debug(`Loaded ${files.length} Schemas`);
 }
 
-export async function loadKeyAliases(context: vscode.ExtensionContext): Promise<void> {
-    const file = atlasDataNode.getNode('meta/keyaliases.json');
-    if (!(file instanceof AtlasFileNodeImpl)) {
-        return;
-    }
-    const data = await new ScribeCloneableFile(context, file).get();
-    for (const [name, keys] of Object.entries(data as unknown as Record<string, string[]>)) {
-        if (name in keyAliases) {
-            replaceArray(keyAliases[name as keyof typeof keyAliases], keys);
-        }
+export function readKeyAliases(datasets: BuiltInDatasets): Record<string, string[]> {
+    return datasets.object(META_DATASETS.keyAliases);
+}
+
+/** Puts the key aliases of a new set of Datasets in use: a list that it lacks is emptied. */
+export function setKeyAliases(data: Record<string, string[]>): void {
+    for (const [name, keys] of Object.entries(keyAliases)) {
+        replaceArray(keys, data[name] ?? []);
     }
 }

@@ -4,16 +4,16 @@ import { retriggerCompletionsCommand } from '@common/constants';
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
-import { atlasDataNode } from './AtlasNode';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
+import {
+    type BuiltInDatasets,
+    datasetName,
+    META_DATASETS,
+    META_KEYWORDS_DATASET,
+    PLACEHOLDERS_FOLDER,
+} from './publishedDatasets';
 import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 
 /** The folder of the Placeholder Datasets and of the Meta keyword Dataset. */
-const PLACEHOLDER_FOLDER = 'placeholders';
-const META_KEYWORD_FILE = `${PLACEHOLDER_FOLDER}/metakeywords.json`;
-/** The Plugins, in the order the old data merges their placeholders in. */
-const PLUGIN_LIST_FILE = 'meta/plugins.json';
 
 /**
  * `text` without its attributes: each `{...}` group, from a `{` to the next `}`, so the text
@@ -271,7 +271,7 @@ export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] 
 }
 
 /** Replaces the placeholders with those of the Placeholder Datasets, merged into one. */
-export async function initializePlaceholders(placeholderDataset: PlaceholderDataset) {
+export function initializePlaceholders(placeholderDataset: PlaceholderDataset) {
     ScriptedPlaceholderSegmentHandler.clearSegments();
     ScribePlaceholderRoot.children = {};
 
@@ -364,7 +364,7 @@ const ScribePlaceholderMetaKeywordsRoot: MetaKeywordData[] = [];
  * Replaces the Meta keywords with those of the Meta keyword Dataset, and puts each after the
  * placeholders and keywords of its type. The placeholders are initialized first.
  */
-export async function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
+export function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
     ScribePlaceholderMetaKeywordsRoot.length = 0;
     for (const value of mkDataset) {
         const nodes = parsePlaceholder(value.keyword).getPlaceholderNodes();
@@ -457,33 +457,33 @@ export function mergePlaceholderDatasets(
     return Object.assign({}, ...sorted.map(({ dataset }) => dataset));
 }
 
+/** The Placeholder Datasets and the Meta keyword Dataset, read. */
+export interface PlaceholderFiles {
+    metaKeywords: MetaKeyword[];
+    plugins: string[];
+    datasets: { plugin: string; dataset: PlaceholderDataset }[];
+}
+
+export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
+    return {
+        metaKeywords: datasets.list<MetaKeyword>(META_KEYWORDS_DATASET),
+        plugins: datasets.list<string>(META_DATASETS.plugins),
+        datasets: datasets
+            .pathsIn(PLACEHOLDERS_FOLDER)
+            .filter((path) => path !== META_KEYWORDS_DATASET)
+            .map((path) => ({
+                plugin: datasetName(path),
+                dataset: datasets.object<PlaceholderDataset>(path),
+            })),
+    };
+}
+
 /**
- * Loaded with the Datasets, once the Enums are there: their names are segments of placeholders.
- * The Placeholder Datasets, one per Plugin, are merged by {@link mergePlaceholderDatasets}.
+ * Puts the placeholders of a new set of Datasets in use, once its Enums are: their names are
+ * segments of placeholders. The Placeholder Datasets, one per Plugin, are merged by
+ * {@link mergePlaceholderDatasets}.
  */
-export async function loadPlaceholders(context: vscode.ExtensionContext): Promise<void> {
-    const metaKeywordFile = atlasDataNode.getNode(META_KEYWORD_FILE);
-    const pluginList = atlasDataNode.getNode(PLUGIN_LIST_FILE);
-    const placeholderFiles = (atlasDataNode.getNode(PLACEHOLDER_FOLDER)?.getFiles() ?? []).filter(
-        (file) => file !== metaKeywordFile
-    );
-    const [metaKeywords, plugins, datasets] = await Promise.all([
-        metaKeywordFile instanceof AtlasFileNodeImpl
-            ? new ScribeCloneableFile<MetaKeyword>(context, metaKeywordFile).get()
-            : [],
-        pluginList instanceof AtlasFileNodeImpl
-            ? new ScribeCloneableFile<string>(context, pluginList).get()
-            : [],
-        Promise.all(
-            placeholderFiles.map(async (file) => ({
-                plugin: file.identifier,
-                dataset: await new ScribeCloneableFile<PlaceholderDataset>(
-                    context,
-                    file
-                ).getObject(),
-            }))
-        ),
-    ]);
-    await initializePlaceholders(mergePlaceholderDatasets(datasets, plugins));
-    await initializeMetaKeywords(metaKeywords);
+export function setPlaceholders({ metaKeywords, plugins, datasets }: PlaceholderFiles): void {
+    initializePlaceholders(mergePlaceholderDatasets(datasets, plugins));
+    initializeMetaKeywords(metaKeywords);
 }

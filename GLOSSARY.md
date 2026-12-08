@@ -32,6 +32,30 @@ _Avoid_: skill line
 What a name on a **Mechanic line** is: a mechanic, targeter (`@`), trigger (`~`), condition, inline condition (`?`), AI goal, AI target, consume effect or aura component.
 _Avoid_: registry, mechanic type
 
+**Dataset**:
+Data that the extension reads about the names that a plugin or Minecraft knows, such as the mechanics of one **Object type** or the values of an enum. A built-in one comes from MythicChecker; a **Custom dataset** comes from the user.
+_Avoid_: data file
+
+**Custom dataset**:
+A **Dataset** that the user adds, from a file or a link. Where it and a built-in **Dataset** of the same name both define a name or value, its own is used.
+_Avoid_: user dataset
+
+**Published datasets**:
+The one file that holds every built-in **Dataset**, with the number of its shape and a build number, higher in each newer one. MythicChecker publishes it. A version of the extension reads one shape only, from its **Bundled copy** or its **Downloaded copy**.
+_Avoid_: atlas, bundle (a kind of **Custom dataset**)
+
+**Bundled copy**:
+The **Published datasets** that ship inside the extension.
+_Avoid_: local data
+
+**Downloaded copy**:
+The **Published datasets** that the extension downloaded after it was installed, kept until a newer one replaces it.
+_Avoid_: EDCS, cloned storage, GitHub data
+
 **Built-in name**:
 A name that a plugin or Minecraft already knows, so no **Node** has to define it. A Built-in name of a reagent or an enchantment is a **Link** only while a file defines the **Node**.
 _Avoid_: vanilla name, hardcoded name
+
+**Shared name**:
+A name that two enabled plugins both give to something of the same **Object type**, so a **Mechanic line** that uses it could mean either. A **Custom dataset** that uses the name makes it its own.
+_Avoid_: collision, duplicate name

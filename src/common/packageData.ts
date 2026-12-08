@@ -1,8 +1,3 @@
-import minecraftVersions from '../../data-v2/meta/minecraftversions.json';
-
-/** The supported versions, newest first. */
-export const MinecraftVersions: readonly string[] = minecraftVersions;
-
 export const DatasetSource = ['Local', 'GitHub'] as const;
 export type DatasetSource = (typeof DatasetSource)[number];
 

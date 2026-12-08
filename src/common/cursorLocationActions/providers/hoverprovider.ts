@@ -45,7 +45,21 @@ function getHoverForNode([node]: MythicNode[]): vscode.ProviderResult<vscode.Hov
     );
 }
 
+/** The hover of a Mechanic: of each Mechanic of a Shared name, one after the other. */
 async function getHover(mechanic: MythicMechanic): Promise<vscode.Hover> {
+    const hoverContent = new vscode.MarkdownString(
+        mechanic.mechanics().map(getHoverText).join('\n\n---\n\n')
+    );
+
+    // Enable support for links
+    hoverContent.isTrusted = true;
+    hoverContent.supportHtml = true;
+
+    // Return the hover with the formatted content
+    return new vscode.Hover(hoverContent);
+}
+
+function getHoverText(mechanic: MythicMechanic): string {
     // Combine the mechanic names into a comma-separated string for the mechanic's names
     const mechanicNames = mechanic.name.join(', ');
 
@@ -96,13 +110,7 @@ ${mechanic.description}
     hoverContent.appendMarkdown(
         `\n\n[Get More Information By Visiting Its Wiki Page](${mechanic.link})`
     );
-
-    // Enable support for links
-    hoverContent.isTrusted = true;
-    hoverContent.supportHtml = true;
-
-    // Return the hover with the formatted content
-    return new vscode.Hover(hoverContent);
+    return hoverContent.value;
 }
 
 /**

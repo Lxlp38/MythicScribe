@@ -1,13 +1,7 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from './loggerProvider';
-import {
-    MinecraftVersions,
-    attributeAliasUsedInCompletions,
-    DatasetSource,
-    LogLevel,
-} from '../packageData';
-import { fileTypes } from '../fileTypes';
+import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../packageData';
 import { CallbackProvider } from './callbackProvider';
 
 class ConfigCache<
@@ -88,12 +82,8 @@ const genericConfigCache = {
     logLevel: undefined as LogLevel | undefined,
 };
 
-const fileRegexConfigCache: Record<string, string | undefined> = Object.fromEntries(
-    ['MythicMobs', ...Object.values(fileTypes).map(({ title }) => title)].map((key) => [
-        key,
-        undefined,
-    ])
-);
+/** `MythicMobs`, then each file type by its title: those come with the Datasets. */
+const fileRegexConfigCache: Record<string, string | undefined> = { MythicMobs: undefined };
 
 const fileParsingPolicyConfigCache = {
     parseOnStartup: undefined as boolean | undefined,
@@ -190,16 +180,25 @@ export const ConfigProvider = new ConfigProviderImpl();
 //     getConfigChangeFunctionCallbacks().push(callback);
 // }
 
-export function getMinecraftVersion(): string {
+/**
+ * The Minecraft version of the setting, of the versions that the Datasets have, newest first:
+ * `latest` is the newest of them. A version that they lack resets the setting to `latest`,
+ * unless they have none.
+ */
+export function getMinecraftVersion(versions: readonly string[]): string | undefined {
     const config = vscode.workspace.getConfiguration('MythicScribe');
     const value = ConfigProvider.registry.generic.get('minecraftVersion');
 
     if (value === 'latest') {
-        return MinecraftVersions[0];
+        return versions[0];
+    }
+    // The list could not be read: the setting is kept for the next load.
+    if (versions.length === 0) {
+        return typeof value === 'string' ? value : undefined;
     }
 
     // Check if the value is invalid
-    if (typeof value !== 'string' || !MinecraftVersions.includes(value)) {
+    if (typeof value !== 'string' || !versions.includes(value)) {
         const inspected = config.inspect<string>('minecraftVersion');
         let target: vscode.ConfigurationTarget | undefined;
 
@@ -217,7 +216,7 @@ export function getMinecraftVersion(): string {
         getLogger().warn(
             'Invalid MythicScribe.minecraftVersion configuration value detected. Resetting to default value "latest".'
         );
-        return MinecraftVersions[0];
+        return versions[0];
     }
 
     return value;

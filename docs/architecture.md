@@ -19,8 +19,10 @@ ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `sr
 
 Two names are close:
 
-- `fileType.ts` decides the file type of a document.
-- `fileTypes.ts` is the list of file types, loaded from `data-v2/meta/filetypes.json`. The build scripts read it too, so it uses nothing of VS Code.
+- `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).
+- `fileTypes.ts` says what a file type is and makes its regex. The build scripts read it too, so it uses nothing of VS Code.
+
+`datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once, or puts the set in use before back when an error stops it: change there what is loaded, and in which order. It reads the built-in ones through `datasets/datasetCopies.ts`, which chooses between the Bundled copy and the Downloaded copy and downloads newer data, and `datasets/publishedDatasets.ts`, which says what a Published datasets file is (its shape and its checks), names every folder and path of its layout, which MythicChecker owns (its ADR 0004), and finds its Datasets by path. Which Enums are read, for which Minecraft version, is in `datasets/enumSources.ts`. The build scripts read the file with it too, so it uses nothing of VS Code.
 
 Providers register once, in `providers/registerProviders.ts`, and answer only for MythicMobs files.
 

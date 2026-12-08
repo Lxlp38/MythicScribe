@@ -1,10 +1,10 @@
 import ScriptComposer from './ScriptComposer';
 import { checkJsonFiles } from './suite/checkJsons';
-import { generateEnumAtlas } from './suite/generateEnumAtlas';
+import { ensurePublishedDatasets } from './suite/publishedDatasets';
 
 const composer = new ScriptComposer({
-    callbacks: [checkJsonFiles, generateEnumAtlas],
+    callbacks: [ensurePublishedDatasets, checkJsonFiles],
     name: 'Pre-Scripts',
 });
 
-composer.run();
+void composer.run();

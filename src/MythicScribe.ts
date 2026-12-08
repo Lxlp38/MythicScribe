@@ -5,10 +5,8 @@ import { openMinecraftSoundsWebview } from '@common/webviews/views/minecraftsoun
 import { scribeCodeLensProvider } from '@common/providers/codeLensProvider';
 import { createDocumentationFromSkillParameters } from '@common/mythicnodes/comment-parser/comment-parser';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { setEdcsUri } from '@common/datasets/edcsUri';
 import { nodeDecorations } from '@common/mythicnodes/utils/NodeDecorations';
 import { loadNodeEvents } from '@common/mythicnodes/utils/NodeEvents';
-import { getScribeEnumHandler } from '@common/datasets/ScribeEnum';
 import { mobVariables } from '@common/datasets/schemaDatasets';
 import { getMobVariables } from '@common/schemas/actions/getMobVariables';
 import { registerProviders } from '@common/providers/registerProviders';
@@ -21,16 +19,19 @@ import {
     openLogs,
     showInfoMessageWithOptions,
 } from './common/providers/loggerProvider';
-import {
-    clearExtensionDatasetsClonedStorage,
-    CustomDatasetsHandling,
-    loadDatasets,
-} from './common/datasets/datasets';
+import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
+import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
+import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
 import { scribeColorProvider } from './common/color/colorprovider';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
 
-export async function activate(context: vscode.ExtensionContext) {
+/** What the extension gives to those that activate it, such as the tests. */
+export interface MythicScribeApi {
+    whenDatasetsLoaded: typeof whenDatasetsLoaded;
+}
+
+export async function activate(context: vscode.ExtensionContext): Promise<MythicScribeApi> {
     const logger = getLogger();
 
     logger.debug('Extension Activated');
@@ -40,9 +41,6 @@ export async function activate(context: vscode.ExtensionContext) {
 
     ConfigProvider.addContextSubscriptions(context);
 
-    const enumHandler = getScribeEnumHandler();
-    enumHandler.context.value = context;
-
     nodeDecorations.addContext(context);
     loadNodeEvents(context);
 
@@ -51,20 +49,19 @@ export async function activate(context: vscode.ExtensionContext) {
     // Run pre-activation callbacks
     globalCallbacks.activation.runCallbacks('pre-activation', context);
 
-    setEdcsUri(context);
-
     // Check if the extension has been updated
     if (checkExtensionVersion(context)) {
         // Run migrations if so
         getLogger().debug('Running migrations');
-        await Promise.all([
-            clearExtensionDatasetsClonedStorage(),
-            doVersionSpecificMigrations(vscode.ConfigurationTarget.Global),
-        ]);
+        await doVersionSpecificMigrations(vscode.ConfigurationTarget.Global);
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 
-    logRejection(loadDatasets(context), 'Error while loading datasets');
+    logRejection(loadDatasetsAndDownloadNewer(context), 'Error while loading datasets');
+    logRejection(
+        deleteLeftoverStorage(context),
+        'Error while deleting what is left in the storage'
+    );
 
     context.subscriptions.push(
         // Completions, hovers, Links and text listeners
@@ -81,7 +78,9 @@ export async function activate(context: vscode.ExtensionContext) {
             CustomDatasetsHandling.handleCreateBundleDataset(context)
         ),
         vscode.commands.registerCommand('MythicScribe.openLogs', openLogs),
-        vscode.commands.registerCommand('MythicScribe.loadDatasets', () => loadDatasets(context)),
+        vscode.commands.registerCommand('MythicScribe.loadDatasets', () =>
+            loadDatasetsAndDownloadNewer(context)
+        ),
         vscode.commands.registerCommand('MythicScribe.showNodeGraph', () => showNodeGraph(context)),
         vscode.commands.registerCommand(
             'MythicScribe.putSelectionInsideInlineMetaskill',
@@ -119,6 +118,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
     // Run post-activation callbacks
     globalCallbacks.activation.runCallbacks('post-activation', context);
+
+    return { whenDatasetsLoaded };
 }
 
 export function deactivate() {}

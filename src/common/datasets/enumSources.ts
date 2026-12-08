@@ -1,7 +1,21 @@
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
+import {
+    type BuiltInDatasets,
+    VERSIONLESS_ENUMS_FOLDER,
+    versionEnumsFolder,
+} from './publishedDatasets';
 
-export const localEnums: AtlasFileNodeImpl[] = atlasDataNode.getNode('mythic')?.getFiles() || [];
+/** The paths of the Enums that are the same in every Minecraft version. */
+export function versionlessEnumPaths(datasets: BuiltInDatasets): string[] {
+    return datasets.pathsIn(VERSIONLESS_ENUMS_FOLDER);
+}
+
+/** The paths of the Enums of this Minecraft version alone: none without a version. */
+export function versionEnumPaths(
+    datasets: BuiltInDatasets,
+    minecraftVersion: string | undefined
+): string[] {
+    return minecraftVersion ? datasets.pathsIn(versionEnumsFolder(minecraftVersion)) : [];
+}
 
 export enum scriptedEnums {
     Color = 'color',

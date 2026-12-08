@@ -30,11 +30,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # Also downloads Playwright's Chromium, for the web tests.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        env:
-          # Chromium is only for `pnpm run openweb`, which no workflow runs.
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
       - name: Type-check
         run: pnpm run check-types
@@ -48,10 +46,12 @@ jobs:
       - name: Check for unused code
         run: pnpm run unused
 
+      # The checkout has no datasets-v3.json: this step gets the newest one, which the tests then
+      # run on. How a checkout gets it, and what to do when this fails: CONTRIBUTING.md.
       - name: Check the generated files are up to date
         run: |
           pnpm run scripts
-          paths=(data-v2/atlas.json package.json generated/enumList)
+          paths=(package.json generated/enumList)
           git diff --exit-code -- "${paths[@]}"
           status="$(git status --porcelain -- "${paths[@]}")"
           if [ -n "$status" ]; then
@@ -63,6 +63,10 @@ jobs:
       - name: Test
         # Compiles, then runs the tests under c8 (settings in .c8rc.json), which writes coverage/lcov.info.
         run: xvfb-run -a pnpm run test:coverage
+
+      - name: Test the web build
+        # Runs test/web/ in VS Code for the Web, in a headless Chromium.
+        run: pnpm run test:web
 
       # The sonar job scans with this report.
       - name: Upload the coverage report

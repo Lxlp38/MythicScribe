@@ -11,7 +11,6 @@ import { mechaniclineCompletionProvider } from '../../../src/common/completions/
 import { mechanicCompletionProvider } from '../../../src/common/completions/component/mechanicsCompletionProvider';
 import { conditionCompletionProvider } from '../../../src/common/completions/component/conditionsCompletionProvider';
 import { keyAliases } from '../../../src/common/objectInfos';
-import { FileTypeInfoMap } from '../../../src/common/fileType';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
@@ -20,6 +19,8 @@ import {
     initializePlaceholders,
 } from '../../../src/common/datasets/ScribePlaceholder';
 import { MetaKeyword } from '../../../src/common/datasets/types/Placeholder';
+import { useShippedFileTypes } from '../shippedDatasets';
+import { completionProviderOf, mobSkillKeys, newFile, withKey } from '../editorProviders';
 
 /** Adds an object to a registry, with attributes of these names. */
 function addObject(
@@ -46,43 +47,6 @@ function metaKeyword(keyword: string, originType: string, returnType: string): M
     return { keyword, originType, returnType, returnValue: '' };
 }
 
-/** The provider that a function registers, caught instead of registered. */
-function providerOf(register: () => vscode.Disposable): vscode.CompletionItemProvider {
-    const stub = sinon
-        .stub(vscode.languages, 'registerCompletionItemProvider')
-        .returns({ dispose: () => undefined });
-    try {
-        register();
-        return stub.firstCall.args[1];
-    } finally {
-        stub.restore();
-    }
-}
-
-/** The keys of mechanic lines in the Schema of mobs: the Datasets are not loaded here. */
-const mobSkillKeys = FileTypeInfoMap.mob.lineKeys('mechanic');
-
-/** Adds a key to a list of keys for the suite. */
-function withKey(keys: string[], key: string) {
-    suiteSetup(() => keys.push(key));
-    suiteTeardown(() => keys.splice(keys.lastIndexOf(key), 1));
-}
-
-let files = 0;
-
-/** A new document with the text, in the Mobs folder of MythicMobs, or with no file type. Not saved. */
-async function newFile(content: string, folder = 'Mobs/'): Promise<vscode.TextDocument> {
-    files++;
-    const path = `/srv/MythicMobs/${folder}componentcompletions${files}.yml`;
-    const document = await vscode.workspace.openTextDocument(
-        vscode.Uri.from({ scheme: 'untitled', path })
-    );
-    const edit = new vscode.WorkspaceEdit();
-    edit.insert(document.uri, new vscode.Position(0, 0), content);
-    await vscode.workspace.applyEdit(edit);
-    return document;
-}
-
 /** The labels a provider offers at the end of the text. */
 async function labelsAtEnd(
     register: () => vscode.Disposable,
@@ -91,7 +55,7 @@ async function labelsAtEnd(
     folder?: string
 ): Promise<string[] | undefined> {
     const document = await newFile(content, folder);
-    const items = await providerOf(register).provideCompletionItems(
+    const items = await completionProviderOf(register).provideCompletionItems(
         document,
         // Not an offset: the file may have Windows line ends.
         document.lineAt(document.lineCount - 1).range.end,
@@ -110,6 +74,8 @@ async function labelsAtEnd(
 }
 
 suite('Component Completions', () => {
+    suiteSetup(useShippedFileTypes);
+
     suite('Attribute names', () => {
         const names = ['radius', 'r', 'rad'];
 

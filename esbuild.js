@@ -65,15 +65,14 @@ async function main() {
             'process.env.RUNTIME_ENV': JSON.stringify('node'),
         },
     });
-    const web = await esbuild.context({
-        entryPoints: ['src/MythicScribe.ts'],
+    /** What the web build of the extension and its tests share. */
+    const webOptions = {
         bundle: true,
         format: 'cjs',
         minify: production,
         sourcemap: !production,
         sourcesContent: false,
         platform: 'browser',
-        outfile: 'dist/web/MythicScribe.js',
         external: ['vscode'],
         logLevel: 'silent',
         plugins: [
@@ -91,7 +90,33 @@ async function main() {
             global: 'globalThis',
             'process.env.RUNTIME_ENV': JSON.stringify('web'),
         },
+    };
+    const web = await esbuild.context({
+        ...webOptions,
+        entryPoints: ['src/MythicScribe.ts'],
+        outfile: 'dist/web/MythicScribe.js',
     });
+    // The tests of the web build, in one file: test/web/runTests.ts runs them in a browser.
+    const webTests = production
+        ? undefined
+        : await esbuild.context({
+              ...webOptions,
+              entryPoints: ['test/web/index.ts'],
+              outfile: 'dist/web/test/index.js',
+              define: {
+                  ...webOptions.define,
+                  // Mocha's browser build (mocha/mocha.js) is a UMD file in a package of ES
+                  // modules, so esbuild leaves its `module` unbound: it would replace the
+                  // exports of the bundle, `run`, with Mocha. It sets the global `mocha` instead.
+                  module: 'undefined',
+              },
+              // The tests import Node's `assert`, which the browser lacks: test/web/assert.ts
+              // stands in for it.
+              alias: {
+                  ...webOptions.alias,
+                  assert: path.resolve(__dirname, 'test/web/assert.ts'),
+              },
+          });
     const webViews = await esbuild.context({
         entryPoints: ['src/webviews/nodegraph.js'],
         bundle: true,
@@ -127,6 +152,8 @@ async function main() {
         await node.dispose();
         await web.rebuild();
         await web.dispose();
+        await webTests?.rebuild();
+        await webTests?.dispose();
         await webViews.rebuild();
         await webViews.dispose();
     }

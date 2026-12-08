@@ -3,17 +3,14 @@ import { getScribeEnumHandler, AbstractScribeEnum } from '@common/datasets/Scrib
 import { retriggerCompletionsCommand } from '@common/constants';
 
 import { isPluginEnabled } from '../providers/configProvider';
-import { ScribeCloneableFile } from './ScribeCloneableFile';
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
-import { timeCounter } from '../utils/timeUtils';
 import { getLogger } from '../providers/loggerProvider';
 import { Mechanic } from './types/Mechanic';
 import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';
 import { ObjectType } from './types/ObjectType';
-import { atlasDataNode } from './AtlasNode';
-import { AtlasFileNodeImpl } from './types/AtlasNode';
+import { MECHANIC_FOLDERS } from './publishedDatasets';
 
 export type MechanicDataset = Mechanic[];
 
@@ -21,13 +18,14 @@ class MechanicContainer {
     values: MythicMechanic[] = [];
     nameMap: Map<string, MythicMechanic> = new Map();
     classMap: Map<string, MythicMechanic> = new Map();
-    completionsCache: vscode.CompletionItem[] = [];
+    /** The completion of each name, by the name in lower case. */
+    completionsCache: Map<string, vscode.CompletionItem> = new Map();
 
     clear() {
         this.values = [];
         this.nameMap.clear();
         this.classMap.clear();
-        this.completionsCache = [];
+        this.completionsCache.clear();
     }
 
     add(mechanic: MythicMechanic, defaultExtend?: string) {
@@ -36,7 +34,12 @@ class MechanicContainer {
             this.nameMap.set(name.toLowerCase(), mechanic);
         });
         this.classMap.set(mechanic.class.toLowerCase(), mechanic);
-        addMechanicCompletions([mechanic], this.completionsCache, defaultExtend);
+        mechanic.name.forEach((name) => {
+            this.completionsCache.set(
+                name.toLowerCase(),
+                mechanicCompletion(mechanic, name, defaultExtend)
+            );
+        });
     }
 
     getByName(name: string): MythicMechanic | undefined {
@@ -122,7 +125,7 @@ class MechanicMultiContainer {
     getCompletionsFromAllContainers(): vscode.CompletionItem[] {
         const completions: vscode.CompletionItem[] = [];
         for (const container of this.containers.values()) {
-            completions.push(...container.completionsCache);
+            completions.push(...container.completionsCache.values());
         }
         return completions;
     }
@@ -139,10 +142,13 @@ function getNamesOf(mechanic: Mechanic): Map<string, EnumDatasetValue> {
 
 export abstract class AbstractScribeMechanicRegistry {
     readonly type: ObjectType = ObjectType.MECHANIC;
-    readonly folder: string = 'null';
+    /** The folder of the Datasets of the registry, if it has its own. */
+    readonly folder: string | undefined = undefined;
     readonly defaultExtend: string | undefined = undefined;
 
     private mechanics: MechanicContainer = new MechanicContainer();
+    /** The Mechanics of Custom datasets: a name of theirs is shared with none. */
+    private customMechanics: Set<MythicMechanic> = new Set();
     private lambdaMechanics: MechanicMultiContainer = new MechanicMultiContainer();
     /** The mechanics that an Enum gives names to. */
     private enumNamed: Mechanic[] = [];
@@ -150,7 +156,7 @@ export abstract class AbstractScribeMechanicRegistry {
     private byEnumName: Map<string, MythicMechanic> = new Map();
 
     get mechanicCompletions() {
-        const completions = [...this.mechanics.completionsCache];
+        const completions = [...this.mechanics.completionsCache.values()];
         addMechanicCompletions(this.getMechanicsNamedByEnums(), completions, this.defaultExtend);
         completions.push(...this.lambdaMechanics.getCompletionsFromAllContainers());
         // console.log(
@@ -164,31 +170,87 @@ export abstract class AbstractScribeMechanicRegistry {
         return Array.from(this.mechanics.classMap.keys());
     }
 
-    async addMechanic(...mechanic: Mechanic[]) {
-        mechanic.forEach((m) => {
-            if (!isPluginEnabled(m.plugin)) {
-                return;
-            }
-            const mythicMechanic = new MythicMechanic(m, this);
+    /**
+     * Adds the Mechanics of a built-in Dataset, those of disabled Plugins left out. A name that a
+     * built-in Mechanic of another plugin has becomes a Shared name; any other name or class that
+     * the registry has already is theirs from now on. It throws, and adds none, when one of them
+     * cannot be read.
+     */
+    addMechanic(...mechanic: Mechanic[]): void {
+        this.add(mechanic, false);
+    }
+
+    /**
+     * Adds the Mechanics of a Custom dataset, as {@link addMechanic} does, but a name that they
+     * take is theirs alone, even a Shared name.
+     */
+    addCustomMechanic(...mechanic: Mechanic[]): void {
+        this.add(mechanic, true);
+    }
+
+    private add(mechanic: Mechanic[], custom: boolean): void {
+        const added = mechanic
+            .filter((m) => isPluginEnabled(m.plugin))
+            .map((m) => ({
+                mythicMechanic: new MythicMechanic(m, this),
+                // Read here, so that a Mechanic without names throws before any is added.
+                names: m.name.map((name) => ({ name, lowerName: name.toLowerCase() })),
+                className: m.class.toLowerCase(),
+                m,
+            }));
+        for (const { mythicMechanic, names, className, m } of added) {
             this.mechanics.values.push(mythicMechanic);
+            if (custom) {
+                this.customMechanics.add(mythicMechanic);
+            }
             if (m.names) {
                 this.enumNamed.push(m);
             }
-            m.name.forEach((name) => {
-                this.mechanics.nameMap.set(name.toLowerCase(), mythicMechanic);
-            });
-            this.mechanics.classMap.set(m.class.toLowerCase(), mythicMechanic);
-            addMechanicCompletions(
-                [mythicMechanic],
-                this.mechanics.completionsCache,
-                this.defaultExtend
-            );
-        });
-        const uniquePlugins = Array.from(new Set(mechanic.map((m) => m.plugin))).sort();
+            for (const { name, lowerName } of names) {
+                const meaning = custom
+                    ? mythicMechanic
+                    : this.sharedWith(this.mechanics.nameMap.get(lowerName), mythicMechanic, name);
+                this.mechanics.nameMap.set(lowerName, meaning);
+                this.offer(meaning, lowerName);
+            }
+            this.mechanics.classMap.set(className, mythicMechanic);
+        }
+        const uniquePlugins = Array.from(new Set(mechanic.map((m) => m.plugin))).sort((a, b) =>
+            a.localeCompare(b)
+        );
         getLogger().debug(
             `Added ${mechanic.length} ${this.type}s. The registering Plugins are: ${uniquePlugins.join(', ')}`
         );
-        return;
+    }
+
+    /**
+     * What a name means once a built-in Mechanic takes it from what it meant: the Mechanic, shared
+     * with the built-in Mechanics of other plugins that had it. One of the same plugin, or of a
+     * Custom dataset, gives the name up.
+     */
+    private sharedWith(
+        held: MythicMechanic | undefined,
+        mechanic: MythicMechanic,
+        name: string
+    ): MythicMechanic {
+        if (!held || this.customMechanics.has(held)) {
+            return mechanic;
+        }
+        const others = held.mechanics().filter(({ plugin }) => plugin !== mechanic.plugin);
+        if (others.length === 0) {
+            return mechanic;
+        }
+        const heldName = held.name.find((other) => other.toLowerCase() === name.toLowerCase());
+        return new SharedMechanic(heldName ?? name, [...others, mechanic], this);
+    }
+
+    /** Offers the Mechanic by the name, in place of what was offered by it. */
+    private offer(mechanic: MythicMechanic, lowerName: string): void {
+        const name = mechanic.name.find((own) => own.toLowerCase() === lowerName)!;
+        this.mechanics.completionsCache.set(
+            lowerName,
+            mechanicCompletion(mechanic, name, this.defaultExtend)
+        );
     }
 
     getMechanics(): MythicMechanic[] {
@@ -211,7 +273,7 @@ export abstract class AbstractScribeMechanicRegistry {
         return this.getMechanicByEnumName(lowerName);
     }
 
-    /** The Enum is read each time, as it loads later and changes with the version. */
+    /** The Enum is read each time, so that the names follow its values, whenever they come. */
     private getMechanicByEnumName(lowerName: string): MythicMechanic | undefined {
         for (const mechanic of this.enumNamed) {
             for (const [value, { description }] of getNamesOf(mechanic)) {
@@ -255,6 +317,7 @@ export abstract class AbstractScribeMechanicRegistry {
 
     emptyDatasets() {
         this.mechanics.clear();
+        this.customMechanics.clear();
         this.enumNamed = [];
         this.byEnumName.clear();
         for (const container of this.lambdaMechanics.getContainers()) {
@@ -276,44 +339,22 @@ export abstract class AbstractScribeMechanicRegistry {
             container.clear();
         }
     }
-
-    async loadDataset(context: vscode.ExtensionContext) {
-        const time = timeCounter();
-        getLogger().debug(`Loading ${this.type} Dataset`);
-        const node = atlasDataNode.getNode(this.folder);
-        const directoryFiles: AtlasFileNodeImpl[] = node?.getFiles() || [];
-        const files = directoryFiles.map(
-            (file) => new ScribeCloneableFile<Mechanic>(context, file)
-        );
-        const promises = files.map((file) => file.get());
-        const result = await Promise.allSettled(promises);
-        const loadDatasetPromises = result.map((promise) => {
-            if (promise.status === 'fulfilled') {
-                return this.addMechanic(...promise.value);
-            }
-            getLogger().error(promise.reason, `Failed to load ${this.type} dataset`);
-            return;
-        });
-        await Promise.allSettled(loadDatasetPromises);
-        getLogger().debug(`Loaded ${this.type} Dataset in`, time.stop());
-        return;
-    }
 }
 class ScribeMechanicRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.MECHANIC;
-    override readonly folder: string = 'mechanics';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.mechanic;
 }
 class ScribeAuraComponentRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AURACOMPONENT;
-    override readonly folder: string = 'auracomponents';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.auracomponent;
 }
 class ScribeTargeterRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TARGETER;
-    override readonly folder: string = 'targeters';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.targeter;
 }
 class ScribeConditionRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONDITION;
-    override readonly folder: string = 'conditions';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.condition;
 }
 class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     override readonly type: ObjectType = ObjectType.INLINECONDITION;
@@ -326,27 +367,26 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     override getMechanicByClass(name: string): MythicMechanic | undefined {
         return ScribeMechanicHandler.registry.condition.getMechanicByClass(name);
     }
-    override async loadDataset(): Promise<void> {
-        return;
-    }
+    // Its Mechanics are those of the conditions.
+    override readonly folder: string | undefined = undefined;
 }
 class ScribeTriggerRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.TRIGGER;
-    override readonly folder: string = 'triggers';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.trigger;
 }
 class ScribeAITargetRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AITARGET;
-    override readonly folder: string = 'aitargets';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.aitarget;
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AIGOAL;
-    override readonly folder: string = 'aigoals';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.aigoal;
     override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
-    override readonly folder: string = 'consumeeffects';
+    override readonly folder: string | undefined = MECHANIC_FOLDERS.consumeeffect;
 }
 
 export class MythicMechanic {
@@ -381,6 +421,11 @@ export class MythicMechanic {
         this.author = mechanic.author;
         mechanic.attributes.forEach((a) => this.addAttribute(a));
         this.myAttributes = this.attributes;
+    }
+
+    /** The Mechanics that a line naming this one could mean: itself, or those of a Shared name. */
+    public mechanics(): readonly MythicMechanic[] {
+        return [this];
     }
 
     public getMyAttributes(): MythicAttribute[] {
@@ -458,6 +503,80 @@ export class MythicMechanic {
     }
 }
 
+/**
+ * What a Shared name means: the built-in Mechanics of the plugins that share it, in the order
+ * they were added. It has the attributes of all of them, the first of each name.
+ */
+class SharedMechanic extends MythicMechanic {
+    private readonly shared: readonly MythicMechanic[];
+
+    constructor(name: string, shared: MythicMechanic[], registry: AbstractScribeMechanicRegistry) {
+        const extended = new Set(shared.map((mechanic) => mechanic.extends));
+        super(
+            {
+                plugin: joinedPlugins(shared),
+                class: shared.map((mechanic) => mechanic.class).join(', '),
+                extends: extended.size === 1 ? shared[0].extends : undefined,
+                name: [name],
+                description: shared
+                    .map(({ plugin, description }) => `${plugin}: ${description}`)
+                    .join('\n\n'),
+                link: shared[0].link,
+                attributes: [],
+            },
+            registry
+        );
+        this.shared = shared;
+    }
+
+    override mechanics(): readonly MythicMechanic[] {
+        return this.shared;
+    }
+
+    override getMyAttributes(): MythicAttribute[] {
+        return firstOfEachName(this.shared.flatMap((mechanic) => mechanic.getMyAttributes()));
+    }
+
+    override getAttributes(): MythicAttribute[] {
+        return firstOfEachName(this.shared.flatMap((mechanic) => mechanic.getAttributes()));
+    }
+
+    override getAttributeByName(name: string): MythicAttribute | undefined {
+        return this.shared
+            .map((mechanic) => mechanic.getAttributeByName(name))
+            .find((attribute) => attribute !== undefined);
+    }
+
+    override inheritAttributes() {
+        this.shared.forEach((mechanic) => mechanic.inheritAttributes());
+    }
+}
+
+/** The plugins of the Mechanics, in alphabetical order: `A and B`, `A, B and C`. */
+function joinedPlugins(mechanics: readonly MythicMechanic[]): string {
+    const plugins = [...new Set(mechanics.map(({ plugin }) => plugin))].sort((a, b) =>
+        a.localeCompare(b)
+    );
+    const last = plugins.pop()!;
+    return plugins.length > 0 ? `${plugins.join(', ')} and ${last}` : last;
+}
+
+/** The attributes, without those whose first name an earlier one has. */
+function firstOfEachName(attributes: MythicAttribute[]): MythicAttribute[] {
+    const seen = new Set<string>();
+    return attributes.filter(({ name }) => {
+        const key = name[0]?.toLowerCase();
+        if (key === undefined) {
+            return true;
+        }
+        if (seen.has(key)) {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
+}
+
 export class MythicAttribute {
     readonly mechanic: MythicMechanic;
     readonly name: string[];
@@ -530,8 +649,8 @@ export class MythicAttribute {
     }
 }
 
-export const ScribeMechanicHandler = {
-    registry: {
+function createRegistries() {
+    return {
         mechanic: new ScribeMechanicRegistry(),
         targeter: new ScribeTargeterRegistry(),
         condition: new ScribeConditionRegistry(),
@@ -542,18 +661,16 @@ export const ScribeMechanicHandler = {
         consumeeffect: new ScribeConsumeEffectRegistry(),
 
         auracomponent: new ScribeAuraComponentRegistry(),
-    },
+    };
+}
 
-    async loadMechanicDatasets(context: vscode.ExtensionContext) {
-        const time = timeCounter();
-        getLogger().debug('Loading Mechanic Datasets');
-        ScribeMechanicHandler.emptyDatasets();
-        const promises = Object.values(ScribeMechanicHandler.registry).map((registry) =>
-            registry.loadDataset(context)
-        );
-        await Promise.allSettled(promises);
-        getLogger().debug('Loaded Mechanic Datasets in', time.stop());
-        return;
+export const ScribeMechanicHandler = {
+    /** The registries of the Datasets in use. A new set of Datasets replaces them all. */
+    registry: createRegistries(),
+
+    /** Puts empty registries in use, for a new set of Datasets, in place of the old ones. */
+    replaceRegistries() {
+        ScribeMechanicHandler.registry = createRegistries();
     },
 
     finalize() {
@@ -582,24 +699,35 @@ export function addMechanicCompletions(
 ) {
     mechanicList.forEach((mechanic: MythicMechanic) => {
         mechanic.name.forEach((name: string) => {
-            const completionItem = new vscode.CompletionItem(
-                name,
-                vscode.CompletionItemKind.Function
-            );
-            completionItem.detail = `${mechanic.description}`;
-            completionItem.kind = vscode.CompletionItemKind.Function;
-            if (
-                mechanic.getMyAttributes().length === 0 &&
-                mechanic.extends &&
-                defaultExtend &&
-                mechanic.extends === defaultExtend
-            ) {
-                completionItem.insertText = new vscode.SnippetString(name);
-            } else {
-                completionItem.insertText = new vscode.SnippetString(name + '{$0}');
-                completionItem.command = retriggerCompletionsCommand;
-            }
-            completionItems.push(completionItem);
+            completionItems.push(mechanicCompletion(mechanic, name, defaultExtend));
         });
     });
+}
+
+/** The completion of a Mechanic by one of its names. A Shared name says the plugins that share it. */
+function mechanicCompletion(
+    mechanic: MythicMechanic,
+    name: string,
+    defaultExtend: string | undefined
+): vscode.CompletionItem {
+    const shared = mechanic.mechanics();
+    const completionItem = new vscode.CompletionItem(
+        shared.length > 1
+            ? { label: name, description: `shared by ${joinedPlugins(shared)}` }
+            : name,
+        vscode.CompletionItemKind.Function
+    );
+    completionItem.detail = `${mechanic.description}`;
+    if (
+        mechanic.getMyAttributes().length === 0 &&
+        mechanic.extends &&
+        defaultExtend &&
+        mechanic.extends === defaultExtend
+    ) {
+        completionItem.insertText = new vscode.SnippetString(name);
+    } else {
+        completionItem.insertText = new vscode.SnippetString(name + '{$0}');
+        completionItem.command = retriggerCompletionsCommand;
+    }
+    return completionItem;
 }

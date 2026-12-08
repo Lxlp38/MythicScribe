@@ -1,11 +1,12 @@
 import * as assert from 'assert';
 
-import { fileTypes, getFileRegex } from '../../../src/common/fileTypes';
+import { getFileRegex } from '../../../src/common/fileTypes';
+import { shippedFileTypes } from '../shippedDatasets';
 
 suite('File types', () => {
     /** The types whose regex a path matches. */
     function typesOf(path: string): string[] {
-        return Object.entries(fileTypes)
+        return Object.entries(shippedFileTypes())
             .filter(([, type]) => new RegExp(getFileRegex(type)).test(path))
             .map(([name]) => name);
     }
@@ -32,7 +33,7 @@ suite('File types', () => {
     });
 
     test('no two types share a name', () => {
-        const titles = Object.values(fileTypes).map(({ title }) => title);
+        const titles = Object.values(shippedFileTypes()).map(({ title }) => title);
         assert.strictEqual(new Set(titles).size, titles.length);
     });
 });

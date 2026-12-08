@@ -8,7 +8,11 @@ You need the Node version in [.nvmrc](.nvmrc) and [pnpm](https://pnpm.io).
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile
 ```
 
-Without the variable, the install also downloads Chromium, which only `pnpm run openweb` needs. To get it later, run `pnpm rebuild @playwright/browser-chromium` without the variable.
+Without the variable, the install also downloads Chromium, which only `pnpm run openweb` and the web tests need. To get it later, run `pnpm rebuild @playwright/browser-chromium` without the variable.
+
+The extension loads its built-in Datasets from `datasets-v3.json` at the root of the checkout, which git ignores. Get it once with `pnpm run data`, which always downloads the newest one; `pnpm run scripts` downloads it only when it is missing.
+
+To try Datasets that you made yourself, run MythicChecker's `pixi run start` next to this checkout: it writes over the file, with build number 0. A development window loads them when `MythicScribe.datasetSource` is `Local` there. `pnpm run data` brings back the published one.
 
 ## Run the extension
 
@@ -28,11 +32,19 @@ pnpm test
 
 This builds, then downloads about 1 GB of VS Code into `.vscode-test/` the first time. To share one copy between several checkouts, set `VSCODE_TEST_CACHE` to a shared folder. VS Code prints many unrelated errors during the run: search the output for `passing|failing`.
 
+The tests under `test/web/` run the web build in VS Code for the Web, in a headless Chromium (see [Set up](#set-up)):
+
+```
+pnpm run test:web
+```
+
+This builds, then downloads VS Code for the Web into `.vscode-test-web/` the first time; with `VSCODE_TEST_CACHE` set, into its `web/` folder. The server always uses port 3000, so run one at a time.
+
 ## Check before you push
 
 The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml](.github/workflows/ci.yml). Each of their commands also runs locally.
 
-If you change data under `data-v2/` or the setting definitions, run `pnpm run scripts` to regenerate `data-v2/atlas.json`, the contributions in `package.json` and `generated/enumList/`. CI fails if they are out of date.
+If you change the setting definitions, or newer data changes the lists in them, run `pnpm run scripts` to regenerate the contributions in `package.json` and `generated/enumList/`. CI runs on the newest `datasets-v3.json`, and fails if they are out of date.
 
 Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 

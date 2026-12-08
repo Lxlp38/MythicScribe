@@ -105,18 +105,18 @@ suite('The file type of a document', () => {
 
     test('two documents side by side each get the Schema of their own file type', async () => {
         const mob = await open(MOB, 'a:\n  Health: 1\n  ');
-        const item = await open(ITEM, 'a:\n  Material: STONE\n  ', vscode.ViewColumn.Two);
+        const item = await open(ITEM, 'a:\n  Id: STONE\n  ', vscode.ViewColumn.Two);
         // The item is in focus; the mob is asked first.
         const below = new vscode.Position(2, 2);
         const ofMob = await completions(mob, below);
         assert.ok(ofMob.includes('BossBar'), ofMob.slice(0, 40).join());
-        assert.ok(!ofMob.includes('Material'), ofMob.slice(0, 40).join());
+        assert.ok(!ofMob.includes('Lore'), ofMob.slice(0, 40).join());
         const ofItem = await completions(item, below);
-        assert.ok(ofItem.includes('Material'), ofItem.slice(0, 40).join());
+        assert.ok(ofItem.includes('Lore'), ofItem.slice(0, 40).join());
         assert.ok(!ofItem.includes('BossBar'), ofItem.slice(0, 40).join());
 
         assert.match(await hover(mob, new vscode.Position(1, 4)), /Health/);
-        assert.match(await hover(item, new vscode.Position(1, 4)), /Material/);
+        assert.match(await hover(item, new vscode.Position(1, 3)), /\bId\b/);
     });
 
     test('a YAML file outside MythicMobs gets no suggestions or hovers', async () => {

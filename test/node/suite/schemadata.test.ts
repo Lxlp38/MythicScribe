@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 import { splitCursor } from '../cursorMarker';
+import type { MythicScribeApi } from '../../../src/MythicScribe';
 import { waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with.
@@ -66,34 +67,15 @@ suite('Schemas of the real data', () => {
 
     suiteSetup(async function () {
         this.timeout(60000);
-        await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
+        const api = await vscode.extensions
+            .getExtension<MythicScribeApi>('Lxlp.mythicscribe')!
+            .activate();
         // Words of the open files are no completions of the extension.
         await vscode.workspace
             .getConfiguration('editor')
             .update('wordBasedSuggestions', 'off', vscode.ConfigurationTarget.Global);
-        // The data loads in the background, each kind on its own.
-        const loaded = [
-            [MOB, 'a:\n  |', 'Health'],
-            [MOB, 'a:\n  Skills:\n  - message ~|', 'onSpawn'],
-            [ITEM, 'a:\n  EquipConditions:\n  - |', 'altitude'],
-            ['randomspawns/testspawn.yml', 'a:\n  Reason: |', 'CHUNK_GEN'],
-            [ITEM, 'a:\n  Attributes:\n    MainHand:\n      |', 'ATTACK_DAMAGE'],
-            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'potion'],
-            [ITEM, 'a:\n  Consumable:\n    ConsumeEffects:\n    - |', 'speed'],
-            [
-                ITEM,
-                'a:\n  Consumable:\n    ConsumeEffects:\n    - sound{sound=|',
-                'block.anvil.use',
-            ],
-        ];
-        for (const [file, text, label] of loaded) {
-            let found: string[] = [];
-            for (let i = 0; i < 100 && !found.includes(label); i++) {
-                found = await completions(file, text);
-                await new Promise((resolve) => setTimeout(resolve, 100));
-            }
-            assert.ok(found.includes(label), `${label} did not load: ${found.slice(0, 40)}`);
-        }
+        // The data loads in the background.
+        await api.whenDatasetsLoaded();
     });
 
     suiteTeardown(() =>
