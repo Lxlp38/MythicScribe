@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
 import { checkShouldComplete, keysOfLinesIn } from '@common/schemas/resolution/helpers';
 
 export function targeterCompletionProvider() {
@@ -24,9 +25,9 @@ export function targeterCompletionProvider() {
                     return undefined;
                 }
 
-                const completionItems = ScribeMechanicHandler.registry.targeter.mechanicCompletions;
-
-                return completionItems;
+                return ScribeMechanicHandler.registry.targeter.mechanicCompletions.map(
+                    toVsCompletionItem
+                );
             },
         },
         '@'

@@ -8,6 +8,7 @@ import {
 } from '@common/datasets/conditionActions';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
 import {
     checkShouldKeyComplete,
     getCharBefore,
@@ -86,7 +87,9 @@ function getConditionCompletionItems(
 
     handleBracketsCompletions(document.lineAt(position.line).text, completionItems, context);
 
-    completionItems.push(...ScribeMechanicHandler.registry.condition.mechanicCompletions);
+    completionItems.push(
+        ...ScribeMechanicHandler.registry.condition.mechanicCompletions.map(toVsCompletionItem)
+    );
     return completionItems;
 }
 

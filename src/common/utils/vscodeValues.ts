@@ -1,9 +1,17 @@
 /**
- * Turns the core's values into `vscode` ones, and back: its LSP ranges and positions, and its
- * URI strings. The extension converts here where it hands a core result to VS Code, or a
- * document's URI to the core. Both count positions in UTF-16 code units, so nothing shifts.
+ * Turns the core's values into `vscode` ones, and back: its LSP ranges and positions, its URI
+ * strings and its completions. The extension converts here where it hands a core result to VS
+ * Code, or a document's URI to the core. Both count positions in UTF-16 code units, so nothing
+ * shifts.
  */
-import type { Position, Range } from 'vscode-languageserver-types';
+import {
+    type CompletionItem,
+    InsertTextFormat,
+    type MarkupContent,
+    MarkupKind,
+    type Position,
+    type Range,
+} from 'vscode-languageserver-types';
 import * as vscode from 'vscode';
 
 export function toVsPosition({ line, character }: Position): vscode.Position {
@@ -21,4 +29,50 @@ export function toVsUri(uri: string): vscode.Uri {
 /** The URI of a document as the core names it. */
 export function fromVsUri(uri: vscode.Uri): string {
     return uri.toString();
+}
+
+const vsCompletionItems = new WeakMap<CompletionItem, vscode.CompletionItem>();
+
+/**
+ * The `vscode` completion of a core completion, made once for each: the Mechanics' completions
+ * are made when the Datasets load, and every request offers them again. It converts the fields
+ * that the core sets, and keeps the command as the core gives it.
+ */
+export function toVsCompletionItem(item: CompletionItem): vscode.CompletionItem {
+    let converted = vsCompletionItems.get(item);
+    if (!converted) {
+        converted = convertCompletionItem(item);
+        vsCompletionItems.set(item, converted);
+    }
+    return converted;
+}
+
+function convertCompletionItem(item: CompletionItem): vscode.CompletionItem {
+    const { label, labelDetails, kind, documentation, insertText } = item;
+    const converted = new vscode.CompletionItem(
+        labelDetails ? { label, ...labelDetails } : label,
+        // VS Code numbers the kinds from 0 and LSP from 1, in the same order.
+        kind === undefined ? undefined : kind - 1
+    );
+    converted.detail = item.detail;
+    if (documentation !== undefined) {
+        converted.documentation =
+            typeof documentation === 'string' ? documentation : toVsDocumentation(documentation);
+    }
+    if (insertText !== undefined) {
+        converted.insertText =
+            item.insertTextFormat === InsertTextFormat.Snippet
+                ? new vscode.SnippetString(insertText)
+                : insertText;
+    }
+    converted.command = item.command;
+    return converted;
+}
+
+/**
+ * The documentation of a completion. Its Markdown is neither trusted nor HTML, as hovers' is, so
+ * the Datasets' text runs no command links.
+ */
+function toVsDocumentation({ kind, value }: MarkupContent): string | vscode.MarkdownString {
+    return kind === MarkupKind.Markdown ? new vscode.MarkdownString(value) : value;
 }

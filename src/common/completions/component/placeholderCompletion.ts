@@ -6,6 +6,7 @@ import {
     withoutAttributes,
 } from '@common/datasets/ScribePlaceholder';
 import { checkShouldPrefixComplete } from '@common/schemas/resolution/helpers';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
 
 export function placeholderCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
@@ -39,11 +40,11 @@ export function placeholderCompletionProvider() {
                     const nodes = parseWrittenPlaceholder(previousPlaceholder);
                     const segments = withoutAttributes(previousPlaceholder).split('.');
                     return nodes.length === segments.length
-                        ? nodes[nodes.length - 1].generateCompletions()
+                        ? nodes[nodes.length - 1].generateCompletions().map(toVsCompletionItem)
                         : undefined;
                 }
 
-                return ScribePlaceholderRoot.generateCompletions();
+                return ScribePlaceholderRoot.generateCompletions().map(toVsCompletionItem);
             },
         },
         '<'

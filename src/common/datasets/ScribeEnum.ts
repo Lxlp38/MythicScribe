@@ -1,8 +1,20 @@
 import { getLogger, logRejection } from '../log';
-import { insertColor } from '../color/insertColor';
 import { scriptedEnums } from './enumSources';
 import { Attribute } from './types/Attribute';
 import { EnumDatasetValue, Enum } from './types/Enum';
+
+/**
+ * Writes a colour where the cursor is and opens the colour picker. The core has no editor: the
+ * extension gives it at activation, and until it does a colour Enum writes nothing.
+ */
+type ColorInserter = (color: string) => Promise<void>;
+
+let insertColor: ColorInserter = () => Promise.resolve();
+
+/** Makes the colour Enums write their colour with `inserter`: the extension calls it at activation. */
+export function setColorInserter(inserter: ColorInserter): void {
+    insertColor = inserter;
+}
 
 export abstract class AbstractScribeEnum {
     readonly identifier: string;
@@ -171,10 +183,10 @@ export class ScribeEnumHandlerImpl {
         this.addLambdaEnum(scriptedEnums.Boolean, ['true', 'false']);
         // Asking for their values opens the colour picker; they have none to give.
         this.addScriptedEnum(scriptedEnums.Color, () => {
-            logRejection(insertColor(), 'Error while inserting a colour');
+            logRejection(insertColor('#000000'), 'Error while inserting a colour');
         });
         this.addScriptedEnum(scriptedEnums.RGBColor, () => {
-            logRejection(insertColor(undefined, '255,255,255'), 'Error while inserting a colour');
+            logRejection(insertColor('255,255,255'), 'Error while inserting a colour');
         });
     }
 }

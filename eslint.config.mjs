@@ -19,6 +19,7 @@ const CORE_RULE_MESSAGE =
  */
 const CORE_FILES = [
     'src/common/log.ts',
+    'src/common/completionCommands.ts',
     'src/common/fileType.ts',
     'src/common/fileTypes.ts',
     'src/common/links.ts',
@@ -35,6 +36,9 @@ const CORE_FILES = [
     'src/common/datasets/publishedDatasets.ts',
     'src/common/datasets/schemaConversion.ts',
     'src/common/datasets/schemaDatasets.ts',
+    'src/common/datasets/ScribeEnum.ts',
+    'src/common/datasets/ScribeMechanic.ts',
+    'src/common/datasets/ScribePlaceholder.ts',
     'src/common/datasets/ScriptedEnums.ts',
     'src/common/datasets/types/*.ts',
     'src/common/mythicnodes/MythicNode.ts',

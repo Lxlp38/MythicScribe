@@ -1,6 +1,7 @@
 import assert from 'assert';
 
 import * as vscode from 'vscode';
+import type { CompletionItem } from 'vscode-languageserver-types';
 
 import {
     checkShouldKeyComplete,
@@ -13,7 +14,15 @@ import {
     MythicAttribute,
     MythicMechanic,
 } from '../../../src/common/datasets/ScribeMechanic';
-import { retriggerCompletionsCommand } from '../../../src/common/constants';
+import { retriggerCompletionsCommand } from '../../../src/common/completionCommands';
+import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
+
+/** The completions of the Mechanics by their names, as VS Code gets them. */
+function mechanicCompletions(mechanics: MythicMechanic[]): vscode.CompletionItem[] {
+    const items: CompletionItem[] = [];
+    addMechanicCompletions(mechanics, items);
+    return items.map(toVsCompletionItem);
+}
 
 suite('CompletionHelper', () => {
     suite('getListCompletionNeededSpaces', () => {
@@ -221,30 +230,29 @@ suite('CompletionHelper', () => {
                     },
                 },
             ] as unknown as MythicMechanic[];
-            completionItems = [];
         });
 
         test('should add completion items for each mechanic name', () => {
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(completionItems.length, 2);
             assert.strictEqual(completionItems[0].label, 'mechanic1');
             assert.strictEqual(completionItems[1].label, 'mechanic2');
         });
 
         test('should set correct details for completion items', () => {
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(completionItems[0].detail, 'Test mechanic');
             assert.strictEqual(completionItems[1].detail, 'Test mechanic');
         });
 
         test('should set correct kind for completion items', () => {
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(completionItems[0].kind, vscode.CompletionItemKind.Function);
             assert.strictEqual(completionItems[1].kind, vscode.CompletionItemKind.Function);
         });
 
         test('should set correct insert text for completion items', () => {
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(
                 (completionItems[0].insertText as vscode.SnippetString)?.value,
                 'mechanic1{$0}'
@@ -256,14 +264,14 @@ suite('CompletionHelper', () => {
         });
 
         test('should set correct command for completion items', () => {
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(completionItems[0].command, retriggerCompletionsCommand);
             assert.strictEqual(completionItems[1].command, retriggerCompletionsCommand);
         });
 
         test('should do a simple completion if no attributes are found', () => {
             target[0].getMyAttributes = () => [];
-            addMechanicCompletions(target, completionItems);
+            completionItems = mechanicCompletions(target);
             assert.strictEqual(completionItems.length, 2);
             assert.strictEqual(completionItems[0].label, 'mechanic1');
             assert.strictEqual(completionItems[1].label, 'mechanic2');

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
 import { ScribeMechanicHandler } from '@common/datasets/ScribeMechanic';
+import { toVsCompletionItem } from '@common/utils/vscodeValues';
 import {
     checkShouldComplete,
     getCharBefore,
@@ -75,7 +76,9 @@ export function inlineConditionCompletionProvider() {
                 }
 
                 completionItems.push(
-                    ...ScribeMechanicHandler.registry.condition.mechanicCompletions
+                    ...ScribeMechanicHandler.registry.condition.mechanicCompletions.map(
+                        toVsCompletionItem
+                    )
                 );
 
                 return completionItems;

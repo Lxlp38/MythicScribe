@@ -55,6 +55,17 @@ async function labelsAtEnd(
     triggerCharacter?: string,
     folder?: string
 ): Promise<string[] | undefined> {
+    const items = await itemsAtEnd(register, content, triggerCharacter, folder);
+    return items?.map((item) => item.label.toString());
+}
+
+/** The completions a provider offers at the end of the text. */
+async function itemsAtEnd(
+    register: () => vscode.Disposable,
+    content: string,
+    triggerCharacter?: string,
+    folder?: string
+): Promise<vscode.CompletionItem[] | undefined> {
     const document = await newFile(content, folder);
     const items = await completionProviderOf(register).provideCompletionItems(
         document,
@@ -71,7 +82,7 @@ async function labelsAtEnd(
     if (!items) {
         return undefined;
     }
-    return (Array.isArray(items) ? items : items.items).map((item) => item.label.toString());
+    return Array.isArray(items) ? items : items.items;
 }
 
 suite('Component Completions', () => {
@@ -176,6 +187,21 @@ suite('Component Completions', () => {
                 ),
                 ['incombat']
             );
+        });
+
+        // A Mechanic's completion is made when the Datasets load, and converted for VS Code once.
+        test('a second request gets the same completion objects for the Mechanics', async () => {
+            const skillIn = async () => {
+                const items = await itemsAtEnd(
+                    () => mechanicCompletionProvider('mechanic'),
+                    'test:\n  Skills:\n  - ',
+                    ' '
+                );
+                return items?.find(({ label }) => label === 'skill');
+            };
+            const first = await skillIn();
+            assert.ok(first);
+            assert.strictEqual(await skillIn(), first);
         });
     });
 

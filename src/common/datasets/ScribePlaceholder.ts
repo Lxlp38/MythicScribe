@@ -1,6 +1,11 @@
-import * as vscode from 'vscode';
-import { retriggerCompletionsCommand } from '@common/constants';
+import {
+    type CompletionItem,
+    CompletionItemKind,
+    InsertTextFormat,
+    MarkupKind,
+} from 'vscode-languageserver-types';
 
+import { retriggerCompletionsCommand } from '../completionCommands';
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
@@ -190,33 +195,42 @@ export class PlaceholderNode {
         return output;
     }
 
-    generateCompletions(): vscode.CompletionItem[] {
-        const completions: vscode.CompletionItem[] = [];
+    generateCompletions(): CompletionItem[] {
+        const completions: CompletionItem[] = [];
 
         Object.values(this.children).forEach((child) => {
             child.value.get().forEach((value) => {
-                const completion = child.newCompletion(value);
                 if (Object.keys(child.children).length > 0) {
                     if (child.isEnd) {
                         completions.push(child.newCompletion(value + '>'));
                     }
-                    completion.insertText = new vscode.SnippetString(value + '.');
-                    completion.command = retriggerCompletionsCommand;
+                    completions.push({
+                        ...child.newCompletion(value),
+                        insertText: value + '.',
+                        insertTextFormat: InsertTextFormat.Snippet,
+                        command: retriggerCompletionsCommand,
+                    });
                 } else {
-                    completion.insertText = new vscode.SnippetString(value + '>');
+                    completions.push({
+                        ...child.newCompletion(value),
+                        insertText: value + '>',
+                        insertTextFormat: InsertTextFormat.Snippet,
+                    });
                 }
-                completions.push(completion);
             });
         });
 
         return completions;
     }
 
-    private newCompletion(label: string): vscode.CompletionItem {
-        const completion = new vscode.CompletionItem(label, vscode.CompletionItemKind.Field);
-        completion.detail = this.returnType;
+    private newCompletion(label: string): CompletionItem {
+        const completion: CompletionItem = {
+            label,
+            kind: CompletionItemKind.Field,
+            detail: this.returnType,
+        };
         if (this.description) {
-            completion.documentation = new vscode.MarkdownString(this.description);
+            completion.documentation = { kind: MarkupKind.Markdown, value: this.description };
         }
         return completion;
     }

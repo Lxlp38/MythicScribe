@@ -12,6 +12,7 @@ import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/common/settings';
+import { toVsCompletionItem } from '../../../src/common/utils/vscodeValues';
 import {
     completionProviderOf,
     hoverProviderOf,
@@ -47,9 +48,11 @@ const registry = () => ScribeMechanicHandler.registry.mechanic;
 
 /** The completions of Mechanics, each as `<label>` or `<label> (<description of the label>)`. */
 function offered(): string[] {
-    return registry().mechanicCompletions.map(({ label }) =>
-        typeof label === 'string' ? label : `${label.label} (${label.description})`
-    );
+    return registry()
+        .mechanicCompletions.map(toVsCompletionItem)
+        .map(({ label }) =>
+            typeof label === 'string' ? label : `${label.label} (${label.description})`
+        );
 }
 
 /** The text of the hover at the `|` in the text of a mob file. */

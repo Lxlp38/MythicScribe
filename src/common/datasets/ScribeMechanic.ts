@@ -1,6 +1,9 @@
-import * as vscode from 'vscode';
+import {
+    type CompletionItem,
+    CompletionItemKind,
+    InsertTextFormat,
+} from 'vscode-languageserver-types';
 import { getScribeEnumHandler, AbstractScribeEnum } from '@common/datasets/ScribeEnum';
-import { retriggerCompletionsCommand } from '@common/constants';
 
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
 import { attributeSpecialValues, scriptedEnums } from './enumSources';
@@ -11,6 +14,7 @@ import { Attribute } from './types/Attribute';
 import type { EnumDatasetValue } from './types/Enum';
 import { ObjectType } from './types/ObjectType';
 import { MECHANIC_FOLDERS } from './publishedDatasets';
+import { retriggerCompletionsCommand } from '../completionCommands';
 
 export type MechanicDataset = Mechanic[];
 
@@ -19,7 +23,7 @@ class MechanicContainer {
     nameMap: Map<string, MythicMechanic> = new Map();
     classMap: Map<string, MythicMechanic> = new Map();
     /** The completion of each name, by the name in lower case. */
-    completionsCache: Map<string, vscode.CompletionItem> = new Map();
+    completionsCache: Map<string, CompletionItem> = new Map();
 
     clear() {
         this.values = [];
@@ -122,8 +126,8 @@ class MechanicMultiContainer {
         return undefined;
     }
 
-    getCompletionsFromAllContainers(): vscode.CompletionItem[] {
-        const completions: vscode.CompletionItem[] = [];
+    getCompletionsFromAllContainers(): CompletionItem[] {
+        const completions: CompletionItem[] = [];
         for (const container of this.containers.values()) {
             completions.push(...container.completionsCache.values());
         }
@@ -694,7 +698,7 @@ export const ScribeMechanicHandler = {
 
 export function addMechanicCompletions(
     mechanicList: MythicMechanic[],
-    completionItems: vscode.CompletionItem[],
+    completionItems: CompletionItem[],
     defaultExtend?: string
 ) {
     mechanicList.forEach((mechanic: MythicMechanic) => {
@@ -709,24 +713,26 @@ function mechanicCompletion(
     mechanic: MythicMechanic,
     name: string,
     defaultExtend: string | undefined
-): vscode.CompletionItem {
+): CompletionItem {
     const shared = mechanic.mechanics();
-    const completionItem = new vscode.CompletionItem(
-        shared.length > 1
-            ? { label: name, description: `shared by ${joinedPlugins(shared)}` }
-            : name,
-        vscode.CompletionItemKind.Function
-    );
-    completionItem.detail = `${mechanic.description}`;
+    const completionItem: CompletionItem = {
+        label: name,
+        kind: CompletionItemKind.Function,
+        detail: `${mechanic.description}`,
+        insertTextFormat: InsertTextFormat.Snippet,
+    };
+    if (shared.length > 1) {
+        completionItem.labelDetails = { description: `shared by ${joinedPlugins(shared)}` };
+    }
     if (
         mechanic.getMyAttributes().length === 0 &&
         mechanic.extends &&
         defaultExtend &&
         mechanic.extends === defaultExtend
     ) {
-        completionItem.insertText = new vscode.SnippetString(name);
+        completionItem.insertText = name;
     } else {
-        completionItem.insertText = new vscode.SnippetString(name + '{$0}');
+        completionItem.insertText = name + '{$0}';
         completionItem.command = retriggerCompletionsCommand;
     }
     return completionItem;

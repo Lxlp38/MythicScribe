@@ -21,6 +21,8 @@ import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/d
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
 import { scribeColorProvider } from './common/color/colorprovider';
+import { insertColor } from './common/color/insertColor';
+import { setColorInserter } from './common/datasets/ScribeEnum';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
 import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
 
@@ -33,6 +35,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     const logger = getLogger();
     setLogger(logger);
     setSettings(extensionSettings);
+    setColorInserter((color) => insertColor(undefined, color));
 
     logger.debug('Extension Activated');
     logger.addScribeLogLevelProvider(() => ConfigProvider.registry.generic.get('logLevel'));
