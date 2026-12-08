@@ -12,16 +12,25 @@ import { messageOf } from '../messageOf';
 /** The Bundled copy: the file at the root of the checkout, which the `.vsix` packs. */
 const bundledCopy = path.join(__dirname, '../..', PUBLISHED_DATASETS_FILE);
 
-/** The Datasets of the Bundled copy, for the scripts that write `package.json` and the enum list. */
-export function readBundledCopy(): BuiltInDatasets {
+/** What `read` makes of the text of the Bundled copy, or an error that says how to get it. */
+function fromBundledCopy<T>(read: (text: string) => T): T {
     try {
-        const text = fs.readFileSync(bundledCopy, 'utf8');
-        return new BuiltInDatasets(parsePublishedDatasets(text).datasets);
+        return read(fs.readFileSync(bundledCopy, 'utf8'));
     } catch (error) {
         throw new Error(
             `Cannot read ${bundledCopy}: ${messageOf(error)}. Run \`pnpm run data\` to download it.`
         );
     }
+}
+
+/** The Datasets of the Bundled copy, for the scripts that write `package.json` and the enum list. */
+export function readBundledCopy(): BuiltInDatasets {
+    return fromBundledCopy((text) => new BuiltInDatasets(parsePublishedDatasets(text).datasets));
+}
+
+/** The whole Bundled copy, as its JSON says, for the check of its Dataset shape. */
+export function readBundledCopyFile(): unknown {
+    return fromBundledCopy((text): unknown => JSON.parse(text));
 }
 
 /**
