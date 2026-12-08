@@ -210,7 +210,11 @@ suite('Reading Nodes', () => {
                         { name: ['volume', 'v'], description, default_value: '1' },
                     ],
                 });
-                const sounds = new Map([['entity.zombie.hurt', { sounds: ['zombie/hurt1'] }]]);
+                const sounds = new Map<string, object>([
+                    ['entity.zombie.hurt', { sounds: ['zombie/hurt1'] }],
+                    // A custom Dataset can add a value without its sound files.
+                    ['custom.ding', { description }],
+                ]);
                 const getEnum = getScribeEnumHandler().getEnum.bind(getScribeEnumHandler());
                 sinon
                     .stub(getScribeEnumHandler(), 'getEnum')
@@ -238,6 +242,13 @@ suite('Reading Nodes', () => {
                         ['soundPlayback 3:0', { s0: 'zombie/hurt1', p0: '2', v0: '1' }],
                     ]
                 );
+            });
+
+            test('a sound with no sound files, as a custom Dataset can add, offers no playback', () => {
+                const text = 'A:\n  Skills:\n  - sound{s=custom.ding}\n';
+                const lenses = readNodes(text, skill, uri).marks.filter(({ command }) => command);
+
+                assert.deepStrictEqual(lenses, []);
             });
         });
     });
