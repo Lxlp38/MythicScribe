@@ -8,7 +8,10 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { loadDatasets, loadDatasetsAndCheckForNewer } from '../../../src/common/datasets/datasets';
+import {
+    loadDatasetsAndScan,
+    loadDatasetsAndDownloadNewer,
+} from '../../../src/common/datasets/datasets';
 import { deleteLeftoverStorage } from '../../../src/common/datasets/datasetCopies';
 import { getScribeEnumHandler } from '../../../src/common/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/common/datasets/ScribeMechanic';
@@ -153,7 +156,7 @@ suite('Loading the Datasets', () => {
             }
         };
         const looking = setInterval(look, 1);
-        await loadDatasets(context);
+        await loadDatasetsAndScan(context);
         clearInterval(looking);
         look();
         assert.deepStrictEqual(new Set(seen), new Set(['FIRST']));
@@ -170,10 +173,10 @@ suite('Loading the Datasets', () => {
             customDataset('Mechanic', 'Link', 'reload/leftover.json'),
         ];
         const asked = new Promise<void>((resolve) => (onRequest = resolve));
-        const first = loadDatasets(context);
+        const first = loadDatasetsAndScan(context);
         await asked;
         customDatasets = [];
-        await Promise.all([first, loadDatasets(context)]);
+        await Promise.all([first, loadDatasetsAndScan(context)]);
         assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
         assert.ok(!valuesOf('material').includes('LEFTOVER'), 'material has the old LEFTOVER');
         assert.strictEqual(getMechanic('leftovermechanic'), undefined);
@@ -193,7 +196,7 @@ suite('Loading the Datasets', () => {
                 customDataset('Enum', source, `${source}/material.json`),
                 customDataset('Mechanic', source, `${source}/message.json`),
             ];
-            await loadDatasets(context);
+            await loadDatasetsAndScan(context);
             const material = getScribeEnumHandler().getEnum('material')!.getDataset();
             assert.strictEqual(material.get('STONE')?.description, 'the Custom STONE');
             assert.ok(material.has('DIRT'), 'the built-in values are gone');
@@ -225,7 +228,7 @@ suite('Loading the Datasets', () => {
             customDataset('Mechanic', 'File', 'failing/good.json'),
         ];
         const errors = sinon.stub(getLogger(), 'error');
-        await loadDatasets(context);
+        await loadDatasetsAndScan(context);
         assert.strictEqual(getScribeEnumHandler().getEnum('brokenenum'), undefined);
         assert.strictEqual(getMechanic('unknownversion'), undefined);
         assert.strictEqual(getMechanic('halfreadmechanic'), undefined);
@@ -250,7 +253,7 @@ suite('Loading the Datasets', () => {
             customDataset('Mechanic', 'File', 'unknownregistry/good.json'),
         ];
         const errors = sinon.stub(getLogger(), 'error');
-        await loadDatasets(context);
+        await loadDatasetsAndScan(context);
         assert.strictEqual(getMechanic('unknownregistry'), undefined);
         assert.ok(getMechanic('goodmechanic'), 'goodmechanic did not load');
         assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
@@ -279,13 +282,13 @@ suite('Loading the Datasets', () => {
     suite('the Published datasets', () => {
         teardown(async function () {
             this.timeout(60000);
-            await loadDatasets(context);
+            await loadDatasetsAndScan(context);
         });
 
         test('a Dataset that only the file has loads', async function () {
             this.timeout(60000);
             const onlyHere = { ONLYHERE: { description: '' } };
-            await loadDatasets(withDatasets({ 'mythic/onlyhere.json': onlyHere }));
+            await loadDatasetsAndScan(withDatasets({ 'mythic/onlyhere.json': onlyHere }));
             assert.deepStrictEqual(valuesOf('onlyhere'), ['ONLYHERE']);
             assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
         });
@@ -303,7 +306,7 @@ suite('Loading the Datasets', () => {
                 attributes: [],
             };
             const errors = sinon.stub(getLogger(), 'error');
-            await loadDatasets(
+            await loadDatasetsAndScan(
                 withDatasets({
                     'mythic/onlyhere.json': { ONLYHERE: { description: '' } },
                     'mechanics/zzbroken.json': [broken],
@@ -334,7 +337,7 @@ suite('Loading the Datasets', () => {
                 write('unreadable/goodenum.json', enumFile);
                 customDatasets = [customDataset('Enum', 'File', 'unreadable/goodenum.json')];
                 const errors = sinon.stub(getLogger(), 'error');
-                await loadDatasets(withPublishedDatasets(text()));
+                await loadDatasetsAndScan(withPublishedDatasets(text()));
                 assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
                 assert.ok(getMechanic('message'), 'the built-in Mechanic message is gone');
                 assert.deepStrictEqual(valuesOf('goodenum'), ['GOOD']);
@@ -365,13 +368,13 @@ suite('Loading the Datasets', () => {
         teardown(async function () {
             this.timeout(60000);
             give({});
-            await loadDatasets(context);
+            await loadDatasetsAndScan(context);
         });
 
         test('latest is the newest Minecraft version of the data', async function () {
             this.timeout(60000);
             give({ minecraftVersion: 'latest' });
-            await loadDatasets(withLists({ 'minecraftversions.json': ['1.20.1'] }));
+            await loadDatasetsAndScan(withLists({ 'minecraftversions.json': ['1.20.1'] }));
             assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
             assert.ok(
                 !valuesOf('material').includes('PALE_OAK_LOG'),
@@ -386,7 +389,7 @@ suite('Loading the Datasets', () => {
                 '99.1',
                 ...shippedDatasets().list<string>('meta/minecraftversions.json'),
             ];
-            await loadDatasets(withLists({ 'minecraftversions.json': versions }));
+            await loadDatasetsAndScan(withLists({ 'minecraftversions.json': versions }));
             assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');
         });
 
@@ -394,7 +397,7 @@ suite('Loading the Datasets', () => {
             this.timeout(60000);
             const golem = { title: 'Golem', plugin: 'MythicMobs', folder: 'Golems', schema: 'mob' };
             const fileTypes = { ...shippedFileTypes(), golem };
-            await loadDatasets(withLists({ 'filetypes.json': fileTypes }));
+            await loadDatasetsAndScan(withLists({ 'filetypes.json': fileTypes }));
             const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
             const type = getFileType(uri);
             assert.strictEqual(type?.key, 'golem');
@@ -432,7 +435,7 @@ suite('Loading the Datasets', () => {
             this.timeout(60000);
             settings = {};
             ConfigProvider.registry.generic.reset();
-            await loadDatasets(context);
+            await loadDatasetsAndScan(context);
         });
 
         function memento(): vscode.Memento {
@@ -474,10 +477,10 @@ suite('Loading the Datasets', () => {
         test('newer data is offered, and used once the Datasets are loaded again', async function () {
             this.timeout(60000);
             fetching.resolves(sent(published(shipped.build + 1, downloaded)));
-            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasetsAndDownloadNewer(github);
             assert.deepStrictEqual(valuesOf('downloaded'), [], 'the new data is used at once');
             assert.ok(offered(), 'Reload now is not offered');
-            await loadDatasets(github);
+            await loadDatasetsAndScan(github);
             assert.deepStrictEqual(valuesOf('downloaded'), ['DOWNLOADED']);
         });
 
@@ -486,10 +489,10 @@ suite('Loading the Datasets', () => {
             fetching.resolves(sent(published(shipped.build + 1, downloaded)));
             settings = { datasetSource: 'Local' };
             ConfigProvider.registry.generic.reset();
-            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasetsAndDownloadNewer(github);
             settings = { datasetSource: 'GitHub' };
             ConfigProvider.registry.generic.reset();
-            await loadDatasetsAndCheckForNewer({
+            await loadDatasetsAndDownloadNewer({
                 ...github,
                 extensionMode: vscode.ExtensionMode.Test,
             } as vscode.ExtensionContext);
@@ -500,11 +503,11 @@ suite('Loading the Datasets', () => {
         test('a file that has not changed is not sent again', async function () {
             this.timeout(60000);
             fetching.resolves(sent(published(shipped.build + 1, downloaded), '"first"'));
-            await loadDatasetsAndCheckForNewer(github);
-            await loadDatasets(github);
+            await loadDatasetsAndDownloadNewer(github);
+            await loadDatasetsAndScan(github);
             offers.resetHistory();
             fetching.resolves(new Response(null, { status: 304 }));
-            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasetsAndDownloadNewer(github);
             const headers = new Headers(fetching.lastCall.args[1]?.headers);
             assert.strictEqual(headers.get('If-None-Match'), '"first"');
             assert.ok(!offered(), 'Reload now is offered');
@@ -529,13 +532,13 @@ suite('Loading the Datasets', () => {
             test(`${failure} keeps the earlier copy, and is logged`, async function () {
                 this.timeout(60000);
                 fetching.resolves(sent(published(shipped.build + 1, downloaded)));
-                await loadDatasetsAndCheckForNewer(github);
-                await loadDatasets(github);
+                await loadDatasetsAndDownloadNewer(github);
+                await loadDatasetsAndScan(github);
                 offers.resetHistory();
                 fetching.callsFake(answer);
                 const errors = sinon.stub(getLogger(), 'error');
-                await loadDatasetsAndCheckForNewer(github);
-                await loadDatasets(github);
+                await loadDatasetsAndDownloadNewer(github);
+                await loadDatasetsAndScan(github);
                 assert.deepStrictEqual(valuesOf('downloaded'), ['DOWNLOADED']);
                 assert.ok(!offered(), 'Reload now is offered');
                 const logged = errors.getCalls().map((call) => String(call.args[1]));
@@ -549,10 +552,10 @@ suite('Loading the Datasets', () => {
         test('an extension update with newer bundled data uses that', async function () {
             this.timeout(60000);
             fetching.resolves(sent(published(shipped.build + 1, downloaded)));
-            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasetsAndDownloadNewer(github);
             const bundled = { 'mythic/bundled.json': { BUNDLED: { description: '' } } };
             const newer = withPublishedDatasets(published(shipped.build + 2, bundled));
-            await loadDatasets({ ...github, extensionUri: newer.extensionUri });
+            await loadDatasetsAndScan({ ...github, extensionUri: newer.extensionUri });
             assert.deepStrictEqual(valuesOf('bundled'), ['BUNDLED']);
             assert.deepStrictEqual(valuesOf('downloaded'), []);
         });
@@ -562,7 +565,7 @@ suite('Loading the Datasets', () => {
             const copy = path.join(github.globalStorageUri.fsPath, 'datasets-v3.json');
             fs.writeFileSync(copy, published(shipped.build + 1, downloaded).slice(0, 100_000));
             sinon.stub(getLogger(), 'error');
-            await loadDatasets(github);
+            await loadDatasetsAndScan(github);
             assert.ok(valuesOf('material').includes('STONE'), 'material has no STONE');
         });
 
@@ -583,9 +586,9 @@ suite('Loading the Datasets', () => {
                     })
                 )
             );
-            await loadDatasetsAndCheckForNewer(github);
+            await loadDatasetsAndDownloadNewer(github);
             updated = [];
-            await loadDatasets(github);
+            await loadDatasetsAndScan(github);
             const uri = vscode.Uri.file(path.join(folder, 'MythicMobs', 'Golems', 'big.yml'));
             assert.strictEqual(getFileType(uri)?.key, 'golem');
             assert.ok(!updated.includes('minecraftVersion'), 'the setting was reset');

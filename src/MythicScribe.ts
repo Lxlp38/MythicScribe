@@ -19,7 +19,7 @@ import {
     openLogs,
     showInfoMessageWithOptions,
 } from './common/providers/loggerProvider';
-import { CustomDatasetsHandling, loadDatasetsAndCheckForNewer } from './common/datasets/datasets';
+import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './common/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './common/datasets/datasetCopies';
 import { scribeColorProvider } from './common/color/colorprovider';
@@ -57,7 +57,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     }
     await doVersionSpecificMigrations(vscode.ConfigurationTarget.Workspace);
 
-    logRejection(loadDatasetsAndCheckForNewer(context), 'Error while loading datasets');
+    logRejection(loadDatasetsAndDownloadNewer(context), 'Error while loading datasets');
     logRejection(
         deleteLeftoverStorage(context),
         'Error while deleting what is left in the storage'
@@ -79,7 +79,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
         ),
         vscode.commands.registerCommand('MythicScribe.openLogs', openLogs),
         vscode.commands.registerCommand('MythicScribe.loadDatasets', () =>
-            loadDatasetsAndCheckForNewer(context)
+            loadDatasetsAndDownloadNewer(context)
         ),
         vscode.commands.registerCommand('MythicScribe.showNodeGraph', () => showNodeGraph(context)),
         vscode.commands.registerCommand(

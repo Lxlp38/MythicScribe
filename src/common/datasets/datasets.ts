@@ -4,16 +4,21 @@ import { getLogger, logRejection } from '../providers/loggerProvider';
 import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
 import { addCustomDataset, createBundleDataset, removeCustomDataset } from './customDatasets';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { builtInBuild, loadDatasetSet } from './datasetLoader';
+import { builtInBuild, readAndUseDatasets } from './datasetLoader';
 import { downloadNewerDatasets } from './datasetCopies';
 
-export async function loadDatasets(context: vscode.ExtensionContext) {
+/**
+ * Loads the Datasets ({@link readAndUseDatasets}), then updates the enabled Plugins and, with
+ * `parseOnStartup`, scans the documents again: what changing the Custom datasets runs. A load
+ * that a later one replaces stops there.
+ */
+export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
     getLogger().debug(
         'Loading datasets from',
         ConfigProvider.registry.generic.get('datasetSource') || 'undefined'
     );
 
-    if (!(await loadDatasetSet(context))) {
+    if (!(await readAndUseDatasets(context))) {
         return;
     }
 
@@ -27,27 +32,27 @@ export async function loadDatasets(context: vscode.ExtensionContext) {
 export namespace CustomDatasetsHandling {
     export async function handleRemoveCustomDataset(ctx: vscode.ExtensionContext) {
         await removeCustomDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
     }
 
     export async function handleCreateBundleDataset(ctx: vscode.ExtensionContext) {
         await createBundleDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
     }
 
     export async function handleAddCustomDataset(ctx: vscode.ExtensionContext) {
         await addCustomDataset();
-        await loadDatasets(ctx);
+        await loadDatasetsAndScan(ctx);
     }
 }
 
 /**
- * Loads the Datasets, then, with the setting GitHub, checks for newer ones: at startup and when
- * the user loads the Datasets. Newer ones are used once the Datasets load again, so that
+ * {@link loadDatasetsAndScan}, then, with the setting GitHub, downloads newer Datasets: at startup
+ * and when the user loads the Datasets. Newer ones are used once the Datasets load again, so that
  * suggestions do not change while someone types: it offers to do that now.
  */
-export async function loadDatasetsAndCheckForNewer(context: vscode.ExtensionContext) {
-    await loadDatasets(context);
+export async function loadDatasetsAndDownloadNewer(context: vscode.ExtensionContext) {
+    await loadDatasetsAndScan(context);
     if (await downloadNewerDatasets(context, builtInBuild())) {
         // Settles when the user answers the notice: not awaited.
         logRejection(

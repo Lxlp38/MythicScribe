@@ -6,7 +6,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
-import { loadDatasets } from '../../../src/common/datasets/datasets';
+import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
 import { whenDatasetsLoaded } from '../../../src/common/datasets/datasetLoader';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getLogger } from '../../../src/common/providers/loggerProvider';
@@ -50,7 +50,7 @@ suite('The first load of the Datasets', () => {
             globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
         } as vscode.ExtensionContext;
         const errors = sinon.stub(getLogger(), 'error');
-        await loadDatasets(context);
+        await loadDatasetsAndScan(context);
         const ready = await Promise.race([
             whenDatasetsLoaded().then(() => true),
             new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 100)),

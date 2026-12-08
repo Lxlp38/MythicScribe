@@ -73,12 +73,13 @@ export function builtInBuild(): number | undefined {
 
 /**
  * Reads a whole new set of Datasets, the built-in ones and the Custom datasets, then puts it in
- * use at once, in place of the old one: until then the old set stays in use, and nothing of it
- * stays after. It is false when a later load started meanwhile, whose set is put in use instead.
+ * use at once, in place of the old one, and does nothing more: the documents are not scanned
+ * again. Until then the old set stays in use, and nothing of it stays after. It is false when a
+ * later load started meanwhile, whose set is put in use instead.
  * When no Published datasets can be read, the built-in Datasets in use stay, with the new Custom
  * datasets: broken data never replaces working data.
  */
-export async function loadDatasetSet(context: vscode.ExtensionContext): Promise<boolean> {
+export async function readAndUseDatasets(context: vscode.ExtensionContext): Promise<boolean> {
     const load = ++latestLoad;
     const time = timeCounter();
     const files = await readDatasetFiles(context);

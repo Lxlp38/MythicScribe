@@ -6,7 +6,7 @@ import * as path from 'path';
 import { globSync } from 'glob';
 import * as vscode from 'vscode';
 
-import { loadDatasets } from '../../../src/common/datasets/datasets';
+import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
 import { mobVariables } from '../../../src/common/datasets/schemaDatasets';
 import { getNodeFileType } from '../../../src/common/fileType';
 import { NodeStore } from '../../../src/common/mythicnodes/nodeStore';
@@ -32,7 +32,7 @@ suite(
                 globalStorageUri: vscode.Uri.file(storage),
             } as vscode.ExtensionContext;
             mobVariables.value = getMobVariables;
-            await loadDatasets(context);
+            await loadDatasetsAndScan(context);
         });
         suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
 
