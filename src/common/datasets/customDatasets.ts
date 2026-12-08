@@ -418,14 +418,14 @@ const CustomDatasetElementTypeAssociationMap: Record<
 
 /**
  * Adds the Mechanics of the Custom datasets to the registries in use. Added after the built-in
- * ones, a name of theirs wins over a built-in one. A file with a Mechanic that cannot be read is
+ * ones, a name of theirs wins over a built-in one, a Shared name too. A file with a Mechanic that cannot be read is
  * left out, and its error goes to the log.
  */
 export function addCustomMechanics(files: CustomDatasetFile[]) {
     addEach(
         files.filter((file): file is MechanicFile => file.elementType !== 'Enum'),
         (file) =>
-            CustomDatasetElementTypeAssociationMap[file.elementType]().addMechanic(
+            CustomDatasetElementTypeAssociationMap[file.elementType]().addCustomMechanic(
                 ...file.mechanics
             )
     );

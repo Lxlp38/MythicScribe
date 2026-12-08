@@ -216,6 +216,9 @@ suite('CompletionHelper', () => {
                     description: 'Test mechanic',
                     myAttributes: [attribute],
                     getMyAttributes: () => [attribute],
+                    mechanics() {
+                        return [this];
+                    },
                 },
             ] as unknown as MythicMechanic[];
             completionItems = [];
