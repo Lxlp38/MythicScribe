@@ -60,6 +60,7 @@ ExampleMetaskill:
 - Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 - At start-up, MythicScribe reads the workspace's files without opening them as documents, which is faster and no longer makes other YAML extensions check each one
 - Typing `.` in a placeholder, as in `<caster.name.`, suggests what can follow it. Before, the suggestions came only when asked for with Ctrl+Space
+- The repositories moved from `Lxlp38` to the GitHub organization `MythicScribe`: MythicScribe is now at https://github.com/MythicScribe/MythicScribe, and the `GitHub` dataset source downloads the datasets from `MythicScribe/MythicScribe-Data`. The old addresses still lead to the new ones
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
