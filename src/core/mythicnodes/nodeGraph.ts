@@ -1,0 +1,94 @@
+/**
+ * Which Nodes a graph shows, and how each is reached: from the Nodes it starts with, through
+ * their templates and their Links. It returns plain data; `src/common/mythicnodes/nodeView.ts`
+ * draws it.
+ */
+import { kindsOf } from '@core/links';
+import { registryKey } from '@core/objectInfos';
+
+import { MockMythicNode, MythicNode } from './MythicNode';
+import type { NodeStore } from './nodeStore';
+
+/**
+ * How the graph reaches a Node:
+ * - `inScope`: a Node it starts with.
+ * - `linked`: a Node that a file defines, reached by a template or a Link: it can be discovered.
+ * - `undefined`: a template that no file defines.
+ */
+export type NodeBucket = 'inScope' | 'linked' | 'undefined';
+
+interface GraphNode {
+    node: MythicNode;
+    bucket: NodeBucket;
+}
+
+/** `from` names `to`, as a template or by a Link. */
+interface GraphEdge {
+    from: MythicNode;
+    to: MythicNode;
+    via: 'template' | 'link';
+}
+
+export interface NodeGraph {
+    /** Each Node once, in scope first, then linked, then undefined. */
+    nodes: GraphNode[];
+    edges: GraphEdge[];
+}
+
+/** Where the graph finds the Nodes that a Node names, such as the document store. */
+export type GraphLookup = Pick<NodeStore, 'getNode' | 'linksOf'>;
+
+/** The graph of the start Nodes, their templates and the Nodes they link, without the hidden kinds. */
+export function nodeGraph(
+    lookup: GraphLookup,
+    startNodes: MythicNode[],
+    hiddenTypes: registryKey[]
+): NodeGraph {
+    const shown = (type: registryKey) => !hiddenTypes.includes(type);
+    const buckets: Record<NodeBucket, Map<string, MythicNode>> = {
+        inScope: new Map(),
+        linked: new Map(),
+        undefined: new Map(),
+    };
+    const edges = new Map<string, GraphEdge>();
+    const addEdge = (from: MythicNode, to: MythicNode, via: GraphEdge['via']) => {
+        const key = `${from.hash}>${to.hash}>${via}`;
+        if (!edges.has(key)) {
+            edges.set(key, { from, to, via });
+        }
+    };
+
+    for (const node of startNodes.filter(({ type }) => shown(type))) {
+        buckets.inScope.set(node.hash, node);
+
+        for (const [name] of node.templates) {
+            const defined = lookup.getNode(node.type, name);
+            const template = defined ?? new MockMythicNode(node.type, name, node);
+            buckets[defined ? 'linked' : 'undefined'].set(template.hash, template);
+            addEdge(node, template, 'template');
+        }
+
+        for (const { link } of lookup.linksOf(node)) {
+            // A drop may name a droptable too: the graph shows whichever a file defines.
+            for (const kind of kindsOf(link).filter(shown)) {
+                const linked = lookup.getNode(kind, link.name);
+                if (linked) {
+                    buckets.linked.set(linked.hash, linked);
+                    addEdge(node, linked, 'link');
+                }
+            }
+        }
+    }
+
+    const seen = new Set<string>();
+    const nodes: GraphNode[] = [];
+    for (const bucket of ['inScope', 'linked', 'undefined'] as const) {
+        buckets[bucket].forEach((node, hash) => {
+            if (!seen.has(hash)) {
+                seen.add(hash);
+                nodes.push({ node, bucket });
+            }
+        });
+    }
+    return { nodes, edges: [...edges.values()] };
+}

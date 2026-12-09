@@ -14,6 +14,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                         |
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`         |
 | What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`         |
+| Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`         |
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 
