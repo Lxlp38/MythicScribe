@@ -24,6 +24,12 @@ export interface NodeFile {
     text: string;
 }
 
+/** A change of a document's text: the range it replaced, and the text put there. */
+export interface TextChange {
+    range: Range;
+    text: string;
+}
+
 /** What the store keeps of a document. */
 interface StoredDocument {
     uri: string;
@@ -272,7 +278,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
      * whether it dropped any. A change that adds or takes away a line break moves the rows below
      * it: every mark from its row down goes. One within a row drops the delay of that row.
      */
-    edited(uri: string, changes: readonly { range: Range; text: string }[]): boolean {
+    edited(uri: string, changes: readonly TextChange[]): boolean {
         const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return false;

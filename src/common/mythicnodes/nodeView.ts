@@ -276,8 +276,9 @@ function buildCytoscapeElements(
             ...BucketToAdditionalData[bucket],
         },
     }));
-    // A template edge goes from the Node to its template, a Link edge from the linked Node.
-    const edges = graph.edges.map(({ from, to, via }) => ({
+    // Each connection is a Cytoscape edge. A template edge goes from the Node to its template, a
+    // Link edge from the linked Node.
+    const edges = graph.connections.map(({ from, to, via }) => ({
         data: {
             id: `${getIdName(from)}_to_${getIdName(to)}`,
             ...(via === 'template'

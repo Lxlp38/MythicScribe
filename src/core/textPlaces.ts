@@ -1,9 +1,12 @@
 /**
- * Places in the plain text of a file: where its rows start and end, where its comments are, and
- * where its Nodes start. Other modules ask here instead of writing these rules again.
+ * Places in the plain text of a file: where its rows start and end, where its comments are, where
+ * its Nodes start, which symbol the cursor is after, and what follows the dash of an entry. Other
+ * modules ask here instead of writing these rules again.
  * The links module and the reader of Nodes count every place from the start of the file.
  */
 import { Position, Range } from 'vscode-languageserver-types';
+
+import type { Check } from './packageData';
 
 /** A word of a text, and where it starts. */
 export interface Word {
@@ -51,6 +54,38 @@ export function rowAt(text: string, offset: number): string {
  */
 export function withLineFeeds(text: string): string {
     return text.replace(/\r(?!\n)/g, '\n');
+}
+
+/** A symbol: the last character that is no word character or `:`, and the word after it. */
+const SYMBOL = /([^\w:])[\w:]*$/;
+
+/**
+ * The symbol that the cursor is after, as completions ask it: the character typed, or, when the
+ * user asks, the last character before the cursor that is no word character or `:`, looking up to
+ * `depth` rows above when its row has none. Nothing if there is none.
+ */
+export function symbolBefore(
+    text: string,
+    offset: number,
+    trigger: string | undefined,
+    depth = 0
+): string {
+    if (trigger !== undefined) {
+        return text.substring(rowStart(text, offset), offset).slice(-1);
+    }
+    let end = offset;
+    for (let rows = 0; rows <= depth; rows++) {
+        const start = rowStart(text, end);
+        const match = SYMBOL.exec(text.substring(start, end));
+        if (match) {
+            return match[1];
+        }
+        if (start === 0) {
+            break;
+        }
+        end = start - 1;
+    }
+    return '';
 }
 
 /** Rows of a text that follow each other, with their line breaks, and where the first starts. */
@@ -262,6 +297,23 @@ function startsEntry(row: string): boolean {
     return /^-(\s|$)/.test(row.substring(indentOf(row)));
 }
 
+/** Whether the dash of a row's entry has a value already, with a blank after it. */
+function dashHasValue(row: string): boolean {
+    return /^\s*-\s*\S+\s/.test(row);
+}
+
+/**
+ * What goes before a value written after the dash of an entry, from the row and the row up to the
+ * cursor: a space if the cursor is just after the dash, else nothing. `undefined` if the last
+ * symbol before the cursor, blanks aside, is no dash, or the dash has a value already.
+ */
+export function spaceAfterDash(row: string, before: string): string | undefined {
+    if (dashHasValue(row) || /([^\w\s:])[\w\s:]*$/.exec(before)?.[1] !== '-') {
+        return undefined;
+    }
+    return before.endsWith('-') ? ' ' : '';
+}
+
 /** Whether a row holds nothing but blanks, or a comment. */
 function isBlankOrComment(row: string): boolean {
     return row.trim() === '' || isCommentRow(row);
@@ -323,7 +375,7 @@ export interface Insertion {
  * the line comment just above the entry that holds the row, or else a line comment that names
  * it, on a new row above the entry, at its indent.
  */
-export function silenceCheck(text: string, offset: number, check: string): Insertion {
+export function silenceCheck(text: string, offset: number, check: Check): Insertion {
     const rows = rowsOf(text);
     const starts = lineStarts(text);
     const first = firstRowOfEntry(rows, rangesOf(text)(offset, offset).start.line);
@@ -338,7 +390,7 @@ export function silenceCheck(text: string, offset: number, check: string): Inser
 }
 
 /** The line comment that silences a Check. */
-export function lineCommentFor(check: string): string {
+export function lineCommentFor(check: Check): string {
     return `# ${DISABLE_NEXT_LINE} ${check}`;
 }
 

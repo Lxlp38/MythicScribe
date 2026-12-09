@@ -5,14 +5,13 @@
  * `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
-import type { Range } from 'vscode-languageserver-types';
 import { getNodeFileType } from '@core/fileType';
 import { getLogger } from '@core/log';
 import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 
-import type { NodeFile, NodeStore } from './nodeStore';
+import type { NodeFile, NodeStore, TextChange } from './nodeStore';
 
 /** A document open in the editor. */
 export interface OpenDocument {
@@ -107,27 +106,13 @@ export class WorkspaceSync {
             this.store.forgetAll();
             return true;
         }
-        const limit = pLimit(limitAmount);
 
         const { nodeFiles, failures } = nodeFilesOf(files);
         this.port.timings?.('filter', time.step(), nodeFiles.length);
 
-        const results = await Promise.allSettled(
-            nodeFiles.map((file) => limit(() => this.readBytes(file.uri)))
-        );
-        const read = results.filter((result) => result.status === 'fulfilled').length;
-        logFailures([
-            ...failures,
-            ...results
-                .filter((result) => result.status === 'rejected')
-                .map((rejection) => rejection.reason),
-        ]);
+        const { documents, read } = await this.readFiles(nodeFiles, failures, limitAmount);
         this.port.timings?.('read', time.step(), read);
 
-        const openDocuments = this.openDocumentsNow();
-        const documents = nodeFiles.flatMap(
-            (file, index) => this.textOf(file, results[index], openDocuments) ?? []
-        );
         this.store.replaceAll(documents);
         this.port.timings?.('store', time.step(), documents.length);
         this.port.timings?.('total', time.delta(), this.store.nodeCount());
@@ -175,11 +160,7 @@ export class WorkspaceSync {
      * Drops the marks that an edit made wrong, and reads the document again if the settings say
      * so. Its text is asked only then: most edits drop at most a mark.
      */
-    documentChanged(
-        uri: string,
-        text: () => string,
-        changes: readonly { range: Range; text: string }[]
-    ): boolean {
+    documentChanged(uri: string, text: () => string, changes: readonly TextChange[]): boolean {
         if (changes.length === 0) {
             return false;
         }
@@ -226,13 +207,30 @@ export class WorkspaceSync {
             })
         );
         const { nodeFiles, failures } = nodeFilesOf(found.flat());
-        const limit = pLimit(Math.max(1, getSettings().parallelParsingLimit() ?? 1));
+        const { documents } = await this.readFiles(
+            nodeFiles,
+            failures,
+            Math.max(1, getSettings().parallelParsingLimit() ?? 1)
+        );
+        for (const { uri, fileType, text } of documents) {
+            this.store.replaceDocument(uri, fileType, text);
+        }
+        return documents.length > 0;
+    }
+
+    /**
+     * Reads the files of Nodes, at most `limitAmount` at once, and logs why some could not be read,
+     * with the `failures` of telling their file types. It gives the text of each, as
+     * {@link textOf} takes it, and how many files the disk gave.
+     */
+    private async readFiles(
+        nodeFiles: readonly UnreadFile[],
+        failures: readonly unknown[],
+        limitAmount: number
+    ): Promise<{ documents: NodeFile[]; read: number }> {
+        const limit = pLimit(limitAmount);
         const results = await Promise.allSettled(
             nodeFiles.map((file) => limit(() => this.readBytes(file.uri)))
-        );
-        const openDocuments = this.openDocumentsNow();
-        const documents = nodeFiles.flatMap(
-            (file, index) => this.textOf(file, results[index], openDocuments) ?? []
         );
         logFailures([
             ...failures,
@@ -240,10 +238,13 @@ export class WorkspaceSync {
                 .filter((result) => result.status === 'rejected')
                 .map((rejection) => rejection.reason),
         ]);
-        for (const { uri, fileType, text } of documents) {
-            this.store.replaceDocument(uri, fileType, text);
-        }
-        return documents.length > 0;
+        const openDocuments = this.openDocumentsNow();
+        return {
+            documents: nodeFiles.flatMap(
+                (file, index) => this.textOf(file, results[index], openDocuments) ?? []
+            ),
+            read: results.filter((result) => result.status === 'fulfilled').length,
+        };
     }
 
     private async readBytes(uri: string): Promise<string> {

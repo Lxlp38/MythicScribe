@@ -23,7 +23,7 @@ interface GraphNode {
 }
 
 /** `from` names `to`, as a template or by a Link. */
-interface GraphEdge {
+interface GraphConnection {
     from: MythicNode;
     to: MythicNode;
     via: 'template' | 'link';
@@ -32,7 +32,8 @@ interface GraphEdge {
 export interface NodeGraph {
     /** Each Node once, in scope first, then linked, then undefined. */
     nodes: GraphNode[];
-    edges: GraphEdge[];
+    /** How the Nodes name each other, each once. */
+    connections: GraphConnection[];
 }
 
 /** Where the graph finds the Nodes that a Node names, such as the document store. */
@@ -50,11 +51,11 @@ export function nodeGraph(
         linked: new Map(),
         undefined: new Map(),
     };
-    const edges = new Map<string, GraphEdge>();
-    const addEdge = (from: MythicNode, to: MythicNode, via: GraphEdge['via']) => {
+    const connections = new Map<string, GraphConnection>();
+    const connect = (from: MythicNode, to: MythicNode, via: GraphConnection['via']) => {
         const key = `${from.hash}>${to.hash}>${via}`;
-        if (!edges.has(key)) {
-            edges.set(key, { from, to, via });
+        if (!connections.has(key)) {
+            connections.set(key, { from, to, via });
         }
     };
 
@@ -65,7 +66,7 @@ export function nodeGraph(
             const defined = lookup.getNode(node.type, name);
             const template = defined ?? new MockMythicNode(node.type, name, node);
             buckets[defined ? 'linked' : 'undefined'].set(template.hash, template);
-            addEdge(node, template, 'template');
+            connect(node, template, 'template');
         }
 
         for (const { link } of lookup.linksOf(node)) {
@@ -74,7 +75,7 @@ export function nodeGraph(
                 const linked = lookup.getNode(kind, link.name);
                 if (linked) {
                     buckets.linked.set(linked.hash, linked);
-                    addEdge(node, linked, 'link');
+                    connect(node, linked, 'link');
                 }
             }
         }
@@ -90,5 +91,5 @@ export function nodeGraph(
             }
         });
     }
-    return { nodes, edges: [...edges.values()] };
+    return { nodes, connections: [...connections.values()] };
 }

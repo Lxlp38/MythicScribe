@@ -34,9 +34,9 @@ suite('The graph of Nodes', () => {
         return graph.nodes.map(({ node, bucket }) => `${bucket} ${node.type} ${node.name.text}`);
     }
 
-    /** Each edge of the graph as `from -via-> to`. */
-    function edges(graph: ReturnType<typeof nodeGraph>): string[] {
-        return graph.edges.map(
+    /** Each connection of the graph as `from -via-> to`. */
+    function connections(graph: ReturnType<typeof nodeGraph>): string[] {
+        return graph.connections.map(
             ({ from, to, via }) => `${from.name.text} -${via}-> ${to.name.text}`
         );
     }
@@ -85,10 +85,10 @@ suite('The graph of Nodes', () => {
         ]);
         const hidden = nodeGraph(store, starts, ['item']);
         assert.deepStrictEqual(shown(hidden), ['inScope mob Knight']);
-        assert.deepStrictEqual(edges(hidden), []);
+        assert.deepStrictEqual(connections(hidden), []);
     });
 
-    test('one edge per linked pair, and one per template', () => {
+    test('one connection per linked pair, and one per template', () => {
         store.replaceDocument(
             a,
             mobs,
@@ -100,7 +100,7 @@ suite('The graph of Nodes', () => {
 
         const graph = nodeGraph(store, nodesIn(a), []);
 
-        assert.deepStrictEqual(edges(graph), [
+        assert.deepStrictEqual(connections(graph), [
             'Rider -template-> Base',
             'Rider -template-> Ghost',
             'Rider -link-> Horse',
@@ -108,7 +108,7 @@ suite('The graph of Nodes', () => {
             'Other -link-> Horse',
         ]);
         assert.deepStrictEqual(
-            graph.edges.filter(({ via }) => via === 'link').map(({ to }) => to.type),
+            graph.connections.filter(({ via }) => via === 'link').map(({ to }) => to.type),
             ['mob', 'item', 'mob']
         );
     });

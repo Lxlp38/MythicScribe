@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 
 import { splitCursor } from '../cursorMarker';
+import type { Check } from '../../../src/core/packageData';
 import {
     blankComments,
     isInComment,
@@ -11,6 +12,8 @@ import {
     rowAt,
     rowStart,
     silenceCheck,
+    spaceAfterDash,
+    symbolBefore,
     uncommentRows,
 } from '../../../src/core/textPlaces';
 
@@ -163,6 +166,51 @@ suite('Places in a text', () => {
         });
     });
 
+    suite('The dash of an entry', () => {
+        /** What goes before a value at the `|` marker of a row. */
+        function space(marked: string): string | undefined {
+            const { text, offset } = splitCursor(marked);
+            return spaceAfterDash(text, text.substring(0, offset));
+        }
+
+        test('a value right after the dash needs a space, one after a blank none', () => {
+            assert.strictEqual(space('  -|'), ' ');
+            assert.strictEqual(space('  - |'), '');
+            assert.strictEqual(space('  - dam|'), '');
+        });
+
+        test('the cursor after no dash, or on a row whose dash has a value already, takes none', () => {
+            assert.strictEqual(space('  a: |'), undefined);
+            assert.strictEqual(space('  - delay 1 |'), undefined);
+            assert.strictEqual(space('  - delay |1'), undefined);
+            assert.strictEqual(space('  - x{a=|'), undefined);
+        });
+    });
+
+    suite('The symbol before the cursor', () => {
+        /** The symbol at the `|` marker of a text. */
+        function symbol(marked: string, trigger?: string, depth?: number): string {
+            const { text, offset } = splitCursor(marked);
+            return symbolBefore(text, offset, trigger, depth);
+        }
+
+        test('asked by the user, it is the last character before the word at the cursor', () => {
+            assert.strictEqual(symbol('- damage @Sel|'), '@');
+            assert.strictEqual(symbol('- skill{s=skill:Na|'), '=');
+            assert.strictEqual(symbol('Skill|'), '');
+        });
+
+        test('typed, it is the character typed', () => {
+            assert.strictEqual(symbol('- damage{a|', 'a'), 'a');
+            assert.strictEqual(symbol('|', '@'), '');
+        });
+
+        test('it looks up to the rows above that it is given, when its row has none', () => {
+            assert.strictEqual(symbol('- x{\namount|'), '');
+            assert.strictEqual(symbol('- x{\namount|', undefined, 1), '{');
+        });
+    });
+
     test('a Node starts at each key in the first column', () => {
         assert.deepStrictEqual(nodeKeys('a:\n  b: 1\n# c:\nd-e:\n- f:\n'), [
             { text: 'a', start: 0 },
@@ -172,7 +220,7 @@ suite('Places in a text', () => {
 
     suite('The line comment', () => {
         /** The text, with the `|` marker taken out, after the quick fix for a Finding at the marker. */
-        function silenced(rows: string[], check = 'missing-node'): string[] {
+        function silenced(rows: string[], check: Check = 'missing-node'): string[] {
             const { text, offset } = splitCursor(rows.join('\n'));
             const { offset: at, text: inserted } = silenceCheck(text, offset, check);
             return (text.substring(0, at) + inserted + text.substring(at)).split('\n');

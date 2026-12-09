@@ -12,7 +12,7 @@ import {
     mechanicLineTriggerCharacters,
 } from './mechanicLineCompletions';
 import { schemaCompletionsAt } from './schemas/schemaCompletions';
-import { isInComment, rowAt, rowStart } from './textPlaces';
+import { isInComment, rowAt, rowStart, symbolBefore } from './textPlaces';
 
 /** What the editor knows of a request besides its text. */
 export interface CompletionPlace {
@@ -49,9 +49,7 @@ const placeholders: Family = {
         if (isInComment(row, column)) {
             return undefined;
         }
-        const before = row.substring(0, column);
-        const symbol =
-            trigger === undefined ? (/([^\w:])[\w:]*$/.exec(before)?.[1] ?? '') : before.slice(-1);
+        const symbol = symbolBefore(text, offset, trigger);
         return ['<', '.'].includes(symbol) ? placeholderCompletionsAt(row, column) : undefined;
     },
 };

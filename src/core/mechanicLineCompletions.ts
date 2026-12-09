@@ -10,7 +10,7 @@ import {
     InsertTextFormat,
     type Range,
 } from 'vscode-languageserver-types';
-import { retriggerCompletionsCommand } from '@core/completionCommands';
+import { retriggerCompletionsCommand, snippet } from '@core/completionCommands';
 import {
     getArgumentEnum,
     getConditionActions,
@@ -28,7 +28,14 @@ import {
 import type { NodeStore } from '@core/mythicnodes/nodeStore';
 import type { attributeAliasUsedInCompletions } from '@core/packageData';
 import { getSettings } from '@core/settings';
-import { isInComment, rangesOf, rowAt, rowStart } from '@core/textPlaces';
+import {
+    isInComment,
+    rangesOf,
+    rowAt,
+    rowStart,
+    spaceAfterDash,
+    symbolBefore,
+} from '@core/textPlaces';
 
 /** A request for completions at an offset of a text. */
 class Request {
@@ -71,32 +78,7 @@ class Request {
     charsBefore(count: number): string {
         return this.before.length < count ? '' : this.before.slice(-count);
     }
-
-    /**
-     * The last character before the cursor that `pattern` takes for a symbol, looking up to
-     * `depth` rows above when its row has none.
-     */
-    symbolBefore(pattern: RegExp, depth = 0): string {
-        let end = this.offset;
-        for (let rows = 0; rows <= depth; rows++) {
-            const start = rowStart(this.text, end);
-            const match = this.text.substring(start, end).match(pattern);
-            if (match) {
-                return match[1];
-            }
-            if (start === 0) {
-                break;
-            }
-            end = start - 1;
-        }
-        return '';
-    }
 }
-
-/** A symbol: the last character that is no word character or `:`, and the word after it. */
-const SYMBOL = /([^\w:])[\w:]*$/;
-/** A symbol that is no space either. */
-const SYMBOL_NOT_SPACE = /([^\w\s:])[\w\s:]*$/;
 
 /** A kind of place on a Mechanic line: the characters whose typing asks it, and what it offers. */
 interface Part {
@@ -118,16 +100,11 @@ const objectsOfLine: Part = {
         if (!here?.lines || !objectLines.includes(here.lines)) {
             return undefined;
         }
-        if (/^\s*-\s*\S+\s/.test(request.row)) {
-            return undefined;
-        }
-        let space = '';
-        if (request.trigger === undefined) {
-            if (request.symbolBefore(SYMBOL_NOT_SPACE) !== '-') {
-                return undefined;
-            }
-            space = request.charsBefore(1) === '-' ? ' ' : '';
-        } else if (request.charsBefore(2) !== '- ') {
+        const space = spaceAfterDash(request.row, request.before);
+        if (
+            space === undefined ||
+            (request.trigger !== undefined && request.charsBefore(2) !== '- ')
+        ) {
             return undefined;
         }
         const type = (here.on === 'object' && here.object?.type) || here.lines;
@@ -184,25 +161,14 @@ const nextOfLine: Part = {
     },
 };
 
-/** An item whose snippet asks for completions again once inserted. */
-function snippet(label: string, insertText: string): CompletionItem {
-    return {
-        label,
-        kind: CompletionItemKind.Function,
-        insertText,
-        insertTextFormat: InsertTextFormat.Snippet,
-        command: retriggerCompletionsCommand,
-    };
-}
-
 /** What gives the metaskills by their names: the extension's store. */
-type NodeLookup = Pick<NodeStore, 'namedNodesOf'>;
+type MetaskillLookup = Pick<NodeStore, 'namedNodesOf'>;
 
 /** The store whose metaskills complete. Until it is set, none. */
-let nodes: NodeLookup = { namedNodesOf: () => new Map() };
+let nodes: MetaskillLookup = { namedNodesOf: () => new Map() };
 
 /** Sets the store whose metaskills the completions offer: the extension's. */
-export function setNodesForCompletions(store: NodeLookup): void {
+export function setNodesForCompletions(store: MetaskillLookup): void {
     nodes = store;
 }
 
@@ -279,11 +245,7 @@ function operators(): CompletionItem[] {
  * word that follows it, looking up to `depth` rows above.
  */
 function isAfter(request: Request, symbols: string[], depth = 0): boolean {
-    const symbol =
-        request.trigger === undefined
-            ? request.symbolBefore(SYMBOL, depth)
-            : request.charsBefore(1);
-    return symbols.includes(symbol);
+    return symbols.includes(symbolBefore(request.text, request.offset, request.trigger, depth));
 }
 
 /** After `@` on a mechanic line, the targeters. */

@@ -1,17 +1,13 @@
 /**
  * What can be written under an Option: on a new row, the options, the dash of a list or the key
  * of a map that can go there; after a key or a dash, the values of its element. `schemaElement.ts`
- * says which element applies; one switch over its type gives the item of each option and the
- * values of each element, the parts of a tuple included.
+ * says which element applies. By the type of an element, `afterKey` gives the item of an option,
+ * and `valuesOf` the values, the parts of a tuple included. A map and a list open the rows under
+ * their key the same way wherever their option is offered: {@link ROWS_UNDER}.
  */
-import {
-    type CompletionItem,
-    CompletionItemKind,
-    InsertTextFormat,
-    MarkupKind,
-} from 'vscode-languageserver-types';
+import { type CompletionItem, CompletionItemKind, MarkupKind } from 'vscode-languageserver-types';
 
-import { retriggerCompletionsCommand } from '../completionCommands';
+import { snippet } from '../completionCommands';
 import { getScribeEnumHandler } from '../datasets/ScribeEnum';
 import {
     getKeySchema,
@@ -22,7 +18,7 @@ import {
     SchemaElementTypes,
     type SchemaKeys,
 } from '../objectInfos';
-import { rangesOf, rowAt, rowStart } from '../textPlaces';
+import { rangesOf, rowAt, rowStart, spaceAfterDash } from '../textPlaces';
 import { findElement, findOptions, offeredOptions } from './schemaElement';
 
 /**
@@ -67,9 +63,9 @@ function newRowCompletions(
     const indentation = ' '.repeat(Math.max(0, found.column - column));
     switch (found.kind) {
         case 'list':
-            return [snippet('-', CompletionItemKind.Snippet, `${indentation}- $0`, true)];
+            return [snippet('-', `${indentation}- $0`, CompletionItemKind.Snippet, true)];
         case 'map':
-            return [snippet('New Key', CompletionItemKind.Snippet, `${indentation}$1: $2`, true)];
+            return [snippet('New Key', `${indentation}$1: $2`, CompletionItemKind.Snippet, true)];
         case 'options':
             return optionCompletions(found.options, indentation);
     }
@@ -81,7 +77,7 @@ function optionCompletions(schema: Schema, indentation: string): CompletionItem[
     for (const [key, element] of Object.entries(schema)) {
         if (key === SchemaElementSpecialKeys.WILDKEY) {
             const display = schema[SchemaElementSpecialKeys.WILDKEY]!.display;
-            items.push(snippet(display, CompletionItemKind.File, `${indentation}$1:`, false));
+            items.push(snippet(display, `${indentation}$1:`, CompletionItemKind.File, false));
             continue;
         }
         const options =
@@ -113,24 +109,30 @@ function optionCompletion(
     indentation: string
 ): CompletionItem {
     const [kind, after] = afterKey(element, indentation);
-    const item = snippet(key, kind, `${indentation}${key}:${after}`, true);
+    const item = snippet(key, `${indentation}${key}:${after}`, kind, true);
     item.detail = element.description;
     return item;
 }
 
+/** What the key of a map or a list writes after its colon: the first row under it, at the indent. */
+const ROWS_UNDER: Partial<Record<SchemaElementTypes, (indentation: string) => string>> = {
+    [SchemaElementTypes.LIST]: (indentation) => `\n${indentation}- $0`,
+    [SchemaElementTypes.KEY]: (indentation) => `\n${indentation}  $0`,
+};
+
 /** The kind of the item of an option, and what it writes after the colon of its key. */
 function afterKey(element: SchemaElement, indentation: string): [CompletionItemKind, string] {
+    const rowsUnder = ROWS_UNDER[element.type];
+    if (rowsUnder) {
+        return [CompletionItemKind.Property, rowsUnder(indentation)];
+    }
     switch (element.type) {
         case SchemaElementTypes.BOOLEAN:
             return [CompletionItemKind.Property, ' ${1|true,false|}$0'];
         case SchemaElementTypes.ENUM:
             return [CompletionItemKind.Enum, ' $0'];
-        case SchemaElementTypes.LIST:
-            return [CompletionItemKind.Property, `\n${indentation}- $0`];
         case SchemaElementTypes.ENTRY_LIST:
             return [CompletionItemKind.Snippet, ' $0'];
-        case SchemaElementTypes.KEY:
-            return [CompletionItemKind.Property, `\n${indentation}  $0`];
         case SchemaElementTypes.KEY_LIST:
             return [CompletionItemKind.Property, `\n${indentation}  $1: $2$0`];
         default:
@@ -175,7 +177,7 @@ function valueCompletions(
     return valuesOf(found.element, { ...place, written }, LAST);
 }
 
-/** The values of an element at a place: one switch over its type. */
+/** The values of an element at a place, by its type. */
 function valuesOf(
     element: SchemaElement,
     place: ValuePlace,
@@ -223,7 +225,7 @@ function listValues(
         return sectionOptions(element.keys);
     }
     if (element.dataset || element.values) {
-        const space = spaceAfterDash(place);
+        const space = spaceAfterDash(place.row, place.before);
         if (space === undefined) {
             return undefined;
         }
@@ -242,29 +244,13 @@ function listValues(
     return partValues(element.entries, place);
 }
 
-/**
- * What goes before a value after the dash of a list: a space if the cursor is just after the dash.
- * `undefined` if the cursor is not after a dash, or the row's element has a value already.
- */
-function spaceAfterDash({ row, before }: ValuePlace): string | undefined {
-    if (/^\s*-\s*\S+\s/.test(row) || before.match(/([^\w\s:])[\w\s:]*$/)?.[1] !== '-') {
-        return undefined;
-    }
-    return before.endsWith('-') ? ' ' : '';
-}
-
 /** The options of the section that an element of a list is: each one's key and what follows. */
 function sectionOptions(keys: SchemaKeys): CompletionItem[] {
     return Object.entries(offeredOptions(getKeySchema(keys)))
         .filter(([key]) => !key.startsWith('*'))
         .map(([key, child]) => {
-            const after =
-                child.type === SchemaElementTypes.KEY
-                    ? ':\n  $0'
-                    : child.type === SchemaElementTypes.LIST
-                      ? ':\n- $0'
-                      : ': $0';
-            const item = snippet(key, CompletionItemKind.Property, key + after, true);
+            const after = ROWS_UNDER[child.type]?.('') ?? ' $0';
+            const item = snippet(key, `${key}:${after}`, CompletionItemKind.Property, true);
             item.detail = child.description;
             return item;
         });
@@ -326,23 +312,7 @@ function valueItem(
     text: string,
     next: Next
 ): CompletionItem {
-    return snippet(label, kind, text + next.suffix, next.again);
+    return snippet(label, text + next.suffix, kind, next.again);
 }
 
 // --- Items ---
-
-/** An item that writes a snippet, and asks for completions again after it if `again`. */
-function snippet(
-    label: string,
-    kind: CompletionItemKind,
-    insertText: string,
-    again: boolean
-): CompletionItem {
-    return {
-        label,
-        kind,
-        insertText,
-        insertTextFormat: InsertTextFormat.Snippet,
-        ...(again ? { command: retriggerCompletionsCommand } : {}),
-    };
-}

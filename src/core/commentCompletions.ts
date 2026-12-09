@@ -13,7 +13,14 @@ import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import type { FileTypeInfo } from '@core/fileType';
 import type { CommentTags } from '@core/mythicnodes/comment-parser/comment-parser';
 import { Check, checkDescriptions } from '@core/packageData';
-import { lineCommentNameAt, rangesOf, rowAt, rowStart, startsComment } from '@core/textPlaces';
+import {
+    lineCommentNameAt,
+    rangesOf,
+    rowAt,
+    rowStart,
+    startsComment,
+    symbolBefore,
+} from '@core/textPlaces';
 
 /** What the completions say of a tag, and the snippet that writes it, if not the tag alone. */
 const commentTags: Record<
@@ -55,11 +62,6 @@ const commentTags: Record<
     },
 };
 
-/** The symbol before the end of a text: its last character that is no word character or `:`. */
-function symbolBefore(before: string): string {
-    return /([^\w:])[\w:]*$/.exec(before)?.[1] ?? '';
-}
-
 /**
  * The tags of a metaskill's comment, after `# @` at the start of a row of a metaskill file: just
  * typed, or before the cursor when the user asks.
@@ -74,8 +76,7 @@ export function commentTagCompletionsAt(
     if (fileType?.key !== 'metaskill' || !startsComment(before, 0) || before.length !== 3) {
         return undefined;
     }
-    const symbol = trigger === undefined ? symbolBefore(before) : before.slice(-1);
-    if (symbol !== '@') {
+    if (symbolBefore(text, offset, trigger) !== '@') {
         return undefined;
     }
     return Object.entries(commentTags)
