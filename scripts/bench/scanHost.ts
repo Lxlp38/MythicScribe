@@ -36,6 +36,26 @@ function logLines(folder: string): string[] {
     });
 }
 
+/**
+ * Stops the run at once when the folder's own settings, which win over the profile's, keep the
+ * scan from running or from logging its end, rather than waiting for a line that cannot come.
+ */
+function checkSettings(): void {
+    const settings = vscode.workspace.getConfiguration('MythicScribe');
+    const logLevel = settings.get<string>('logLevel');
+    if (logLevel !== 'debug' && logLevel !== 'trace') {
+        throw new Error(
+            `MythicScribe.logLevel is ${logLevel} in the folder's settings: the bench needs debug`
+        );
+    }
+    const policy = settings.get<{ parseOnStartup?: boolean }>('fileParsingPolicy');
+    if (policy?.parseOnStartup === false) {
+        throw new Error(
+            "MythicScribe.fileParsingPolicy.parseOnStartup is false in the folder's settings: the bench needs the scan"
+        );
+    }
+}
+
 export async function run(): Promise<void> {
     const { BENCH_OUT: out, BENCH_LOGS: logs } = process.env;
     if (!out || !logs) {
@@ -45,6 +65,7 @@ export async function run(): Promise<void> {
     if (!extension) {
         throw new Error('The extension is not loaded');
     }
+    checkSettings();
 
     const start = performance.now();
     const api = await extension.activate();
