@@ -209,7 +209,9 @@ export function readMechanicLines(
 }
 
 /**
- * Says the key above a row, as `keyAbove`, for rows in ascending order: each row is read once.
+ * Says the key above a row, as `keyAbove` does, for rows in ascending order. It reads down from the
+ * top of the text and goes on from the row it reached, so each row is read once over all the rows
+ * asked; `keyAbove` reads up from one row, which is quicker for a single row.
  */
 function keysAbove(text: string): (below: number) => KeyAt | undefined {
     let found: KeyAt | undefined;
@@ -227,7 +229,10 @@ function keysAbove(text: string): (below: number) => KeyAt | undefined {
     };
 }
 
-/** The nearest key in a row above the row that starts at `below`. */
+/**
+ * The nearest key in a row above the row that starts at `below`, read up from that row. For many
+ * rows in ascending order, `keysAbove` gives the same keys reading each row once.
+ */
 function keyAbove(text: string, below: number): KeyAt | undefined {
     let end = below - 1;
     while (end > 0) {
