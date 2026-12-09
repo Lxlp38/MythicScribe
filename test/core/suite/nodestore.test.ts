@@ -225,6 +225,86 @@ suite('The document store', () => {
         });
     });
 
+    suite('Marks an edit makes wrong', () => {
+        const skill = nodeFileType('metaskill', { Skills: { type: 'list', description: '' } });
+        // A delay on row 2, the CodeLens of B's parameter on row 3, a delay on row 5.
+        const text = [
+            'A:',
+            '  Skills:',
+            '  - delay 1',
+            'B:',
+            '  Skills:',
+            '  - delay 2',
+            '  - damage{a=<skill.power>}',
+            '',
+        ].join('\n');
+
+        /** The marks of a document, as `<kind> <row>`, by row. */
+        function marks(uri: string): string[] {
+            return [...store.marksOf(uri)]
+                .sort((x, y) => x.range.start.line - y.range.start.line)
+                .map(({ kind, range }) => `${kind} ${range.start.line}`);
+        }
+
+        /** A change of the text from one place to another, as VS Code gives it. */
+        function change(from: [number, number], to: [number, number], newText: string) {
+            return {
+                range: {
+                    start: { line: from[0], character: from[1] },
+                    end: { line: to[0], character: to[1] },
+                },
+                text: newText,
+            };
+        }
+
+        setup(() => store.replaceDocument(a, skill, text));
+
+        test('the document has a mark on each of three rows', () => {
+            assert.deepStrictEqual(marks(a), [
+                'delayTracking 2',
+                'createMetaskillDocumentation 3',
+                'delayTracking 5',
+            ]);
+        });
+
+        test('typing within one row drops only the delay of that row', () => {
+            assert.strictEqual(store.edited(a, [change([2, 11], [2, 11], '0')]), true);
+
+            assert.deepStrictEqual(marks(a), ['createMetaskillDocumentation 3', 'delayTracking 5']);
+        });
+
+        test('typing on a row with no delay drops nothing', () => {
+            assert.strictEqual(store.edited(a, [change([3, 1], [3, 1], 'x')]), false);
+
+            assert.strictEqual(marks(a).length, 3);
+        });
+
+        test('inserting a line break drops every mark from its row down', () => {
+            assert.strictEqual(store.edited(a, [change([3, 2], [3, 2], '\n')]), true);
+
+            assert.deepStrictEqual(marks(a), ['delayTracking 2']);
+        });
+
+        test('deleting a line break drops every mark from its row down (B1)', () => {
+            // Joins row 3 to row 2: the change has no text, and its range spans two rows.
+            assert.strictEqual(store.edited(a, [change([2, 11], [3, 0], '')]), true);
+
+            assert.deepStrictEqual(marks(a), []);
+        });
+
+        test('of several changes that move rows, every mark from the first of their rows down goes', () => {
+            const changes = [change([5, 2], [5, 2], '\n'), change([3, 2], [3, 2], '\n')];
+
+            assert.strictEqual(store.edited(a, changes), true);
+
+            assert.deepStrictEqual(marks(a), ['delayTracking 2']);
+        });
+
+        test('an edit of a document the store does not hold changes nothing', () => {
+            assert.strictEqual(store.edited(b, [change([0, 0], [1, 0], '')]), false);
+        });
+    });
+
     test('reading all documents at once checks each Link against every file', () => {
         store.replaceAll([
             { uri: a, fileType: mobType, text: 'Rider:\n  Mount: Zed\n  Template: Base\n' },

@@ -4,23 +4,24 @@ Each question about a config file has one home module. Ask it there, and add a n
 
 Paths start at `src/core/`, where the core is. Those of the extension are written in full, from `src/common/`.
 
-| Question                                                                                      | Home                               |
-| --------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Where do rows start and end, which text is a comment, where does a Node start?                | `textPlaces.ts`                    |
-| Which Schema rule applies here, and what can go on a new line?                                | `schemas/schemaElement.ts`         |
-| What kind of file is this, with which Schema?                                                 | `fileType.ts`                      |
-| Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts` |
-| Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                  |
-| What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                         |
-| What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`         |
-| What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`         |
-| Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`         |
+| Question                                                                                      | Home                                   |
+| --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Where do rows start and end, which text is a comment, where does a Node start?                | `textPlaces.ts`                        |
+| Which Schema rule applies here, and what can go on a new line?                                | `schemas/schemaElement.ts`             |
+| What kind of file is this, with which Schema?                                                 | `fileType.ts`                          |
+| Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts`     |
+| Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                      |
+| What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                             |
+| What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`             |
+| What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`             |
+| Which marks does an edit make wrong?                                                          | `edited` in `mythicnodes/nodeStore.ts` |
+| Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`             |
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 
 The core does not import `vscode`, the extension's modules or Node's built-ins ([ADR 0001](adr/0001-the-core-does-not-depend-on-vs-code.md)). Its files are in `src/core/`, where ESLint rejects such an import, and any import of the rest of `src/`. The core logs through `log.ts`, to the logger that `activate` gives it, and reads the settings through `settings.ts`, which `activate` fills in from `src/common/providers/configProvider.ts`.
 
-The core's places are LSP `Range`s and `Position`s from `vscode-languageserver-types`, and it names documents by URI strings (`vscode-uri` where it needs a path). `mechanicLine.ts` reads a text and an offset, not a VS Code document: `keysOfLinesIn` and `readMechanicLineAt`, which take one, are in `src/common/schemas/resolution/helpers.ts`. The extension turns the core's ranges and URIs into `vscode` ones, and a document's URI into the core's, with `src/common/utils/vscodeValues.ts`, whose `fileTypeOf` gives the file type of a document.
+The core's places are LSP `Range`s and `Position`s from `vscode-languageserver-types`, and it names documents by URI strings (`vscode-uri` where it needs a path). `mechanicLine.ts` reads a text and an offset, not a VS Code document: `keysOfLinesIn` and `readMechanicLineAt`, which take one, are in `src/common/schemas/resolution/helpers.ts`. The extension turns the core's ranges and URIs into `vscode` ones, and a document's URI and the ranges of an edit into the core's, with `src/common/utils/vscodeValues.ts`, whose `fileTypeOf` gives the file type of a document.
 
 The core's completions are LSP `CompletionItem`s. The Mechanics' are made when the Datasets load, in `datasets/ScribeMechanic.ts`; those of the Mechanics that Enums name, and the placeholders' (`datasets/ScribePlaceholder.ts`), at each request. The completion providers hand them to VS Code through `toVsCompletionItem` in `src/common/utils/vscodeValues.ts`, which converts each item once and sets no trust flag on its Markdown. The command that asks for completions again is in `completionCommands.ts`; `src/common/constants.ts` passes it on to the extension's own completions. The colour Enums write their colour through the callback that `activate` gives to `setColorInserter` in `datasets/ScribeEnum.ts`.
 
