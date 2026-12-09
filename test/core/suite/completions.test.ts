@@ -1,0 +1,589 @@
+import * as assert from 'assert';
+
+import type { CompletionItem } from 'vscode-languageserver-types';
+import { URI } from 'vscode-uri';
+
+import { splitCursor } from '../cursorMarker';
+import { defaultSettings } from '../defaultSettings';
+import { useShippedFileTypes } from '../shippedDatasets';
+import { completionsAt } from '../../../src/core/completions';
+import { setConditionActions } from '../../../src/core/datasets/conditionActions';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { setSchemaDatasets } from '../../../src/core/datasets/schemaDatasets';
+import type { Mechanic } from '../../../src/core/datasets/types/Mechanic';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { getFileType, getNodeFileType } from '../../../src/core/fileType';
+import {
+    doubledSemicolonAt,
+    setNodesForCompletions,
+} from '../../../src/core/mechanicLineCompletions';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { keyAliases } from '../../../src/core/objectInfos';
+import { attributeAliasUsedInCompletions } from '../../../src/core/packageData';
+import { setSettings } from '../../../src/core/settings';
+
+/*
+ * What can be written at a place of a Mechanic line, as `completionsAt` answers it. The cases are
+ * those that `test/node/suite/pinnedcompletions.test.ts` pins through the editor's providers.
+ */
+
+/** An item as the user sees it. */
+interface Shown {
+    /** With the description of its label in brackets, if it has one. */
+    label: string;
+    /** The text it puts in: its edit's, else its own, else its label. */
+    insertText: string;
+    /** The command it runs once inserted. */
+    command?: string;
+    /** What its edit replaces, when it has one: `line:column-line:column`. */
+    range?: string;
+}
+
+const AGAIN = 'editor.action.triggerSuggest';
+
+function plain(label: string, insertText = label): Shown {
+    return { label, insertText };
+}
+
+function again(label: string, insertText = label): Shown {
+    return { label, insertText, command: AGAIN };
+}
+
+function shown(item: CompletionItem): Shown {
+    const label = item.labelDetails?.description
+        ? `${item.label} (${item.labelDetails.description})`
+        : item.label;
+    const edit = item.textEdit && 'range' in item.textEdit ? item.textEdit : undefined;
+    const result: Shown = { label, insertText: edit?.newText ?? item.insertText ?? item.label };
+    if (item.command) {
+        result.command = item.command.command;
+    }
+    if (edit) {
+        const { start, end } = edit.range;
+        result.range = `${start.line}:${start.character}-${end.line}:${end.character}`;
+    }
+    return result;
+}
+
+function byLabel(a: Shown, b: Shown): number {
+    const key = (shown: Shown) => `${shown.label}\u0000${shown.insertText}`;
+    return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0;
+}
+
+/** Where a request is made. */
+interface Place {
+    /** The character typed last; else the user asked for completions. */
+    trigger?: string;
+    /** The folder of the file below `MythicMobs/`: `Mobs/` if not given. */
+    folder?: string;
+    /** The columns of one indent in the editor: 2 if not given. */
+    indent?: number;
+}
+
+function fileTypeIn(folder = 'Mobs/') {
+    return getFileType(URI.file(`/srv/MythicMobs/${folder}completions.yml`).toString());
+}
+
+/** What the user is offered at the `|` of the text, sorted by label. */
+function offered(textWithCursor: string, place: Place = {}): Shown[] {
+    const { text, offset } = splitCursor(textWithCursor);
+    const items =
+        completionsAt(text, offset, fileTypeIn(place.folder), place.trigger, {
+            indent: place.indent,
+        }) ?? [];
+    return items.map(shown).sort(byLabel);
+}
+
+function assertOffered(textWithCursor: string, place: Place, expected: Shown[]): void {
+    assert.deepStrictEqual(offered(textWithCursor, place), [...expected].sort(byLabel));
+}
+
+function object(
+    name: string,
+    attributes: { name: string[]; enum?: string }[] = [],
+    implementsTypes?: string[]
+): Mechanic {
+    return {
+        plugin: 'CoreCompletions',
+        class: name,
+        name: [name],
+        description: `the ${name}`,
+        link: '',
+        attributes: attributes.map((attribute) => ({
+            description: '',
+            default_value: '',
+            ...attribute,
+        })),
+        ...(implementsTypes ? { implements: implementsTypes } : {}),
+    };
+}
+
+const mobSchema: SchemaDataset = {
+    Name: { type: 'string', description: '' },
+    Skills: { type: 'list', of: 'mechanic', triggers: ['pinnedtrigger'], description: '' },
+    Conditions: { type: 'list', of: 'condition', description: '' },
+    AIGoalSelectors: { type: 'list', of: 'aigoal', description: '' },
+    AITargetSelectors: { type: 'list', of: 'aitarget', description: '' },
+    ConsumeEffects: { type: 'list', of: 'consumeeffect', description: '' },
+};
+
+const metaskillSchema: SchemaDataset = {
+    Skills: { type: 'list', of: 'mechanic', description: '' },
+    Conditions: { type: 'list', of: 'condition', description: '' },
+};
+
+const metaskillFile = URI.file('/srv/MythicMobs/Skills/core-metaskills.yml').toString();
+
+const MECHANICS = [
+    again('damage', 'damage{$0}'),
+    again('message', 'message{$0}'),
+    again('skill', 'skill{$0}'),
+];
+const CONDITIONS = [again('incombat', 'incombat{$0}'), again('onground', 'onground{$0}')];
+const COLORS = [plain('BLUE'), plain('RED')];
+
+/** Under a Node of a mob file. */
+const mob = (rows: string) => `Pinned:\n${rows}`;
+/** In the list of mechanics of a mob, with the cursor at the end. */
+const skills = (row: string) => mob(`  Skills:\n  - ${row}|`);
+/** In the list of conditions of a mob, with the cursor at the end. */
+const conditions = (row: string) => mob(`  Conditions:\n  - ${row}|`);
+const SKILLS_FOLDER = { folder: 'Skills/' };
+
+/** New registries with the objects of these tests, and these other mechanics. */
+function useRegistries(...mechanics: Mechanic[]): void {
+    ScribeMechanicHandler.replaceRegistries();
+    const registry = ScribeMechanicHandler.registry;
+    registry.mechanic.addMechanic(
+        object('damage', [{ name: ['amount', 'a'] }, { name: ['type', 't'], enum: 'pinnedcolor' }]),
+        object('skill', [{ name: ['skill', 's'] }, { name: ['conditions'], enum: 'conditions' }]),
+        object('message', [{ name: ['message', 'm'] }]),
+        ...mechanics
+    );
+    registry.condition.addMechanic(object('incombat'), object('onground'));
+    registry.targeter.addMechanic(object('Self'), object('Target'));
+    registry.trigger.addMechanic(
+        object('onAttack', [], ['pinnedtrigger']),
+        object('onUse', [], ['othertrigger'])
+    );
+    registry.aigoal.addMechanic(object('meleeattack'));
+    registry.aitarget.addMechanic(object('attacker'));
+    registry.consumeeffect.addMechanic(object('heal'));
+}
+
+suite('Completions of a Mechanic line', () => {
+    suiteSetup(() => {
+        setSettings(defaultSettings());
+        getScribeEnumHandler().emptyDatasets();
+        getScribeEnumHandler().addLambdaEnum('pinnedcolor', ['RED', 'BLUE']);
+        setSchemaDatasets([
+            { name: 'mob', data: mobSchema },
+            { name: 'metaskill', data: metaskillSchema },
+        ]);
+        useShippedFileTypes();
+        setConditionActions({
+            true: { description: '' },
+            cast: { description: '', argument: { type: 'enum', enum: 'metaskill' } },
+        });
+
+        useRegistries();
+
+        const store = new NodeStore();
+        store.replaceDocument(
+            metaskillFile,
+            getNodeFileType(metaskillFile)!,
+            'Fireball:\n  Skills:\n  - damage{a=1}\nIcebolt:\n  Skills:\n  - damage{a=2}\n'
+        );
+        setNodesForCompletions(store);
+    });
+    suiteTeardown(() => {
+        setNodesForCompletions(new NodeStore());
+        setConditionActions({});
+        ScribeMechanicHandler.replaceRegistries();
+        setSchemaDatasets([]);
+        getScribeEnumHandler().emptyDatasets();
+        setSettings(defaultSettings());
+    });
+
+    suite('Objects of a line', () => {
+        test('after the dash of a mechanic list, the mechanics', () => {
+            assertOffered(skills(''), { trigger: ' ' }, MECHANICS);
+            assertOffered(skills(''), {}, MECHANICS);
+            assertOffered(
+                'Fireball:\n  Skills:\n  - |',
+                { trigger: ' ', ...SKILLS_FOLDER },
+                MECHANICS
+            );
+        });
+
+        test('on typing the dash, nothing', () => {
+            assertOffered(mob('  Skills:\n  -|'), { trigger: '-' }, []);
+        });
+
+        // Accepted, `  -` becomes `  - damage{}`.
+        test('asked right after the dash, each mechanic puts a space before itself', () => {
+            assertOffered(
+                mob('  Skills:\n  -|'),
+                {},
+                MECHANICS.map((item) => ({
+                    ...item,
+                    insertText: ` ${item.insertText}`,
+                    range: '2:3-2:3',
+                }))
+            );
+        });
+
+        test('asked after the start of a name, the mechanics', () => {
+            assertOffered(skills('dam'), {}, MECHANICS);
+        });
+
+        test('after the name of a mechanic and a space, no mechanic', () => {
+            assertOffered(skills('damage '), { trigger: ' ' }, [
+                again('?'),
+                again('@'),
+                again('~'),
+            ]);
+        });
+
+        test('in a comment, nothing', () => {
+            assertOffered(mob('  Skills:\n  # - |'), { trigger: ' ' }, []);
+        });
+
+        test('in the list of an inline metaskill, the mechanics', () => {
+            assertOffered(skills('skill{s=[\n    - '), { trigger: ' ' }, MECHANICS);
+        });
+
+        test('in a list of conditions in a value, the conditions', () => {
+            assertOffered(skills('skill{conditions=[\n    - '), { trigger: ' ' }, CONDITIONS);
+        });
+
+        test('after the dash of each other Object type, its objects', () => {
+            assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ' }, [
+                again('meleeattack', 'meleeattack{$0}'),
+            ]);
+            assertOffered(mob('  AITargetSelectors:\n  - |'), { trigger: ' ' }, [
+                again('attacker', 'attacker{$0}'),
+            ]);
+            assertOffered(mob('  ConsumeEffects:\n  - |'), { trigger: ' ' }, [
+                again('heal', 'heal{$0}'),
+            ]);
+        });
+
+        test('below a key that holds no lines, nothing', () => {
+            assertOffered(mob('  Name:\n  - |'), { trigger: ' ' }, []);
+        });
+
+        // A Mechanic's completion is made when the Datasets load, and every request offers it again.
+        test('a second request gets the same items for the Mechanics', () => {
+            const skillIn = () => {
+                const { text, offset } = splitCursor(skills(''));
+                return completionsAt(text, offset, fileTypeIn(), ' ')?.find(
+                    ({ label }) => label === 'skill'
+                );
+            };
+            const first = skillIn();
+            assert.ok(first);
+            assert.strictEqual(skillIn(), first);
+        });
+    });
+
+    suite('After the mechanic of a line', () => {
+        const NEXT = [again('?'), again('@'), again('~')];
+
+        test('a condition, a targeter and a trigger', () => {
+            assertOffered(skills('damage{amount=1} '), { trigger: ' ' }, NEXT);
+            assertOffered(skills('damage '), {}, NEXT);
+        });
+
+        test('in a metaskill file, no trigger', () => {
+            assertOffered(
+                'Fireball:\n  Skills:\n  - damage{amount=1} |',
+                { trigger: ' ', ...SKILLS_FOLDER },
+                [again('?'), again('@')]
+            );
+        });
+
+        test('after a targeter, no other targeter; after a trigger, no other trigger', () => {
+            assertOffered(skills('damage @self '), { trigger: ' ' }, [again('?'), again('~')]);
+            assertOffered(skills('damage ~onAttack '), { trigger: ' ' }, [again('?'), again('@')]);
+        });
+
+        test('after an inline condition, only another condition', () => {
+            assertOffered(skills('damage ?incombat '), { trigger: ' ' }, [again('?')]);
+        });
+
+        test('inside the braces, nothing', () => {
+            assertOffered(skills('damage{a=1; '), { trigger: ' ' }, []);
+        });
+    });
+
+    suite('Conditions', () => {
+        const OPERATORS = [again('&&', '&& $0'), again('||', '|| $0')];
+        const ACTIONS = [again('cast', 'cast $0'), again('true', 'true $0')];
+
+        test('after the dash, the conditions and a bracket', () => {
+            const expected = [again('(', '( $0 )'), ...CONDITIONS];
+            assertOffered(conditions(''), { trigger: ' ' }, expected);
+            assertOffered(conditions(''), {}, expected);
+        });
+
+        test('after a condition, the actions and the operators', () => {
+            assertOffered(conditions('incombat '), { trigger: ' ' }, [...ACTIONS, ...OPERATORS]);
+            assertOffered(conditions('incombat{} '), { trigger: ' ' }, [...ACTIONS, ...OPERATORS]);
+            assertOffered(conditions('( incombat ) '), { trigger: ' ' }, [
+                ...ACTIONS,
+                ...OPERATORS,
+            ]);
+        });
+
+        test('after an action, the operators', () => {
+            assertOffered(conditions('incombat true '), { trigger: ' ' }, OPERATORS);
+        });
+
+        test('after an action that takes a metaskill, the metaskills', () => {
+            assertOffered(conditions('incombat cast '), { trigger: ' ' }, [
+                again('Fireball', 'Fireball $0'),
+                again('Icebolt', 'Icebolt $0'),
+            ]);
+        });
+
+        test('in an open bracket, both brackets and the conditions', () => {
+            assertOffered(conditions('( '), { trigger: ' ' }, [
+                again('(', '( $0 )'),
+                again(')', ') $0'),
+                ...CONDITIONS,
+            ]);
+            assertOffered(conditions('incombat && '), { trigger: ' ' }, [
+                again('(', '( $0 )'),
+                ...CONDITIONS,
+            ]);
+        });
+
+        test('on typing the bracket, in a comment, or in the braces, nothing', () => {
+            assertOffered(conditions('('), { trigger: '(' }, []);
+            assertOffered(mob('  Conditions:\n  # - |'), { trigger: ' ' }, []);
+            assertOffered(conditions('incombat{'), {}, []);
+        });
+
+        test('in a list of mechanics, no condition grammar', () => {
+            assertOffered(skills('damage{} '), { trigger: ' ' }, [
+                again('?'),
+                again('@'),
+                again('~'),
+            ]);
+        });
+    });
+
+    suite('Targeters', () => {
+        const TARGETERS = [again('Self', 'Self{$0}'), again('Target', 'Target{$0}')];
+
+        test('after `@`, the targeters', () => {
+            assertOffered(skills('damage @'), { trigger: '@' }, TARGETERS);
+            assertOffered(skills('damage @Se'), {}, TARGETERS);
+        });
+
+        test('in a list of conditions, nothing', () => {
+            assertOffered(conditions('incombat @'), { trigger: '@' }, []);
+        });
+    });
+
+    suite('Triggers', () => {
+        const TRIGGERS = [again('onAttack', 'onAttack $0')];
+
+        test('after `~`, the triggers of the types that the key runs on', () => {
+            assertOffered(skills('damage ~'), { trigger: '~' }, TRIGGERS);
+            assertOffered(skills('damage ~'), {}, TRIGGERS);
+        });
+
+        test('in a list of conditions, or in a metaskill file, nothing', () => {
+            assertOffered(conditions('incombat ~'), { trigger: '~' }, []);
+            assertOffered(
+                'Fireball:\n  Skills:\n  - damage ~|',
+                { trigger: '~', ...SKILLS_FOLDER },
+                []
+            );
+        });
+    });
+
+    suite('Inline conditions', () => {
+        test('after `?`, the conditions and what can follow it', () => {
+            assertOffered(skills('damage ?'), { trigger: '?' }, [
+                again('!'),
+                again('~'),
+                again('~!'),
+                ...CONDITIONS,
+            ]);
+        });
+
+        test('after `?~`, the conditions and `!`, and the triggers too', () => {
+            assertOffered(skills('damage ?~'), { trigger: '~' }, [
+                again('!'),
+                ...CONDITIONS,
+                again('onAttack', 'onAttack $0'),
+            ]);
+        });
+
+        test('after `?!` or `?~!`, the conditions', () => {
+            assertOffered(skills('damage ?!'), { trigger: '!' }, CONDITIONS);
+            assertOffered(skills('damage ?~!'), { trigger: '!' }, CONDITIONS);
+        });
+
+        test('asked in the name of an inline condition, the conditions', () => {
+            assertOffered(skills('damage ?inc'), {}, CONDITIONS);
+        });
+
+        test('after a `?` or `!` not at the start of a word, nothing', () => {
+            assertOffered(skills('damage{a=?'), { trigger: '?' }, []);
+            assertOffered(skills('damage !'), { trigger: '!' }, []);
+        });
+
+        test('in a list of conditions, nothing', () => {
+            assertOffered(conditions('incombat ?'), { trigger: '?' }, []);
+        });
+    });
+
+    suite('Metaskills', () => {
+        test('after `=[`, an inline metaskill, one indent of the editor deeper', () => {
+            assertOffered(skills('skill{s=['), { trigger: '[' }, [
+                again('Inline Metaskill', '\n  - $0\n  '),
+            ]);
+            assertOffered(skills('skill{s=['), { trigger: '[', indent: 4 }, [
+                again('Inline Metaskill', '\n    - $0\n    '),
+            ]);
+        });
+
+        test('after `=[` in a list of conditions, nothing', () => {
+            assertOffered(conditions('skill{s=['), { trigger: '[' }, []);
+        });
+
+        test('after `skill:`, the metaskills', () => {
+            assertOffered(skills('skill:'), { trigger: ':' }, [
+                again('Fireball', 'Fireball{$0}'),
+                again('Icebolt', 'Icebolt{$0}'),
+            ]);
+        });
+
+        test('after another mechanic and `:`, or in a list of conditions, nothing', () => {
+            assertOffered(skills('damage:'), { trigger: ':' }, []);
+            assertOffered(conditions('skill:'), { trigger: ':' }, []);
+        });
+    });
+
+    suite('Attributes', () => {
+        const ATTRIBUTES = [plain('amount, a', 'amount='), again('type, t', 'type=')];
+
+        test('after the brace, the attributes of the mechanic', () => {
+            assertOffered(skills('damage{'), { trigger: '{' }, ATTRIBUTES);
+        });
+
+        test('after `;`, the attributes of the mechanic', () => {
+            assertOffered(skills('damage{amount=1;'), { trigger: ';' }, ATTRIBUTES);
+            assertOffered(skills('damage{amount=1;'), {}, ATTRIBUTES);
+        });
+
+        test('asked at the start of the row below the brace, the attributes', () => {
+            assertOffered(skills('damage{\n'), {}, ATTRIBUTES);
+        });
+
+        test('after a second `;`, or a `;` after the brace, nothing', () => {
+            assertOffered(skills('damage{amount=1;;'), { trigger: ';' }, []);
+            assertOffered(skills('damage{;'), { trigger: ';' }, []);
+        });
+
+        test('with no key above, or an unknown mechanic, nothing', () => {
+            assertOffered(mob('  - damage{|'), { trigger: '{' }, []);
+            assertOffered(skills('nosuch{'), { trigger: '{' }, []);
+        });
+
+        suite('by attributeAliasUsedInCompletions', () => {
+            suiteSetup(() =>
+                useRegistries(
+                    object('aura', [{ name: ['radius', 'r', 'rad'] }]),
+                    object('nameless', [{ name: [] }, { name: ['radius', 'r'] }])
+                )
+            );
+            suiteTeardown(() => {
+                useRegistries();
+                setSettings(defaultSettings());
+            });
+
+            const bySetting: Record<attributeAliasUsedInCompletions, Shown[]> = {
+                main: [plain('radius, r, rad', 'radius=')],
+                shorter: [plain('r, radius, rad', 'r=')],
+                longer: [plain('radius, r, rad', 'radius=')],
+            };
+            for (const setting of attributeAliasUsedInCompletions) {
+                test(`${setting}: the name it inserts comes first`, () => {
+                    setSettings(
+                        defaultSettings({ attributeAliasUsedInCompletions: () => setting })
+                    );
+                    const expected = bySetting[setting];
+                    assertOffered(skills('aura{'), { trigger: '{' }, expected);
+                });
+            }
+
+            test('none set: the names in their order', () => {
+                setSettings(defaultSettings({ attributeAliasUsedInCompletions: () => undefined }));
+                assertOffered(skills('aura{'), { trigger: '{' }, bySetting.main);
+            });
+
+            test('an attribute with no names is left out', () => {
+                setSettings(defaultSettings({ attributeAliasUsedInCompletions: () => 'shorter' }));
+                assertOffered(skills('nameless{'), { trigger: '{' }, [plain('r, radius', 'r=')]);
+            });
+        });
+    });
+
+    suite('A second `;`', () => {
+        /** What goes before the completions answer at the `|`, as `line:column-line:column`. */
+        function removed(textWithCursor: string, trigger?: string): string | undefined {
+            const { text, offset } = splitCursor(textWithCursor);
+            const range = doubledSemicolonAt(text, offset, fileTypeIn(), trigger);
+            return (
+                range &&
+                `${range.start.line}:${range.start.character}-${range.end.line}:${range.end.character}`
+            );
+        }
+
+        test('in the braces of an object, it goes', () => {
+            assert.strictEqual(removed(skills('damage{amount=1;;'), ';'), '2:20-2:21');
+            assert.strictEqual(removed(skills('damage{;'), ';'), '2:11-2:12');
+            assert.strictEqual(removed(skills('damage{amount=1;;')), '2:20-2:21');
+        });
+
+        test('after one `;`, or outside braces, or in a comment, nothing goes', () => {
+            assert.strictEqual(removed(skills('damage{amount=1;'), ';'), undefined);
+            assert.strictEqual(removed(mob('  Name: a;;|'), ';'), undefined);
+            assert.strictEqual(removed(mob('  Skills:\n  # - damage{;;|'), ';'), undefined);
+        });
+    });
+
+    suite('Attribute values', () => {
+        test('after `=` or `,`, the values of the Enum of the attribute', () => {
+            assertOffered(skills('damage{type='), { trigger: '=' }, COLORS);
+            assertOffered(skills('damage{type=RED,'), { trigger: ',' }, COLORS);
+            assertOffered(skills('damage{type=R'), {}, COLORS);
+        });
+
+        test('after an attribute with no Enum, nothing', () => {
+            assertOffered(skills('damage{amount='), { trigger: '=' }, []);
+        });
+    });
+
+    // `meta/keyaliases.json` lists the keys of each Object type for a file with no type.
+    suite('Which keys hold mechanic lines', () => {
+        suiteSetup(() => keyAliases.Skills.push('Skills', 'OnlyGlobal'));
+        suiteTeardown(() => keyAliases.Skills.splice(-2, 2));
+
+        test('in a file with a type, only its Schema says', () => {
+            assertOffered(mob('  OnlyGlobal:\n  - |'), { trigger: ' ' }, []);
+        });
+
+        test('in a file with no type, the keys of the global list', () => {
+            assertOffered(mob('  Skills:\n  - |'), { trigger: ' ', folder: '' }, MECHANICS);
+            assertOffered(mob('  OnlyGlobal:\n  - |'), { trigger: ' ', folder: '' }, MECHANICS);
+            assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ', folder: '' }, []);
+        });
+    });
+});

@@ -29,7 +29,7 @@ import { scribeColorProvider } from './common/color/colorprovider';
 import { insertColor } from './common/color/insertColor';
 import { setColorInserter } from './core/datasets/ScribeEnum';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
-import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
+import { putSelectionInsideInlineMetaskill } from './common/textchanges/inlineMetaskill';
 
 /** What the extension gives to those that activate it, such as the tests. */
 export interface MythicScribeApi {

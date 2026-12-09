@@ -5,6 +5,7 @@
 import type { CompletionItem } from 'vscode-languageserver-types';
 
 import type { FileTypeInfo } from './fileType';
+import { mechanicLineCompletionsAt } from './mechanicLineCompletions';
 import { schemaCompletionsAt } from './schemas/schemaCompletions';
 
 /** What the editor knows of a request besides its text. */
@@ -17,7 +18,8 @@ export interface CompletionPlace {
 
 /**
  * The completions at an offset of a text of a file type, on the character typed last (`trigger`),
- * or when the user asked for them (`undefined`). `undefined` where no family answers.
+ * or when the user asked for them (`undefined`). `undefined` where no family answers. A place
+ * on a Mechanic line answers with its family; any other place with the Schema's.
  */
 export function completionsAt(
     text: string,
@@ -26,6 +28,10 @@ export function completionsAt(
     trigger: string | undefined,
     place: CompletionPlace = {}
 ): CompletionItem[] | undefined {
+    const onLine = mechanicLineCompletionsAt(text, offset, fileType, trigger, place);
+    if (onLine) {
+        return onLine;
+    }
     const schema = fileType?.schema;
     return schema && schemaCompletionsAt(text, offset, schema, trigger, place);
 }

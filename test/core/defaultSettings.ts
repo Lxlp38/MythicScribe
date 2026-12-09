@@ -1,5 +1,9 @@
 import packageJson from '../../package.json';
-import type { Check, CheckLevel } from '../../src/core/packageData';
+import type {
+    attributeAliasUsedInCompletions,
+    Check,
+    CheckLevel,
+} from '../../src/core/packageData';
 import { type CoreSettings } from '../../src/core/settings';
 
 const settings = packageJson.contributes.configuration.properties;
@@ -30,6 +34,9 @@ export function defaultSettings(more: Partial<CoreSettings> = {}): CoreSettings 
         parseOnSave: () => fileParsingPolicy.parseOnSave,
         parseOnModification: () => fileParsingPolicy.parseOnModification,
         checkLevel: (check) => checks[check],
+        attributeAliasUsedInCompletions: () =>
+            settings['MythicScribe.attributeAliasUsedInCompletions'].default as
+                attributeAliasUsedInCompletions | undefined,
         onDidChange: () => undefined,
         ...more,
     };

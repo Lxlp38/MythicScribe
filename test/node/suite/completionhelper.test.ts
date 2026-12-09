@@ -3,11 +3,7 @@ import assert from 'assert';
 import * as vscode from 'vscode';
 import type { CompletionItem } from 'vscode-languageserver-types';
 
-import {
-    checkShouldKeyComplete,
-    checkShouldPrefixComplete,
-    getListCompletionNeededSpaces,
-} from '../../../src/common/schemas/resolution/helpers';
+import { checkShouldPrefixComplete } from '../../../src/common/schemas/resolution/helpers';
 import { getStubDocument } from '..';
 import {
     addMechanicCompletions,
@@ -25,116 +21,14 @@ function mechanicCompletions(mechanics: MythicMechanic[]): vscode.CompletionItem
 }
 
 suite('CompletionHelper', () => {
-    suite('getListCompletionNeededSpaces', () => {
-        let document: vscode.TextDocument;
-        let context: vscode.CompletionContext;
-
-        setup(() => {
-            document = getStubDocument(['']);
-            context = {
-                triggerKind: vscode.CompletionTriggerKind.Invoke,
-            } as vscode.CompletionContext;
-        });
-
-        test('should return undefined if line matches regex', () => {
-            document = getStubDocument(['  - item ']);
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 5),
-                context
-            );
-            assert.strictEqual(result, undefined);
-        });
-
-        test('should return undefined if previous special symbol is not "-"', () => {
-            document = getStubDocument(['  item ']);
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 5),
-                context
-            );
-            assert.strictEqual(result, undefined);
-        });
-
-        test('should return undefined if char before position is not "- "', () => {
-            document = getStubDocument(['  item ']);
-            context = { ...context, triggerCharacter: ' ' };
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 5),
-                context
-            );
-            assert.strictEqual(result, undefined);
-        });
-
-        test('should return empty string if trigger character is space', () => {
-            document = getStubDocument(['  - ']);
-            const newContext = {
-                ...context,
-                triggerKind: vscode.CompletionTriggerKind.TriggerCharacter,
-                triggerCharacter: ' ',
-            };
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 4),
-                newContext
-            );
-            assert.strictEqual(result, '');
-        });
-
-        test('should return space if char before position is "-"', () => {
-            document = getStubDocument(['  -']);
-            const newContext = { ...context, triggerCharacter: undefined };
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 3),
-                newContext
-            );
-            assert.strictEqual(result, ' ');
-        });
-
-        test('should return empty string if char before position is not "-"', () => {
-            document = getStubDocument(['  - ']);
-            const newContext = {
-                ...context,
-                triggerCharacter: undefined,
-            };
-            const result = getListCompletionNeededSpaces(
-                document,
-                new vscode.Position(0, 4),
-                newContext
-            );
-            assert.strictEqual(result, '');
-        });
-    });
     suite('checkShouldComplete', () => {
         let document: vscode.TextDocument;
-        const keylist = ['key1', 'key2'];
         const symbols = ['^', '+'];
 
         setup(() => {
             document = getStubDocument(['']);
         });
 
-        suite('checkShouldKeyComplete', () => {
-            test('should return false if position is after comment', () => {
-                document = getStubDocument(['key1:', '  #comment']);
-                const result = checkShouldKeyComplete(document, new vscode.Position(1, 4), keylist);
-                assert.strictEqual(result, false);
-            });
-
-            test('should return true if key is in keylist', () => {
-                document = getStubDocument(['identifier:', '  key1:', '  - hello']);
-                const result = checkShouldKeyComplete(document, new vscode.Position(2, 1), keylist);
-                assert.strictEqual(result, true);
-            });
-
-            test('should return false if key is not in keylist', () => {
-                document = getStubDocument(['identifier:', '  key3:', '  - hello']);
-                const result = checkShouldKeyComplete(document, new vscode.Position(2, 1), keylist);
-                assert.strictEqual(result, false);
-            });
-        });
         suite('checkShouldPrefixComplete', () => {
             let context: vscode.CompletionContext;
 

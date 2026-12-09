@@ -1,46 +1,14 @@
 import * as vscode from 'vscode';
-import { EnumDatasetValue } from '@core/datasets/types/Enum';
-import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
-import type { LineObjectType } from '@core/datasets/types/Schema';
-import {
-    keysOfLines,
-    linesOfKeys,
-    readMechanicLine,
-    type MechanicLineHere,
-} from '@core/mechanicLine';
-import { fileTypeOf } from '@common/utils/vscodeValues';
+import { previousSymbol, PreviousSymbolRegexes } from '@common/utils/yamlutils';
 
 import { isInComment as isInCommentOfRow } from '../../../core/textPlaces';
 
 /** Whether the position is in a comment of its row. */
-export function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {
+function isInComment(document: vscode.TextDocument, position: vscode.Position): boolean {
     return isInCommentOfRow(document.lineAt(position.line).text, position.character);
 }
 
-/** The keys that hold lines of an Object type in the document, by its file type. */
-export function keysOfLinesIn(document: vscode.TextDocument, lines: LineObjectType): string[] {
-    return keysOfLines(fileTypeOf(document), lines);
-}
-
-/** What is at the position of a mechanic line of the document, by the keys of its file type. */
-export function readMechanicLineAt(
-    document: vscode.TextDocument,
-    position: vscode.Position
-): MechanicLineHere | undefined {
-    return readMechanicLine(
-        document.getText(),
-        document.offsetAt(position),
-        linesOfKeys(fileTypeOf(document))
-    );
-}
-
-export function getEnumCompletion(item: EnumDatasetValue, value: string) {
-    const completionItem = new vscode.CompletionItem(value, vscode.CompletionItemKind.Enum);
-    completionItem.detail = item.description;
-    return completionItem;
-}
-
-export function getCharBefore(
+function getCharBefore(
     document: vscode.TextDocument,
     position: vscode.Position,
     offset: number
@@ -49,88 +17,6 @@ export function getCharBefore(
         return '';
     }
     return document.getText(new vscode.Range(position.translate(0, -offset), position));
-}
-
-export function getListCompletionNeededSpaces(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    context: vscode.CompletionContext
-): string | undefined {
-    const line = document.lineAt(position.line).text;
-    if (/^\s*-\s*\S+\s/.test(line)) {
-        return undefined;
-    }
-
-    if (context.triggerCharacter === undefined) {
-        const specialSymbol = previousSymbol(PreviousSymbolRegexes.nonspace, document, position);
-        if (specialSymbol !== '-') {
-            return undefined;
-        }
-        const charBefore = getCharBefore(document, position, 1);
-        if (charBefore === '-') {
-            return ' ';
-        } else {
-            return '';
-        }
-    } else {
-        const charBefore2 = getCharBefore(document, position, 2);
-        if (charBefore2 !== '- ') {
-            return undefined;
-        }
-    }
-
-    if (
-        context.triggerKind === vscode.CompletionTriggerKind.TriggerCharacter &&
-        context.triggerCharacter === ' '
-    ) {
-        return '';
-    }
-
-    return ' ';
-}
-
-export function checkShouldComplete(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    context: vscode.CompletionContext,
-    keylist: string[],
-    symbol: string[]
-) {
-    return (
-        !isInComment(document, position) &&
-        checkShouldKeyCompleteExec(document, position, keylist) &&
-        checkShouldPrefixCompleteExec(document, position, context, symbol)
-    );
-}
-
-/** Whether the key that holds the position holds mechanic lines in the document's file type. */
-export function isUnderMechanicKey(document: vscode.TextDocument, position: vscode.Position) {
-    return checkShouldKeyCompleteExec(document, position, keysOfLinesIn(document, 'mechanic'));
-}
-
-export function checkShouldKeyComplete(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    keylist: string[]
-) {
-    if (isInComment(document, position)) {
-        return false;
-    }
-    return checkShouldKeyCompleteExec(document, position, keylist);
-}
-function checkShouldKeyCompleteExec(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    keylist: string[]
-) {
-    const keys = getParentKeys(document, position);
-    if (keys.length === 0) {
-        return false;
-    }
-    if (!keylist.includes(keys[0].key)) {
-        return false;
-    }
-    return true;
 }
 
 export function checkShouldPrefixComplete(

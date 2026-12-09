@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 import { parseDocument } from 'yaml';
-import { fileTypeOf } from '@common/utils/vscodeValues';
+import { editorIndent, fileTypeOf } from '@common/utils/vscodeValues';
 
-import { getDefaultIndentation } from '../utils/yamlutils';
 import { getLogger } from '../providers/loggerProvider';
 import { SchemaElementTypes } from '../../core/objectInfos';
 import { findKeys, SchemaKey } from '../../core/schemas/schemaElement';
@@ -185,7 +184,7 @@ function restoreCommentsExec(
 
         // If the node is a list, we need to add an extra indentation level
         if (type && type in [SchemaElementTypes.LIST, SchemaElementTypes.KEY_LIST]) {
-            relatedNodeIndent += getDefaultIndentation();
+            relatedNodeIndent += editorIndent();
         }
         if (indent !== relatedNodeIndent) {
             const adjustedIndent = generateIndent(relatedNodeIndent);
@@ -228,7 +227,7 @@ function normalizeYamlIndentation(par: FormatterParameters): string {
                 doubleQuotedMinMultiLineLength: 99999,
                 lineWidth: 0,
                 minContentWidth: 0,
-                indent: getDefaultIndentation(),
+                indent: editorIndent(),
             },
             schema: 'failsafe',
         });
@@ -288,7 +287,7 @@ function breakBeforeInlineMechanics(text: string): string {
 }
 
 function formatMythicScript(par: FormatterParameters): string {
-    const INDENTATION_LEVEL = getDefaultIndentation();
+    const INDENTATION_LEVEL = editorIndent();
     let lastKeyIndent = 0;
     let insideInline = 0;
     const lines = par.text.split('\n');

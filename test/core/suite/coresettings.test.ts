@@ -28,6 +28,7 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
         parseOnSave: () => undefined,
         parseOnModification: () => undefined,
         checkLevel: () => 'off',
+        attributeAliasUsedInCompletions: () => undefined,
         onDidChange: (listener) => listeners.push(listener),
     };
     return { settings, changed: () => listeners.forEach((listener) => listener()) };

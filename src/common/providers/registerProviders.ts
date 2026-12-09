@@ -2,22 +2,9 @@ import * as vscode from 'vscode';
 import { isMythicFile } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
-import { triggerfileCompletionProvider } from '@common/completions/file/triggerfileCompletionProvider';
 import { commentTagsCompletionProvider } from '@common/completions/component/commentTagsCompletionProvider';
 import { lineCommentCompletionProvider } from '@common/completions/component/lineCommentCompletionProvider';
-import { mechanicCompletionProvider } from '@common/completions/component/mechanicsCompletionProvider';
-import {
-    attributeCompletionProvider,
-    attributeValueCompletionProvider,
-} from '@common/completions/component/attributeCompletionProvider';
-import { conditionCompletionProvider } from '@common/completions/component/conditionsCompletionProvider';
-import { inlineConditionCompletionProvider } from '@common/completions/component/inlineconditionCompletionProvider';
-import {
-    inlineMetaskillCompletionProvider,
-    metaskillCompletionProvider,
-} from '@common/completions/component/inlinemetaskillCompletionProvider';
-import { mechaniclineCompletionProvider } from '@common/completions/component/mechaniclineCompletionProvider';
-import { targeterCompletionProvider } from '@common/completions/component/targeterCompletionProvider';
+import { mechanicLineCompletionProvider } from '@common/completions/component/mechaniclineCompletionProvider';
 import { placeholderCompletionProvider } from '@common/completions/component/placeholderCompletion';
 import { lineCommentQuickFix } from '@common/providers/lineCommentQuickFix';
 import { hoverProvider } from '@common/cursorLocationActions/providers/hoverprovider';
@@ -34,24 +21,11 @@ export function registerProviders(): vscode.Disposable[] {
     return [
         genericFileCompletionProvider(),
         hoverProvider(),
-        conditionCompletionProvider(),
-        mechanicCompletionProvider('aigoal'),
-        mechanicCompletionProvider('aitarget'),
-        mechanicCompletionProvider('consumeeffect'),
-        triggerfileCompletionProvider(),
+        mechanicLineCompletionProvider(),
         commentTagsCompletionProvider(),
         lineCommentCompletionProvider(),
-
-        attributeCompletionProvider(),
-        attributeValueCompletionProvider(),
-        inlineConditionCompletionProvider(),
-        inlineMetaskillCompletionProvider(),
-        mechaniclineCompletionProvider(),
-        mechanicCompletionProvider('mechanic'),
-        targeterCompletionProvider(),
         definitionProvider(),
         lineCommentQuickFix(),
-        metaskillCompletionProvider(),
         placeholderCompletionProvider(),
 
         shortcutsProvider(),

@@ -73,18 +73,6 @@ export function getIndentation(line: string): number {
 }
 
 /**
- * Retrieves the default indentation size for the active text editor in Visual Studio Code.
- * If there is no active text editor, it defaults to 2 spaces.
- *
- * @returns {number} The number of spaces used for indentation.
- */
-export function getDefaultIndentation(): number {
-    return vscode.window.activeTextEditor
-        ? (vscode.window.activeTextEditor.options.indentSize as number)
-        : 2;
-}
-
-/**
  * Checks if a specified line in a given text document is empty or contains only whitespace.
  *
  * @param document - The text document to check.

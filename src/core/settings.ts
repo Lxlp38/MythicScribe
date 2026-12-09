@@ -4,6 +4,7 @@
  * activation, and until it does the core reads none, as below.
  */
 import type {
+    attributeAliasUsedInCompletions,
     Check,
     CheckLevel,
     CustomDatasetElementType,
@@ -47,6 +48,8 @@ export interface CoreSettings {
     parseOnModification(): boolean | undefined;
     /** The level of a Check: `off` drops its Findings. */
     checkLevel(check: Check): CheckLevel;
+    /** Which name of an attribute its completion inserts and lists first. */
+    attributeAliasUsedInCompletions(): attributeAliasUsedInCompletions | undefined;
     /** Calls `listener` each time a setting that the core reads may have changed. */
     onDidChange(listener: () => void): void;
 }
@@ -68,6 +71,7 @@ const noSettings: CoreSettings = {
     parseOnSave: () => true,
     parseOnModification: () => false,
     checkLevel: () => 'off',
+    attributeAliasUsedInCompletions: () => undefined,
     onDidChange: () => undefined,
 };
 

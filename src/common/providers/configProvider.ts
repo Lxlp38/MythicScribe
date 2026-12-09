@@ -325,6 +325,8 @@ export const extensionSettings: CoreSettings = {
     parseOnSave: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnSave'),
     parseOnModification: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnModification'),
     checkLevel,
+    attributeAliasUsedInCompletions: () =>
+        ConfigProvider.registry.generic.get('attributeAliasUsedInCompletions'),
     onDidChange(listener) {
         ConfigProvider.registry.checks.registerCallback('configChange', listener);
         ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);

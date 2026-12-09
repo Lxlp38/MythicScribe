@@ -1,10 +1,17 @@
 import * as vscode from 'vscode';
-import { completionsAt } from '@core/completions';
+import { schemaCompletionsAt } from '@core/schemas/schemaCompletions';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { getDefaultIndentation } from '@common/utils/yamlutils';
-import { fileTypeOf, fromVsUri, toVsCompletionItem } from '@common/utils/vscodeValues';
+import {
+    editorIndent,
+    fileTypeOf,
+    fromVsUri,
+    toVsCompletionItem,
+} from '@common/utils/vscodeValues';
 
-/** The options of the Schema of the document's file type, and the values that go after them. */
+/**
+ * The options of the Schema of the document's file type, and the values that go after them. Until
+ * one provider answers for every family, it asks only the Schema's, so that no item shows twice.
+ */
 export function genericFileCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
         {
@@ -14,13 +21,17 @@ export function genericFileCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                return completionsAt(
-                    document.getText(),
-                    document.offsetAt(position),
-                    fileTypeOf(document),
-                    context.triggerCharacter,
-                    { uri: fromVsUri(document.uri), indent: getDefaultIndentation() }
-                )?.map(toVsCompletionItem);
+                const schema = fileTypeOf(document)?.schema;
+                return (
+                    schema &&
+                    schemaCompletionsAt(
+                        document.getText(),
+                        document.offsetAt(position),
+                        schema,
+                        context.triggerCharacter,
+                        { uri: fromVsUri(document.uri), indent: editorIndent() }
+                    )?.map(toVsCompletionItem)
+                );
             },
         },
         '\n'
