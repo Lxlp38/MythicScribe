@@ -126,4 +126,22 @@ suite('The scan of the workspace', () => {
 
         assert.deepStrictEqual(mobNames(), ['SavedMob', 'SlowMob']);
     });
+
+    test('where paths ignore case, reads an open document whose path is cased otherwise', async function () {
+        if (process.platform !== 'win32' && process.platform !== 'darwin') {
+            this.skip();
+        }
+        const found = savedFile('cased.yml', 'SavedMob:\n  Type: ZOMBIE\n');
+        const document = await editWithoutSaving(
+            vscode.Uri.file(path.join(mobs, 'CASED.yml')),
+            'UnsavedMob:\n  Type: ZOMBIE\n'
+        );
+        sinon.stub(vscode.workspace, 'findFiles').resolves([found]);
+
+        await scanAllDocuments();
+
+        // Under the document's URI, as the edits to it read it again.
+        const nodes = nodeStore.nodesOf('mob').map(({ name, uri }) => [name.text, uri]);
+        assert.deepStrictEqual(nodes, [['UnsavedMob', document.uri.toString()]]);
+    });
 });

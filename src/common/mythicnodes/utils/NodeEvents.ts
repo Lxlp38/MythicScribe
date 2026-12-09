@@ -165,15 +165,31 @@ async function findNodeFile(
         return null;
     }
     const text = decoder.decode(await vscode.workspace.fs.readFile(file));
-    return { uri, fileType, text, document: openDocuments.get(file.toString()) };
+    return { uri, fileType, text, document: openDocuments.get(documentKey(file)) };
 }
 
 /**
  * The file as the store reads it. The text of a document still open is taken now, once every
- * file is read, so that an edit typed during the scan is in it.
+ * file is read, so that an edit typed during the scan is in it. It is kept under the document's
+ * URI, under which an edit reads the document again.
  */
 function textOf({ document, ...file }: FoundFile): NodeFile {
-    return document && !document.isClosed ? { ...file, text: document.getText() } : file;
+    return document && !document.isClosed
+        ? { ...file, uri: fromVsUri(document.uri), text: document.getText() }
+        : file;
+}
+
+/**
+ * Whether VS Code takes two `file:` URIs whose paths differ only in case for one document: on
+ * Windows and macOS, whose disks ignore case. The web build's `process` says `browser`.
+ */
+const filePathsIgnoreCase = process.platform === 'win32' || process.platform === 'darwin';
+
+/** The key of a URI among the open documents: equal for the URIs that VS Code takes as one. */
+function documentKey(uri: vscode.Uri): string {
+    return uri.scheme === 'file' && filePathsIgnoreCase
+        ? uri.with({ path: uri.path.toLowerCase() }).toString()
+        : uri.toString();
 }
 
 /** Reads every file of the workspace into the store, in place of what it had. */
@@ -211,7 +227,7 @@ export async function scanAllDocuments(): Promise<void> {
     const limit = pLimit(limitAmount);
 
     const openDocuments = new Map(
-        vscode.workspace.textDocuments.map((document) => [document.uri.toString(), document])
+        vscode.workspace.textDocuments.map((document) => [documentKey(document.uri), document])
     );
     const results = await Promise.allSettled(
         files.map((file) => limit(() => findNodeFile(file, openDocuments)))
