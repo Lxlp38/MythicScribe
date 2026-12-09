@@ -118,6 +118,77 @@ export function readMechanicLine(
     return { key: key?.name, lines, ...reader.here(offset) };
 }
 
+/**
+ * What is at each offset, as `readMechanicLine` says, in one pass: each list of lines is read
+ * once, from its key to its last offset, rather than once for each offset. For offsets in
+ * ascending order, such as the matches of a regex; an offset before the one before it is read on
+ * its own.
+ */
+export function readMechanicLines(
+    text: string,
+    offsets: number[],
+    linesOf: LinesOfKey
+): (MechanicLineHere | undefined)[] {
+    const keys = keysAbove(text);
+    let list: { start: number; key?: string; lines?: LineObjectType; reader: Reader } | undefined;
+    let row: { start: number; key: ReturnType<typeof keyOfLine> } | undefined;
+    let last = 0;
+    return offsets.map((offset) => {
+        const end = endOfWord(text, offset);
+        // At the end of its reading, the reader decides on text it has not read yet: whether a
+        // `-` or a line break just before the end starts an entry. Going on from such an end
+        // could differ from reading to a later end at once, so an empty word or a `-` is read on
+        // its own.
+        const word = text.substring(offset, end);
+        if (offset < last || word === '' || word === '-') {
+            return readMechanicLine(text, offset, linesOf);
+        }
+        last = offset;
+        const start = rowStart(text, offset);
+        if (row?.start !== start) {
+            row = { start, key: keyOfLine(text.substring(start, rowEnd(text, offset))) };
+        }
+        let key: { name: string; at: number } | undefined;
+        let from: number;
+        if (row.key) {
+            if (offset - start <= row.key.end) {
+                return undefined;
+            }
+            from = start + row.key.end + 1;
+        } else {
+            key = keys(start);
+            from = key ? rowEnd(text, key.at) : 0;
+        }
+        if (list?.start !== from) {
+            const lines = key && linesOf(key.name);
+            const name = row.key ? row.key.name : key?.name;
+            list = { start: from, key: name, lines, reader: new Reader(text, from, lines) };
+        }
+        list.reader.readTo(end);
+        const here = list.reader.here(offset);
+        return row.key ? { key: list.key, ...here } : { key: list.key, lines: list.lines, ...here };
+    });
+}
+
+/**
+ * Says the key above a row, as `keyAbove`, for rows in ascending order: each row is read once.
+ */
+function keysAbove(text: string): (below: number) => { name: string; at: number } | undefined {
+    let found: { name: string; at: number } | undefined;
+    let next = 0;
+    return (below) => {
+        while (next < below) {
+            const end = rowEnd(text, next);
+            const key = keyOfLine(text.substring(next, end));
+            if (key) {
+                found = { name: key.name, at: next };
+            }
+            next = end + 1;
+        }
+        return found;
+    };
+}
+
 /** The nearest key in a row above the row that starts at `below`. */
 function keyAbove(text: string, below: number): { name: string; at: number } | undefined {
     let end = below - 1;
@@ -216,23 +287,28 @@ class Reader {
         }
     }
 
-    /** Skips the comment rows, and starts over at the dash of a new entry. */
+    /**
+     * Skips the next row if it is a comment row, and starts over at the dash of a new entry. A
+     * comment row is skipped to its end, wherever the reading stops, so that a reading can go on
+     * from where it stopped.
+     */
     private newRow(end: number) {
         this.endWord();
-        let next = this.at + 1;
-        while (next < end) {
-            const nextEnd = Math.min(rowEnd(this.text, next), end);
-            const row = this.text.substring(next, nextEnd);
-            if (!isCommentRow(row)) {
-                const content = row.trimStart();
-                const indent = row.length - content.length;
-                if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
-                    this.stack = [this.rootFrame()];
-                }
-                return;
-            }
-            this.at = nextEnd;
-            next = nextEnd + 1;
+        const next = this.at + 1;
+        if (next >= end) {
+            return;
+        }
+        const nextEnd = rowEnd(this.text, next);
+        if (isCommentRow(this.text.substring(next, nextEnd))) {
+            // The loop of `readTo` steps onto the row's line break, which reads the row after it.
+            this.at = nextEnd - 1;
+            return;
+        }
+        const row = this.text.substring(next, Math.min(nextEnd, end));
+        const content = row.trimStart();
+        const indent = row.length - content.length;
+        if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
+            this.stack = [this.rootFrame()];
         }
     }
 

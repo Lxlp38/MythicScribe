@@ -321,6 +321,14 @@ suite('Links', () => {
             assert.deepStrictEqual(links(skills, 'a:', '  Skills:', '  # - summon{mob=Zed}'), []);
         });
 
+        test('a list of thousands of lines, each with several attributes, is read at once', () => {
+            const row = '  - summon{mob=Zed;mob=Ann;mob=Bo} @Self';
+            const text = ['a:', '  Skills:', ...Array<string>(3000).fill(row)].join('\n');
+            let found: Link[] = [];
+            assertQuick(() => (found = findLinks(text, skills)));
+            assert.strictEqual(found.length, 9000);
+        });
+
         test('`skill:`', () => {
             assert.deepStrictEqual(links(skills, 'a:', '  Skills:', '  - skill:Fire @Self'), [
                 'skill metaskill Fire',
