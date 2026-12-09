@@ -88,11 +88,21 @@ interface RunningProcess {
     commandLine: string;
 }
 
+// Called by their full path, not looked up on the PATH, which anyone may have changed.
+const POWERSHELL = path.join(
+    process.env.SystemRoot ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe'
+);
+const PS = '/bin/ps';
+
 /** The processes running now. On Windows, only those of VS Code and Node, the ones looked for. */
 function listProcesses(): RunningProcess[] {
     if (process.platform === 'win32') {
         const listed = spawnSync(
-            'powershell.exe',
+            POWERSHELL,
             [
                 '-NoProfile',
                 '-NonInteractive',
@@ -109,7 +119,7 @@ function listProcesses(): RunningProcess[] {
                 return { pid: pid.trim(), executable, commandLine: commandLine.join('\t') };
             });
     }
-    const listed = spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' });
+    const listed = spawnSync(PS, ['-eo', 'pid=,args='], { encoding: 'utf8' });
     return listed.stdout
         .split(/\r?\n/)
         .map((line) => line.trim())
