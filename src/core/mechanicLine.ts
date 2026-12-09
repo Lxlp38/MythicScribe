@@ -100,22 +100,73 @@ export function readMechanicLine(
     offset: number,
     linesOf: LinesOfKey
 ): MechanicLineHere | undefined {
-    const start = rowStart(text, offset);
-    const rowKey = keyOfLine(text.substring(start, rowEnd(text, offset)));
-    if (rowKey) {
-        // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
-        if (offset - start <= rowKey.end) {
-            return undefined;
-        }
-        const reader = new Reader(text, start + rowKey.end + 1);
-        reader.readTo(endOfWord(text, offset));
-        return { key: rowKey.name, ...reader.here(offset) };
+    const start = listStart(text, offset, rowOf(text, rowStart(text, offset)), (below) =>
+        keyAbove(text, below)
+    );
+    if (!start) {
+        return undefined;
     }
-    const key = keyAbove(text, start);
-    const lines = key && linesOf(key.name);
-    const reader = new Reader(text, key ? rowEnd(text, key.at) : 0, lines);
-    reader.readTo(endOfWord(text, offset));
-    return { key: key?.name, lines, ...reader.here(offset) };
+    const list = openList(text, start, linesOf);
+    list.reader.readTo(endOfWord(text, offset));
+    return { ...list.about, ...list.reader.here(offset) };
+}
+
+/** A key, and where its row starts. */
+interface KeyAt {
+    name: string;
+    at: number;
+}
+
+/** A row: where it starts, and the key it starts with, if it does. */
+interface Row {
+    start: number;
+    key: ReturnType<typeof keyOfLine>;
+}
+
+function rowOf(text: string, start: number): Row {
+    return { start, key: keyOfLine(text.substring(start, rowEnd(text, start))) };
+}
+
+/** Where the list of lines that holds an offset starts, and its key. */
+interface ListStart {
+    from: number;
+    key?: string;
+    /** The key is on the row of the offset, which holds the list after it. */
+    onRow: boolean;
+}
+
+/**
+ * Where the list of lines that holds the offset of the row starts: after the key of the row, or
+ * else below the key above the row, which `keyAbove` says. Undefined on the key of the row.
+ */
+function listStart(
+    text: string,
+    offset: number,
+    row: Row,
+    keyAbove: (below: number) => KeyAt | undefined
+): ListStart | undefined {
+    if (row.key) {
+        return offset - row.start <= row.key.end
+            ? undefined
+            : { from: row.start + row.key.end + 1, key: row.key.name, onRow: true };
+    }
+    const key = keyAbove(row.start);
+    return { from: key ? rowEnd(text, key.at) : 0, key: key?.name, onRow: false };
+}
+
+/** A list of lines to read, and what `readMechanicLine` says of all of it. */
+interface OpenList {
+    reader: Reader;
+    about: Pick<MechanicLineHere, 'key' | 'lines'>;
+}
+
+function openList(text: string, start: ListStart, linesOf: LinesOfKey): OpenList {
+    // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
+    if (start.onRow) {
+        return { reader: new Reader(text, start.from), about: { key: start.key } };
+    }
+    const lines = start.key === undefined ? undefined : linesOf(start.key);
+    return { reader: new Reader(text, start.from, lines), about: { key: start.key, lines } };
 }
 
 /**
@@ -129,8 +180,8 @@ export function readMechanicLines(
     linesOf: LinesOfKey
 ): (MechanicLineHere | undefined)[] {
     const keys = keysAbove(text);
-    let list: { start: number; key?: string; lines?: LineObjectType; reader: Reader } | undefined;
-    let row: { start: number; key: ReturnType<typeof keyOfLine> } | undefined;
+    let row: Row | undefined;
+    let list: (OpenList & { from: number }) | undefined;
     return offsets.map((offset) => {
         const end = endOfWord(text, offset);
         // At the end of its reading, the reader decides on text it has not read yet: whether a
@@ -141,37 +192,27 @@ export function readMechanicLines(
         if (word === '' || word === '-') {
             return readMechanicLine(text, offset, linesOf);
         }
-        const start = rowStart(text, offset);
-        if (row?.start !== start) {
-            row = { start, key: keyOfLine(text.substring(start, rowEnd(text, offset))) };
+        const startOfRow = rowStart(text, offset);
+        if (row?.start !== startOfRow) {
+            row = rowOf(text, startOfRow);
         }
-        let key: { name: string; at: number } | undefined;
-        let from: number;
-        if (row.key) {
-            if (offset - start <= row.key.end) {
-                return undefined;
-            }
-            from = start + row.key.end + 1;
-        } else {
-            key = keys(start);
-            from = key ? rowEnd(text, key.at) : 0;
+        const start = listStart(text, offset, row, keys);
+        if (!start) {
+            return undefined;
         }
-        if (list?.start !== from) {
-            const lines = key && linesOf(key.name);
-            const name = row.key ? row.key.name : key?.name;
-            list = { start: from, key: name, lines, reader: new Reader(text, from, lines) };
+        if (list?.from !== start.from) {
+            list = { from: start.from, ...openList(text, start, linesOf) };
         }
         list.reader.readTo(end);
-        const here = list.reader.here(offset);
-        return row.key ? { key: list.key, ...here } : { key: list.key, lines: list.lines, ...here };
+        return { ...list.about, ...list.reader.here(offset) };
     });
 }
 
 /**
  * Says the key above a row, as `keyAbove`, for rows in ascending order: each row is read once.
  */
-function keysAbove(text: string): (below: number) => { name: string; at: number } | undefined {
-    let found: { name: string; at: number } | undefined;
+function keysAbove(text: string): (below: number) => KeyAt | undefined {
+    let found: KeyAt | undefined;
     let next = 0;
     return (below) => {
         while (next < below) {
@@ -187,7 +228,7 @@ function keysAbove(text: string): (below: number) => { name: string; at: number 
 }
 
 /** The nearest key in a row above the row that starts at `below`. */
-function keyAbove(text: string, below: number): { name: string; at: number } | undefined {
+function keyAbove(text: string, below: number): KeyAt | undefined {
     let end = below - 1;
     while (end > 0) {
         const start = rowStart(text, end);
