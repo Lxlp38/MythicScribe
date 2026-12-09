@@ -82,36 +82,90 @@ async function findVsCode(cachePath: string): Promise<{ executable: string; vers
     return { executable, version };
 }
 
-/**
- * The processes of VS Code test instances running now, as `pid path` lines: a VS Code from a
- * `.vscode-test` folder or from the cache. The bench calls it while none of its own runs.
- */
-function runningTestInstances(cachePath: string): string[] {
-    const listed =
-        process.platform === 'win32'
-            ? spawnSync(
-                  'powershell.exe',
-                  [
-                      '-NoProfile',
-                      '-NonInteractive',
-                      '-Command',
-                      `Get-CimInstance Win32_Process -Filter "Name='Code.exe'" | ForEach-Object { "$($_.ProcessId) $($_.ExecutablePath)" }`,
-                  ],
-                  { encoding: 'utf8' }
-              )
-            : spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' });
-    const cache = path.resolve(cachePath).toLowerCase();
+interface RunningProcess {
+    pid: string;
+    executable: string;
+    commandLine: string;
+}
+
+/** The processes running now. On Windows, only those of VS Code and Node, the ones looked for. */
+function listProcesses(): RunningProcess[] {
+    if (process.platform === 'win32') {
+        const listed = spawnSync(
+            'powershell.exe',
+            [
+                '-NoProfile',
+                '-NonInteractive',
+                '-Command',
+                `Get-CimInstance Win32_Process -Filter "Name='Code.exe' OR Name='node.exe'" | ForEach-Object { "$($_.ProcessId)\`t$($_.ExecutablePath)\`t$($_.CommandLine)" }`,
+            ],
+            { encoding: 'utf8' }
+        );
+        return listed.stdout
+            .split(/\r?\n/)
+            .filter((line) => line.trim() !== '')
+            .map((line) => {
+                const [pid, executable = '', ...commandLine] = line.split('\t');
+                return { pid: pid.trim(), executable, commandLine: commandLine.join('\t') };
+            });
+    }
+    const listed = spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' });
     return listed.stdout
         .split(/\r?\n/)
         .map((line) => line.trim())
-        .filter(
-            (line) => /[\\/]\.vscode-test[\\/]/i.test(line) || line.toLowerCase().includes(cache)
-        );
+        .filter((line) => line !== '')
+        .map((line) => {
+            const [pid, executable = ''] = line.split(/\s+/, 2);
+            return { pid, executable, commandLine: line.slice(pid.length).trim() };
+        });
 }
 
+/** A path compared without its case or the direction of its slashes. */
+const comparable = (text: string) => text.replace(/\\/g, '/').toLowerCase();
+
+/**
+ * The processes of VS Code test instances running now, as `pid command line` lines: a VS Code
+ * from a `.vscode-test` folder or from the cache, or the Node that serves VS Code for the Web to
+ * a test run (`@vscode/test-web`, or `pnpm run test:web`). The processes of the bench's own runs
+ * whose command lines name its temp folder are left out.
+ */
+function runningTestInstances(cachePath: string, ownFolder: string): string[] {
+    const cache = `${comparable(path.resolve(cachePath))}/`;
+    const own = comparable(ownFolder);
+    return listProcesses()
+        .filter(({ executable, commandLine }) => {
+            const exe = comparable(executable);
+            const line = comparable(commandLine);
+            if (line.includes(own)) {
+                return false;
+            }
+            if (exe.includes('/.vscode-test/') || exe.startsWith(cache)) {
+                return true;
+            }
+            return (
+                /(^|\/)node(\.exe)?$/.test(exe) &&
+                (/vscode-test-web|@vscode\/test-web|test\/web\/runtests/.test(line) ||
+                    line.includes(cache))
+            );
+        })
+        .map(({ pid, executable, commandLine }) => `${pid} ${commandLine || executable}`);
+}
+
+/**
+ * How long the bench waits for the other VS Code test instances to end before it stops. On
+ * Windows the children of a run's VS Code can outlive it for a moment, and the command line of
+ * its file watcher does not name the bench's temp folder.
+ */
+const ALONE_WAIT_MS = 10_000;
+
 /** Stops, or with --force warns, when another VS Code test instance would share the machine. */
-function checkAlone(cachePath: string, force: boolean): void {
-    const others = runningTestInstances(cachePath);
+async function checkAlone(cachePath: string, ownFolder: string, force: boolean): Promise<void> {
+    const deadline = Date.now() + ALONE_WAIT_MS;
+    let others = runningTestInstances(cachePath, ownFolder);
+    while (others.length > 0 && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        others = runningTestInstances(cachePath, ownFolder);
+    }
     if (others.length === 0) {
         return;
     }
@@ -262,7 +316,7 @@ async function main(): Promise<void> {
         console.log(`Timing the start on ${workspace}: ${runs} runs, VS Code ${version}`);
         const results: HostResult[] = [];
         for (let i = 1; i <= runs; i++) {
-            checkAlone(cachePath, force);
+            await checkAlone(cachePath, temp, force);
             const runFolder = path.join(temp, `run-${i}`);
             try {
                 results.push(await runOnce(executable, hostScript, runFolder, workspace));
