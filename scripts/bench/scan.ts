@@ -296,7 +296,7 @@ function printTable(results: HostResult[]): void {
 async function main(): Promise<void> {
     const { workspace, runs, force } = parseArgs(process.argv.slice(2));
     const cachePath = path.resolve(
-        process.env.VSCODE_TEST_CACHE ?? path.join(root, '.vscode-test')
+        process.env.VSCODE_TEST_CACHE || path.join(root, '.vscode-test')
     );
     const { executable, version } = await findVsCode(cachePath);
 
