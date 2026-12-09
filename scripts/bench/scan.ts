@@ -1,0 +1,286 @@
+// Times the start of the extension on a folder of config files: its activation, its Dataset load
+// and each step of its scan of the workspace, read from the scan's time report in the debug log.
+// `pnpm run bench:scan` builds dist/ first, then runs this. Each run starts the VS Code that the
+// tests downloaded, in a fresh profile that it deletes afterwards, and the bench prints the
+// median, min and max of all runs.
+import { spawnSync } from 'child_process';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { Writable } from 'stream';
+
+import { downloadAndUnzipVSCode, runTests } from '@vscode/test-electron';
+import * as esbuild from 'esbuild';
+
+import { messageOf } from '../messageOf';
+import type { HostResult } from './scanHost';
+
+const USAGE = 'Usage: pnpm run bench:scan -- <folder> [--runs N] [--force]';
+
+const root = path.resolve(__dirname, '../..');
+
+interface Options {
+    workspace: string;
+    runs: number;
+    /** Measures even while another VS Code test instance runs. */
+    force: boolean;
+}
+
+function parseArgs(args: string[]): Options {
+    let runs = 5;
+    let force = false;
+    const folders: string[] = [];
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i];
+        if (arg === '--force') {
+            force = true;
+        } else if (arg === '--runs') {
+            runs = Number(args[++i]);
+        } else if (arg.startsWith('--runs=')) {
+            runs = Number(arg.slice('--runs='.length));
+        } else if (arg !== '--') {
+            folders.push(arg);
+        }
+    }
+    if (folders.length !== 1 || !Number.isInteger(runs) || runs < 1) {
+        throw new Error(USAGE);
+    }
+    const workspace = path.resolve(folders[0]);
+    if (!fs.statSync(workspace, { throwIfNoEntry: false })?.isDirectory()) {
+        throw new Error(`Not a folder: ${workspace}`);
+    }
+    return { workspace, runs, force };
+}
+
+/**
+ * The newest VS Code in the folder where the tests download it. The bench downloads none: with a
+ * version that is already there, downloadAndUnzipVSCode only names its executable.
+ */
+async function findVsCode(cachePath: string): Promise<{ executable: string; version: string }> {
+    const installs = (fs.existsSync(cachePath) ? fs.readdirSync(cachePath) : [])
+        .map((name) => /^vscode-(.+)-(\d+)\.(\d+)\.(\d+)$/.exec(name))
+        .filter((match) => match !== null)
+        .filter(
+            ([name, platform]) =>
+                platform.startsWith(process.platform) &&
+                fs.existsSync(path.join(cachePath, name, 'is-complete'))
+        )
+        .sort(
+            (a, b) =>
+                Number(b[2]) - Number(a[2]) ||
+                Number(b[3]) - Number(a[3]) ||
+                Number(b[4]) - Number(a[4])
+        );
+    if (installs.length === 0) {
+        throw new Error(
+            `No VS Code in ${cachePath}. Run \`pnpm test\` once to download it, or set VSCODE_TEST_CACHE to a folder that has one.`
+        );
+    }
+    const [, platform, major, minor, patch] = installs[0];
+    const version = `${major}.${minor}.${patch}`;
+    const executable = await downloadAndUnzipVSCode({ cachePath, platform, version });
+    return { executable, version };
+}
+
+/**
+ * The processes of VS Code test instances running now, as `pid path` lines: a VS Code from a
+ * `.vscode-test` folder or from the cache. The bench calls it while none of its own runs.
+ */
+function runningTestInstances(cachePath: string): string[] {
+    const listed =
+        process.platform === 'win32'
+            ? spawnSync(
+                  'powershell.exe',
+                  [
+                      '-NoProfile',
+                      '-NonInteractive',
+                      '-Command',
+                      `Get-CimInstance Win32_Process -Filter "Name='Code.exe'" | ForEach-Object { "$($_.ProcessId) $($_.ExecutablePath)" }`,
+                  ],
+                  { encoding: 'utf8' }
+              )
+            : spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' });
+    const cache = path.resolve(cachePath).toLowerCase();
+    return listed.stdout
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(
+            (line) => /[\\/]\.vscode-test[\\/]/i.test(line) || line.toLowerCase().includes(cache)
+        );
+}
+
+/** Stops, or with --force warns, when another VS Code test instance would share the machine. */
+function checkAlone(cachePath: string, force: boolean): void {
+    const others = runningTestInstances(cachePath);
+    if (others.length === 0) {
+        return;
+    }
+    const message = [
+        '',
+        '!!! Another VS Code test instance is running on this machine. Last time, a parallel test',
+        '!!! run doubled the timings. Its processes:',
+        ...others.slice(0, 5).map((line) => `!!!   ${line}`),
+        ...(others.length > 5 ? [`!!!   and ${others.length - 5} more`] : []),
+        '',
+    ].join('\n');
+    if (!force) {
+        throw new Error(`${message}\nWait for it to end, or pass --force to measure anyway.`);
+    }
+    console.warn(`${message}--force: measuring anyway.\n`);
+}
+
+/** Deletes a folder that VS Code may still hold for a moment after it exits. */
+function removeFolder(folder: string): void {
+    try {
+        fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10 });
+    } catch (error) {
+        console.warn(`Could not delete ${folder}: ${messageOf(error)}`);
+    }
+}
+
+/** Starts VS Code on the workspace once, in a fresh profile, and returns what the host wrote. */
+async function runOnce(
+    executable: string,
+    hostScript: string,
+    runFolder: string,
+    workspace: string
+): Promise<HostResult> {
+    const userData = path.join(runFolder, 'user-data');
+    fs.mkdirSync(path.join(userData, 'User'), { recursive: true });
+    // Local: no download of newer Datasets in the background during the scan.
+    fs.writeFileSync(
+        path.join(userData, 'User', 'settings.json'),
+        JSON.stringify({ 'MythicScribe.logLevel': 'debug', 'MythicScribe.datasetSource': 'Local' })
+    );
+    const out = path.join(runFolder, 'result.json');
+    // VS Code prints many unrelated lines: kept, and shown only if the run fails.
+    const output: string[] = [];
+    const sink = new Writable({
+        write(chunk, _encoding, done) {
+            output.push(String(chunk));
+            done();
+        },
+    });
+    try {
+        await runTests({
+            vscodeExecutablePath: executable,
+            extensionDevelopmentPath: root,
+            extensionTestsPath: hostScript,
+            launchArgs: [
+                workspace,
+                '--disable-extensions',
+                `--user-data-dir=${userData}`,
+                `--extensions-dir=${path.join(runFolder, 'extensions')}`,
+            ],
+            extensionTestsEnv: { BENCH_OUT: out, BENCH_LOGS: path.join(userData, 'logs') },
+            stdout: sink,
+            stderr: sink,
+        });
+    } catch (error) {
+        process.stderr.write(output.join(''));
+        throw error;
+    }
+    return JSON.parse(fs.readFileSync(out, 'utf8')) as HostResult;
+}
+
+/** A number that a line of the log gives, or NaN when no line matches. */
+function fromLog(log: string[], pattern: RegExp, group = 1): number {
+    for (const line of log) {
+        const match = pattern.exec(line);
+        if (match) {
+            return Number(match[group]);
+        }
+    }
+    return NaN;
+}
+
+/** The timed steps of a start, in ms, in the order they happen. */
+const STEPS: [string, (result: HostResult) => number][] = [
+    ['activation', (result) => result.activateMs],
+    ['Datasets load', ({ log }) => fromLog(log, /Loaded the Datasets in (\d+) ms/)],
+    ['findFiles', ({ log }) => fromLog(log, /Document Find Time: (\d+) ms/)],
+    ['getNodeFileType filter', ({ log }) => fromLog(log, /Document Filter Time: (\d+) ms/)],
+    ['read', ({ log }) => fromLog(log, /Document Read Time: (\d+) ms/)],
+    ['replaceAll', ({ log }) => fromLog(log, /Document Scan Time: (\d+) ms/)],
+    ['scan, in all', ({ log }) => fromLog(log, /Total Time for File Parsing: (\d+) ms/)],
+    ['activation to end of scan', (result) => result.scanDoneMs],
+];
+
+/** What a run found, which should not change between runs. */
+function countsOf({ log }: HostResult): string {
+    const found = fromLog(log, /Found (\d+) files/);
+    const nodeFiles = fromLog(log, /Found \d+ files, (\d+) of them/);
+    const read = fromLog(log, /Read (\d+) files/);
+    const nodes = fromLog(log, /The store holds (\d+) Nodes/);
+    return `${found} files found, ${nodeFiles} files of Nodes, ${read} read, ${nodes} Nodes`;
+}
+
+function median(values: number[]): number {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function printTable(results: HostResult[]): void {
+    const width = Math.max(...STEPS.map(([name]) => name.length));
+    const cell = (value: number) => String(Math.round(value)).padStart(7);
+    console.log(
+        `\n${'ms'.padEnd(width)} ${'median'.padStart(7)} ${'min'.padStart(7)} ${'max'.padStart(7)}`
+    );
+    for (const [name, timeOf] of STEPS) {
+        const values = results.map(timeOf);
+        if (values.some(Number.isNaN)) {
+            console.log(`${name.padEnd(width)}     (not in the log)`);
+            continue;
+        }
+        console.log(
+            `${name.padEnd(width)} ${cell(median(values))} ${cell(Math.min(...values))} ${cell(Math.max(...values))}`
+        );
+    }
+}
+
+async function main(): Promise<void> {
+    const { workspace, runs, force } = parseArgs(process.argv.slice(2));
+    const cachePath = path.resolve(
+        process.env.VSCODE_TEST_CACHE ?? path.join(root, '.vscode-test')
+    );
+    const { executable, version } = await findVsCode(cachePath);
+
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-bench-'));
+    try {
+        const hostScript = path.join(temp, 'scanHost.js');
+        await esbuild.build({
+            entryPoints: [path.join(__dirname, 'scanHost.ts')],
+            bundle: true,
+            platform: 'node',
+            format: 'cjs',
+            external: ['vscode'],
+            outfile: hostScript,
+            logLevel: 'warning',
+        });
+
+        console.log(`Timing the start on ${workspace}: ${runs} runs, VS Code ${version}`);
+        const results: HostResult[] = [];
+        for (let i = 1; i <= runs; i++) {
+            checkAlone(cachePath, force);
+            const runFolder = path.join(temp, `run-${i}`);
+            try {
+                results.push(await runOnce(executable, hostScript, runFolder, workspace));
+            } finally {
+                removeFolder(runFolder);
+            }
+            console.log(`run ${i}: ${countsOf(results[results.length - 1])}`);
+        }
+        if (new Set(results.map(countsOf)).size > 1) {
+            console.warn('\nThe runs found different files or Nodes: compare the lines above.');
+        }
+        printTable(results);
+    } finally {
+        removeFolder(temp);
+    }
+}
+
+main().catch((error) => {
+    console.error(messageOf(error));
+    process.exit(1);
+});
