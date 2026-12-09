@@ -225,6 +225,7 @@ export async function scanAllDocuments(): Promise<void> {
         include,
         exclude && exclude !== '' ? exclude : undefined
     );
+    // The bench, scripts/bench/scan.ts, parses this line.
     getLogger().log(`Document Find Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
     // Process all files, filtering out those that are not relevant and reading the rest
@@ -240,7 +241,9 @@ export async function scanAllDocuments(): Promise<void> {
     const limit = pLimit(limitAmount);
 
     const { nodeFiles, failures } = nodeFilesOf(files);
+    // The bench parses this line.
     getLogger().debug(`Found ${files.length} files, ${nodeFiles.length} of them files of Nodes`);
+    // The bench parses this line.
     getLogger().log(
         `Document Filter Time: ${time.step()} ms`,
         vscode.LogLevel.Debug,
@@ -256,6 +259,7 @@ export async function scanAllDocuments(): Promise<void> {
     const foundFiles = results
         .filter((result) => result.status === 'fulfilled')
         .map((result) => result.value);
+    // The bench parses this line.
     getLogger().debug(`Read ${foundFiles.length} files`);
     const reasons = [
         ...failures,
@@ -267,17 +271,22 @@ export async function scanAllDocuments(): Promise<void> {
         getLogger().debug(`Failed to read ${reasons.length} files`);
         reasons.forEach((reason, index) => getLogger().debug(`Reason ${index}: ${reason}`));
     }
+    // The bench parses this line.
     getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
     nodeStore.replaceAll(foundFiles.map(textOf));
+    // The bench parses this line.
     getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
+    // The bench parses this line.
     getLogger().log(
         `Total Time for File Parsing: ${time.stop()}`,
         vscode.LogLevel.Debug,
         'Time Report'
     );
+    // The bench parses this line.
     getLogger().debug(`The store holds ${nodeStore.nodeCount()} Nodes`);
+    // The bench waits for this line: it ends the scan.
     getLogger().debug('Finished scanning all documents');
     drawMarks();
 }
