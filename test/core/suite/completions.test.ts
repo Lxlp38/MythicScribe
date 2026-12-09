@@ -10,6 +10,10 @@ import { completionsAt } from '../../../src/core/completions';
 import { setConditionActions } from '../../../src/core/datasets/conditionActions';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import {
+    initializeMetaKeywords,
+    initializePlaceholders,
+} from '../../../src/core/datasets/ScribePlaceholder';
 import { setSchemaDatasets } from '../../../src/core/datasets/schemaDatasets';
 import type { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
@@ -24,8 +28,8 @@ import { attributeAliasUsedInCompletions } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 
 /*
- * What can be written at a place of a Mechanic line, as `completionsAt` answers it. The cases are
- * those that `test/node/suite/pinnedcompletions.test.ts` pins through the editor's providers.
+ * What can be written at a place of a Mechanic line, of a comment, or of a placeholder, as
+ * `completionsAt` answers it. The cases are those that 05 pinned through the editor's providers.
  */
 
 /** An item as the user sees it. */
@@ -172,7 +176,7 @@ function useRegistries(...mechanics: Mechanic[]): void {
     registry.consumeeffect.addMechanic(object('heal'));
 }
 
-suite('Completions of a Mechanic line', () => {
+suite('Completions', () => {
     suiteSetup(() => {
         setSettings(defaultSettings());
         getScribeEnumHandler().emptyDatasets();
@@ -196,9 +200,18 @@ suite('Completions of a Mechanic line', () => {
             'Fireball:\n  Skills:\n  - damage{a=1}\nIcebolt:\n  Skills:\n  - damage{a=2}\n'
         );
         setNodesForCompletions(store);
+        initializePlaceholders({
+            'caster.name': { aliases: [], description: '', returnType: 'STRING' },
+        });
+        initializeMetaKeywords([
+            { keyword: 'uppercase', originType: 'STRING', returnType: 'STRING', returnValue: '' },
+            { keyword: 'abs', originType: 'INTEGER', returnType: 'INTEGER', returnValue: '' },
+        ]);
     });
     suiteTeardown(() => {
         setNodesForCompletions(new NodeStore());
+        initializePlaceholders({});
+        initializeMetaKeywords([]);
         setConditionActions({});
         ScribeMechanicHandler.replaceRegistries();
         setSchemaDatasets([]);
@@ -585,5 +598,85 @@ suite('Completions of a Mechanic line', () => {
             assertOffered(mob('  OnlyGlobal:\n  - |'), { trigger: ' ', folder: '' }, MECHANICS);
             assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ', folder: '' }, []);
         });
+    });
+
+    suite('Placeholders', () => {
+        const ROOTS = [again('caster', 'caster.'), again('placeholder', 'placeholder.')];
+
+        test('after `<`, the first segments', () => {
+            assertOffered(skills('message{m=<'), { trigger: '<' }, ROOTS);
+        });
+
+        test('after a placeholder and `.`, typed or asked, its Meta keywords', () => {
+            const KEYWORDS = [again('uppercase', 'uppercase.'), plain('uppercase>')];
+            assertOffered(skills('message{m=<caster.name.'), { trigger: '.' }, KEYWORDS);
+            assertOffered(skills('message{m=<caster.name.'), {}, KEYWORDS);
+        });
+
+        test('after a `.` outside a placeholder, nothing', () => {
+            assertOffered(mob('  Speed: 0.|'), { trigger: '.' }, []);
+        });
+
+        test('in a comment, nothing', () => {
+            assertOffered(mob('  # <|'), { trigger: '<' }, []);
+            assertOffered(mob('  # <|'), {}, []);
+        });
+    });
+
+    suite('Comment tags', () => {
+        const TAGS = [
+            plain('author', 'author $0'),
+            plain('extend', 'extend ${1|damage,skill,message|}'),
+            plain('link', 'link $0'),
+            plain('mechanic', 'mechanic $0'),
+            plain(
+                'param',
+                'param {${1|Comma-Separated list of values,pinnedcolor|}} ${2:paramName} - ${3:description}'
+            ),
+            plain('plugin', 'plugin $0'),
+        ];
+
+        test('after `# @` in a metaskill file, the tags', () => {
+            assertOffered('Fireball:\n# @|', { trigger: '@', ...SKILLS_FOLDER }, TAGS);
+        });
+
+        test('in a mob file, or not right after `# `, nothing', () => {
+            assertOffered(mob('# @|'), { trigger: '@' }, []);
+            assertOffered('Fireball:\n#  @|', { trigger: '@', ...SKILLS_FOLDER }, []);
+        });
+    });
+
+    suite('Line comment', () => {
+        const check = (name: string) => ({ ...plain(name), range: '1:35-1:35' });
+        const CHECKS = [
+            check('disabled-plugin-name'),
+            check('duplicate-entry'),
+            check('duplicate-template'),
+            check('missing-node'),
+            check('unknown-name'),
+        ];
+
+        test('after the tag, the Checks', () => {
+            assertOffered(mob('  # mythicscribe-disable-next-line |'), { trigger: ' ' }, CHECKS);
+        });
+
+        test('in another comment, nothing', () => {
+            assertOffered(mob('  # a comment |'), { trigger: ' ' }, []);
+        });
+    });
+
+    test('asked with no trigger, each place answers as its family does on its trigger', () => {
+        const places: [string, Place, string][] = [
+            ['Fireball:\n# @|', SKILLS_FOLDER, '@'],
+            [mob('  # mythicscribe-disable-next-line |'), {}, ' '],
+            [skills('message{m=<'), {}, '<'],
+            [skills('damage @'), {}, '@'],
+            [mob('  |'), {}, '\n'],
+        ];
+        for (const [text, place, trigger] of places) {
+            const onTrigger = offered(text, { ...place, trigger });
+            assert.notDeepStrictEqual(onTrigger, [], text);
+            assert.deepStrictEqual(offered(text, place), onTrigger, text);
+        }
     });
 });

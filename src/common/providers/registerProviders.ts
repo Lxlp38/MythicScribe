@@ -1,11 +1,7 @@
 import * as vscode from 'vscode';
 import { isMythicFile } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
-import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
-import { commentTagsCompletionProvider } from '@common/completions/component/commentTagsCompletionProvider';
-import { lineCommentCompletionProvider } from '@common/completions/component/lineCommentCompletionProvider';
-import { mechanicLineCompletionProvider } from '@common/completions/component/mechaniclineCompletionProvider';
-import { placeholderCompletionProvider } from '@common/completions/component/placeholderCompletion';
+import { completionProvider } from '@common/completions/completionProvider';
 import { lineCommentQuickFix } from '@common/providers/lineCommentQuickFix';
 import { hoverProvider } from '@common/cursorLocationActions/providers/hoverprovider';
 import { definitionProvider } from '@common/cursorLocationActions/providers/definitionProvider';
@@ -19,14 +15,10 @@ import { fromVsUri } from '@common/utils/vscodeValues';
  */
 export function registerProviders(): vscode.Disposable[] {
     return [
-        genericFileCompletionProvider(),
+        completionProvider(),
         hoverProvider(),
-        mechanicLineCompletionProvider(),
-        commentTagsCompletionProvider(),
-        lineCommentCompletionProvider(),
         definitionProvider(),
         lineCommentQuickFix(),
-        placeholderCompletionProvider(),
 
         shortcutsProvider(),
         removeBracketsTextListener(),

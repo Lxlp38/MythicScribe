@@ -1,24 +1,21 @@
 import * as vscode from 'vscode';
+import { completionsAt, completionTriggerCharacters } from '@core/completions';
+import { doubledSemicolonAt } from '@core/mechanicLineCompletions';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
 import { retriggerCompletionsCommand } from '@common/constants';
 import {
-    doubledSemicolonAt,
-    mechanicLineCompletionsAt,
-    mechanicLineTriggerCharacters,
-} from '@core/mechanicLineCompletions';
-import {
     editorIndent,
     fileTypeOf,
+    fromVsUri,
     toVsCompletionItem,
     toVsRange,
 } from '@common/utils/vscodeValues';
 
 /**
- * What can be written on a Mechanic line, as the core gives it. A second `;` in the braces of an
- * object goes first, and the editor asks again. Until one provider answers for every family, it
- * asks only the Mechanic-line family, so that no item shows twice.
+ * The one completion provider: what can be written at the cursor, as `completionsAt` gives it.
+ * A second `;` in the braces of an object goes first, and the editor asks again.
  */
-export function mechanicLineCompletionProvider() {
+export function completionProvider(): vscode.Disposable {
     return mythicLanguages.registerCompletionItemProvider(
         {
             async provideCompletionItems(
@@ -39,11 +36,12 @@ export function mechanicLineCompletionProvider() {
                     vscode.commands.executeCommand(retriggerCompletionsCommand.command);
                     return undefined;
                 }
-                return mechanicLineCompletionsAt(text, offset, fileType, trigger, {
+                return completionsAt(text, offset, fileType, trigger, {
+                    uri: fromVsUri(document.uri),
                     indent: editorIndent(),
                 })?.map(toVsCompletionItem);
             },
         },
-        ...mechanicLineTriggerCharacters
+        ...completionTriggerCharacters
     );
 }

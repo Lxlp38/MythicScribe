@@ -2,7 +2,7 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
-import { lineCommentCompletionProvider } from '../../../src/common/completions/component/lineCommentCompletionProvider';
+import { completionProvider } from '../../../src/common/completions/completionProvider';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/core/settings';
 import { useShippedFileTypes } from '../../core/shippedDatasets';
@@ -17,9 +17,7 @@ suite('Completions of the line comment', () => {
     /** The names offered at the end of the text, after the character typed last. */
     async function offered(content: string, folder?: string): Promise<string[] | undefined> {
         const document = await newFile(content, folder);
-        const items = await completionProviderOf(
-            lineCommentCompletionProvider
-        ).provideCompletionItems(
+        const items = await completionProviderOf(completionProvider).provideCompletionItems(
             document,
             document.lineAt(document.lineCount - 1).range.end,
             new vscode.CancellationTokenSource().token,
@@ -53,9 +51,7 @@ suite('Completions of the line comment', () => {
 
     test('each says what its Check reports', async () => {
         const document = await newFile('a:\n  # mythicscribe-disable-next-line ');
-        const items = (await completionProviderOf(
-            lineCommentCompletionProvider
-        ).provideCompletionItems(
+        const items = (await completionProviderOf(completionProvider).provideCompletionItems(
             document,
             document.lineAt(1).range.end,
             new vscode.CancellationTokenSource().token,

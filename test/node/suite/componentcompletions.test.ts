@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/core/settings';
-import { placeholderCompletionProvider } from '../../../src/common/completions/component/placeholderCompletion';
+import { completionProvider } from '../../../src/common/completions/completionProvider';
 import {
     initializeMetaKeywords,
     initializePlaceholders,
@@ -76,7 +76,7 @@ suite('Component Completions', () => {
 
         test('after two Meta keywords with arguments, the Meta keywords of what the last returns complete', async () => {
             const labels = await labelsAtEnd(
-                placeholderCompletionProvider,
+                completionProvider,
                 'test:\n  Skills:\n  - message{m=<caster.var.x.indexof{value=a}.formatted.remove{value=b}.',
                 '.'
             );
