@@ -85,6 +85,11 @@ export abstract class AbstractScribeMechanicRegistry {
     private enumNamed: Mechanic[] = [];
     /** What they are by each of those names, in lower case. */
     private byEnumName: Map<string, MythicMechanic> = new Map();
+    /**
+     * The Mechanics of disabled plugins, left out: their names are kept for the Check
+     * `disabled-plugin-name` alone, and give no completion, hover or attribute.
+     */
+    private disabled: Mechanic[] = [];
 
     get mechanicCompletions() {
         const completions = [...this.mechanics.completionsCache.values()];
@@ -98,10 +103,10 @@ export abstract class AbstractScribeMechanicRegistry {
     }
 
     /**
-     * Adds the Mechanics of a built-in Dataset, those of disabled Plugins left out. A name that a
-     * built-in Mechanic of another plugin has becomes a Shared name; any other name or class that
-     * the registry has already is theirs from now on. It throws, and adds none, when one of them
-     * cannot be read.
+     * Adds the Mechanics of a built-in Dataset, those of disabled Plugins left out but for their
+     * names ({@link disabledPluginsOf}). A name that a built-in Mechanic of another plugin has
+     * becomes a Shared name; any other name or class that the registry has already is theirs from
+     * now on. It throws, and adds none, when one of them cannot be read.
      */
     addMechanic(...mechanic: Mechanic[]): void {
         this.add(mechanic, false);
@@ -116,15 +121,15 @@ export abstract class AbstractScribeMechanicRegistry {
     }
 
     private add(mechanic: Mechanic[], custom: boolean): void {
-        const added = mechanic
-            .filter((m) => getSettings().isPluginEnabled(m.plugin))
-            .map((m) => ({
-                mythicMechanic: new MythicMechanic(m, this),
-                // Read here, so that a Mechanic without names throws before any is added.
-                names: m.name.map((name) => ({ name, lowerName: name.toLowerCase() })),
-                className: m.class.toLowerCase(),
-                m,
-            }));
+        const enabled = mechanic.filter((m) => getSettings().isPluginEnabled(m.plugin));
+        const added = enabled.map((m) => ({
+            mythicMechanic: new MythicMechanic(m, this),
+            // Read here, so that a Mechanic without names throws before any is added.
+            names: m.name.map((name) => ({ name, lowerName: name.toLowerCase() })),
+            className: m.class.toLowerCase(),
+            m,
+        }));
+        this.disabled.push(...mechanic.filter((m) => !enabled.includes(m)));
         for (const { mythicMechanic, names, className, m } of added) {
             this.mechanics.values.push(mythicMechanic);
             if (custom) {
@@ -229,6 +234,20 @@ export abstract class AbstractScribeMechanicRegistry {
             .map((name) => this.getMechanicByEnumName(name)!);
     }
 
+    /**
+     * The disabled plugins that have a Mechanic of the name, in any case, sorted: none when no
+     * disabled plugin has it. Those that an Enum names are read each time, as in
+     * {@link getMechanicByName}.
+     */
+    disabledPluginsOf(name: string): string[] {
+        const lowerName = name.toLowerCase();
+        const has = (mechanic: Mechanic) =>
+            mechanic.name.some((own) => own.toLowerCase() === lowerName) ||
+            [...getNamesOf(mechanic).keys()].some((value) => value.toLowerCase() === lowerName);
+        const plugins = new Set(this.disabled.filter(has).map(({ plugin }) => plugin));
+        return [...plugins].sort((a, b) => a.localeCompare(b));
+    }
+
     getMechanicByClass(name: string): MythicMechanic | undefined {
         const lowerName = name.toLowerCase();
         if (this.mechanics.classMap.has(lowerName)) {
@@ -267,6 +286,7 @@ export abstract class AbstractScribeMechanicRegistry {
         this.customMechanics.clear();
         this.enumNamed = [];
         this.byEnumName.clear();
+        this.disabled = [];
         this.lambdaBuilt = new WeakMap();
     }
 }
@@ -297,6 +317,9 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     }
     override getNames(): string[] {
         return ScribeMechanicHandler.registry.condition.getNames();
+    }
+    override disabledPluginsOf(name: string): string[] {
+        return ScribeMechanicHandler.registry.condition.disabledPluginsOf(name);
     }
     override getMechanicByClass(name: string): MythicMechanic | undefined {
         return ScribeMechanicHandler.registry.condition.getMechanicByClass(name);

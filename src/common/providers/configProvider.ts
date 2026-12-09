@@ -246,6 +246,23 @@ function setEnabledPlugin(plugin: string, enabled: boolean = true) {
     enabledPluginsCacheWasModified = true;
 }
 
+/**
+ * Reads `MythicScribe.enabledPlugins` again, in place of what was read before: whether that turned
+ * a plugin on or off. A plugin that the setting does not name is on, so those that a load found
+ * stay, to be written by {@link finallySetEnabledPlugins}.
+ */
+export function readEnabledPluginsAgain(): boolean {
+    const before = getEnabledPluginsCache();
+    const after: { [key: string]: boolean | undefined } = {
+        ...Object.fromEntries(Object.entries(before).filter(([, enabled]) => enabled === true)),
+        ...getEnabledPlugins(),
+    };
+    enabledPluginsCache = after;
+    return Object.keys({ ...before, ...after }).some(
+        (plugin) => (before[plugin] ?? true) !== (after[plugin] ?? true)
+    );
+}
+
 export async function finallySetEnabledPlugins() {
     if (enabledPluginsCacheWasModified) {
         await vscode.workspace

@@ -12,6 +12,7 @@
 - `# mythicscribe-disable-next-line`, on its own row, silences the Checks named after it, or every Check with no name, on the line below it: the next row that is not a comment, and every row of a mechanic line that spans several. After it, completions offer the names of the Checks. See "Checks" in the README
 - The quick fix "Disable `<check>` for this line" on each entry of the Problems panel writes that comment above the line, at its indent, or adds the Check to the comment that is there
 - The `unknown-name` Check, `off` by default: a mechanic, targeter, trigger, condition, inline condition, AI goal, AI target or consume effect on a mechanic line that no dataset knows, also in lists such as `conditions=[ - ... ]` and inline skills. It suggests the known name one or two letters away, if only one is. See "Checks" in the README
+- The `disabled-plugin-name` Check, `off` by default: a name on a mechanic line that only plugins disabled in `MythicScribe.enabledPlugins` know, such as `model` with ModelEngine disabled. Such a name is never an `unknown-name`. See "Checks" in the README
 
 ```yaml
 # This piece will not be parsed because it's before the mechanic tag
@@ -65,6 +66,7 @@ ExampleMetaskill:
 ### Fixed
 - The number before an AI goal or AI target, such as `- 1 meleeattack`, is read as its priority, and the word after it as its name, which the hover shows with or without braces. Before, the number was taken for the name
 - A list in the value of an attribute that holds no mechanic lines, such as `blockType{types=[ - STONE ]}`, is no longer read as mechanic lines
+- Turning a plugin on or off in `MythicScribe.enabledPlugins` loads the datasets again at once, and reads the files again. Before, the change was used only after a restart
 - delay decorations moving around when a newline was added at the end of the delay itself
 - Issue when formatting certain list syntaxes such as
 ```yaml

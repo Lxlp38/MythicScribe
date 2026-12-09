@@ -201,9 +201,17 @@ const objectTypeWords: Record<LineObjectKind, string> = {
     auracomponent: 'aura component',
 };
 
+/** The words, as `A`, `A and B` or `A, B and C`. */
+function listOf(words: string[]): string {
+    return words.length < 2
+        ? words.join('')
+        : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+}
+
 /**
- * Each name on the Mechanic lines of the text that no Dataset knows is a Finding of
- * `unknown-name`. An empty name, and a name with a placeholder (`<...>`) in it, are not checked.
+ * Each name on the Mechanic lines of the text that no Dataset knows is a Finding: of
+ * `disabled-plugin-name` when only disabled plugins know it, else of `unknown-name`. An empty
+ * name, and a name with a placeholder (`<...>`) in it, are not checked.
  */
 function readUnknownNames(
     text: string,
@@ -222,6 +230,17 @@ function readUnknownNames(
         linesOfKeys(fileType)
     )) {
         if (!type || mechanic || name === '' || name.includes('<')) {
+            continue;
+        }
+        const plugins = ScribeMechanicHandler.registry[type].disabledPluginsOf(name);
+        if (plugins.length > 0) {
+            reading.findings.push({
+                check: 'disabled-plugin-name',
+                range: range(start, end),
+                message:
+                    `\`${name}\` is a ${objectTypeWords[type]} of ${listOf(plugins)}, which ` +
+                    `${plugins.length === 1 ? 'is' : 'are'} disabled in \`MythicScribe.enabledPlugins\`.`,
+            });
             continue;
         }
         const near = nearName(name, namesOf(type));

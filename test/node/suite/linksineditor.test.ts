@@ -257,6 +257,38 @@ suite('Links in the editor', () => {
             assert.deepStrictEqual(none, []);
         });
 
+        test('turning a plugin off and on again brings the Finding of its name and takes it away', async function () {
+            this.timeout(60000);
+            const checks = { 'unknown-name': 'warning', 'disabled-plugin-name': 'warning' };
+            await settings().update('checks', checks, global);
+            const plugins = settings().inspect('enabledPlugins')?.globalValue;
+            const document = await open(SKILL, 'a:\n  Skills:\n  - model{m=x} @self\n');
+            /** Waits until the entries satisfy `ok`: a load of the Datasets takes seconds. */
+            const shown = async (ok: (found: string[]) => boolean) => {
+                for (let i = 0; i < 300 && !ok(entries(document)); i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 100));
+                }
+                return entries(document);
+            };
+            try {
+                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+
+                await settings().update(
+                    'enabledPlugins',
+                    { ...(plugins as object), ModelEngine: false },
+                    global
+                );
+                assert.deepStrictEqual(await shown((found) => found.length > 0), [
+                    'Warning disabled-plugin-name: `model` is a mechanic of ModelEngine, which is disabled in `MythicScribe.enabledPlugins`.',
+                ]);
+
+                await settings().update('enabledPlugins', plugins, global);
+                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+            } finally {
+                await settings().update('enabledPlugins', plugins, global);
+            }
+        });
+
         test('the quick fix of a Finding writes the line comment, which silences it', async () => {
             const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n  Health: 1\n');
             const [diagnostic] = await eventually(

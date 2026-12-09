@@ -2,7 +2,11 @@ import * as vscode from 'vscode';
 
 import { getLogger } from '../providers/loggerProvider';
 import { logRejection } from '../../core/log';
-import { ConfigProvider, finallySetEnabledPlugins } from '../providers/configProvider';
+import {
+    ConfigProvider,
+    finallySetEnabledPlugins,
+    readEnabledPluginsAgain,
+} from '../providers/configProvider';
 import {
     addCustomDataset,
     createBundleDataset,
@@ -21,7 +25,7 @@ import { datasetHostOf } from './extensionDatasetHost';
 /**
  * Loads the Datasets ({@link readAndUseDatasets}), which has the store read its documents again
  * (`nodeStoreProvider.ts`), then draws the marks and updates the enabled Plugins: what changing
- * the Custom datasets runs. A load that a later one replaces stops there.
+ * the Custom datasets or the enabled plugins runs. A load that a later one replaces stops there.
  */
 async function loadDatasets(context: vscode.ExtensionContext) {
     getLogger().debug(
@@ -36,6 +40,22 @@ async function loadDatasets(context: vscode.ExtensionContext) {
 
     // Updates the plugins list based on newly found ones in datasets
     await finallySetEnabledPlugins();
+}
+
+/**
+ * Loads the Datasets again each time `MythicScribe.enabledPlugins` turns a plugin on or off, so
+ * that its names come and go, and the documents are read again: not when it only lists the plugins
+ * that a load found.
+ */
+export function loadDatasetsWhenPluginsChange(context: vscode.ExtensionContext): vscode.Disposable {
+    return vscode.workspace.onDidChangeConfiguration((event) => {
+        if (
+            event.affectsConfiguration('MythicScribe.enabledPlugins') &&
+            readEnabledPluginsAgain()
+        ) {
+            logRejection(loadDatasets(context), 'Error while loading datasets');
+        }
+    });
 }
 
 /** Whether a load has run the scan, or passed it by as `parseOnStartup` is off. */
