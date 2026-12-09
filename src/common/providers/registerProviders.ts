@@ -4,6 +4,7 @@ import { ConfigProvider } from '@common/providers/configProvider';
 import { genericFileCompletionProvider } from '@common/completions/file/genericFileCompletionProvider';
 import { triggerfileCompletionProvider } from '@common/completions/file/triggerfileCompletionProvider';
 import { commentTagsCompletionProvider } from '@common/completions/component/commentTagsCompletionProvider';
+import { lineCommentCompletionProvider } from '@common/completions/component/lineCommentCompletionProvider';
 import { mechanicCompletionProvider } from '@common/completions/component/mechanicsCompletionProvider';
 import {
     attributeCompletionProvider,
@@ -18,6 +19,7 @@ import {
 import { mechaniclineCompletionProvider } from '@common/completions/component/mechaniclineCompletionProvider';
 import { targeterCompletionProvider } from '@common/completions/component/targeterCompletionProvider';
 import { placeholderCompletionProvider } from '@common/completions/component/placeholderCompletion';
+import { lineCommentQuickFix } from '@common/providers/lineCommentQuickFix';
 import { hoverProvider } from '@common/cursorLocationActions/providers/hoverprovider';
 import { definitionProvider } from '@common/cursorLocationActions/providers/definitionProvider';
 import { removeBracketsTextListener } from '@common/textchanges/bracketsremover';
@@ -38,6 +40,7 @@ export function registerProviders(): vscode.Disposable[] {
         mechanicCompletionProvider('consumeeffect'),
         triggerfileCompletionProvider(),
         commentTagsCompletionProvider(),
+        lineCommentCompletionProvider(),
 
         attributeCompletionProvider(),
         attributeValueCompletionProvider(),
@@ -47,6 +50,7 @@ export function registerProviders(): vscode.Disposable[] {
         mechanicCompletionProvider('mechanic'),
         targeterCompletionProvider(),
         definitionProvider(),
+        lineCommentQuickFix(),
         metaskillCompletionProvider(),
         placeholderCompletionProvider(),
 

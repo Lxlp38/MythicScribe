@@ -89,6 +89,16 @@ MythicScribe can look for problems in your config files and show them in the Pro
 
 Each entry of the Problems panel has its Check as its code. A change of the levels shows at once.
 
+A comment on its own row silences Checks on the line below it: on the next row that is not a comment, and on every row of a mechanic line that spans several. Name the Checks after it, separated by commas or blanks; with no name, it silences every Check.
+
+```yaml
+Skills:
+# mythicscribe-disable-next-line missing-node
+- skill{s=SkillOfAnotherServer} @self
+```
+
+After `# mythicscribe-disable-next-line `, completions offer the names of the Checks. The quick fix "Disable `<check>` for this line" of each entry of the Problems panel writes the comment above the line, or adds the Check to the comment that is there.
+
 # Custom Datasets
 
 You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. Each dataset is a JSON file, on your system or online:

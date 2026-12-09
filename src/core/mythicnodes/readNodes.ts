@@ -4,13 +4,13 @@
  * Every range is counted from the start of the file.
  */
 import type { Command, Range } from 'vscode-languageserver-types';
+import { type Finding, silencedRows, type SilencedRows } from '@core/checks';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
 import { registryKey } from '@core/objectInfos';
-import type { Check } from '@core/packageData';
 import {
     blankComments,
     indentPattern,
@@ -44,17 +44,12 @@ export interface NodeMark {
     command?: Command;
 }
 
-/** Something wrong in the file, found by one of the Checks (`checks.ts`). */
-export interface Finding {
-    check: Check;
-    range: Range;
-    message: string;
-}
-
 export interface FileReading {
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
+    /** The rows that line comments cover, and the Checks they silence there. */
+    silenced: SilencedRows;
 }
 
 /** A first line that turns the reading of the file off. */
@@ -117,10 +112,15 @@ interface NodeReader {
 
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
 export function readNodes(text: string, fileType: NodeFileType, uri: string): FileReading {
-    const reading: FileReading = { nodes: [], findings: [], marks: [] };
     if (rowAt(text, 0) === DISABLE_PARSING) {
-        return reading;
+        return { nodes: [], findings: [], marks: [], silenced: new Map() };
     }
+    const reading: FileReading = {
+        nodes: [],
+        findings: [],
+        marks: [],
+        silenced: silencedRows(text),
+    };
     const range = rangesOf(text);
     const links = findLinks(text, fileType);
     for (const { start, key, end } of nodePlaces(text)) {

@@ -9,6 +9,8 @@
 - `decorationOptions.specificSoundPlayback` configuration to better handle what kind of sound playback decorations should pop up. This configuration defaults to false, hiding all sound playback decoration *except* for the ones on top of Metaskills to play all sounds inside of it. If you want to hide *those* too, the `decorationOptions.soundPlayback` configuration can be set to false to hide those specifically
 - Completion support for variable placeholders' meta keywords
 - `MythicScribe.checks` configuration: a level (`off`, `information`, `warning` or `error`) for each kind of problem that MythicScribe shows in the Problems panel, its Checks: `duplicate-template`, `duplicate-entry` and `missing-node`. All are `off` by default. A change shows at once, without a reload. See "Checks" in the README
+- `# mythicscribe-disable-next-line`, on its own row, silences the Checks named after it, or every Check with no name, on the line below it: the next row that is not a comment, and every row of a mechanic line that spans several. After it, completions offer the names of the Checks. See "Checks" in the README
+- The quick fix "Disable `<check>` for this line" on each entry of the Problems panel writes that comment above the line, at its indent, or adds the Check to the comment that is there
 
 ```yaml
 # This piece will not be parsed because it's before the mechanic tag

@@ -199,6 +199,168 @@ function endOfComment(text: string, offset: number): number {
     return text[end - 1] === '\r' ? end - 1 : end;
 }
 
+// --- The line comment ---
+
+/** The tag of a comment row that silences Checks on the rows below it. */
+const DISABLE_NEXT_LINE = 'mythicscribe-disable-next-line';
+
+/** A line comment: its `#`, the tag, then names after a blank, or nothing. */
+const LINE_COMMENT = new RegExp(String.raw`^[ \t]*#[ \t]*${DISABLE_NEXT_LINE}(?:[ \t](.*))?$`);
+
+/** The words between the commas and blanks of a list of names. */
+function namesIn(list: string): string[] {
+    return list.split(/[\s,]+/).filter((name) => name !== '');
+}
+
+/** Whether a character parts two names: a comma or a blank. */
+function isSeparator(char: string): boolean {
+    return char === ',' || char.trim() === '';
+}
+
+/** The names that a line comment gives, as written, or undefined for a row that is none. */
+function lineCommentNames(row: string): string[] | undefined {
+    const match = LINE_COMMENT.exec(row);
+    return match ? namesIn(match[1] ?? '') : undefined;
+}
+
+/** A line comment of a text: the names it gives, and the rows it covers, `first` to `last`. */
+export interface LineComment {
+    names: string[];
+    first: number;
+    last: number;
+}
+
+/**
+ * Each line comment of a text, on its own row, and the rows it covers: the next row that is no
+ * comment row, and when that row starts an entry of a list, such as a Mechanic line that spans
+ * several rows, every row of the entry.
+ */
+export function lineComments(text: string): LineComment[] {
+    if (!text.includes(DISABLE_NEXT_LINE)) {
+        return [];
+    }
+    const rows = rowsOf(text);
+    const found: LineComment[] = [];
+    rows.forEach((row, index) => {
+        const names = lineCommentNames(row);
+        if (!names) {
+            return;
+        }
+        let first = index + 1;
+        while (first < rows.length && isCommentRow(rows[first])) {
+            first++;
+        }
+        if (first < rows.length) {
+            found.push({ names, first, last: lastRowOfEntry(rows, first) });
+        }
+    });
+    return found;
+}
+
+/** Whether a row starts an entry of a list: a `-`, then a blank or nothing. */
+function startsEntry(row: string): boolean {
+    return /^-(\s|$)/.test(row.substring(indentOf(row)));
+}
+
+/** Whether a row holds nothing but blanks, or a comment. */
+function isBlankOrComment(row: string): boolean {
+    return row.trim() === '' || isCommentRow(row);
+}
+
+/**
+ * The last row of the entry that starts at a row: the last row indented deeper than its `-`
+ * before a row that is not. A row that starts no entry is its own last row.
+ */
+function lastRowOfEntry(rows: string[], first: number): number {
+    if (!startsEntry(rows[first])) {
+        return first;
+    }
+    const indent = indentOf(rows[first]);
+    let last = first;
+    for (let index = first + 1; index < rows.length; index++) {
+        if (isBlankOrComment(rows[index])) {
+            continue;
+        }
+        if (indentOf(rows[index]) <= indent) {
+            break;
+        }
+        last = index;
+    }
+    return last;
+}
+
+/**
+ * The row where the entry that holds a row starts: the farthest row above it, or the row itself,
+ * that starts an entry with every row from it down to the row indented deeper than its `-`. A
+ * row in no entry, such as a key, is its own first row.
+ */
+function firstRowOfEntry(rows: string[], row: number): number {
+    let first = row;
+    let indent = startsEntry(rows[row]) ? indentOf(rows[row]) : Infinity;
+    const deepest = indentOf(rows[row]);
+    for (let index = row - 1; index >= 0; index--) {
+        const above = rows[index];
+        if (isBlankOrComment(above) || indentOf(above) >= Math.min(indent, deepest)) {
+            continue;
+        }
+        if (!startsEntry(above)) {
+            break;
+        }
+        first = index;
+        indent = indentOf(above);
+    }
+    return first;
+}
+
+/** Text to put in at an offset. */
+export interface Insertion {
+    offset: number;
+    text: string;
+}
+
+/**
+ * What silences a Check on the row of an offset, as ESLint's quick fix does: the name added to
+ * the line comment just above the entry that holds the row, or else a line comment that names
+ * it, on a new row above the entry, at its indent.
+ */
+export function silenceCheck(text: string, offset: number, check: string): Insertion {
+    const rows = rowsOf(text);
+    const starts = lineStarts(text);
+    const first = firstRowOfEntry(rows, rangesOf(text)(offset, offset).start.line);
+    for (let above = first - 1; above >= 0 && isCommentRow(rows[above]); above--) {
+        if (lineCommentNames(rows[above])?.length) {
+            return { offset: starts[above] + rows[above].trimEnd().length, text: `, ${check}` };
+        }
+    }
+    const indent = rows[first].substring(0, indentOf(rows[first]));
+    const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
+    return { offset: starts[first], text: `${indent}# ${DISABLE_NEXT_LINE} ${check}${lineBreak}` };
+}
+
+/**
+ * Where the name of a line comment starts that ends at the character of the row, and the other
+ * names that the comment gives. Undefined unless the row is a line comment and the character is
+ * after its tag and a blank: at the start of a name, or in one.
+ */
+export function lineCommentNameAt(
+    row: string,
+    character: number
+): { start: number; others: string[] } | undefined {
+    const written = LINE_COMMENT.exec(row.substring(0, character))?.[1];
+    if (written === undefined) {
+        return undefined;
+    }
+    let typed = written.length;
+    while (typed > 0 && !isSeparator(written[typed - 1])) {
+        typed--;
+    }
+    const after = row.substring(character).replace(/^[^\s,]*/, '');
+    return {
+        start: character - (written.length - typed),
+        others: [...namesIn(written.substring(0, typed)), ...namesIn(after)],
+    };
+}
+
 // --- Nodes ---
 
 /** A key in the first column starts a Node. */

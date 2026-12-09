@@ -68,8 +68,8 @@ suite('Links in the editor', () => {
     }
 
     /** Asks until `ok` holds, as the scan runs in the background. */
-    async function eventually(ask: () => Promise<string[]>, ok: (found: string[]) => boolean) {
-        let found: string[] = [];
+    async function eventually<T = string>(ask: () => Promise<T[]>, ok: (found: T[]) => boolean) {
+        let found: T[] = [];
         for (let i = 0; i < 50; i++) {
             found = await ask();
             if (ok(found)) {
@@ -255,6 +255,32 @@ suite('Links in the editor', () => {
                 (found) => found.length === 0
             );
             assert.deepStrictEqual(none, []);
+        });
+
+        test('the quick fix of a Finding writes the line comment, which silences it', async () => {
+            const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n  Health: 1\n');
+            const [diagnostic] = await eventually(
+                async () => vscode.languages.getDiagnostics(document.uri),
+                (found) => found.length > 0
+            );
+            const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+                'vscode.executeCodeActionProvider',
+                document.uri,
+                diagnostic.range
+            );
+            const fix = actions.find(({ title }) => title === 'Disable missing-node for this line');
+            assert.ok(fix?.edit, 'no quick fix');
+
+            await vscode.workspace.applyEdit(fix.edit);
+            assert.strictEqual(
+                document.getText(),
+                'a:\n  # mythicscribe-disable-next-line missing-node\n  Mount: NoSuchNode\n  Health: 1\n'
+            );
+            const left = await eventually(
+                async () => entries(document),
+                (found) => found.length === 0
+            );
+            assert.deepStrictEqual(left, []);
         });
 
         /** The warnings of the text, once the one about `NoSuchNode` is there. */

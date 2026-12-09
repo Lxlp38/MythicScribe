@@ -8,14 +8,14 @@
  */
 import type { Range } from 'vscode-languageserver-types';
 import { URI } from 'vscode-uri';
-import { ShownFinding, shownFindings } from '@core/checks';
+import { type Finding, ShownFinding, shownFindings, type SilencedRows } from '@core/checks';
 import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
 import { registryKey } from '@core/objectInfos';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
-import { Finding, lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
+import { lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** A document of Nodes, as the store reads it. */
 export interface NodeFile {
@@ -32,6 +32,8 @@ interface StoredDocument {
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
+    /** The rows that line comments cover, and the Checks they silence there. */
+    silenced: SilencedRows;
     /** The Links that name nothing, as findings. */
     brokenLinks: Finding[];
 }
@@ -225,14 +227,14 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
 
     /**
      * The Findings of a document, of the Checks that are on now: those of its reading and its
-     * Links that name nothing.
+     * Links that name nothing, but those that its line comments silence.
      */
     findingsOf(uri: string): ShownFinding[] {
         const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return [];
         }
-        return shownFindings([...document.findings, ...document.brokenLinks]);
+        return shownFindings([...document.findings, ...document.brokenLinks], document.silenced);
     }
 
     /** Sends the Findings of every document again: what a change of the levels of the Checks asks. */

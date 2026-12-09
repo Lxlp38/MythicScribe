@@ -4,6 +4,7 @@ import * as path from 'path';
 import {
     attributeAliasUsedInCompletions,
     Check,
+    checkDescriptions,
     CheckLevel,
     CustomDatasetElementType,
     CustomDatasetSource,
@@ -24,18 +25,6 @@ const settingValues = (minecraftVersions: string[]): SettingValues => ({
     'customDatasets.source': { values: CustomDatasetSource },
     logLevel: { values: LogLevel, default: 'debug' },
 });
-
-/** What each Check reports, as the `MythicScribe.checks` setting says it. */
-const checkDescriptions: Record<Check, string> = {
-    'duplicate-template': 'A template given twice in one config.',
-    'duplicate-entry':
-        "The same name twice in a list that must be unique, such as a stat's `TriggerStats`.",
-    'missing-node': 'A name of a mob, item, metaskill or the like that no file defines.',
-    'unknown-name':
-        'A name on a mechanic line that no dataset knows. `warning` is suggested: MythicMobs rejects an unknown mechanic.',
-    'disabled-plugin-name':
-        'A name on a mechanic line that only a plugin disabled in `MythicScribe.enabledPlugins` knows. `information` is suggested: you chose to disable the plugin.',
-};
 
 /** The `MythicScribe.checks` setting: one level per Check, each `off` by default. */
 function writeChecks(setting: { properties: object; default: object }): void {
