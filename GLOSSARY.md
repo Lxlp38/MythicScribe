@@ -36,6 +36,10 @@ _Avoid_: skill line
 What a name on a **Mechanic line** is: a mechanic, targeter (`@`), trigger (`~`), condition, inline condition (`?`), AI goal, AI target, consume effect or aura component.
 _Avoid_: registry, mechanic type
 
+**Lambda Mechanic**:
+A mechanic that a metaskill defines itself, through an `@mechanic` tag in the comment that describes it, so that a **Mechanic line** can call it by name like a mechanic of a **Dataset**. It lasts as long as the file that defines it.
+_Avoid_: custom mechanic, comment mechanic
+
 **Dataset**:
 Data that the extension reads about the names that a plugin or Minecraft knows, such as the mechanics of one **Object type** or the values of an enum. A built-in one comes from MythicChecker; a **Custom dataset** comes from the user.
 _Avoid_: data file
