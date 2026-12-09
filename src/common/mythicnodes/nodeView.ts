@@ -277,10 +277,11 @@ function buildCytoscapeElements(
         },
     }));
     // Each connection is a Cytoscape edge. A template edge goes from the Node to its template, a
-    // Link edge from the linked Node.
+    // Link edge from the linked Node. The id names the kind of connection too: a Node can take
+    // another as its template and link to it, and Cytoscape keeps one edge of an id.
     const edges = graph.connections.map(({ from, to, via }) => ({
         data: {
-            id: `${getIdName(from)}_to_${getIdName(to)}`,
+            id: `${getIdName(from)}_${via}_to_${getIdName(to)}`,
             ...(via === 'template'
                 ? { source: getIdName(from), target: getIdName(to) }
                 : { source: getIdName(to), target: getIdName(from) }),

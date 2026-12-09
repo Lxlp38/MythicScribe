@@ -93,6 +93,16 @@ suite('The graph view', () => {
         await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
     });
 
+    /** Runs the command on the selected document, with no filter, into a fake webview. */
+    async function showGraph(): Promise<void> {
+        const pick = sinon.stub(vscode.window, 'showQuickPick');
+        pick.onFirstCall().resolves('Selected Document' as unknown as vscode.QuickPickItem);
+        pick.onSecondCall().resolves([] as unknown as vscode.QuickPickItem);
+        sinon.stub(vscode.window, 'createWebviewPanel').returns(fakePanel());
+
+        await vscode.commands.executeCommand('MythicScribe.showNodeGraph');
+    }
+
     setup(async () => {
         posted = [];
         await settings().update('fileParsingPolicy', { parseOnModification: true }, global);
@@ -121,12 +131,7 @@ suite('The graph view', () => {
         await scanned(files[0], new vscode.Position(3, 10));
         await scanned(rider, new vscode.Position(2, 10));
 
-        const pick = sinon.stub(vscode.window, 'showQuickPick');
-        pick.onFirstCall().resolves('Selected Document' as unknown as vscode.QuickPickItem);
-        pick.onSecondCall().resolves([] as unknown as vscode.QuickPickItem);
-        sinon.stub(vscode.window, 'createWebviewPanel').returns(fakePanel());
-
-        await vscode.commands.executeCommand('MythicScribe.showNodeGraph');
+        await showGraph();
 
         assert.deepStrictEqual(
             posted.map(({ type }) => type),
@@ -152,5 +157,24 @@ suite('The graph view', () => {
             'mob_GraphHorse #007acc false',
         ]);
         assert.deepStrictEqual(edges(posted[1]), ['mob_GraphFoal -association-> mob_GraphHorse']);
+    });
+
+    test('a template and a Link between the same two Nodes are two edges', async function () {
+        this.timeout(20000);
+        const pair = await createFile(
+            'mobs/graphpair.yml',
+            'PairHorse:\n  Health: 1\nPairRider:\n  Template: PairHorse\n  Mount: PairHorse\n'
+        );
+        await scanned(pair, new vscode.Position(4, 10));
+
+        await showGraph();
+
+        const graph = posted[0];
+        assert.deepStrictEqual(edges(graph), [
+            'mob_PairHorse -association-> mob_PairRider',
+            'mob_PairRider -inheritance-> mob_PairHorse',
+        ]);
+        const ids = graph.data.edges.map(({ data }) => data.id);
+        assert.strictEqual(new Set(ids).size, 2, `one id for both: ${ids.join(', ')}`);
     });
 });
