@@ -374,12 +374,17 @@ export interface Insertion {
 /**
  * What silences a Check on the row of an offset, as ESLint's quick fix does: the name added to
  * the line comment just above the entry that holds the row, or else a line comment that names
- * it, on a new row above the entry, at its indent.
+ * it, on a new row above the entry, at its indent. Nothing on a comment row, such as that of a
+ * comment Link: a line comment covers no comment row.
  */
-export function silenceCheck(text: string, offset: number, check: Check): Insertion {
+export function silenceCheck(text: string, offset: number, check: Check): Insertion | undefined {
     const rows = rowsOf(text);
+    const row = rangesOf(text)(offset, offset).start.line;
+    if (isCommentRow(rows[row])) {
+        return undefined;
+    }
     const starts = lineStarts(text);
-    const first = firstRowOfEntry(rows, rangesOf(text)(offset, offset).start.line);
+    const first = firstRowOfEntry(rows, row);
     for (let above = first - 1; above >= 0 && isCommentRow(rows[above]); above--) {
         if (lineCommentNames(rows[above])?.length) {
             return { offset: starts[above] + rows[above].trimEnd().length, text: `, ${check}` };

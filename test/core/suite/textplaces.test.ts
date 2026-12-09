@@ -222,7 +222,9 @@ suite('Places in a text', () => {
         /** The text, with the `|` marker taken out, after the quick fix for a Finding at the marker. */
         function silenced(rows: string[], check: Check = 'missing-node'): string[] {
             const { text, offset } = splitCursor(rows.join('\n'));
-            const { offset: at, text: inserted } = silenceCheck(text, offset, check);
+            const silence = silenceCheck(text, offset, check);
+            assert.ok(silence, 'no quick fix');
+            const { offset: at, text: inserted } = silence;
             return (text.substring(0, at) + inserted + text.substring(at)).split('\n');
         }
 
@@ -292,6 +294,13 @@ suite('Places in a text', () => {
                     '      mob=Zed}',
                 ]
             );
+        });
+
+        test('on a comment row, such as a comment Link, there is no quick fix: no line comment covers it', () => {
+            const { text, offset } = splitCursor(
+                ['# @mob: |Zed', 'a:', '  Skills:', '  - delay 1'].join('\n')
+            );
+            assert.strictEqual(silenceCheck(text, offset, 'missing-node'), undefined);
         });
 
         test('the line comment of an entry above is not added to', () => {
