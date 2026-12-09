@@ -11,6 +11,13 @@ import { registryKey } from '@core/objectInfos';
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
 
+/** A document of Nodes, as the store reads it. */
+export interface NodeFile {
+    uri: string;
+    fileType: NodeFileType;
+    text: string;
+}
+
 /** What the store keeps of a document. */
 interface StoredDocument {
     uri: string;
@@ -63,7 +70,7 @@ export class NodeStore implements NodeLookup {
     }
 
     /** Forgets everything and reads each document, checking the Links once all are read. */
-    replaceAll(documents: { uri: string; fileType: NodeFileType; text: string }[]): void {
+    replaceAll(documents: NodeFile[]): void {
         this.forgetAll();
         const added = documents.map(({ uri, fileType, text }) => this.add(uri, fileType, text));
         for (const document of added) {

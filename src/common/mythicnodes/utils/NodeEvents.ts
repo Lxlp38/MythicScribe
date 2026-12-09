@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import pLimit from 'p-limit';
 import { getNodeFileType } from '@core/fileType';
+import type { NodeFile } from '@core/mythicnodes/nodeStore';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
@@ -9,7 +10,6 @@ import { timeCounter } from '@core/utils/timeUtils';
 import { fromVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import type { NodeFileType } from '../../../core/mythicnodes/readNodes';
 import { drawMarks } from './NodeDecorations';
 
 let eventsLoaded = false;
@@ -132,13 +132,6 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
 
     context.subscriptions.push(...disposables);
-}
-
-/** A file of Nodes, as the store reads it. */
-interface NodeFile {
-    uri: string;
-    fileType: NodeFileType;
-    text: string;
 }
 
 /** Drops a BOM, as the editor does. */
