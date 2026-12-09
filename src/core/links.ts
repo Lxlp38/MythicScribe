@@ -387,15 +387,13 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
         values.map(({ start }) => start),
         linesOf
     );
-    const links: Link[] = [];
-    values.forEach(({ name, start }, index) => {
+    return values.flatMap(({ name, start }, index) => {
         const here = places[index];
         const registry = registryOfEnum(here?.attribute?.attribute?.enum?.identifier);
-        if (here?.on === 'value' && registry) {
-            links.push(newLink('attribute', registry, name, start));
-        }
+        return here?.on === 'value' && registry
+            ? [newLink('attribute', registry, name, start)]
+            : [];
     });
-    return links;
 }
 
 /** `- skill:Name` */
@@ -421,13 +419,14 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
         matches.map((match) => match.index),
         linesOf
     );
-    return matches
-        .filter((_, index) => places[index]?.lines === 'condition')
-        .map((match) => {
-            const start = match.index + match[0].length - match[2].length;
-            const registry = registryOfEnum(getArgumentEnum(match[1]))!;
-            return newLink('conditionAction', registry, match[2], start);
-        });
+    return matches.flatMap((match, index) => {
+        if (places[index]?.lines !== 'condition') {
+            return [];
+        }
+        const start = match.index + match[0].length - match[2].length;
+        const registry = registryOfEnum(getArgumentEnum(match[1]))!;
+        return [newLink('conditionAction', registry, match[2], start)];
+    });
 }
 
 // --- Placeholders and comments ---
