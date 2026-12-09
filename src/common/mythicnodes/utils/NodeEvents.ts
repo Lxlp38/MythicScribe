@@ -4,6 +4,7 @@ import { getNodeFileType } from '@core/fileType';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
+import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 import { fromVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
@@ -164,7 +165,7 @@ async function findNodeFile(
     if (!fileType) {
         return null;
     }
-    const text = decoder.decode(await vscode.workspace.fs.readFile(file));
+    const text = withLineFeeds(decoder.decode(await vscode.workspace.fs.readFile(file)));
     return { uri, fileType, text, document: openDocuments.get(documentKey(file)) };
 }
 

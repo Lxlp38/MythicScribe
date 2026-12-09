@@ -45,6 +45,14 @@ export function rowAt(text: string, offset: number): string {
     return text.substring(rowStart(text, offset), text[end - 1] === '\r' ? end - 1 : end);
 }
 
+/**
+ * The text with each lone carriage return made a line feed. The editor ends a row at either, and
+ * the rows here end at a line feed only: text read from the disk, not from the editor, needs this.
+ */
+export function withLineFeeds(text: string): string {
+    return text.replace(/\r(?!\n)/g, '\n');
+}
+
 /** Rows of a text that follow each other, with their line breaks, and where the first starts. */
 export interface Rows {
     text: string;

@@ -144,4 +144,22 @@ suite('The scan of the workspace', () => {
         const nodes = nodeStore.nodesOf('mob').map(({ name, uri }) => [name.text, uri]);
         assert.deepStrictEqual(nodes, [['UnsavedMob', document.uri.toString()]]);
     });
+
+    test('reads a closed file whose rows end with a lone carriage return, as the editor does', async () => {
+        const closed = savedFile(
+            'oldmac.yml',
+            'FirstMob:\r  Type: ZOMBIE\rSecondMob:\r  Type: SKELETON\r'
+        );
+        sinon.stub(vscode.workspace, 'findFiles').resolves([closed]);
+
+        await scanAllDocuments();
+
+        const nodes = nodeStore
+            .nodesOf('mob')
+            .map(({ name }) => [name.text, name.range.start.line]);
+        assert.deepStrictEqual(nodes, [
+            ['FirstMob', 0],
+            ['SecondMob', 2],
+        ]);
+    });
 });
