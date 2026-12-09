@@ -51,6 +51,7 @@ ExampleMetaskill:
 - Go to Definition on a name that two files define lists both
 - A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
 - Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
+- At start-up, MythicScribe reads the workspace's files without opening them as documents, which is faster and no longer makes other YAML extensions check each one
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
