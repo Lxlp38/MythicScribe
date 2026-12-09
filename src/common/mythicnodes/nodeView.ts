@@ -5,7 +5,8 @@ import { kindsOf } from '@core/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
-import { MockMythicNode, MythicNode } from '../../core/mythicnodes/MythicNode';
+import { MythicNode } from '../../core/mythicnodes/MythicNode';
+import { NodeBucket, nodeGraph } from '../../core/mythicnodes/nodeGraph';
 import { extendedRegistryKey, registryKey } from '../../core/objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
@@ -147,9 +148,6 @@ const NodeSpecialTypeToAdditionalData: Partial<
     },
 };
 
-const UnknownNodeData: NodeData = { color: '#807e7a', unknown: true };
-const outOfScopeNodeData: NodeData = { color: '#000000', unknown: false };
-
 const EdgeTypeToAdditionalData: Record<EdgeType, EdgeAdditionalData> = {
     inheritance: {
         lineColors: 'green red',
@@ -224,198 +222,73 @@ function getIdName(id: registryKey | MythicNode, name?: string): string {
     return `${id.type}_${id.name.text}`;
 }
 
-function fetchSelectedElements(selectedElements: selectedElementsType) {
-    const openUris: string[] = [];
+/** The URIs of the documents that a scope of the graph starts from. */
+function fetchSelectedElements(selectedElements: selectedElementsType): string[] {
     switch (selectedElements) {
-        case selectedElementsType.selectedDocument:
+        case selectedElementsType.selectedDocument: {
             const activeEditor = vscode.window.activeTextEditor;
-            if (!activeEditor) {
-                return [];
-            }
-            const activeDocument = activeEditor.document;
-            const activeDocumentUri = fromVsUri(activeDocument.uri);
-            openUris.push(activeDocumentUri);
-            break;
+            return activeEditor ? [fromVsUri(activeEditor.document.uri)] : [];
+        }
         case selectedElementsType.openDocuments:
-            vscode.window.tabGroups.all.forEach((group) => {
-                group.tabs.forEach((tab) => {
-                    if (tab.input instanceof vscode.TabInputText) {
-                        const uri = tab.input.uri;
-                        openUris.push(fromVsUri(uri));
-                    }
-                });
-            });
-            break;
-        case selectedElementsType.blank:
-            return [];
+            return vscode.window.tabGroups.all.flatMap((group) =>
+                group.tabs.flatMap((tab) =>
+                    tab.input instanceof vscode.TabInputText ? [fromVsUri(tab.input.uri)] : []
+                )
+            );
     }
-    return openUris;
+    return [];
 }
 
-type CyNodesMap = Record<'found' | 'unknown' | 'outOfScope', Map<string, MythicNode>>;
+/** The Nodes that the graph of a scope starts from. */
+function startingNodes(selectedElements: selectedElementsType): MythicNode[] {
+    if (selectedElements === selectedElementsType.blank) {
+        return [];
+    }
+    const nodes = registryKey.flatMap((type) => nodeStore.nodesOf(type));
+    if (selectedElements === selectedElementsType.all) {
+        return nodes;
+    }
+    const openUris = fetchSelectedElements(selectedElements);
+    return nodes.filter((node) => openUris.includes(node.uri));
+}
 
+/** How each bucket of the graph is drawn, over the colour and shape of its kind. */
+const BucketToAdditionalData: Record<NodeBucket, NodeAdditionalData> = {
+    inScope: { unknown: false },
+    linked: { color: '#807e7a', unknown: true },
+    undefined: { color: '#000000', unknown: false },
+};
+
+/** The elements that Cytoscape draws for the graph of the Nodes. */
 function buildCytoscapeElements(
-    selectedElements: selectedElementsType = selectedElementsType.all,
-    selectedFilters: registryKey[] = [],
-    startingNodes?: MythicNode[]
+    startNodes: MythicNode[],
+    selectedFilters: registryKey[]
 ): {
     nodes: CytoscapeNode[];
     edges: CytoscapeEdge[];
 } {
-    if (selectedElements === selectedElementsType.blank) {
-        return {
-            nodes: [],
-            edges: [],
-        };
-    }
-
-    const openUris: string[] = [];
-    let iterableKeys = Array.from(registryKey);
-    const cyNodesMap: CyNodesMap = {
-        found: new Map<string, MythicNode>(),
-        unknown: new Map<string, MythicNode>(),
-        outOfScope: new Map<string, MythicNode>(),
-    };
-    const cyNodes: CytoscapeNode[] = [];
-    const cyEdges: CytoscapeEdge[] = [];
-
-    if (selectedFilters.length > 0) {
-        iterableKeys = iterableKeys.filter((key) => !selectedFilters.includes(key));
-    }
-
-    let iterableNodes = startingNodes || [];
-    if (!startingNodes) {
-        for (const type of iterableKeys) {
-            const nodes = nodeStore.nodesOf(type);
-            iterableNodes.push(...nodes);
-        }
-    }
-
-    if (selectedElements !== selectedElementsType.all) {
-        openUris.push(...fetchSelectedElements(selectedElements));
-        if (openUris.length === 0) {
-            return {
-                nodes: [],
-                edges: [],
-            };
-        }
-        iterableNodes = iterableNodes.filter((node) => openUris.includes(node.uri));
-    }
-
-    buildCytoscapeElements_CollectElements(iterableKeys, iterableNodes, cyNodesMap, cyEdges);
-
-    cycleNodes(cyNodes, cyNodesMap.found, cyNodesMap.unknown, { unknown: false });
-    cycleNodes(cyNodes, cyNodesMap.unknown, cyNodesMap.outOfScope, UnknownNodeData);
-    cycleNodes(cyNodes, cyNodesMap.outOfScope, new Map(), outOfScopeNodeData);
-
-    return { nodes: cyNodes, edges: cyEdges };
-}
-
-/**
- * Populates Cytoscape node and edge collections based on the provided MythicNode data.
- *
- * Iterates over the given nodes and their relationships, updating the `cyNodesMap` with found,
- * unknown, and out-of-scope nodes, and appending corresponding edges to the `cyEdges` array.
- * Handles both template inheritance and subtype associations for each node.
- *
- * @param iterableKeys - An array of registry keys representing possible subtypes for association edges.
- * @param iterableNodes - An array of MythicNode instances to process and add to the Cytoscape graph.
- * @param cyNodesMap - A map object categorizing nodes as found, unknown, or out-of-scope.
- * @param cyEdges - An array to which new CytoscapeEdge objects will be appended, representing relationships.
- */
-function buildCytoscapeElements_CollectElements(
-    iterableKeys: registryKey[],
-    iterableNodes: MythicNode[],
-    cyNodesMap: CyNodesMap,
-    cyEdges: CytoscapeEdge[]
-) {
-    for (const node of iterableNodes) {
-        cyNodesMap.found.set(node.hash, node);
-
-        for (const [template] of node.templates) {
-            let templateNode = nodeStore.getNode(node.type, template);
-            if (templateNode) {
-                cyNodesMap.unknown.set(templateNode.hash, templateNode);
-            } else {
-                templateNode = new MockMythicNode(node.type, template, node);
-                cyNodesMap.outOfScope.set(templateNode.hash, templateNode);
-            }
-            cyEdges.push({
-                data: {
-                    id: `${getIdName(node)}_to_${getIdName(templateNode)}`,
-                    source: getIdName(node),
-                    target: getIdName(templateNode),
-                    ...EdgeTypeToAdditionalData.inheritance,
-                },
-            });
-        }
-
-        // One graph edge per Node it links to, however many Links name that Node.
-        const linked = new Set<string>();
-        for (const { link } of nodeStore.linksOf(node)) {
-            // A drop may name a droptable too: the graph shows whichever a file defines.
-            for (const kind of kindsOf(link)) {
-                const linkedNode = iterableKeys.includes(kind)
-                    ? nodeStore.getNode(kind, link.name)
-                    : undefined;
-                if (!linkedNode) {
-                    continue;
-                }
-                const id = `${getIdName(node)}_to_${getIdName(linkedNode)}`;
-                if (linked.has(id)) {
-                    continue;
-                }
-                linked.add(id);
-                cyNodesMap.unknown.set(linkedNode.hash, linkedNode);
-                cyEdges.push({
-                    data: {
-                        id,
-                        source: getIdName(linkedNode),
-                        target: getIdName(node),
-                        ...EdgeTypeToAdditionalData.association,
-                    },
-                });
-            }
-        }
-    }
-}
-
-/**
- * Iterates over the nodes in the `source` map, removes each node from the `deprecationTarget` map,
- * and adds a corresponding Cytoscape node object to the `cyNodes` array.
- *
- * Each Cytoscape node object is constructed with data properties including:
- * - `id`: The unique identifier for the node, generated by `getIdName(node)`.
- * - `label`: The display name of the node.
- * - `registry`: The type of the node's registry.
- * - Additional properties from `NodeTypeToAdditionalData` and, if available,
- *   from `NodeSpecialTypeToAdditionalData` based on the node's registry type.
- * - Any extra properties provided in the `data` parameter.
- *
- * @param cyNodes - The array to which new Cytoscape node objects will be pushed.
- * @param source - A map of node identifiers to `MythicNode` objects to process.
- * @param deprecationTarget - A map from which processed node identifiers will be removed.
- * @param data - Additional data to merge into each Cytoscape node's data object.
- */
-function cycleNodes(
-    cyNodes: CytoscapeNode[],
-    source: Map<string, MythicNode>,
-    deprecationTarget: Map<string, MythicNode>,
-    data: NodeAdditionalData
-) {
-    source.forEach((node, identifier) => {
-        deprecationTarget.delete(identifier);
-        cyNodes.push({
-            data: {
-                id: getIdName(node),
-                label: node.name.text,
-                registry: node.type,
-                ...NodeTypeToAdditionalData[node.type],
-                ...NodeSpecialTypeToAdditionalData[node.type]?.(node),
-                ...data,
-            },
-        });
-    });
+    const graph = nodeGraph(nodeStore, startNodes, selectedFilters);
+    const nodes = graph.nodes.map(({ node, bucket }) => ({
+        data: {
+            id: getIdName(node),
+            label: node.name.text,
+            registry: node.type,
+            ...NodeTypeToAdditionalData[node.type],
+            ...NodeSpecialTypeToAdditionalData[node.type]?.(node),
+            ...BucketToAdditionalData[bucket],
+        },
+    }));
+    // A template edge goes from the Node to its template, a Link edge from the linked Node.
+    const edges = graph.edges.map(({ from, to, via }) => ({
+        data: {
+            id: `${getIdName(from)}_to_${getIdName(to)}`,
+            ...(via === 'template'
+                ? { source: getIdName(from), target: getIdName(to) }
+                : { source: getIdName(to), target: getIdName(from) }),
+            ...EdgeTypeToAdditionalData[via === 'template' ? 'inheritance' : 'association'],
+        },
+    }));
+    return { nodes, edges };
 }
 
 export async function showNodeGraph(context: vscode.ExtensionContext): Promise<void> {
@@ -462,7 +335,10 @@ export async function showNodeGraph(context: vscode.ExtensionContext): Promise<v
 
     openWebView!.webview.html = getWebviewContent(context);
 
-    const data = buildCytoscapeElements(selectedElements, selectedFilters);
+    const data = buildCytoscapeElements(
+        startingNodes(selectedElements ?? selectedElementsType.all),
+        selectedFilters ?? []
+    );
     openWebView!.webview.postMessage({ type: 'graphData', data: data });
     processMessage(selectedElements, selectedFilters);
 }
@@ -539,15 +415,14 @@ function processMessage(
                     if (!newNode) {
                         return;
                     }
-                    const updatedData = buildCytoscapeElements(
-                        selectedElementsType.all,
-                        selectedFilters,
-                        [newNode]
-                    );
+                    const updatedData = buildCytoscapeElements([newNode], selectedFilters ?? []);
                     openWebView!.webview.postMessage({ type: 'addGraphData', data: updatedData });
                     break;
                 case 'refresh':
-                    const refreshedData = buildCytoscapeElements(selectedElements, selectedFilters);
+                    const refreshedData = buildCytoscapeElements(
+                        startingNodes(selectedElements ?? selectedElementsType.all),
+                        selectedFilters ?? []
+                    );
                     openWebView!.webview.postMessage({
                         type: 'refreshedData',
                         data: refreshedData,
