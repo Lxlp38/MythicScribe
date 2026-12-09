@@ -392,6 +392,13 @@ suite('Links', () => {
             );
             assert.deepStrictEqual(links(fileType('mob'), 'a:', '  Display: <caster.name>'), []);
         });
+
+        test('the Link of a segment is at its place in the placeholder', () => {
+            assert.strictEqual(
+                linkAt(fileType('metaskill'), 'a:\n  Skills:\n  - message{m=<caster.stat.S|TR>}'),
+                'stat STR'
+            );
+        });
     });
 
     suite('Comments', () => {

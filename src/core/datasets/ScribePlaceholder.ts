@@ -25,7 +25,7 @@ import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
  * between two groups stays, as in `indexof{value=a}.formatted.remove{value=b}`. A `{` with no
  * `}` after it stays.
  */
-export function withoutAttributes(text: string): string {
+function withoutAttributes(text: string): string {
     let result = '';
     let start = 0;
     let open = text.indexOf('{');
@@ -236,7 +236,7 @@ export class PlaceholderNode {
     }
 }
 
-export const ScribePlaceholderRoot = new PlaceholderNode(new PlaceholderSegment('root'));
+const ScribePlaceholderRoot = new PlaceholderNode(new PlaceholderSegment('root'));
 
 function parsePlaceholder(placeholder: string): Placeholder {
     const args = placeholder.split('.');
@@ -259,29 +259,99 @@ function findMatchingChildNodeByValue(
     });
 }
 
+/** The place of a segment of a written placeholder: from its first character to its `.` or end. */
+interface WrittenSegment {
+    start: number;
+    end: number;
+}
+
 /**
- * The node of each segment of a written placeholder, such as `caster.stat.Name`, up to the
- * first that is not known. The one parser of placeholders.
+ * The segments of a written placeholder: the text between its `.`s outside argument groups. A
+ * group runs from a `{` to the next `}`, or to the end of the text while it is being written.
  */
-export function parseWrittenPlaceholder(placeholder: string): PlaceholderNode[] {
-    placeholder = placeholder.replace(/>\s*$/, '').replace(/^\s*</g, '');
-    placeholder = withoutAttributes(placeholder);
-    const nodes: PlaceholderNode[] = [];
-    const segments = placeholder.split('.');
-    let currentNode = ScribePlaceholderRoot;
-
-    for (const seg of segments) {
-        const nextNode = findMatchingChildNodeByValue(currentNode, seg);
-
-        if (!nextNode) {
-            return nodes;
+function writtenSegments(text: string): WrittenSegment[] {
+    const segments: WrittenSegment[] = [];
+    let start = 0;
+    let inGroup = false;
+    for (let at = 0; at < text.length; at++) {
+        const char = text[at];
+        if (char === '{') {
+            inGroup = true;
+        } else if (char === '}') {
+            inGroup = false;
+        } else if (char === '.' && !inGroup) {
+            segments.push({ start, end: at });
+            start = at + 1;
         }
-
-        nodes.push(nextNode);
-        currentNode = nextNode;
     }
+    segments.push({ start, end: text.length });
+    return segments;
+}
 
-    return nodes;
+/** A known segment of a written placeholder, with its place in the text. */
+export interface PlaceholderSegmentAt {
+    node: PlaceholderNode;
+    /** The segment as written, without its argument groups. */
+    name: string;
+    /** The place of the segment as written, its argument groups included. */
+    start: number;
+    end: number;
+}
+
+/**
+ * Each segment of a written placeholder, the text between `<` and `>` such as `caster.stat.Name`,
+ * with its node and place, up to the first that is not known; `parsed` says whether every segment
+ * is known. The one parser of placeholders.
+ */
+export function parseWrittenPlaceholder(text: string): {
+    segments: PlaceholderSegmentAt[];
+    parsed: boolean;
+} {
+    const segments: PlaceholderSegmentAt[] = [];
+    let currentNode = ScribePlaceholderRoot;
+    for (const { start, end } of writtenSegments(text)) {
+        const name = withoutAttributes(text.slice(start, end));
+        const node = findMatchingChildNodeByValue(currentNode, name);
+        if (!node) {
+            return { segments, parsed: false };
+        }
+        segments.push({ node, name, start, end });
+        currentNode = node;
+    }
+    return { segments, parsed: true };
+}
+
+/**
+ * What completes at a column of a row inside a placeholder being written: after its `<`, the
+ * first segments; after a `.`, the segments that follow the one before it, when every segment
+ * before it is known. None outside a placeholder or in an argument group.
+ */
+export function placeholderCompletionsAt(
+    row: string,
+    column: number
+): CompletionItem[] | undefined {
+    const before = row.slice(0, column);
+    const open = before.lastIndexOf('<');
+    if (open === -1) {
+        return undefined;
+    }
+    const written = before.slice(open + 1);
+    if (written.includes('>')) {
+        return undefined;
+    }
+    const segments = writtenSegments(written);
+    const typed = segments.pop()!;
+    const typedText = written.slice(typed.start);
+    if (typedText.lastIndexOf('{') > typedText.lastIndexOf('}')) {
+        return undefined;
+    }
+    if (segments.length === 0) {
+        return ScribePlaceholderRoot.generateCompletions();
+    }
+    const read = parseWrittenPlaceholder(written.slice(0, typed.start - 1));
+    return read.parsed
+        ? read.segments[read.segments.length - 1].node.generateCompletions()
+        : undefined;
 }
 
 /** Replaces the placeholders with those of the Placeholder Datasets, merged into one. */
