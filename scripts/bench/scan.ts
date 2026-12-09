@@ -253,9 +253,9 @@ const STEPS: [string, (result: HostResult) => number | undefined][] = [
     ['activation', (result) => result.activateMs],
     ['Datasets load', ({ log }) => fromLog(log, /Loaded the Datasets in (\d+) ms/)],
     ['findFiles', ({ log }) => fromLog(log, /Document Find Time: (\d+) ms/)],
-    ['getNodeFileType filter', ({ log }) => fromLog(log, /Document Filter Time: (\d+) ms/)],
+    ['filter to files of Nodes', ({ log }) => fromLog(log, /Document Filter Time: (\d+) ms/)],
     ['read', ({ log }) => fromLog(log, /Document Read Time: (\d+) ms/)],
-    ['replaceAll', ({ log }) => fromLog(log, /Document Scan Time: (\d+) ms/)],
+    ['store the Nodes', ({ log }) => fromLog(log, /Document Scan Time: (\d+) ms/)],
     ['scan, in all', ({ log }) => fromLog(log, /Total Time for File Parsing: (\d+) ms/)],
     ['activation to end of scan', (result) => result.scanDoneMs],
 ];
