@@ -27,9 +27,17 @@ suite('The scan of the workspace', () => {
 
     suiteTeardown(() => fs.rmSync(folder, { recursive: true }));
 
-    teardown(() => {
+    /** The documents a test edits, which it leaves with unsaved changes. */
+    const edited: vscode.Uri[] = [];
+
+    teardown(async () => {
         sinon.restore();
         nodeStore.forgetAll();
+        // Reverted and closed, so that none stays open with unsaved changes after its folder is gone.
+        for (const uri of edited.splice(0)) {
+            await vscode.window.showTextDocument(uri);
+            await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+        }
     });
 
     /** A saved file of the Mobs folder, with the text. */
@@ -39,14 +47,21 @@ suite('The scan of the workspace', () => {
         return vscode.Uri.file(file);
     }
 
-    test('reads an open document with unsaved changes from the editor, and a closed file from the disk', async () => {
-        const open = savedFile('open.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        const closed = savedFile('closed.yml', '﻿ClosedMob:\n  Type: ZOMBIE\n');
-        const document = await vscode.workspace.openTextDocument(open);
+    /** Opens the file and changes its text, without saving it. */
+    async function editWithoutSaving(file: vscode.Uri, text: string): Promise<vscode.TextDocument> {
+        const document = await vscode.workspace.openTextDocument(file);
+        edited.push(file);
         const edit = new vscode.WorkspaceEdit();
-        edit.replace(open, new vscode.Range(0, 0, 0, 'SavedMob'.length), 'UnsavedMob');
+        edit.replace(file, new vscode.Range(0, 0, document.lineCount, 0), text);
         await vscode.workspace.applyEdit(edit);
         assert.ok(document.isDirty);
+        return document;
+    }
+
+    test('reads an open document with unsaved changes from the editor, and a closed file with a BOM from the disk', async () => {
+        const open = savedFile('open.yml', 'SavedMob:\n  Type: ZOMBIE\n');
+        const closed = savedFile('closed.yml', '\uFEFFClosedMob:\n  Type: ZOMBIE\n');
+        await editWithoutSaving(open, 'UnsavedMob:\n  Type: ZOMBIE\n');
         sinon.stub(vscode.workspace, 'findFiles').resolves([open, closed]);
 
         await scanAllDocuments();
