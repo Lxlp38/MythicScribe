@@ -120,9 +120,8 @@ export function readMechanicLine(
 
 /**
  * What is at each offset, as `readMechanicLine` says, in one pass: each list of lines is read
- * once, from its key to its last offset, rather than once for each offset. For offsets in
- * ascending order, such as the matches of a regex; an offset before the one before it is read on
- * its own.
+ * once, from its key to its last offset, rather than once for each offset. The offsets must
+ * ascend, as the matches of a regex do: the reading of a list only goes on.
  */
 export function readMechanicLines(
     text: string,
@@ -132,7 +131,6 @@ export function readMechanicLines(
     const keys = keysAbove(text);
     let list: { start: number; key?: string; lines?: LineObjectType; reader: Reader } | undefined;
     let row: { start: number; key: ReturnType<typeof keyOfLine> } | undefined;
-    let last = 0;
     return offsets.map((offset) => {
         const end = endOfWord(text, offset);
         // At the end of its reading, the reader decides on text it has not read yet: whether a
@@ -140,10 +138,9 @@ export function readMechanicLines(
         // could differ from reading to a later end at once, so an empty word or a `-` is read on
         // its own.
         const word = text.substring(offset, end);
-        if (offset < last || word === '' || word === '-') {
+        if (word === '' || word === '-') {
             return readMechanicLine(text, offset, linesOf);
         }
-        last = offset;
         const start = rowStart(text, offset);
         if (row?.start !== start) {
             row = { start, key: keyOfLine(text.substring(start, rowEnd(text, offset))) };
