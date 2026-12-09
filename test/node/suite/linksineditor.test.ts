@@ -68,8 +68,8 @@ suite('Links in the editor', () => {
     }
 
     /** Asks until `ok` holds, as the scan runs in the background. */
-    async function eventually(ask: () => Promise<string[]>, ok: (found: string[]) => boolean) {
-        let found: string[] = [];
+    async function eventually<T = string>(ask: () => Promise<T[]>, ok: (found: T[]) => boolean) {
+        let found: T[] = [];
         for (let i = 0; i < 50; i++) {
             found = await ask();
             if (ok(found)) {
@@ -208,13 +208,111 @@ suite('Links in the editor', () => {
     });
 
     suite('Warnings', () => {
+        const atWarning = {
+            'duplicate-template': 'warning',
+            'duplicate-entry': 'warning',
+            'missing-node': 'warning',
+        };
+
         setup(async () => {
             await settings().update('fileParsingPolicy', { parseOnModification: true }, global);
-            await settings().update('diagnosticsPolicy', { enabled: true }, global);
+            await settings().update('checks', atWarning, global);
         });
         teardown(async () => {
             await settings().update('fileParsingPolicy', undefined, global);
-            await settings().update('diagnosticsPolicy', undefined, global);
+            await settings().update('checks', undefined, global);
+        });
+
+        /** The entries of the Problems panel for a document, as `<severity> <code>: <message>`. */
+        function entries(document: vscode.TextDocument): string[] {
+            return vscode.languages
+                .getDiagnostics(document.uri)
+                .map(
+                    ({ severity, code, message }) =>
+                        `${vscode.DiagnosticSeverity[severity]} ${String(code)}: ${message}`
+                );
+        }
+
+        test('a change of the level of a Check shows at once, with the Check as code', async () => {
+            const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n');
+            const missing = 'missing-node: Unresolved mob at a -> NoSuchNode';
+            const shown = await eventually(
+                async () => entries(document),
+                (found) => found.length > 0
+            );
+            assert.deepStrictEqual(shown, [`Warning ${missing}`]);
+
+            await settings().update('checks', { ...atWarning, 'missing-node': 'error' }, global);
+            const errors = await eventually(
+                async () => entries(document),
+                (found) => found.some((entry) => entry.startsWith('Error'))
+            );
+            assert.deepStrictEqual(errors, [`Error ${missing}`]);
+
+            await settings().update('checks', { ...atWarning, 'missing-node': 'off' }, global);
+            const none = await eventually(
+                async () => entries(document),
+                (found) => found.length === 0
+            );
+            assert.deepStrictEqual(none, []);
+        });
+
+        test('turning a plugin off and on again brings the Finding of its name and takes it away', async function () {
+            this.timeout(60000);
+            const checks = { 'unknown-name': 'warning', 'disabled-plugin-name': 'warning' };
+            await settings().update('checks', checks, global);
+            const plugins = settings().inspect('enabledPlugins')?.globalValue;
+            const document = await open(SKILL, 'a:\n  Skills:\n  - model{m=x} @self\n');
+            /** Waits until the entries satisfy `ok`: a load of the Datasets takes seconds. */
+            const shown = async (ok: (found: string[]) => boolean) => {
+                for (let i = 0; i < 300 && !ok(entries(document)); i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 100));
+                }
+                return entries(document);
+            };
+            try {
+                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+
+                await settings().update(
+                    'enabledPlugins',
+                    { ...(plugins as object), ModelEngine: false },
+                    global
+                );
+                assert.deepStrictEqual(await shown((found) => found.length > 0), [
+                    'Warning disabled-plugin-name: `model` is a mechanic of ModelEngine, which is disabled in `MythicScribe.enabledPlugins`.',
+                ]);
+
+                await settings().update('enabledPlugins', plugins, global);
+                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+            } finally {
+                await settings().update('enabledPlugins', plugins, global);
+            }
+        });
+
+        test('the quick fix of a Finding writes the line comment, which silences it', async () => {
+            const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n  Health: 1\n');
+            const [diagnostic] = await eventually(
+                async () => vscode.languages.getDiagnostics(document.uri),
+                (found) => found.length > 0
+            );
+            const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+                'vscode.executeCodeActionProvider',
+                document.uri,
+                diagnostic.range
+            );
+            const fix = actions.find(({ title }) => title === 'Disable missing-node for this line');
+            assert.ok(fix?.edit, 'no quick fix');
+
+            await vscode.workspace.applyEdit(fix.edit);
+            assert.strictEqual(
+                document.getText(),
+                'a:\n  # mythicscribe-disable-next-line missing-node\n  Mount: NoSuchNode\n  Health: 1\n'
+            );
+            const left = await eventually(
+                async () => entries(document),
+                (found) => found.length === 0
+            );
+            assert.deepStrictEqual(left, []);
         });
 
         /** The warnings of the text, once the one about `NoSuchNode` is there. */

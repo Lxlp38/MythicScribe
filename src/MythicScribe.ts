@@ -17,7 +17,11 @@ import { doVersionSpecificMigrations } from './common/migration/migration';
 import { getLogger, openLogs, showInfoMessageWithOptions } from './common/providers/loggerProvider';
 import { logRejection, setLogger } from './core/log';
 import { setSettings } from './core/settings';
-import { CustomDatasetsHandling, loadDatasetsAndDownloadNewer } from './common/datasets/datasets';
+import {
+    CustomDatasetsHandling,
+    loadDatasetsAndDownloadNewer,
+    loadDatasetsWhenPluginsChange,
+} from './common/datasets/datasets';
 import { whenDatasetsLoaded } from './core/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './core/datasets/datasetCopies';
 import { datasetHostOf } from './common/datasets/extensionDatasetHost';
@@ -25,7 +29,7 @@ import { scribeColorProvider } from './common/color/colorprovider';
 import { insertColor } from './common/color/insertColor';
 import { setColorInserter } from './core/datasets/ScribeEnum';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
-import { putSelectionInsideInlineMetaskill } from './common/completions/component/inlinemetaskillCompletionProvider';
+import { putSelectionInsideInlineMetaskill } from './common/textchanges/inlineMetaskill';
 
 /** What the extension gives to those that activate it, such as the tests. */
 export interface MythicScribeApi {
@@ -70,6 +74,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
     context.subscriptions.push(
         // Completions, hovers, Links and text listeners
         ...registerProviders(),
+        loadDatasetsWhenPluginsChange(context),
 
         // Commands
         vscode.commands.registerCommand('MythicScribe.addCustomDataset', () =>

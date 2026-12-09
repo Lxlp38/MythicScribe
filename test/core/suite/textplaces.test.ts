@@ -1,13 +1,19 @@
 import * as assert from 'assert';
 
+import { splitCursor } from '../cursorMarker';
+import type { Check } from '../../../src/core/packageData';
 import {
     blankComments,
     isInComment,
     keyRows,
+    lineCommentNameAt,
     nodeKeys,
     opensCommentRow,
     rowAt,
     rowStart,
+    silenceCheck,
+    spaceAfterDash,
+    symbolBefore,
     uncommentRows,
 } from '../../../src/core/textPlaces';
 
@@ -160,10 +166,210 @@ suite('Places in a text', () => {
         });
     });
 
+    suite('The dash of an entry', () => {
+        /** What goes before a value at the `|` marker of a row. */
+        function space(marked: string): string | undefined {
+            const { text, offset } = splitCursor(marked);
+            return spaceAfterDash(text, text.substring(0, offset));
+        }
+
+        test('a value right after the dash needs a space, one after a blank none', () => {
+            assert.strictEqual(space('  -|'), ' ');
+            assert.strictEqual(space('  - |'), '');
+            assert.strictEqual(space('  - dam|'), '');
+        });
+
+        test('the cursor after no dash, or on a row whose dash has a value already, takes none', () => {
+            assert.strictEqual(space('  a: |'), undefined);
+            assert.strictEqual(space('  - delay 1 |'), undefined);
+            assert.strictEqual(space('  - delay |1'), undefined);
+            assert.strictEqual(space('  - x{a=|'), undefined);
+        });
+    });
+
+    suite('The symbol before the cursor', () => {
+        /** The symbol at the `|` marker of a text. */
+        function symbol(marked: string, trigger?: string, depth?: number): string {
+            const { text, offset } = splitCursor(marked);
+            return symbolBefore(text, offset, trigger, depth);
+        }
+
+        test('asked by the user, it is the last character before the word at the cursor', () => {
+            assert.strictEqual(symbol('- damage @Sel|'), '@');
+            assert.strictEqual(symbol('- skill{s=skill:Na|'), '=');
+            assert.strictEqual(symbol('Skill|'), '');
+        });
+
+        test('typed, it is the character typed', () => {
+            assert.strictEqual(symbol('- damage{a|', 'a'), 'a');
+            assert.strictEqual(symbol('|', '@'), '');
+        });
+
+        test('it looks up to the rows above that it is given, when its row has none', () => {
+            assert.strictEqual(symbol('- x{\namount|'), '');
+            assert.strictEqual(symbol('- x{\namount|', undefined, 1), '{');
+        });
+    });
+
     test('a Node starts at each key in the first column', () => {
         assert.deepStrictEqual(nodeKeys('a:\n  b: 1\n# c:\nd-e:\n- f:\n'), [
             { text: 'a', start: 0 },
             { text: 'd-e', start: 15 },
         ]);
+    });
+
+    suite('The line comment', () => {
+        /** The text, with the `|` marker taken out, after the quick fix for a Finding at the marker. */
+        function silenced(rows: string[], check: Check = 'missing-node'): string[] {
+            const { text, offset } = splitCursor(rows.join('\n'));
+            const silence = silenceCheck(text, offset, check);
+            assert.ok(silence, 'no quick fix');
+            const { offset: at, text: inserted } = silence;
+            return (text.substring(0, at) + inserted + text.substring(at)).split('\n');
+        }
+
+        test('the quick fix writes the comment above the entry, at its indent', () => {
+            assert.deepStrictEqual(
+                silenced(['a:', '  Skills:', '  - summon{mob=|Zed} @Self', '  - delay 1']),
+                [
+                    'a:',
+                    '  Skills:',
+                    '  # mythicscribe-disable-next-line missing-node',
+                    '  - summon{mob=Zed} @Self',
+                    '  - delay 1',
+                ]
+            );
+        });
+
+        test('the quick fix writes the comment above the first row of a Mechanic line', () => {
+            assert.deepStrictEqual(
+                silenced([
+                    'a:',
+                    '  Skills:',
+                    '    - skill{s=[',
+                    '        - summon{',
+                    '            mob=|Zed}',
+                    '      ]}',
+                ]),
+                [
+                    'a:',
+                    '  Skills:',
+                    '    # mythicscribe-disable-next-line missing-node',
+                    '    - skill{s=[',
+                    '        - summon{',
+                    '            mob=Zed}',
+                    '      ]}',
+                ]
+            );
+        });
+
+        test('the quick fix writes the comment above a key, and keeps CRLF rows', () => {
+            assert.deepStrictEqual(
+                silenced(['B:\r', '  Template: A, |A\r', '  Health: 1'], 'duplicate-template'),
+                [
+                    'B:\r',
+                    '  # mythicscribe-disable-next-line duplicate-template\r',
+                    '  Template: A, A\r',
+                    '  Health: 1',
+                ]
+            );
+        });
+
+        test('the quick fix adds the name to the line comment above the entry', () => {
+            assert.deepStrictEqual(
+                silenced([
+                    'a:',
+                    '  Skills:',
+                    '  # mythicscribe-disable-next-line unknown-name  ',
+                    '  # a comment',
+                    '  - summon{',
+                    '      mob=|Zed}',
+                ]),
+                [
+                    'a:',
+                    '  Skills:',
+                    '  # mythicscribe-disable-next-line unknown-name, missing-node  ',
+                    '  # a comment',
+                    '  - summon{',
+                    '      mob=Zed}',
+                ]
+            );
+        });
+
+        test('on a comment row, such as a comment Link, there is no quick fix: no line comment covers it', () => {
+            const { text, offset } = splitCursor(
+                ['# @mob: |Zed', 'a:', '  Skills:', '  - delay 1'].join('\n')
+            );
+            assert.strictEqual(silenceCheck(text, offset, 'missing-node'), undefined);
+        });
+
+        test('the line comment of an entry above is not added to', () => {
+            assert.deepStrictEqual(
+                silenced([
+                    'a:',
+                    '  Skills:',
+                    '  # mythicscribe-disable-next-line unknown-name',
+                    '  - delay 1',
+                    '  - summon{mob=|Zed}',
+                ]),
+                [
+                    'a:',
+                    '  Skills:',
+                    '  # mythicscribe-disable-next-line unknown-name',
+                    '  - delay 1',
+                    '  # mythicscribe-disable-next-line missing-node',
+                    '  - summon{mob=Zed}',
+                ]
+            );
+        });
+
+        /**
+         * Where a name starts and ends that a completion at the marker writes over, and the other
+         * names.
+         */
+        function nameAt(rowWithCursor: string) {
+            const { text, offset } = splitCursor(rowWithCursor);
+            return lineCommentNameAt(text, offset);
+        }
+
+        test('a name is written after the tag and a blank, and after a comma or blank', () => {
+            assert.deepStrictEqual(nameAt('  # mythicscribe-disable-next-line |'), {
+                start: 35,
+                end: 35,
+                others: [],
+            });
+            assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line missing-node,|'), {
+                start: 46,
+                end: 46,
+                others: ['missing-node'],
+            });
+            assert.deepStrictEqual(
+                nameAt('# mythicscribe-disable-next-line missing-node |, unknown-name'),
+                { start: 46, end: 46, others: ['missing-node', 'unknown-name'] }
+            );
+            assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line unk|'), {
+                start: 33,
+                end: 36,
+                others: [],
+            });
+        });
+
+        test('a name in which the cursor is runs to the next comma or blank', () => {
+            assert.deepStrictEqual(
+                nameAt('# mythicscribe-disable-next-line un|known-name,missing-node'),
+                { start: 33, end: 45, others: ['missing-node'] }
+            );
+            assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line |unknown-name\r'), {
+                start: 33,
+                end: 45,
+                others: [],
+            });
+        });
+
+        test('no name is written right after the tag, outside the comment, or after a value', () => {
+            assert.strictEqual(nameAt('# mythicscribe-disable-next-line|'), undefined);
+            assert.strictEqual(nameAt('#| mythicscribe-disable-next-line '), undefined);
+            assert.strictEqual(nameAt('- delay 1 # mythicscribe-disable-next-line |'), undefined);
+        });
     });
 });

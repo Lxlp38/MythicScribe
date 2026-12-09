@@ -35,6 +35,7 @@ It provides hover text with information about the pointed object and offers auto
     - [Go To Definition](#go-to-definition)
     - [Created Skill/Mobs/Items/Stats Autocompletions](#created-skillmobsitemsstats-autocompletions)
   - [Config Visualization](#config-visualization)
+- [Checks](#checks)
 - [Custom Datasets](#custom-datasets)
 - [Known Issues](#known-issues)
 - [Dev Builds](#dev-builds)
@@ -67,6 +68,44 @@ It provides hover text with information about the pointed object and offers auto
 ![Node Graph](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeGraph-demo.gif)
 ![Node Go To Definition](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeDefinition-demo.gif)
 
+
+# Checks
+
+MythicScribe can look for problems in your config files and show them in the Problems panel. Each kind of problem is a Check, and the `MythicScribe.checks` configuration gives each one a level: `off`, `information`, `warning` or `error`. Every Check is `off` by default.
+
+```json
+"MythicScribe.checks": {
+  "duplicate-template": "warning",
+  "duplicate-entry": "warning",
+  "missing-node": "error",
+  "unknown-name": "warning",
+  "disabled-plugin-name": "information"
+}
+```
+
+| Check | What it reports |
+| --- | --- |
+| `duplicate-template` | A template given twice in one config |
+| `duplicate-entry` | The same name twice in a list that must be unique, such as a stat's `TriggerStats` |
+| `missing-node` | A name of a mob, item, metaskill or the like that no file defines |
+| `unknown-name` | A name on a mechanic line that no dataset knows: a mechanic, `@targeter`, `~trigger`, condition, `?inlinecondition`, AI goal, AI target, consume effect or aura component, also in lists such as `conditions=[ - ... ]` and an inline skill's `[ - ... ]` |
+| `disabled-plugin-name` | A name on a mechanic line that only plugins turned off in `MythicScribe.enabledPlugins` know, such as `model` with ModelEngine off. It is never an `unknown-name` |
+
+Each entry of the Problems panel has its Check as its code. A change of the levels shows at once.
+
+`unknown-name` suggests the known name of the same kind that is one or two letters away, if only one is: "Unknown mechanic `damge`. Did you mean `damage`?". `warning` is a good level for it, since MythicMobs rejects an unknown mechanic. A word with a placeholder (`<...>`) in it is not checked. When the name is right, as for a plugin that the datasets do not cover, add a [Custom Dataset](#custom-datasets) that has it, set the Check to `"off"`, or write the comment below above the line. A new Custom Dataset takes the warning away at once.
+
+`disabled-plugin-name` names the disabled plugins that know the name: "`model` is a mechanic of ModelEngine, which is disabled in `MythicScribe.enabledPlugins`.". `information` is a good level for it, since you chose to disable the plugin. Turning the plugin on or off in `MythicScribe.enabledPlugins` loads the datasets again, and the entry comes or goes.
+
+A comment on its own row silences Checks on the line below it: on the next row that is not a comment, and on every row of a mechanic line that spans several. Name the Checks after it, separated by commas or blanks; with no name, it silences every Check.
+
+```yaml
+Skills:
+# mythicscribe-disable-next-line missing-node
+- skill{s=SkillOfAnotherServer} @self
+```
+
+After `# mythicscribe-disable-next-line `, completions offer the names of the Checks. The quick fix "Disable `<check>` for this line" of each entry of the Problems panel writes the comment above the line, or adds the Check to the comment that is there. A Finding on a comment row, such as `# @mob: Name`, has no such fix: no comment silences a comment row.
 
 # Custom Datasets
 

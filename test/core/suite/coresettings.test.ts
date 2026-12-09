@@ -22,6 +22,13 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
         fileRegex: (name) => fileRegex[name],
         alwaysEnabled: () => false,
         customDatasets: () => Promise.resolve([]),
+        parsingGlobPattern: () => undefined,
+        excludeGlobPattern: () => undefined,
+        parallelParsingLimit: () => undefined,
+        parseOnSave: () => undefined,
+        parseOnModification: () => undefined,
+        checkLevel: () => 'off',
+        attributeAliasUsedInCompletions: () => undefined,
         onDidChange: (listener) => listeners.push(listener),
     };
     return { settings, changed: () => listeners.forEach((listener) => listener()) };

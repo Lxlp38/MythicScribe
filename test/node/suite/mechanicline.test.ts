@@ -77,7 +77,7 @@ async function addObjects() {
     ScribeMechanicHandler.emptyDatasets();
     await addObject('mechanic', ['damage'], ['amount|a']);
     await addObject('mechanic', ['skill'], ['skill|s', 'conditions:conditions']);
-    await addObject('mechanic', ['aura'], ['components:auracomponents', 'ontick']);
+    await addObject('mechanic', ['aura'], ['components:auracomponents', 'ontick:metaskill']);
     await addObject('targeter', ['PlayersInRadius', 'PIR'], ['radius|r', 'conditions:conditions']);
     await addObject('targeter', ['Self']);
     await addObject('trigger', ['onTimer']);
@@ -346,14 +346,32 @@ suite('Reading a mechanic line', () => {
             );
         });
 
-        test('another list holds mechanics', () => {
+        test('a list of metaskills holds mechanics', () => {
             assert.strictEqual(
-                read('Conditions:\n- incombat @PIR{r=[ - dam|age{a=1} @Self ]}'),
+                read('Skills:\n- aura{ontick=[ - dam|age{a=1} ]}'),
                 'object mechanic:damage'
             );
             assert.strictEqual(
                 read('Skills:\n- aura{ontick=[ - damage{a=1} @Se|lf ]; components=[]}'),
                 'object targeter:Self'
+            );
+        });
+
+        test('a list of an attribute that no Dataset knows holds mechanics', () => {
+            assert.strictEqual(
+                read('Conditions:\n- incombat @PIR{foo=[ - dam|age{a=1} @Self ]}'),
+                'object mechanic:damage'
+            );
+            assert.strictEqual(
+                read('Skills:\n- nothing{foo=[ - dam|age{a=1} @Self ]}'),
+                'object mechanic:damage'
+            );
+        });
+
+        test('the list of a known attribute that holds no lines holds no Object type', () => {
+            assert.strictEqual(
+                read('Conditions:\n- incombat @PIR{r=[ - dam|age{a=1} ]}'),
+                'object -:damage'
             );
         });
 

@@ -1,9 +1,12 @@
 /**
- * Places in the plain text of a file: where its rows start and end, where its comments are, and
- * where its Nodes start. Other modules ask here instead of writing these rules again.
+ * Places in the plain text of a file: where its rows start and end, where its comments are, where
+ * its Nodes start, which symbol the cursor is after, and what follows the dash of an entry. Other
+ * modules ask here instead of writing these rules again.
  * The links module and the reader of Nodes count every place from the start of the file.
  */
 import { Position, Range } from 'vscode-languageserver-types';
+
+import type { Check } from './packageData';
 
 /** A word of a text, and where it starts. */
 export interface Word {
@@ -51,6 +54,39 @@ export function rowAt(text: string, offset: number): string {
  */
 export function withLineFeeds(text: string): string {
     return text.replace(/\r(?!\n)/g, '\n');
+}
+
+/** A symbol: the last character that is no word character or `:`, and the word after it. */
+const SYMBOL = /([^\w:])[\w:]*$/;
+
+/**
+ * The symbol that the cursor is after, as completions ask it: the character typed, or, when the
+ * user asks, the last character before the cursor that is no word character or `:`, looking up to
+ * `depth` rows above when its row has none. Nothing if there is none.
+ */
+export function symbolBefore(
+    text: string,
+    offset: number,
+    trigger: string | undefined,
+    depth = 0
+): string {
+    if (trigger !== undefined) {
+        return text.substring(rowStart(text, offset), offset).slice(-1);
+    }
+    let end = offset;
+    for (let rows = 0; rows <= depth; rows++) {
+        const start = rowStart(text, end);
+        const match = SYMBOL.exec(text.substring(start, end));
+        if (match) {
+            return match[1];
+        }
+        if (start === 0) {
+            break;
+        }
+        // The row above ends before its line break: `\n`, or `\r\n`.
+        end = text[start - 2] === '\r' ? start - 2 : start - 1;
+    }
+    return '';
 }
 
 /** Rows of a text that follow each other, with their line breaks, and where the first starts. */
@@ -197,6 +233,200 @@ export function blankComments(text: string): string {
 function endOfComment(text: string, offset: number): number {
     const end = rowEnd(text, offset);
     return text[end - 1] === '\r' ? end - 1 : end;
+}
+
+// --- The line comment ---
+
+/** The tag of a comment row that silences Checks on the rows below it. */
+const DISABLE_NEXT_LINE = 'mythicscribe-disable-next-line';
+
+/** A line comment: its `#`, the tag, then names after a blank, or nothing. */
+const LINE_COMMENT = new RegExp(String.raw`^[ \t]*#[ \t]*${DISABLE_NEXT_LINE}(?:[ \t](.*))?$`);
+
+/** The words between the commas and blanks of a list of names. */
+function namesIn(list: string): string[] {
+    return list.split(/[\s,]+/).filter((name) => name !== '');
+}
+
+/** Whether a character parts two names: a comma or a blank. */
+function isSeparator(char: string): boolean {
+    return char === ',' || char.trim() === '';
+}
+
+/** The names that a line comment gives, as written, or undefined for a row that is none. */
+function lineCommentNames(row: string): string[] | undefined {
+    const match = LINE_COMMENT.exec(row);
+    return match ? namesIn(match[1] ?? '') : undefined;
+}
+
+/** A line comment of a text: the names it gives, and the rows it covers, `first` to `last`. */
+export interface LineComment {
+    names: string[];
+    first: number;
+    last: number;
+}
+
+/**
+ * Each line comment of a text, on its own row, and the rows it covers: the next row that is no
+ * comment row, and when that row starts an entry of a list, such as a Mechanic line that spans
+ * several rows, every row of the entry.
+ */
+export function lineComments(text: string): LineComment[] {
+    if (!text.includes(DISABLE_NEXT_LINE)) {
+        return [];
+    }
+    const rows = rowsOf(text);
+    const found: LineComment[] = [];
+    rows.forEach((row, index) => {
+        const names = lineCommentNames(row);
+        if (!names) {
+            return;
+        }
+        let first = index + 1;
+        while (first < rows.length && isCommentRow(rows[first])) {
+            first++;
+        }
+        if (first < rows.length) {
+            found.push({ names, first, last: lastRowOfEntry(rows, first) });
+        }
+    });
+    return found;
+}
+
+/** Whether a row starts an entry of a list: a `-`, then a blank or nothing. */
+function startsEntry(row: string): boolean {
+    return /^-(\s|$)/.test(row.substring(indentOf(row)));
+}
+
+/** Whether the dash of a row's entry has a value already, with a blank after it. */
+function dashHasValue(row: string): boolean {
+    return /^\s*-\s*\S+\s/.test(row);
+}
+
+/**
+ * What goes before a value written after the dash of an entry, from the row and the row up to the
+ * cursor: a space if the cursor is just after the dash, else nothing. `undefined` if the last
+ * symbol before the cursor, blanks aside, is no dash, or the dash has a value already.
+ */
+export function spaceAfterDash(row: string, before: string): string | undefined {
+    if (dashHasValue(row) || /([^\w\s:])[\w\s:]*$/.exec(before)?.[1] !== '-') {
+        return undefined;
+    }
+    return before.endsWith('-') ? ' ' : '';
+}
+
+/** Whether a row holds nothing but blanks, or a comment. */
+function isBlankOrComment(row: string): boolean {
+    return row.trim() === '' || isCommentRow(row);
+}
+
+/**
+ * The last row of the entry that starts at a row: the last row indented deeper than its `-`
+ * before a row that is not. A row that starts no entry is its own last row.
+ */
+function lastRowOfEntry(rows: string[], first: number): number {
+    if (!startsEntry(rows[first])) {
+        return first;
+    }
+    const indent = indentOf(rows[first]);
+    let last = first;
+    for (let index = first + 1; index < rows.length; index++) {
+        if (isBlankOrComment(rows[index])) {
+            continue;
+        }
+        if (indentOf(rows[index]) <= indent) {
+            break;
+        }
+        last = index;
+    }
+    return last;
+}
+
+/**
+ * The row where the entry that holds a row starts: the farthest row above it, or the row itself,
+ * that starts an entry with every row from it down to the row indented deeper than its `-`. A
+ * row in no entry, such as a key, is its own first row.
+ */
+function firstRowOfEntry(rows: string[], row: number): number {
+    let first = row;
+    let indent = startsEntry(rows[row]) ? indentOf(rows[row]) : Infinity;
+    const deepest = indentOf(rows[row]);
+    for (let index = row - 1; index >= 0; index--) {
+        const above = rows[index];
+        if (isBlankOrComment(above) || indentOf(above) >= Math.min(indent, deepest)) {
+            continue;
+        }
+        if (!startsEntry(above)) {
+            break;
+        }
+        first = index;
+        indent = indentOf(above);
+    }
+    return first;
+}
+
+/** Text to put in at an offset. */
+export interface Insertion {
+    offset: number;
+    text: string;
+}
+
+/**
+ * What silences a Check on the row of an offset, as ESLint's quick fix does: the name added to
+ * the line comment just above the entry that holds the row, or else a line comment that names
+ * it, on a new row above the entry, at its indent. Nothing on a comment row, such as that of a
+ * comment Link: a line comment covers no comment row.
+ */
+export function silenceCheck(text: string, offset: number, check: Check): Insertion | undefined {
+    const rows = rowsOf(text);
+    const row = rangesOf(text)(offset, offset).start.line;
+    if (isCommentRow(rows[row])) {
+        return undefined;
+    }
+    const starts = lineStarts(text);
+    const first = firstRowOfEntry(rows, row);
+    for (let above = first - 1; above >= 0 && isCommentRow(rows[above]); above--) {
+        if (lineCommentNames(rows[above])?.length) {
+            return { offset: starts[above] + rows[above].trimEnd().length, text: `, ${check}` };
+        }
+    }
+    const indent = rows[first].substring(0, indentOf(rows[first]));
+    const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
+    return { offset: starts[first], text: `${indent}${lineCommentFor(check)}${lineBreak}` };
+}
+
+/** The line comment that silences a Check. */
+export function lineCommentFor(check: Check): string {
+    return `# ${DISABLE_NEXT_LINE} ${check}`;
+}
+
+/**
+ * Where the name of a line comment at the character of the row starts and ends, and the other
+ * names that the comment gives. The name runs to the next comma or blank. Undefined unless the
+ * row is a line comment and the character is after its tag and a blank: at the start of a name,
+ * or in one.
+ */
+export function lineCommentNameAt(
+    row: string,
+    character: number
+): { start: number; end: number; others: string[] } | undefined {
+    const written = LINE_COMMENT.exec(row.substring(0, character))?.[1];
+    if (written === undefined) {
+        return undefined;
+    }
+    let typed = written.length;
+    while (typed > 0 && !isSeparator(written[typed - 1])) {
+        typed--;
+    }
+    const rest = /^[^\s,]*/.exec(row.substring(character))![0];
+    return {
+        start: character - (written.length - typed),
+        end: character + rest.length,
+        others: [
+            ...namesIn(written.substring(0, typed)),
+            ...namesIn(row.substring(character + rest.length)),
+        ],
+    };
 }
 
 // --- Nodes ---

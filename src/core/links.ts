@@ -435,16 +435,12 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
 function findPlaceholderLinks(text: string): Link[] {
     const links: Link[] = [];
     for (const match of text.matchAll(/<([\w\-.]+)>/g)) {
-        const segments = match[1].split('.');
-        let start = match.index + 1;
-        parseWrittenPlaceholder(match[1]).forEach((node, index) => {
+        for (const { node, name, start } of parseWrittenPlaceholder(match[1]).segments) {
             const registry = registryOfPlaceholder(node);
-            const name = segments[index];
             if (registry) {
-                links.push(newLink('placeholder', registry, name, start));
+                links.push(newLink('placeholder', registry, name, match.index + 1 + start));
             }
-            start += name.length + 1;
-        });
+        }
     }
     return links;
 }

@@ -18,9 +18,11 @@ function effect(fields: Partial<Mechanic>): Mechanic {
 }
 
 suite('Mechanics with the names of an Enum', () => {
-    const registry = ScribeMechanicHandler.registry.consumeeffect;
+    // Taken at each test: a suite that loads the Datasets before this one replaces the registries.
+    let registry: typeof ScribeMechanicHandler.registry.consumeeffect;
 
     setup(async () => {
+        registry = ScribeMechanicHandler.registry.consumeeffect;
         ScribeMechanicHandler.emptyDatasets();
         const handler = getScribeEnumHandler();
         handler.emptyDatasets();

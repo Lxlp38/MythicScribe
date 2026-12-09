@@ -280,7 +280,7 @@ suite('Links', () => {
             await mechanic('summon', [attribute('mob', 'mob'), attribute('amount')]);
             await mechanic('modifyresource', [attribute('resource', 'reagent')]);
             await mechanic('cast', [attribute('spell', 'spell')]);
-            await mechanic('skill', [attribute('s')]);
+            await mechanic('skill', [attribute('s', 'metaskill')]);
             setConditionActions({
                 cast: { description, argument: { type: 'enum', enum: 'metaskill' } },
                 power: { description, argument: { type: 'float' } },
@@ -391,6 +391,13 @@ suite('Links', () => {
                 ['placeholder stat STR']
             );
             assert.deepStrictEqual(links(fileType('mob'), 'a:', '  Display: <caster.name>'), []);
+        });
+
+        test('the Link of a segment is at its place in the placeholder', () => {
+            assert.strictEqual(
+                linkAt(fileType('metaskill'), 'a:\n  Skills:\n  - message{m=<caster.stat.S|TR>}'),
+                'stat STR'
+            );
         });
     });
 

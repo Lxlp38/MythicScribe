@@ -3,6 +3,9 @@ import * as path from 'path';
 
 import {
     attributeAliasUsedInCompletions,
+    Check,
+    checkDescriptions,
+    CheckLevel,
     CustomDatasetElementType,
     CustomDatasetSource,
     DatasetSource,
@@ -22,6 +25,22 @@ const settingValues = (minecraftVersions: string[]): SettingValues => ({
     'customDatasets.source': { values: CustomDatasetSource },
     logLevel: { values: LogLevel, default: 'debug' },
 });
+
+/** The `MythicScribe.checks` setting: one level per Check, each `off` by default. */
+function writeChecks(setting: { properties: object; default: object }): void {
+    setting.properties = Object.fromEntries(
+        Check.map((check) => [
+            check,
+            {
+                type: 'string',
+                enum: CheckLevel,
+                default: 'off',
+                markdownDescription: checkDescriptions[check],
+            },
+        ])
+    );
+    setting.default = Object.fromEntries(Check.map((check) => [check, 'off']));
+}
 
 export function writePackageData() {
     console.log('Writing package data...');
@@ -57,6 +76,9 @@ export function writePackageData() {
 
     packageJson.contributes.configuration.properties['MythicScribe.enabledPlugins'].default =
         Object.fromEntries(plugins.map((plugin) => [plugin, true]));
+
+    writeChecks(packageJson.contributes.configuration.properties['MythicScribe.checks']);
+    console.log('Wrote property MythicScribe.checks');
 
     const fileRegex = packageJson.contributes.configuration.properties['MythicScribe.fileRegex'];
     const mythicMobs = [fileRegex.properties.MythicMobs, fileRegex.default.MythicMobs];

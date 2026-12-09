@@ -28,6 +28,10 @@ _Avoid_: edge, reference
 A problem that MythicScribe reports in a config file, such as a **Link** that names no **Node** or a template defined twice.
 _Avoid_: diagnostic, problem, warning
 
+**Check**:
+A kind of **Finding** that MythicScribe looks for, such as a template defined twice. The user can turn each Check off as a whole.
+_Avoid_: rule, lint, diagnostic code
+
 **Mechanic line**:
 One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word.
 _Avoid_: skill line
@@ -35,6 +39,10 @@ _Avoid_: skill line
 **Object type**:
 What a name on a **Mechanic line** is: a mechanic, targeter (`@`), trigger (`~`), condition, inline condition (`?`), AI goal, AI target, consume effect or aura component.
 _Avoid_: registry, mechanic type
+
+**Lambda Mechanic**:
+A mechanic that a metaskill defines itself, through an `@mechanic` tag in the comment that describes it, so that the extension treats it like a mechanic of a **Dataset**, with completions and hovers. MythicMobs itself only runs it as `skill:Name`. It lasts as long as the file that defines it.
+_Avoid_: custom mechanic, comment mechanic
 
 **Dataset**:
 Data that the extension reads about the names that a plugin or Minecraft knows, such as the mechanics of one **Object type** or the values of an enum. A built-in one comes from MythicChecker; a **Custom dataset** comes from the user.

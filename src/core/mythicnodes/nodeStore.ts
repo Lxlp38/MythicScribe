@@ -1,15 +1,21 @@
 /**
- * The document store: what was read of each document, its Nodes, Findings and marks. It is the
- * only place that replaces or forgets a document. Drawing, CodeLenses, warnings, the graph and
- * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
- * in the Problems panel, in `src/common/providers/nodeStoreProvider.ts`.
+ * The document store: the text of each document and what was read of it, its Nodes, Findings
+ * and marks. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
+ * warnings, the graph, the lists of names and the registry of mechanics, for the Lambda
+ * Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
+ * Problems panel in `src/common/providers/nodeStoreProvider.ts`, and has it read its documents
+ * again when a new set of Datasets is put in use, in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
-import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
+import type { Range } from 'vscode-languageserver-types';
+import { URI } from 'vscode-uri';
+import { type Finding, ShownFinding, shownFindings, type SilencedRows } from '@core/checks';
+import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
+import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
 import { registryKey } from '@core/objectInfos';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
-import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
+import { lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** A document of Nodes, as the store reads it. */
 export interface NodeFile {
@@ -18,20 +24,33 @@ export interface NodeFile {
     text: string;
 }
 
+/** A change of a document's text: the range it replaced, and the text put there. */
+export interface TextChange {
+    range: Range;
+    text: string;
+}
+
 /** What the store keeps of a document. */
 interface StoredDocument {
     uri: string;
+    /** The text it was read from, which a new set of Datasets reads again. */
+    text: string;
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
+    /** The rows that line comments cover, and the Checks they silence there. */
+    silenced: SilencedRows;
     /** The Links that name nothing, as findings. */
     brokenLinks: Finding[];
 }
 
-/** Where the store sends the Findings of each document, such as the Problems panel. */
+/**
+ * Where the store sends the Findings of each document, such as the Problems panel: those of the
+ * Checks that are on, each with its level.
+ */
 export interface FindingsReport {
     /** Shows the Findings of a document, in place of those it showed before. */
-    report(uri: string, findings: Finding[]): void;
+    report(uri: string, findings: ShownFinding[]): void;
     /** Takes away the Findings of a document. */
     forget(uri: string): void;
     /** Takes away the Findings of every document. */
@@ -43,26 +62,70 @@ function nameKey(type: registryKey, name: string): string {
     return `${type}:${name}`;
 }
 
-export class NodeStore implements NodeLookup {
+/** Adds a value to the list of a key. */
+function addTo<T>(map: Map<string, T[]>, key: string, value: T): void {
+    map.set(key, [...(map.get(key) ?? []), value]);
+}
+
+/** Takes a value out of the list of a key, and the key with its last value. */
+function takeFrom<T>(map: Map<string, T[]>, key: string, value: T): void {
+    const left = (map.get(key) ?? []).filter((other) => other !== value);
+    if (left.length > 0) {
+        map.set(key, left);
+    } else {
+        map.delete(key);
+    }
+}
+
+export class NodeStore implements NodeLookup, LambdaMechanicLookup {
+    /** The documents, by {@link keyOf} their URI. */
     private documents = new Map<string, StoredDocument>();
     /** The Nodes of each name: two files can define the same one. */
     private named = new Map<string, MythicNode[]>();
+    /** The definitions of the Lambda Mechanics of each name, in lower case, one per Node. */
+    private lambdas = new Map<string, Mechanic[]>();
 
     constructor(
         private readonly options: {
             /** Where the Findings go. */
             findings?: FindingsReport;
-            /** Whether to show the warnings now. */
-            warn?: () => boolean;
             /** Whether the settings turn a kind of mark on. All are on by default. */
             showMark?: (kind: NodeMark['kind']) => boolean;
+            /**
+             * Whether two `file:` URIs whose paths differ only in case name one document, as on
+             * the disks of Windows and macOS.
+             */
+            pathsIgnoreCase?: boolean;
         } = {}
     ) {}
+
+    /**
+     * The key of a URI: equal for the URIs of one document. Every lookup of a document goes
+     * through it. The store keeps the URI it was given, under which the Findings go.
+     */
+    keyOf(uri: string): string {
+        if (!this.options.pathsIgnoreCase || !uri.startsWith('file:')) {
+            return uri;
+        }
+        const parsed = URI.parse(uri);
+        return parsed.with({ path: parsed.path.toLowerCase() }).toString();
+    }
+
+    /** The URIs of the documents at a URI or under it, as a folder. */
+    urisUnder(folderUri: string): string[] {
+        const folder = this.keyOf(folderUri).replace(/\/$/, '');
+        return [...this.documents]
+            .filter(([key]) => key === folder || key.startsWith(`${folder}/`))
+            .map(([, { uri }]) => uri);
+    }
 
     /** Reads the text of a document and keeps it in place of what was read before. */
     replaceDocument(uri: string, fileType: NodeFileType, text: string): void {
         const before = this.namesIn(uri);
-        this.remove(uri);
+        const stored = this.remove(uri);
+        if (stored && stored.uri !== uri) {
+            this.options.findings?.forget(stored.uri);
+        }
         const document = this.add(uri, fileType, text);
         this.checkLinks(document);
         this.publish(document.uri);
@@ -79,11 +142,28 @@ export class NodeStore implements NodeLookup {
         }
     }
 
+    /**
+     * Reads every document again, with the file type that its URI has now, and checks the Links
+     * once all are read: what a new set of Datasets asks. A document open in the editor is read
+     * from the text that `openText` gives, else from the text the store keeps: no disk is read. A
+     * document whose URI has no file type of Nodes now is forgotten.
+     */
+    readAllAgain(
+        fileTypeOf: (uri: string) => NodeFileType | undefined,
+        openText: (uri: string) => string | undefined = () => undefined
+    ): void {
+        const documents = [...this.documents.values()].flatMap(({ uri, text }) => {
+            const fileType = fileTypeOf(uri);
+            return fileType ? [{ uri, fileType, text: openText(uri) ?? text }] : [];
+        });
+        this.replaceAll(documents);
+    }
+
     /** Forgets a document: its Nodes, marks, CodeLenses and warnings together. */
     forgetDocument(uri: string): void {
         const before = this.namesIn(uri);
-        this.remove(uri);
-        this.options.findings?.forget(uri);
+        const stored = this.remove(uri);
+        this.options.findings?.forget(stored?.uri ?? uri);
         this.recheckLinksTo(before, uri);
     }
 
@@ -92,6 +172,16 @@ export class NodeStore implements NodeLookup {
             this.remove(uri);
         }
         this.options.findings?.forgetAll();
+    }
+
+    /** The definition of the Lambda Mechanic of a name, such as `skill:Foo`, in any case. */
+    lambdaMechanic(name: string): Mechanic | undefined {
+        return this.lambdas.get(name.toLowerCase())?.[0];
+    }
+
+    /** The definition of the Lambda Mechanic of each metaskill that defines one. */
+    lambdaMechanics(): Mechanic[] {
+        return [...this.lambdas.values()].flat();
     }
 
     /** The first Node of the kind with the name. */
@@ -113,6 +203,14 @@ export class NodeStore implements NodeLookup {
         return [...this.documents.values()].flatMap(({ nodes }) =>
             nodes.filter((node) => node.type === type)
         );
+    }
+
+    /** The Nodes of the documents at the URIs, of every kind. */
+    nodesIn(uris: readonly string[]): MythicNode[] {
+        const keys = new Set(uris.map((uri) => this.keyOf(uri)));
+        return [...this.documents]
+            .filter(([key]) => keys.has(key))
+            .flatMap(([, { nodes }]) => nodes);
     }
 
     /** How many Nodes the documents define, of every kind. */
@@ -145,18 +243,28 @@ export class NodeStore implements NodeLookup {
         );
     }
 
-    /** The Findings of a document: those of its reading and its Links that name nothing. */
-    findingsOf(uri: string): Finding[] {
-        const document = this.documents.get(uri);
+    /**
+     * The Findings of a document, of the Checks that are on now: those of its reading and its
+     * Links that name nothing, but those that its line comments silence.
+     */
+    findingsOf(uri: string): ShownFinding[] {
+        const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return [];
         }
-        return [...document.findings, ...document.brokenLinks];
+        return shownFindings([...document.findings, ...document.brokenLinks], document.silenced);
+    }
+
+    /** Sends the Findings of every document again: what a change of the levels of the Checks asks. */
+    publishAll(): void {
+        for (const { uri } of this.documents.values()) {
+            this.publish(uri);
+        }
     }
 
     /** The marks of a document. */
     marksOf(uri: string): readonly NodeMark[] {
-        return this.documents.get(uri)?.marks ?? [];
+        return this.documents.get(this.keyOf(uri))?.marks ?? [];
     }
 
     /** The marks of a document that the settings turn on. */
@@ -166,68 +274,70 @@ export class NodeStore implements NodeLookup {
     }
 
     /**
-     * Drops the marks of a document that an edit made wrong, until it is read again. Says
-     * whether it dropped any.
+     * Drops the marks of a document that an edit made wrong, until it is read again, and says
+     * whether it dropped any. A change that adds or takes away a line break moves the rows below
+     * it: every mark from its row down goes. One within a row drops the delay of that row.
      */
-    dropMarks(uri: string, isWrong: (mark: NodeMark) => boolean): boolean {
-        const document = this.documents.get(uri);
+    edited(uri: string, changes: readonly TextChange[]): boolean {
+        const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return false;
         }
+        let firstMovedRow: number | undefined;
+        const typedRows = new Set<number>();
+        for (const { range, text } of changes) {
+            const row = range.start.line;
+            if (text.includes('\n') || range.end.line > row) {
+                firstMovedRow = Math.min(firstMovedRow ?? row, row);
+            } else {
+                typedRows.add(row);
+            }
+        }
         const count = document.marks.length;
-        document.marks = document.marks.filter((mark) => !isWrong(mark));
+        document.marks = document.marks.filter(
+            ({ kind, range }) =>
+                !(firstMovedRow !== undefined && range.end.line >= firstMovedRow) &&
+                !(kind === 'delayTracking' && typedRows.has(range.start.line))
+        );
         return document.marks.length < count;
     }
 
-    /** Sends the Findings of a document where they are shown, or takes them away. */
+    /** Sends the Findings of a document where they are shown. */
     private publish(uri: string): void {
-        const { findings, warn } = this.options;
-        if (!findings) {
-            return;
-        }
-        if (warn && !warn()) {
-            findings.forget(uri);
-            return;
-        }
-        findings.report(uri, this.findingsOf(uri));
+        this.options.findings?.report(uri, this.findingsOf(uri));
     }
 
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
         const reading = readNodes(text, fileType, uri);
-        const document: StoredDocument = { uri, ...reading, brokenLinks: [] };
-        this.documents.set(uri, document);
+        const document: StoredDocument = { uri, text, ...reading, brokenLinks: [] };
+        this.documents.set(this.keyOf(uri), document);
         for (const node of document.nodes) {
-            const key = nameKey(node.type, node.name.text);
-            this.named.set(key, [...(this.named.get(key) ?? []), node]);
-            const mechanic = node.metadata.get('lambdaMechanic') as MythicMechanic | undefined;
-            if (mechanic) {
-                ScribeMechanicHandler.registry.mechanic.addLambdaMechanic(uri, mechanic);
-            }
+            addTo(this.named, nameKey(node.type, node.name.text), node);
+            const mechanic = lambdaMechanicOf(node);
+            mechanic?.name.forEach((name) => addTo(this.lambdas, name.toLowerCase(), mechanic));
         }
         return document;
     }
 
-    private remove(uri: string): void {
-        const document = this.documents.get(uri);
+    /** Takes a document out of the store, and gives what it kept of it. */
+    private remove(uri: string): StoredDocument | undefined {
+        const key = this.keyOf(uri);
+        const document = this.documents.get(key);
         if (!document) {
-            return;
+            return undefined;
         }
-        this.documents.delete(uri);
+        this.documents.delete(key);
         for (const node of document.nodes) {
-            const key = nameKey(node.type, node.name.text);
-            const left = (this.named.get(key) ?? []).filter((named) => named !== node);
-            if (left.length > 0) {
-                this.named.set(key, left);
-            } else {
-                this.named.delete(key);
-            }
+            takeFrom(this.named, nameKey(node.type, node.name.text), node);
+            const mechanic = lambdaMechanicOf(node);
+            mechanic?.name.forEach((name) => takeFrom(this.lambdas, name.toLowerCase(), mechanic));
         }
-        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(uri);
+        return document;
     }
 
     /** The names that a document defines. */
     private namesIn(uri: string): Set<string> {
-        const nodes = this.documents.get(uri)?.nodes ?? [];
+        const nodes = this.documents.get(this.keyOf(uri))?.nodes ?? [];
         return new Set(nodes.map((node) => nameKey(node.type, node.name.text)));
     }
 
@@ -245,6 +355,7 @@ export class NodeStore implements NodeLookup {
             this.linksOf(node)
                 .filter(({ link }) => !isNamed(link, (type, name) => this.hasNode(type, name)))
                 .map(({ link, range }) => ({
+                    check: 'missing-node' as const,
                     range,
                     message: `Unresolved ${link.registry} at ${node.name.text} -> ${link.name}`,
                 }))
@@ -256,8 +367,9 @@ export class NodeStore implements NodeLookup {
         if (names.size === 0) {
             return;
         }
-        for (const document of this.documents.values()) {
-            if (document.uri === except) {
+        const exceptKey = this.keyOf(except);
+        for (const [key, document] of this.documents) {
+            if (key === exceptKey) {
                 continue;
             }
             const linksToName = document.nodes.some((node) =>

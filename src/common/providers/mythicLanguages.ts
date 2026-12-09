@@ -36,6 +36,22 @@ export const mythicLanguages = {
         });
     },
 
+    registerCodeActionsProvider(
+        provider: vscode.CodeActionProvider,
+        metadata: vscode.CodeActionProviderMetadata
+    ): vscode.Disposable {
+        return vscode.languages.registerCodeActionsProvider(
+            SELECTOR,
+            {
+                provideCodeActions: (document, range, context, token) =>
+                    isMythicFile(fromVsUri(document.uri))
+                        ? provider.provideCodeActions(document, range, context, token)
+                        : undefined,
+            },
+            metadata
+        );
+    },
+
     /** For the MythicScript language only. */
     registerDefinitionProvider(provider: vscode.DefinitionProvider): vscode.Disposable {
         return vscode.languages.registerDefinitionProvider('mythicscript', {

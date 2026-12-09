@@ -8,6 +8,11 @@
   - Only the text that is *after* the `@mechanic` string will be parsed to make the mechanic 
 - `decorationOptions.specificSoundPlayback` configuration to better handle what kind of sound playback decorations should pop up. This configuration defaults to false, hiding all sound playback decoration *except* for the ones on top of Metaskills to play all sounds inside of it. If you want to hide *those* too, the `decorationOptions.soundPlayback` configuration can be set to false to hide those specifically
 - Completion support for variable placeholders' meta keywords
+- `MythicScribe.checks` configuration: a level (`off`, `information`, `warning` or `error`) for each kind of problem that MythicScribe shows in the Problems panel, its Checks: `duplicate-template`, `duplicate-entry` and `missing-node`. All are `off` by default. A change shows at once, without a reload. See "Checks" in the README
+- `# mythicscribe-disable-next-line`, on its own row, silences the Checks named after it, or every Check with no name, on the line below it: the next row that is not a comment, and every row of a mechanic line that spans several. After it, completions offer the names of the Checks. See "Checks" in the README
+- The quick fix "Disable `<check>` for this line" on each entry of the Problems panel writes that comment above the line, at its indent, or adds the Check to the comment that is there. A Finding on a comment row, such as `# @mob: Name`, has none: no comment silences a comment row
+- The `unknown-name` Check, `off` by default: a mechanic, targeter, trigger, condition, inline condition, AI goal, AI target, consume effect or aura component on a mechanic line that no dataset knows, also in lists such as `conditions=[ - ... ]` and inline skills. It suggests the known name one or two letters away, if only one is. See "Checks" in the README
+- The `disabled-plugin-name` Check, `off` by default: a name on a mechanic line that only plugins disabled in `MythicScribe.enabledPlugins` know, such as `model` with ModelEngine disabled. Such a name is never an `unknown-name`. See "Checks" in the README
 
 ```yaml
 # This piece will not be parsed because it's before the mechanic tag
@@ -34,6 +39,7 @@ ExampleMetaskill:
 - An option's aliases, such as `Model` for an item's `CustomModelData`, get the hover, completions and suggestions of the option, and the hover says which option they stand for. Completions offer only the option, and its hover lists its aliases
 
 ### Changed
+- An entry of the Problems panel has the severity of its Check's level, and the name of the Check as its code. Before, every one was a warning
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics
 - With the `GitHub` dataset source, the datasets come as one file, downloaded in the background at startup and when you run "Load datasets": only when it changed, and never with `Local`. Newer datasets are used from the next start, or at once with "Reload now", file types and Minecraft versions included. A download that fails or is broken never replaces the datasets you have, and an extension update with newer built-in datasets uses those. The datasets that earlier versions downloaded, file by file, are deleted
 - The datasets have a new format, and come with the extension as one file. A datasets file that cannot be read never replaces the datasets in use. The `data` folder stays for earlier versions
@@ -42,6 +48,7 @@ ExampleMetaskill:
 - A Custom Dataset always wins over a built-in one of the same name: a mechanic named like a built-in one is the one that hovers and completions show, and an enum named like a built-in one replaces the values that both have. Before, which one won depended on which file loaded first
 - A Custom Dataset that cannot be read is left out as a whole, and its error goes to the logs. Before, the mechanics of the file up to the one that failed were loaded, and an enum that failed was still offered, empty
 - Reloading the datasets keeps the old ones in use until all the new ones are ready, so suggestions never come from half of them. If an error stops the new ones, the old ones stay, and the error goes to the logs
+- "Load datasets" and "Reload now" no longer scan the workspace again: once the new datasets are in use, the files already read are read again with them, an open file as it is in the editor, unsaved changes included, and the others as they were last read. The workspace is scanned at startup only, if `fileParsingPolicy.parseOnStartup` is on
 - A custom mechanic that extends one of a registry that does not exist, such as `nosuch:Foo`, leaves out its Custom Dataset, and the error goes to the logs. Before, the datasets stopped loading halfway
 - Attributes marked `inheritable: false` in a dataset are no longer inherited by the mechanics that extend theirs. Before, every attribute was inherited. In the MythicMobs dataset this affects 14 attributes, such as Damage's `amount`, Aura's `components` and 10 of Projectile's
 - Options whose values are items, reagents or enchantments, such as a mob's `Drops` or an item's `Enchantments`, now link to those nodes: the node graph shows them, and the diagnostics check them. An enchantment name is checked against the enchantments of the Minecraft version. A reagent name gives no warning yet. An entry of `Drops` may also name a droptable, which Go to Definition goes to, or a drop type such as `exp` or `money`
@@ -52,11 +59,16 @@ ExampleMetaskill:
 - A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
 - Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 - At start-up, MythicScribe reads the workspace's files without opening them as documents, which is faster and no longer makes other YAML extensions check each one
+- Typing `.` in a placeholder, as in `<caster.name.`, suggests what can follow it. Before, the suggestions came only when asked for with Ctrl+Space
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
+- `MythicScribe.diagnosticsPolicy` configuration, replaced by `MythicScribe.checks`. Where `diagnosticsPolicy.enabled` was `true`, in the user or the workspace settings, `duplicate-template`, `duplicate-entry` and `missing-node` are set to `warning` there, and where it was `false`, to `off`, so that a workspace that turned them off does not take the user's level; unless `checks` already gives them a level there
 
 ### Fixed
+- The number before an AI goal or AI target, such as `- 1 meleeattack`, is read as its priority, and the word after it as its name, which the hover shows with or without braces. Before, the number was taken for the name
+- A list in the value of an attribute that holds no mechanic lines, such as `blockType{types=[ - STONE ]}`, is no longer read as mechanic lines
+- Turning a plugin on or off in `MythicScribe.enabledPlugins` loads the datasets again at once, and reads the files again. Before, the change was used only after a restart
 - delay decorations moving around when a newline was added at the end of the delay itself
 - Issue when formatting certain list syntaxes such as
 ```yaml
@@ -79,7 +91,7 @@ ExampleMetaskill:
 - The variables offered below a mob's `Variables` coming from another file that defines a mob of the same name, and leaving out the changes not yet saved
 - With two editors side by side, the one not in focus getting the completions and hovers of the other one's file type
 - A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
-- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `diagnosticsPolicy`, `nodeGraph` and `decorationOptions` settings needing a restart
+- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `nodeGraph` and `decorationOptions` settings needing a restart
 - Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
 - No hover on targeters (`@`), triggers (`~`) and inline conditions (`?`) on the lines of `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects`
 - No hover on an attribute written after a space after `;`, as `b` in `health{a=1; b=2}`, under `Conditions`
@@ -99,6 +111,12 @@ ExampleMetaskill:
 - Typing and formatting slowing down by seconds in a file with a long run of blank rows or spaces, or a long word after `@` in a comment
 - Completions after a placeholder with two meta keywords that take arguments, such as `<caster.var.x.indexof{value=a}.formatted.remove{value=b}.`, following the first one instead of the last
 - A sound that a Custom Dataset adds to the `sound` Enum without its sound files stopping the reading of a file that plays it, so the names, links and marks of that file went missing. Such a sound now has no playback button
+- Deleting a line break leaving the marks below it, such as delays and sound playback buttons, on the wrong rows
+- Deleting or renaming a folder leaving the Nodes of its files, with their warnings, marks and CodeLenses. Now they are forgotten, or moved to the new path
+- A folder pasted into the workspace not being read until the next scan
+- Renaming a file by changing only the case of its name counting its Nodes twice on Windows and macOS
+- A `fileParsingPolicy.parallelParsingLimit` that is no whole number, such as `1.5`, stopping the scan of the workspace. It is now rounded down, and the setting takes whole numbers
+- Adding or removing a Custom dataset losing the mechanics that metaskills define with `@mechanic`, even with `fileParsingPolicy.parseOnStartup` turned off. The files are no longer scanned again: what is known of them is read again with the new datasets
 
 ## [1.7.8]
 

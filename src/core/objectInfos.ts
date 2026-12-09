@@ -47,11 +47,11 @@ type BaseSchemaElement = {
     aliasOf?: string;
 };
 
-export type EntrySchemaElement = {
+type EntrySchemaElement = {
     entries?: Array<SchemaElement>;
 };
 
-export type EnumSchemaElement = BaseSchemaElement & {
+type EnumSchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.ENUM;
     dataset: string;
 };
@@ -71,7 +71,7 @@ type EntryListSchemaElement = BaseSchemaElement &
         type: SchemaElementTypes.ENTRY_LIST;
         entries: Array<SchemaElement>;
     };
-export type CsvSchemaElement = BaseSchemaElement & {
+type CsvSchemaElement = BaseSchemaElement & {
     type: SchemaElementTypes.CSV;
     dataset?: string;
 };
@@ -97,9 +97,8 @@ export type SchemaElement =
 type DefaultSchemaElementMap = Record<string, SchemaElement>;
 type SpecialSchemaElementBaseMap = { display: string };
 
-export type WildKeySchemaElement = SpecialSchemaElementBaseMap &
-    (KeySchemaElement | ListSchemaElement);
-export type ArrayKeySchemaElement = SpecialSchemaElementBaseMap & {
+type WildKeySchemaElement = SpecialSchemaElementBaseMap & (KeySchemaElement | ListSchemaElement);
+type ArrayKeySchemaElement = SpecialSchemaElementBaseMap & {
     possibleKeyValues: () => Map<string, EnumDatasetValue>;
 } & SchemaElement;
 

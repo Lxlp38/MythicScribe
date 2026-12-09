@@ -11,7 +11,6 @@ import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic
 import { addScriptedEnums } from '../../../src/core/datasets/ScriptedEnums';
 import { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { getKeySchema, Schema, SchemaElementTypes } from '../../../src/core/objectInfos';
-import { generateFileCompletion } from '../../../src/common/schemas/resolution/schemaResolution';
 import { findOptions } from '../../../src/core/schemas/schemaElement';
 
 // An Alias is another name of an option in the same section: the same option, which
@@ -136,21 +135,6 @@ suite('Aliases of a Schema option', () => {
         const found = findOptions('a:\n  Armour:\n    ', 2, 4, schema);
         assert.ok(found?.kind === 'options');
         assert.deepStrictEqual(Object.keys(found.options), ['Helmet']);
-    });
-
-    test('completion offers an option, not its Aliases', async () => {
-        const document = await vscode.workspace.openTextDocument({
-            language: 'yaml',
-            content: 'a:\n  ',
-        });
-        const items = await generateFileCompletion(
-            document,
-            new vscode.Position(1, 2),
-            { triggerKind: vscode.CompletionTriggerKind.Invoke, triggerCharacter: undefined },
-            schema
-        );
-        const labels = (items ?? []).map(({ label }) => label);
-        assert.deepStrictEqual(labels.sort(), ['Armor', 'Health', 'Skills']);
     });
 
     function hover(key: string): string {

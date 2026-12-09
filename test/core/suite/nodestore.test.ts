@@ -3,8 +3,11 @@ import * as assert from 'assert';
 import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { ShownFinding } from '../../../src/core/checks';
 import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
-import { Finding } from '../../../src/core/mythicnodes/readNodes';
+import type { CheckLevel } from '../../../src/core/packageData';
+import { setSettings } from '../../../src/core/settings';
+import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
 
 const a = 'untitled:a.yml';
@@ -13,11 +16,11 @@ const b = 'untitled:b.yml';
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
     /** The Findings that the store reported, by document. */
-    let reported: Map<string, Finding[]>;
+    let reported: Map<string, ShownFinding[]>;
     let store: NodeStore;
 
     /** Keeps the Findings that a store reports, as the extension's warnings show them. */
-    function keepFindingsIn(found: Map<string, Finding[]>): FindingsReport {
+    function keepFindingsIn(found: Map<string, ShownFinding[]>): FindingsReport {
         return {
             report: (uri, findings) => found.set(uri, findings),
             forget: (uri) => found.delete(uri),
@@ -25,10 +28,13 @@ suite('The document store', () => {
         };
     }
 
+    // Every Check at `"warning"`, unless a test says otherwise.
     setup(() => {
+        setSettings(defaultSettings({ checkLevel: () => 'warning' }));
         reported = new Map();
         store = new NodeStore({ findings: keepFindingsIn(reported) });
     });
+    suiteTeardown(() => setSettings(defaultSettings()));
 
     /** The messages of the warnings that the store sent for a document. */
     function warnings(uri: string): string[] {
@@ -95,6 +101,54 @@ suite('The document store', () => {
     });
 
     suite('Warnings', () => {
+        test('each names its Check, and has the level that the settings give it', () => {
+            const spawn = nodeFileType('randomspawn', {
+                Types: { type: 'list', of: 'mob', description: '' },
+            });
+            const levels: Record<string, CheckLevel> = { 'missing-node': 'error' };
+            setSettings(defaultSettings({ checkLevel: (check) => levels[check] ?? 'warning' }));
+            store.replaceDocument(a, mobType, 'A:\n  Health: 1\nB:\n  Template: A, A\n');
+            store.replaceDocument(b, spawn, 'S:\n  Types:\n  - Zed\n  - Zed\n');
+
+            const named = (uri: string) =>
+                (reported.get(uri) ?? []).map(({ check, level }) => `${check} ${level}`);
+            assert.deepStrictEqual(
+                [named(a), named(b)],
+                [
+                    ['duplicate-template warning'],
+                    ['duplicate-entry warning', 'missing-node error', 'missing-node error'],
+                ]
+            );
+        });
+
+        test('of a Check that is off are not sent', () => {
+            setSettings(
+                defaultSettings({
+                    checkLevel: (check) => (check === 'missing-node' ? 'off' : 'warning'),
+                })
+            );
+            store.replaceDocument(
+                a,
+                mobType,
+                'A:\n  Health: 1\nB:\n  Template: A, A\n  Mount: Zed\n'
+            );
+
+            assert.deepStrictEqual(warnings(a), ['Duplicate template A found in mob B']);
+            assert.deepStrictEqual(
+                store.findingsOf(a).map(({ check }) => check),
+                ['duplicate-template']
+            );
+        });
+
+        test('are all sent again, at the levels the settings give now', () => {
+            store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+            setSettings(defaultSettings({ checkLevel: () => 'off' }));
+            assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
+
+            store.publishAll();
+            assert.deepStrictEqual(warnings(a), []);
+        });
+
         test('a Link to a name that no file defines warns', () => {
             store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
             assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
@@ -135,19 +189,76 @@ suite('The document store', () => {
                 ['Duplicate template A found in mob B 3']
             );
         });
+    });
 
-        test('are not sent while the setting turns them off', () => {
-            const quiet = new NodeStore({
+    suite('Path case', () => {
+        const lower = 'file:///w/MythicMobs/Mobs/a.yml';
+        const upper = 'file:///w/MythicMobs/Mobs/A.yml';
+
+        test('where paths ignore case, two casings of a file are one document, under the URI given last', () => {
+            const ignoring = new NodeStore({
                 findings: keepFindingsIn(reported),
-                warn: () => false,
+                pathsIgnoreCase: true,
             });
-            quiet.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+            ignoring.replaceDocument(lower, mobType, 'Rider:\n  Mount: Zed\n');
+            ignoring.replaceDocument(upper, mobType, 'Rider:\n  Mount: Zod\n');
 
-            assert.deepStrictEqual(warnings(a), []);
             assert.deepStrictEqual(
-                quiet.findingsOf(a).map(({ message }) => message),
-                ['Unresolved mob at Rider -> Zed']
+                ignoring.nodesOf('mob').map(({ uri }) => uri),
+                [upper]
             );
+            assert.deepStrictEqual([...reported.keys()], [upper]);
+            assert.deepStrictEqual(
+                ignoring.findingsOf(lower).map(({ message }) => message),
+                ['Unresolved mob at Rider -> Zod']
+            );
+
+            ignoring.forgetDocument(lower);
+            assert.deepStrictEqual([ignoring.nodeCount(), reported.size], [0, 0]);
+        });
+
+        test('where paths keep their case, two casings are two documents', () => {
+            store.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+            store.replaceDocument(upper, mobType, 'Foo:\n  Health: 1\n');
+
+            assert.strictEqual(store.nodeCount(), 2);
+        });
+
+        test('the documents under a folder, in any case where paths ignore it', () => {
+            const ignoring = new NodeStore({ pathsIgnoreCase: true });
+            ignoring.replaceDocument(upper, mobType, 'Foo:\n  Health: 1\n');
+            ignoring.replaceDocument('file:///w/MythicMobs/Mobs/Deep/b.yml', mobType, '');
+            ignoring.replaceDocument('file:///w/MythicMobs/Mobsters.yml', mobType, '');
+
+            assert.deepStrictEqual(ignoring.urisUnder('file:///w/mythicmobs/mobs'), [
+                upper,
+                'file:///w/MythicMobs/Mobs/Deep/b.yml',
+            ]);
+            assert.deepStrictEqual(ignoring.urisUnder('file:///w/MythicMobs/Mobs/'), [
+                upper,
+                'file:///w/MythicMobs/Mobs/Deep/b.yml',
+            ]);
+            assert.deepStrictEqual(ignoring.urisUnder(lower), [upper]);
+            assert.deepStrictEqual(store.urisUnder('file:///w/MythicMobs/mobs'), []);
+        });
+
+        test('the Nodes of the documents at some URIs, in any case where paths ignore it', () => {
+            const ignoring = new NodeStore({ pathsIgnoreCase: true });
+            ignoring.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+            ignoring.replaceDocument(
+                'file:///w/MythicMobs/Mobs/b.yml',
+                mobType,
+                'Bar:\n  Health: 1\n'
+            );
+            store.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+
+            assert.deepStrictEqual(
+                ignoring
+                    .nodesIn([upper, 'file:///w/MythicMobs/Mobs/c.yml'])
+                    .map(({ name }) => name.text),
+                ['Foo']
+            );
+            assert.deepStrictEqual(store.nodesIn([upper]), []);
         });
     });
 
@@ -222,6 +333,86 @@ suite('The document store', () => {
             assert.deepStrictEqual(store.nodesOf('metaskill'), []);
             assert.deepStrictEqual(store.marksOf(a), []);
             assert.deepStrictEqual([warnings(a), warnings(b)], [[], []]);
+        });
+    });
+
+    suite('Marks an edit makes wrong', () => {
+        const skill = nodeFileType('metaskill', { Skills: { type: 'list', description: '' } });
+        // A delay on row 2, the CodeLens of B's parameter on row 3, a delay on row 5.
+        const text = [
+            'A:',
+            '  Skills:',
+            '  - delay 1',
+            'B:',
+            '  Skills:',
+            '  - delay 2',
+            '  - damage{a=<skill.power>}',
+            '',
+        ].join('\n');
+
+        /** The marks of a document, as `<kind> <row>`, by row. */
+        function marks(uri: string): string[] {
+            return [...store.marksOf(uri)]
+                .sort((x, y) => x.range.start.line - y.range.start.line)
+                .map(({ kind, range }) => `${kind} ${range.start.line}`);
+        }
+
+        /** A change of the text from one place to another, as VS Code gives it. */
+        function change(from: [number, number], to: [number, number], newText: string) {
+            return {
+                range: {
+                    start: { line: from[0], character: from[1] },
+                    end: { line: to[0], character: to[1] },
+                },
+                text: newText,
+            };
+        }
+
+        setup(() => store.replaceDocument(a, skill, text));
+
+        test('the document has a mark on each of three rows', () => {
+            assert.deepStrictEqual(marks(a), [
+                'delayTracking 2',
+                'createMetaskillDocumentation 3',
+                'delayTracking 5',
+            ]);
+        });
+
+        test('typing within one row drops only the delay of that row', () => {
+            assert.strictEqual(store.edited(a, [change([2, 11], [2, 11], '0')]), true);
+
+            assert.deepStrictEqual(marks(a), ['createMetaskillDocumentation 3', 'delayTracking 5']);
+        });
+
+        test('typing on a row with no delay drops nothing', () => {
+            assert.strictEqual(store.edited(a, [change([3, 1], [3, 1], 'x')]), false);
+
+            assert.strictEqual(marks(a).length, 3);
+        });
+
+        test('inserting a line break drops every mark from its row down', () => {
+            assert.strictEqual(store.edited(a, [change([3, 2], [3, 2], '\n')]), true);
+
+            assert.deepStrictEqual(marks(a), ['delayTracking 2']);
+        });
+
+        test('deleting a line break drops every mark from its row down (B1)', () => {
+            // Joins row 3 to row 2: the change has no text, and its range spans two rows.
+            assert.strictEqual(store.edited(a, [change([2, 11], [3, 0], '')]), true);
+
+            assert.deepStrictEqual(marks(a), []);
+        });
+
+        test('of several changes that move rows, every mark from the first of their rows down goes', () => {
+            const changes = [change([5, 2], [5, 2], '\n'), change([3, 2], [3, 2], '\n')];
+
+            assert.strictEqual(store.edited(a, changes), true);
+
+            assert.deepStrictEqual(marks(a), ['delayTracking 2']);
+        });
+
+        test('an edit of a document the store does not hold changes nothing', () => {
+            assert.strictEqual(store.edited(b, [change([0, 0], [1, 0], '')]), false);
         });
     });
 

@@ -4,10 +4,13 @@
  * Every range is counted from the start of the file.
  */
 import type { Command, Range } from 'vscode-languageserver-types';
+import { type Finding, silencedRows, type SilencedRows } from '@core/checks';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
-import { MythicMechanic, ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
+import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
+import { type LineObjectKind, linesOfKeys, objectsOfMechanicLines } from '@core/mechanicLine';
 import { registryKey } from '@core/objectInfos';
 import {
     blankComments,
@@ -21,6 +24,7 @@ import {
     uncommentRows,
     Word,
 } from '@core/textPlaces';
+import { disabledPluginMessage, unknownNameMessage } from '@core/unknownNames';
 
 import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';
@@ -42,16 +46,12 @@ export interface NodeMark {
     command?: Command;
 }
 
-/** Something wrong in the file, which becomes a warning. */
-export interface Finding {
-    range: Range;
-    message: string;
-}
-
 export interface FileReading {
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
+    /** The rows that line comments cover, and the Checks they silence there. */
+    silenced: SilencedRows;
 }
 
 /** A first line that turns the reading of the file off. */
@@ -114,11 +114,17 @@ interface NodeReader {
 
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
 export function readNodes(text: string, fileType: NodeFileType, uri: string): FileReading {
-    const reading: FileReading = { nodes: [], findings: [], marks: [] };
     if (rowAt(text, 0) === DISABLE_PARSING) {
-        return reading;
+        return { nodes: [], findings: [], marks: [], silenced: new Map() };
     }
+    const reading: FileReading = {
+        nodes: [],
+        findings: [],
+        marks: [],
+        silenced: silencedRows(text),
+    };
     const range = rangesOf(text);
+    readUnknownNames(text, fileType, range, reading);
     const links = findLinks(text, fileType);
     for (const { start, key, end } of nodePlaces(text)) {
         const keyEnd = key.start + key.text.length;
@@ -159,6 +165,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
         if (kind === 'template') {
             if (node.templates.has(name)) {
                 reading.findings.push({
+                    check: 'duplicate-template',
                     range: place,
                     message: `Duplicate template ${name} found in ${node.type} ${node.name.text}`,
                 });
@@ -169,12 +176,56 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
         const id = `${option}:${name}`;
         if (option && unique.includes(option) && seen.has(id)) {
             reading.findings.push({
+                check: 'duplicate-entry',
                 range: place,
                 message: `Duplicate ${registry} ${name} found in ${option} of ${node.type} ${node.name.text}`,
             });
         }
         seen.add(id);
         node.links.push({ link, range: place });
+    }
+}
+
+// --- Names that no Dataset knows ---
+
+/**
+ * Each name on the Mechanic lines of the text that no Dataset knows is a Finding: of
+ * `disabled-plugin-name` when only disabled plugins know it, else of `unknown-name`. An empty
+ * name, and a name with a placeholder (`<...>`) in it, are not checked.
+ */
+function readUnknownNames(
+    text: string,
+    fileType: NodeFileType,
+    range: (start: number, end: number) => Range,
+    reading: FileReading
+): void {
+    const known = new Map<LineObjectKind, string[]>();
+    const namesOf = (type: LineObjectKind) => {
+        const names = known.get(type) ?? ScribeMechanicHandler.registry[type].getNames();
+        known.set(type, names);
+        return names;
+    };
+    for (const { name, type, mechanic, start, end } of objectsOfMechanicLines(
+        text,
+        linesOfKeys(fileType)
+    )) {
+        if (!type || mechanic || name === '' || name.includes('<')) {
+            continue;
+        }
+        const plugins = ScribeMechanicHandler.registry[type].disabledPluginsOf(name);
+        if (plugins.length > 0) {
+            reading.findings.push({
+                check: 'disabled-plugin-name',
+                range: range(start, end),
+                message: disabledPluginMessage(type, name, plugins),
+            });
+            continue;
+        }
+        reading.findings.push({
+            check: 'unknown-name',
+            range: range(start, end),
+            message: unknownNameMessage(type, name, namesOf(type)),
+        });
     }
 }
 
@@ -220,7 +271,25 @@ function firstEntry(body: string, key: string): string | undefined {
         ?.groups?.entry.trim();
 }
 
-/** A metaskill whose description says `@mechanic` is a mechanic too. */
+/**
+ * The metadata key of the definition of a metaskill's Lambda Mechanic: read through
+ * `lambdaMechanicOf`, written through `setLambdaMechanic`.
+ */
+const LAMBDA_MECHANIC = 'lambdaMechanic';
+
+function setLambdaMechanic(node: MythicNode, mechanic: Mechanic): void {
+    node.metadata.set(LAMBDA_MECHANIC, mechanic);
+}
+
+/** The definition of the Lambda Mechanic of a Node, if it is a metaskill that defines one. */
+export function lambdaMechanicOf(node: MythicNode): Mechanic | undefined {
+    return node.metadata.get(LAMBDA_MECHANIC) as Mechanic | undefined;
+}
+
+/**
+ * A metaskill whose description says `@mechanic` is a Lambda Mechanic too. The Node keeps its
+ * definition, which the registry of mechanics pulls from the store: see `lambdaMechanicOf`.
+ */
 function readLambdaMechanic(node: MythicNode): void {
     const description = node.description.text;
     if (!description.includes('@mechanic')) {
@@ -231,10 +300,7 @@ function readLambdaMechanic(node: MythicNode): void {
         documentUri: node.uri,
     });
     if (mechanic) {
-        node.metadata.set(
-            'lambdaMechanic',
-            new MythicMechanic(mechanic, ScribeMechanicHandler.registry.mechanic)
-        );
+        setLambdaMechanic(node, mechanic);
     }
 }
 
@@ -334,7 +400,7 @@ const SkillParameterRegex = /<skill\.(?<parameter>[\w_\-]+)>/gms;
 
 /** A metaskill with parameters, and no comment to say what they are, offers to write one. */
 function readSkillParameters({ node, body, reading }: NodeReader): void {
-    if (node.metadata.has('lambdaMechanic')) {
+    if (lambdaMechanicOf(node)) {
         return;
     }
     const params = new Set<string>();

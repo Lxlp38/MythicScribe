@@ -1,0 +1,1 @@
+skills/fixtureskills.yml:12: missing-node: Unresolved metaskill at FixtureTypo -> FixtureStrik

@@ -3,7 +3,7 @@
  * It reads plain text and says what the cursor is on: which object, of which Object type,
  * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
  */
-import { attributeSpecialValues } from '@core/datasets/enumSources';
+import { attributeSpecialValues, scriptedEnums } from '@core/datasets/enumSources';
 import {
     MythicAttribute,
     MythicMechanic,
@@ -209,23 +209,52 @@ export function readMechanicLines(
 }
 
 /**
- * Says the key above a row, as `keyAbove` does, for rows in ascending order. It reads down from the
- * top of the text and goes on from the row it reached, so each row is read once over all the rows
- * asked; `keyAbove` reads up from one row, which is quicker for a single row.
+ * Every name that the Mechanic lines of a text give an Object type, in the order of the text: the
+ * first word of each entry, `@targeter`, `~trigger`, `?inlinecondition`, and the same in the lists
+ * of a value. Only the lists under a key that holds Mechanic lines are read, each once.
+ */
+export function objectsOfMechanicLines(text: string, linesOf: LinesOfKey): LineObject[] {
+    const objects: LineObject[] = [];
+    const keys = allKeys(text);
+    keys.forEach((key, index) => {
+        const lines = linesOf(key.name);
+        if (!lines) {
+            return;
+        }
+        const reader = new Reader(text, rowEnd(text, key.at), lines, (object) =>
+            objects.push(object)
+        );
+        reader.readTo(keys[index + 1]?.at ?? text.length);
+        reader.finish();
+    });
+    return objects;
+}
+
+/** Each key of the text, in order. */
+function allKeys(text: string): KeyAt[] {
+    const keys: KeyAt[] = [];
+    for (let start = 0; start < text.length; start = rowEnd(text, start) + 1) {
+        const key = keyOfLine(text.substring(start, rowEnd(text, start)));
+        if (key) {
+            keys.push({ name: key.name, at: start });
+        }
+    }
+    return keys;
+}
+
+/**
+ * Says the key above a row, as `keyAbove` does, for rows in ascending order. It reads every row of
+ * the text once, for all the rows asked; `keyAbove` reads up from one row, which is quicker for a
+ * single row.
  */
 function keysAbove(text: string): (below: number) => KeyAt | undefined {
-    let found: KeyAt | undefined;
+    const keys = allKeys(text);
     let next = 0;
     return (below) => {
-        while (next < below) {
-            const end = rowEnd(text, next);
-            const key = keyOfLine(text.substring(next, end));
-            if (key) {
-                found = { name: key.name, at: next };
-            }
-            next = end + 1;
+        while (next < keys.length && keys[next].at < below) {
+            next++;
         }
-        return found;
+        return keys[next - 1];
     };
 }
 
@@ -256,6 +285,16 @@ function endOfWord(text: string, offset: number): number {
         end++;
     }
     return end;
+}
+
+/** Whether a word is the priority of an entry of AI goals or AI targets: a number before its name. */
+function isPriority(word: string, list: ListFrame): boolean {
+    return (
+        (list.type === 'aigoal' || list.type === 'aitarget') &&
+        list.expectName &&
+        list.objects.length === 0 &&
+        /^\d+$/.test(word)
+    );
 }
 
 /** A list of entries: the lines under a key, or a list in a value. */
@@ -302,10 +341,15 @@ class Reader {
     /** Where the dash of the entry that is read stands. */
     private entryIndent = Infinity;
 
+    /**
+     * @param found Hears each object of a list once its word ends, such as the mechanic and the
+     * targeter of an entry.
+     */
     constructor(
         private readonly text: string,
         start: number,
-        private readonly lines?: LineObjectType
+        private readonly lines?: LineObjectType,
+        private readonly found?: (object: LineObject) => void
     ) {
         this.stack = [this.rootFrame()];
         this.at = start;
@@ -497,17 +541,31 @@ class Reader {
         frame.started = true;
     }
 
-    /** What the entries of a list in the value of the attribute that is read are. */
-    private listType(): LineObjectKind {
+    /**
+     * What the entries of a list in the value of the attribute that is read are: conditions, aura
+     * components or mechanics, as the attribute says. The list of a known attribute that holds none
+     * of them, such as a list of blocks, has no type. An attribute that no Dataset knows, or one of
+     * an object that none knows, holds mechanics.
+     */
+    private listType(): LineObjectKind | undefined {
         const args = this.stack[this.stack.length - 2] as ArgsFrame;
-        switch (args.attribute?.attribute?.specialValue) {
+        const attribute = args.attribute?.attribute;
+        if (!attribute) {
+            return 'mechanic';
+        }
+        switch (attribute.specialValue) {
             case attributeSpecialValues.conditions:
                 return 'condition';
             case attributeSpecialValues.auracomponents:
                 return 'auracomponent';
             default:
-                return 'mechanic';
+                return attribute.enumName === scriptedEnums.Metaskill ? 'mechanic' : undefined;
         }
+    }
+
+    /** Ends the word at the end of the reading, which no space or line break ends. */
+    finish() {
+        this.endWord();
     }
 
     private endWord() {
@@ -517,6 +575,7 @@ class Reader {
             if (object) {
                 frame.objects.push(object);
                 frame.expectName = false;
+                this.found?.(object);
             }
             frame.word = undefined;
         } else if (frame.kind === 'value') {
@@ -526,7 +585,8 @@ class Reader {
 
     /**
      * The object that a word names, by its prefix. In a list, a word without one names an
-     * object of the list's type where a name is expected, or before braces.
+     * object of the list's type where a name is expected, or before braces. The number that
+     * starts an entry of AI goals or AI targets, such as `- 1 meleeattack`, is its priority.
      */
     private objectOf(word: Word, list?: ListFrame): LineObject | undefined {
         const prefix = word.text.match(/^(@|~|\?~?!?)?/)![0];
@@ -541,6 +601,8 @@ class Reader {
             name = name.split(':')[0];
         } else if (prefix) {
             type = 'inlinecondition';
+        } else if (isPriority(word.text, list)) {
+            return undefined;
         } else if (list.expectName || this.text[word.start + word.text.length] === '{') {
             type = list.type;
         } else {

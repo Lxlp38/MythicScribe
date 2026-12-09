@@ -18,11 +18,11 @@ import { checkoutRoot } from '../shippedDatasets';
 
 const checkout = checkoutRoot();
 const root = path.join(checkout, 'test/fixtures/mythicmobs');
-const saved = path.join(checkout, 'test/fixtures/mythicmobs-warnings.txt');
+const saved = path.join(checkout, 'test/fixtures/mythicmobs-findings.txt');
 
 suite(
-    'The warnings of the fixture folder. To change the saved list on purpose, run ' +
-        '`UPDATE_FIXTURE_WARNINGS=1 pnpm run test:core`: it writes test/fixtures/mythicmobs-warnings.txt',
+    'The Findings of the fixture folder. To change the saved list on purpose, run ' +
+        '`UPDATE_FIXTURE_FINDINGS=1 pnpm run test:core`: it writes test/fixtures/mythicmobs-findings.txt',
     () => {
         let storage: string;
 
@@ -30,14 +30,20 @@ suite(
         suiteSetup(async function () {
             this.timeout(60000);
             storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
-            setSettings(defaultSettings());
+            setSettings(defaultSettings({ checkLevel: () => 'warning' }));
             const nodes = new NodeStore();
             mobVariables.value = (context) => getMobVariables(context, nodes);
             await readAndUseDatasets(nodeDatasetHost(storage));
         });
-        suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
+        suiteTeardown(() => {
+            setSettings(defaultSettings());
+            fs.rmSync(storage, { recursive: true });
+        });
 
-        /** Each warning of a scan of the folder, as `<file>:<line>: <message>`. */
+        /**
+         * Each Finding of a scan of the folder, with every Check at `"warning"`, as
+         * `<file>:<line>: <check>: <message>`.
+         */
         function scan(): string[] {
             // As scanAllDocuments: the files of the default `parsingGlobPattern` that have a
             // file type whose Nodes are read, read together into one store.
@@ -55,7 +61,10 @@ suite(
             return documents.flatMap(({ file, uri }) =>
                 store
                     .findingsOf(uri)
-                    .map(({ range, message }) => ({ line: range.start.line + 1, message }))
+                    .map(({ check, range, message }) => ({
+                        line: range.start.line + 1,
+                        message: `${check}: ${message}`,
+                    }))
                     .sort((a, b) => a.line - b.line || a.message.localeCompare(b.message))
                     .map(({ line, message }) => `${file}:${line}: ${message}`)
             );
@@ -63,7 +72,7 @@ suite(
 
         test('are the saved ones', () => {
             const found = scan().join('\n') + '\n';
-            if (process.env.UPDATE_FIXTURE_WARNINGS) {
+            if (process.env.UPDATE_FIXTURE_FINDINGS) {
                 fs.writeFileSync(saved, found);
             }
             assert.strictEqual(found, fs.readFileSync(saved, 'utf8').replace(/\r\n/g, '\n'));

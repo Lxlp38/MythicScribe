@@ -23,6 +23,14 @@ export function toVsRange({ start, end }: Range): vscode.Range {
     return new vscode.Range(toVsPosition(start), toVsPosition(end));
 }
 
+/** The core's range of a `vscode` one. */
+export function fromVsRange({ start, end }: vscode.Range): Range {
+    return {
+        start: { line: start.line, character: start.character },
+        end: { line: end.line, character: end.character },
+    };
+}
+
 export function toVsUri(uri: string): vscode.Uri {
     return vscode.Uri.parse(uri);
 }
@@ -35,6 +43,13 @@ export function fromVsUri(uri: vscode.Uri): string {
 /** The file type of a document, if it is a MythicMobs file that has one. */
 export function fileTypeOf(document: vscode.TextDocument): FileTypeInfo | undefined {
     return getFileType(fromVsUri(document.uri));
+}
+
+/** The columns of one indent in the active editor, as the core takes an indent: 2 with none. */
+export function editorIndent(): number {
+    return vscode.window.activeTextEditor
+        ? (vscode.window.activeTextEditor.options.indentSize as number)
+        : 2;
 }
 
 const vsCompletionItems = new WeakMap<CompletionItem, vscode.CompletionItem>();
@@ -61,15 +76,22 @@ function convertCompletionItem(item: CompletionItem): vscode.CompletionItem {
         kind === undefined ? undefined : kind - 1
     );
     converted.detail = item.detail;
+    converted.sortText = item.sortText;
     if (documentation !== undefined) {
         converted.documentation =
             typeof documentation === 'string' ? documentation : toVsDocumentation(documentation);
     }
-    if (insertText !== undefined) {
+    // The core's edits are `TextEdit`s: the range that the item replaces, and its text.
+    const edit = item.textEdit && 'range' in item.textEdit ? item.textEdit : undefined;
+    const text = edit?.newText ?? insertText;
+    if (text !== undefined) {
         converted.insertText =
             item.insertTextFormat === InsertTextFormat.Snippet
-                ? new vscode.SnippetString(insertText)
-                : insertText;
+                ? new vscode.SnippetString(text)
+                : text;
+    }
+    if (edit) {
+        converted.range = toVsRange(edit.range);
     }
     converted.command = item.command;
     return converted;

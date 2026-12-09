@@ -3,7 +3,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { URI } from 'vscode-uri';
 
-import { attributeCompletionProvider } from '../../../src/common/completions/component/attributeCompletionProvider';
+import { completionProvider } from '../../../src/common/completions/completionProvider';
 import { hoverProvider } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
 import { addCustomMechanics } from '../../../src/core/datasets/customDatasets';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -74,7 +74,7 @@ async function hoverAt(textWithCursor: string): Promise<string> {
 /** The labels of the attributes offered at the end of the text of a mob file. */
 async function attributesAtEnd(content: string): Promise<string[]> {
     const document = await newFile(content);
-    const items = await completionProviderOf(attributeCompletionProvider).provideCompletionItems(
+    const items = await completionProviderOf(completionProvider).provideCompletionItems(
         document,
         document.lineAt(document.lineCount - 1).range.end,
         new vscode.CancellationTokenSource().token,
