@@ -20,6 +20,7 @@ import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datase
 import { getLogger } from '../../../src/core/log';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/core/settings';
+import { removeTestFolder } from '../removeTestFolder';
 
 // Two Attributes in both shapes: one of an Enum, one with a Java class only.
 const oldAttributes = [
@@ -175,7 +176,7 @@ suite('Custom Datasets', () => {
 
     suiteTeardown(() => {
         server.close();
-        fs.rmSync(folder, { recursive: true });
+        removeTestFolder(folder);
     });
 
     setup(() => {

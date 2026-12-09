@@ -11,6 +11,7 @@ import { extensionSettings } from '../../../src/common/providers/configProvider'
 import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { setSettings } from '../../../src/core/settings';
 import { useShippedFileTypes } from '../../core/shippedDatasets';
+import { removeTestFolder } from '../removeTestFolder';
 
 // The test run has no workspace folder: the files of a temporary one stand in for what it finds.
 suite('The scan of the workspace', () => {
@@ -25,9 +26,7 @@ suite('The scan of the workspace', () => {
         fs.mkdirSync(mobs, { recursive: true });
     });
 
-    // VS Code may still watch the folder of a document it just closed, which Windows refuses to
-    // delete for a moment.
-    suiteTeardown(() => fs.rmSync(folder, { recursive: true, maxRetries: 10 }));
+    suiteTeardown(() => removeTestFolder(folder));
 
     /** The documents a test edits, which it leaves with unsaved changes. */
     const edited: vscode.Uri[] = [];
