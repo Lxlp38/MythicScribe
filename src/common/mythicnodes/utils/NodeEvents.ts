@@ -144,22 +144,38 @@ interface NodeFile {
 const decoder = new TextDecoder();
 
 /**
- * The text of a file of Nodes: that of its open document, which may have unsaved changes, or else
- * that on the disk. `null` for a file of no Nodes, which is not read.
+ * A file of Nodes that the scan found: its open document, which may have unsaved changes, or else
+ * the text on the disk.
  */
-async function readNodeFile(
+type FoundFile = Omit<NodeFile, 'text'> & ({ document: vscode.TextDocument } | { text: string });
+
+/** The file of Nodes, or `null` for a file of no Nodes, which is not read. */
+async function findNodeFile(
     file: vscode.Uri,
     openDocuments: Map<string, vscode.TextDocument>
-): Promise<NodeFile | null> {
+): Promise<FoundFile | null> {
     const uri = fromVsUri(file);
     const fileType = getNodeFileType(uri);
     if (!fileType) {
         return null;
     }
-    const text =
-        openDocuments.get(file.toString())?.getText() ??
-        decoder.decode(await vscode.workspace.fs.readFile(file));
-    return { uri, fileType, text };
+    const document = openDocuments.get(file.toString());
+    if (document) {
+        return { uri, fileType, document };
+    }
+    return { uri, fileType, text: decoder.decode(await vscode.workspace.fs.readFile(file)) };
+}
+
+/**
+ * The file as the store reads it. The text of an open document is taken now, once every file is
+ * read, so that an edit typed during the scan is in it.
+ */
+function textOf(file: FoundFile): NodeFile {
+    if ('text' in file) {
+        return file;
+    }
+    const { document, ...rest } = file;
+    return { ...rest, text: document.getText() };
 }
 
 /** Reads every file of the workspace into the store, in place of what it had. */
@@ -200,14 +216,14 @@ export async function scanAllDocuments(): Promise<void> {
         vscode.workspace.textDocuments.map((document) => [document.uri.toString(), document])
     );
     const results = await Promise.allSettled(
-        files.map((file) => limit(() => readNodeFile(file, openDocuments)))
+        files.map((file) => limit(() => findNodeFile(file, openDocuments)))
     );
     getLogger().debug(`Found ${results.length} files`);
-    const readFiles = results
+    const foundFiles = results
         .filter((result) => result.status === 'fulfilled')
         .map((result) => result.value)
         .filter((result) => result !== null);
-    getLogger().debug(`Read ${readFiles.length} files`);
+    getLogger().debug(`Read ${foundFiles.length} files`);
     const rejected = results.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
         getLogger().debug(`Failed to read ${rejected.length} files`);
@@ -217,7 +233,7 @@ export async function scanAllDocuments(): Promise<void> {
     }
     getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
-    nodeStore.replaceAll(readFiles);
+    nodeStore.replaceAll(foundFiles.map(textOf));
     getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
     getLogger().log(

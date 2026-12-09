@@ -50,12 +50,36 @@ suite('The scan of the workspace', () => {
     /** Opens the file and changes its text, without saving it. */
     async function editWithoutSaving(file: vscode.Uri, text: string): Promise<vscode.TextDocument> {
         const document = await vscode.workspace.openTextDocument(file);
-        edited.push(file);
+        if (!edited.some((uri) => uri.toString() === file.toString())) {
+            edited.push(file);
+        }
         const edit = new vscode.WorkspaceEdit();
         edit.replace(file, new vscode.Range(0, 0, document.lineCount, 0), text);
         await vscode.workspace.applyEdit(edit);
         assert.ok(document.isDirty);
         return document;
+    }
+
+    /** While the scan reads the file from the disk, waits for `during` to finish first. */
+    function whileReading(file: vscode.Uri, during: () => Promise<void>): void {
+        const fileSystem = vscode.workspace.fs;
+        sinon.stub(vscode.workspace, 'fs').get(() => ({
+            ...fileSystem,
+            readFile: async (uri: vscode.Uri) => {
+                if (uri.toString() === file.toString()) {
+                    await during();
+                }
+                return fileSystem.readFile(uri);
+            },
+        }));
+    }
+
+    /** The names of the Mobs in the store. */
+    function mobNames(): string[] {
+        return nodeStore
+            .nodesOf('mob')
+            .map(({ name }) => name.text)
+            .sort();
     }
 
     test('reads an open document with unsaved changes from the editor, and a closed file with a BOM from the disk', async () => {
@@ -66,7 +90,20 @@ suite('The scan of the workspace', () => {
 
         await scanAllDocuments();
 
-        const names = nodeStore.nodesOf('mob').map(({ name }) => name.text);
-        assert.deepStrictEqual(names.sort(), ['ClosedMob', 'UnsavedMob']);
+        assert.deepStrictEqual(mobNames(), ['ClosedMob', 'UnsavedMob']);
+    });
+
+    test('reads the text that an open document has once every file is read', async () => {
+        const open = savedFile('typing.yml', 'SavedMob:\n  Type: ZOMBIE\n');
+        const slow = savedFile('slow.yml', 'SlowMob:\n  Type: ZOMBIE\n');
+        await editWithoutSaving(open, 'TypedMob:\n  Type: ZOMBIE\n');
+        whileReading(slow, async () => {
+            await editWithoutSaving(open, 'LaterMob:\n  Type: ZOMBIE\n');
+        });
+        sinon.stub(vscode.workspace, 'findFiles').resolves([open, slow]);
+
+        await scanAllDocuments();
+
+        assert.deepStrictEqual(mobNames(), ['LaterMob', 'SlowMob']);
     });
 });
