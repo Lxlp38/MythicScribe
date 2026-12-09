@@ -1,7 +1,7 @@
 import { LegacyEnum, LegacyMechanic, readLegacyEnum, readLegacyMechanics } from './legacyDatasets';
 import { Enum } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
-import { ScribeMechanicHandler } from './ScribeMechanic';
+import { extendsKnownRegistry } from './ScribeMechanic';
 
 const VERSION = 2;
 
@@ -30,11 +30,8 @@ export function parseCustomMechanics(content: unknown): Mechanic[] {
 
 /** An `extends` with a registry, as `targeter:Foo`, names one of the registries. */
 function checkRegistryOfExtends({ class: name, extends: parent }: Mechanic): void {
-    if (!parent?.includes(':')) {
-        return;
-    }
-    const registry = parent.split(':')[0].toLowerCase();
-    if (!Object.hasOwn(ScribeMechanicHandler.registry, registry)) {
+    if (parent && !extendsKnownRegistry(parent)) {
+        const registry = parent.split(':')[0].toLowerCase();
         throw new Error(`${name} extends ${parent}, but no registry is called ${registry}`);
     }
 }

@@ -131,6 +131,30 @@ suite('Lambda Mechanics and a new set of Datasets', () => {
         assert.ok(mechanics().getMechanics().includes(mechanic), 'the registry does not list it');
     });
 
+    test('one that extends a registry that does not exist stops no new set of Datasets', async function () {
+        this.timeout(60000);
+        const broken = 'file:///w/MythicMobs/Skills/broken.yml';
+        read(broken, '# @mechanic\n# @extend nosuch:Foo\nBroken:\n  Skills:\n  - delay 1\n');
+        read(skills, fireStrike);
+
+        await reload();
+
+        assert.deepStrictEqual(
+            mechanics()
+                .getMechanicByName('skill:Broken')
+                ?.getAttributes()
+                .map(({ name }) => name[0]),
+            []
+        );
+        assert.deepStrictEqual(
+            mechanics()
+                .getMechanicByName('skill:FireStrike')
+                ?.getMyAttributes()
+                .map(({ name }) => name[0]),
+            ['power']
+        );
+    });
+
     test('forgetting the document takes it away', () => {
         read(skills, fireStrike);
         store.forgetDocument(skills);

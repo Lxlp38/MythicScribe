@@ -121,15 +121,19 @@ export abstract class AbstractScribeMechanicRegistry {
     }
 
     private add(mechanic: Mechanic[], custom: boolean): void {
-        const enabled = mechanic.filter((m) => getSettings().isPluginEnabled(m.plugin));
-        const added = enabled.map((m) => ({
-            mythicMechanic: new MythicMechanic(m, this),
-            // Read here, so that a Mechanic without names throws before any is added.
+        // Read here, so that a Mechanic without names or class throws before any is added, or
+        // kept as one of a disabled plugin.
+        const read = mechanic.map((m) => ({
             names: m.name.map((name) => ({ name, lowerName: name.toLowerCase() })),
             className: m.class.toLowerCase(),
             m,
         }));
-        this.disabled.push(...mechanic.filter((m) => !enabled.includes(m)));
+        const enabled = read.filter(({ m }) => getSettings().isPluginEnabled(m.plugin));
+        const added = enabled.map((each) => ({
+            ...each,
+            mythicMechanic: new MythicMechanic(each.m, this),
+        }));
+        this.disabled.push(...read.filter((each) => !enabled.includes(each)).map(({ m }) => m));
         for (const { mythicMechanic, names, className, m } of added) {
             this.mechanics.values.push(mythicMechanic);
             if (custom) {
@@ -622,6 +626,17 @@ function createRegistries() {
 
         auracomponent: new ScribeAuraComponentRegistry(),
     };
+}
+
+/**
+ * Whether the parent that an `extends` names is of a registry that exists: one with a registry,
+ * as `targeter:Foo`, or one without, as `Foo`, which is of the Mechanic's own.
+ */
+export function extendsKnownRegistry(parent: string): boolean {
+    return (
+        !parent.includes(':') ||
+        Object.hasOwn(ScribeMechanicHandler.registry, parent.split(':')[0].toLowerCase())
+    );
 }
 
 export const ScribeMechanicHandler = {

@@ -3,12 +3,14 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
+import { URI } from 'vscode-uri';
+
 import { onDidPutInUse, readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { getNodeFileType } from '../../../src/core/fileType';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import type { Check, CheckLevel } from '../../../src/core/packageData';
-import { setSettings } from '../../../src/core/settings';
+import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { nodeDatasetHost } from '../nodeDatasetHost';
 
@@ -21,14 +23,17 @@ suite('disabled-plugin-name', () => {
     let storage: string;
     let disabled: Set<string>;
     let levels: Partial<Record<Check, CheckLevel>>;
+    let customDatasets: CustomDataset[];
     let store: NodeStore;
 
     suiteSetup(async function () {
         this.timeout(60000);
         storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
         disabled = new Set(['ModelEngine', 'MythicEnchants']);
+        customDatasets = [];
         setSettings(
             defaultSettings({
+                customDatasets: () => Promise.resolve(customDatasets),
                 isPluginEnabled: (plugin) => plugin === undefined || !disabled.has(plugin),
                 checkLevel: (check) => levels[check] ?? 'off',
             })
@@ -87,6 +92,36 @@ suite('disabled-plugin-name', () => {
         );
 
         assert.deepStrictEqual(findings(text), []);
+    });
+
+    test('a Custom dataset with a nameless mechanic of a disabled plugin is left out, and a document with an unknown mechanic is still read', async function () {
+        this.timeout(60000);
+        const file = path.join(storage, 'disabled.json');
+        fs.writeFileSync(
+            file,
+            JSON.stringify({
+                version: 2,
+                data: [
+                    { plugin: 'ModelEngine', class: 'Broken', attributes: [] },
+                    { plugin: 'ModelEngine', class: 'Kept', name: ['zzzkept'], attributes: [] },
+                ],
+            })
+        );
+        customDatasets = [
+            { elementType: 'Mechanic', source: 'File', pathOrUrl: URI.file(file).toString() },
+        ];
+        try {
+            assert.ok(await readAndUseDatasets(nodeDatasetHost(storage)));
+
+            const text = ['a:', '  Skills:', '  - zzzkept @self', '  - zzzqqqxxx @self'].join('\n');
+            assert.deepStrictEqual(
+                findings(text).map((finding) => finding.split(':')[0]),
+                ['unknown-name zzzkept', 'unknown-name zzzqqqxxx']
+            );
+        } finally {
+            customDatasets = [];
+            await readAndUseDatasets(nodeDatasetHost(storage));
+        }
     });
 
     test('with every plugin enabled, nothing is kept, and a reload takes the Finding away', async function () {
