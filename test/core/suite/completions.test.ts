@@ -660,8 +660,31 @@ suite('Completions', () => {
             assertOffered(mob('  # mythicscribe-disable-next-line |'), { trigger: ' ' }, CHECKS);
         });
 
-        test('in another comment, nothing', () => {
+        test('after a comma, the Checks that the comment does not name yet, over the name', () => {
+            assertOffered(
+                mob('  # mythicscribe-disable-next-line missing-node,unk|'),
+                { trigger: ',' },
+                CHECKS.filter(({ label }) => label !== 'missing-node').map((shown) => ({
+                    ...shown,
+                    range: '1:48-1:51',
+                }))
+            );
+        });
+
+        test('each says what its Check reports', () => {
+            const { text, offset } = splitCursor(mob('  # mythicscribe-disable-next-line |'));
+            const items = completionsAt(text, offset, fileTypeIn(), ' ') ?? [];
+            const missing = items.find((item) => item.label === 'missing-node');
+            assert.match(JSON.stringify(missing?.documentation), /no file defines/);
+        });
+
+        test('in another comment, or in a file with no Nodes, nothing', () => {
             assertOffered(mob('  # a comment |'), { trigger: ' ' }, []);
+            assertOffered(
+                '# mythicscribe-disable-next-line |',
+                { trigger: ' ', folder: 'NoSuchFolder/' },
+                []
+            );
         });
     });
 

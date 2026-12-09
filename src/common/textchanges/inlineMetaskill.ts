@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import * as yamlutils from '@common/utils/yamlutils';
 
 /** Puts the rows of the selection in the list of an inline metaskill, `- skill{s=[ ... ]}`. */
 export function putSelectionInsideInlineMetaskill() {
@@ -19,7 +18,7 @@ export function putSelectionInsideInlineMetaskill() {
         )
     );
     const selectedText = document.getText(selection);
-    const indent = yamlutils.getIndentation(document.lineAt(selection.start.line).text);
+    const indent = document.lineAt(selection.start.line).firstNonWhitespaceCharacterIndex;
     const indentation = ' '.repeat(indent);
 
     const selectedLines = selectedText.split('\n');
