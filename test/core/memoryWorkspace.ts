@@ -54,7 +54,7 @@ export class MemoryWorkspace implements WorkspacePort {
 
     /** Deletes a file, or a folder with every file under it. */
     delete(uri: string): void {
-        for (const file of [...this.files.keys()]) {
+        for (const file of this.files.keys()) {
             if (file === uri || isUnder(file, uri)) {
                 this.files.delete(file);
             }
@@ -63,11 +63,11 @@ export class MemoryWorkspace implements WorkspacePort {
 
     /** Moves a file, or a folder with every file under it. */
     move(from: string, to: string): void {
-        for (const [file, bytes] of [...this.files]) {
-            if (file === from || isUnder(file, from)) {
-                this.files.delete(file);
-                this.files.set(to + file.slice(from.length), bytes);
-            }
+        // Taken out first: the files put back would otherwise be met again.
+        const moving = [...this.files].filter(([file]) => file === from || isUnder(file, from));
+        for (const [file, bytes] of moving) {
+            this.files.delete(file);
+            this.files.set(to + file.slice(from.length), bytes);
         }
     }
 
