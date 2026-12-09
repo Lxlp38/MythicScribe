@@ -96,7 +96,7 @@ export function commentTagCompletionsAt(
 /**
  * The names of the Checks after `# mythicscribe-disable-next-line ` and after each comma or blank
  * that follows a name, in a file whose file type has Nodes. A name the comment gives already is
- * not offered again. Each replaces the name typed so far.
+ * not offered again. Each replaces the name at the cursor, up to the next comma or blank.
  */
 export function lineCommentCompletionsAt(
     text: string,
@@ -111,7 +111,7 @@ export function lineCommentCompletionsAt(
     if (!name) {
         return undefined;
     }
-    const range = rangesOf(text)(start + name.start, offset);
+    const range = rangesOf(text)(start + name.start, start + name.end);
     return Check.filter((check) => !name.others.includes(check)).map((check) => ({
         label: check,
         kind: CompletionItemKind.Value,

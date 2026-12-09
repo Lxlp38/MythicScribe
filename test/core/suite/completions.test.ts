@@ -512,6 +512,10 @@ suite('Completions', () => {
             assertOffered(skills('damage{\n'), {}, ATTRIBUTES);
         });
 
+        test('asked at the start of the row below the brace, with CRLF rows, the attributes', () => {
+            assertOffered(skills('damage{\n').replace(/\n/g, '\r\n'), {}, ATTRIBUTES);
+        });
+
         test('after a second `;`, or a `;` after the brace, nothing', () => {
             assertOffered(skills('damage{amount=1;;'), { trigger: ';' }, []);
             assertOffered(skills('damage{;'), { trigger: ';' }, []);
@@ -680,6 +684,17 @@ suite('Completions', () => {
                 CHECKS.filter(({ label }) => label !== 'missing-node').map((shown) => ({
                     ...shown,
                     range: '1:48-1:51',
+                }))
+            );
+        });
+
+        test('in a name, the Checks over the whole name, not the next one', () => {
+            assertOffered(
+                mob('  # mythicscribe-disable-next-line un|known-name, missing-node'),
+                {},
+                CHECKS.filter(({ label }) => label !== 'missing-node').map((shown) => ({
+                    ...shown,
+                    range: '1:35-1:47',
                 }))
             );
         });

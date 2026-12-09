@@ -83,7 +83,8 @@ export function symbolBefore(
         if (start === 0) {
             break;
         }
-        end = start - 1;
+        // The row above ends before its line break: `\n`, or `\r\n`.
+        end = text[start - 2] === '\r' ? start - 2 : start - 1;
     }
     return '';
 }
@@ -395,14 +396,15 @@ export function lineCommentFor(check: Check): string {
 }
 
 /**
- * Where the name of a line comment starts that ends at the character of the row, and the other
- * names that the comment gives. Undefined unless the row is a line comment and the character is
- * after its tag and a blank: at the start of a name, or in one.
+ * Where the name of a line comment at the character of the row starts and ends, and the other
+ * names that the comment gives. The name runs to the next comma or blank. Undefined unless the
+ * row is a line comment and the character is after its tag and a blank: at the start of a name,
+ * or in one.
  */
 export function lineCommentNameAt(
     row: string,
     character: number
-): { start: number; others: string[] } | undefined {
+): { start: number; end: number; others: string[] } | undefined {
     const written = LINE_COMMENT.exec(row.substring(0, character))?.[1];
     if (written === undefined) {
         return undefined;
@@ -411,10 +413,14 @@ export function lineCommentNameAt(
     while (typed > 0 && !isSeparator(written[typed - 1])) {
         typed--;
     }
-    const after = row.substring(character).replace(/^[^\s,]*/, '');
+    const rest = /^[^\s,]*/.exec(row.substring(character))![0];
     return {
         start: character - (written.length - typed),
-        others: [...namesIn(written.substring(0, typed)), ...namesIn(after)],
+        end: character + rest.length,
+        others: [
+            ...namesIn(written.substring(0, typed)),
+            ...namesIn(row.substring(character + rest.length)),
+        ],
     };
 }
 

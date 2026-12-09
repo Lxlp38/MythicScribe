@@ -314,7 +314,10 @@ suite('Places in a text', () => {
             );
         });
 
-        /** Where a name starts that a completion at the marker writes, and the other names. */
+        /**
+         * Where a name starts and ends that a completion at the marker writes over, and the other
+         * names.
+         */
         function nameAt(rowWithCursor: string) {
             const { text, offset } = splitCursor(rowWithCursor);
             return lineCommentNameAt(text, offset);
@@ -323,18 +326,33 @@ suite('Places in a text', () => {
         test('a name is written after the tag and a blank, and after a comma or blank', () => {
             assert.deepStrictEqual(nameAt('  # mythicscribe-disable-next-line |'), {
                 start: 35,
+                end: 35,
                 others: [],
             });
             assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line missing-node,|'), {
                 start: 46,
+                end: 46,
                 others: ['missing-node'],
             });
             assert.deepStrictEqual(
                 nameAt('# mythicscribe-disable-next-line missing-node |, unknown-name'),
-                { start: 46, others: ['missing-node', 'unknown-name'] }
+                { start: 46, end: 46, others: ['missing-node', 'unknown-name'] }
             );
             assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line unk|'), {
                 start: 33,
+                end: 36,
+                others: [],
+            });
+        });
+
+        test('a name in which the cursor is runs to the next comma or blank', () => {
+            assert.deepStrictEqual(
+                nameAt('# mythicscribe-disable-next-line un|known-name,missing-node'),
+                { start: 33, end: 45, others: ['missing-node'] }
+            );
+            assert.deepStrictEqual(nameAt('# mythicscribe-disable-next-line |unknown-name\r'), {
+                start: 33,
+                end: 45,
                 others: [],
             });
         });
