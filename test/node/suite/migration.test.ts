@@ -294,3 +294,61 @@ suite('Config Migration', () => {
         });
     });
 });
+
+// The real settings of the test host: VS Code refuses to write a key that no extension registers,
+// so the test writes it into the user's settings.json as a user would, then runs the migration.
+suite('The migration of diagnosticsPolicy in a real settings file', () => {
+    const global = vscode.ConfigurationTarget.Global;
+    const settings = () => vscode.workspace.getConfiguration('MythicScribe');
+
+    /** Waits until the settings give `diagnosticsPolicy` a value in the user's scope, or not. */
+    async function untilPolicyIs(set: boolean): Promise<void> {
+        for (let i = 0; i < 50; i++) {
+            if ((settings().inspect('diagnosticsPolicy')?.globalValue !== undefined) === set) {
+                return;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        assert.fail(`diagnosticsPolicy is ${set ? 'still not' : 'still'} in the user's settings`);
+    }
+
+    teardown(async () => {
+        await settings().update('checks', undefined, global);
+        await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    });
+
+    test('removes the key from the user settings.json, and turns the Checks it turned on to "warning"', async function () {
+        this.timeout(20000);
+        await vscode.commands.executeCommand('workbench.action.openSettingsJson');
+        const document = vscode.window.activeTextEditor?.document;
+        assert.ok(document, 'the user settings.json did not open');
+        const before = document.getText();
+        const parsed = before.trim() === '' ? {} : (JSON.parse(before) as Record<string, unknown>);
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(
+            document.uri,
+            new vscode.Range(0, 0, document.lineCount, 0),
+            JSON.stringify(
+                { ...parsed, 'MythicScribe.diagnosticsPolicy': { enabled: true } },
+                null,
+                4
+            )
+        );
+        await vscode.workspace.applyEdit(edit);
+        await document.save();
+        await untilPolicyIs(true);
+
+        await migrateDiagnosticsPolicy(global);
+
+        await untilPolicyIs(false);
+        assert.ok(
+            !document.getText().includes('diagnosticsPolicy'),
+            'the key is still in settings.json'
+        );
+        assert.deepStrictEqual(settings().inspect('checks')?.globalValue, {
+            'duplicate-template': 'warning',
+            'duplicate-entry': 'warning',
+            'missing-node': 'warning',
+        });
+    });
+});
