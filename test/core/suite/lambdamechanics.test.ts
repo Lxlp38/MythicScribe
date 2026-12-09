@@ -166,12 +166,12 @@ suite('Lambda Mechanics and a new set of Datasets', () => {
         this.timeout(60000);
         const mobs = 'file:///w/MythicMobs/Mobs/rider.yml';
         read(mobs, 'Rider:\n  Variables:\n    # @item\n    drop: CUSTOMSTONE\n');
-        const warnings = () => store.findingsOf(mobs).map(({ message }) => message);
-        assert.deepStrictEqual(warnings(), ['Unresolved item at Rider -> CUSTOMSTONE']);
+        const findings = () => store.findingsOf(mobs).map(({ message }) => message);
+        assert.deepStrictEqual(findings(), ['Unresolved item at Rider -> CUSTOMSTONE']);
 
         addCustomMaterial('CUSTOMSTONE');
         await reload();
 
-        assert.deepStrictEqual(warnings(), []);
+        assert.deepStrictEqual(findings(), []);
     });
 });

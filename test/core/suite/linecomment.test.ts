@@ -14,9 +14,18 @@ const skills = nodeFileType('metaskill');
 suite('The line comment', () => {
     let store: NodeStore;
 
-    suiteSetup(async () => {
+    suiteSetup(() => {
         getScribeEnumHandler().addLambdaEnum('mob', []);
-        await ScribeMechanicHandler.registry.mechanic.addMechanic({
+        const registry = ScribeMechanicHandler.registry;
+        registry.targeter.addMechanic({
+            plugin: 'MythicMobs',
+            class: 'Self',
+            name: ['Self'],
+            description: '',
+            link: '',
+            attributes: [],
+        });
+        registry.mechanic.addMechanic({
             plugin: 'MythicMobs',
             class: 'summon',
             name: ['summon'],

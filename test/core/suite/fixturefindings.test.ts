@@ -18,11 +18,11 @@ import { checkoutRoot } from '../shippedDatasets';
 
 const checkout = checkoutRoot();
 const root = path.join(checkout, 'test/fixtures/mythicmobs');
-const saved = path.join(checkout, 'test/fixtures/mythicmobs-warnings.txt');
+const saved = path.join(checkout, 'test/fixtures/mythicmobs-findings.txt');
 
 suite(
-    'The warnings of the fixture folder. To change the saved list on purpose, run ' +
-        '`UPDATE_FIXTURE_WARNINGS=1 pnpm run test:core`: it writes test/fixtures/mythicmobs-warnings.txt',
+    'The Findings of the fixture folder. To change the saved list on purpose, run ' +
+        '`UPDATE_FIXTURE_FINDINGS=1 pnpm run test:core`: it writes test/fixtures/mythicmobs-findings.txt',
     () => {
         let storage: string;
 
@@ -41,7 +41,7 @@ suite(
         });
 
         /**
-         * Each warning of a scan of the folder, with every Check at `"warning"`, as
+         * Each Finding of a scan of the folder, with every Check at `"warning"`, as
          * `<file>:<line>: <check>: <message>`.
          */
         function scan(): string[] {
@@ -72,7 +72,7 @@ suite(
 
         test('are the saved ones', () => {
             const found = scan().join('\n') + '\n';
-            if (process.env.UPDATE_FIXTURE_WARNINGS) {
+            if (process.env.UPDATE_FIXTURE_FINDINGS) {
                 fs.writeFileSync(saved, found);
             }
             assert.strictEqual(found, fs.readFileSync(saved, 'utf8').replace(/\r\n/g, '\n'));

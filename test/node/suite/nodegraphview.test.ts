@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 
+import type { MythicScribeApi } from '../../../src/MythicScribe';
 import { waitForMythicScript } from '..';
 
 /** What the extension sends the webview of the graph. */
@@ -90,7 +91,12 @@ suite('The graph view', () => {
 
     suiteSetup(async function () {
         this.timeout(60000);
-        await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
+        const api = await vscode.extensions
+            .getExtension<MythicScribeApi>('Lxlp.mythicscribe')!
+            .activate();
+        // The Datasets load in the background: before, a file created has no file type, and is
+        // not read.
+        await api.whenDatasetsLoaded();
     });
 
     /** Runs the command on the selected document, with no filter, into a fake webview. */
