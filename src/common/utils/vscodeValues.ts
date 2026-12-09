@@ -69,6 +69,7 @@ function convertCompletionItem(item: CompletionItem): vscode.CompletionItem {
         kind === undefined ? undefined : kind - 1
     );
     converted.detail = item.detail;
+    converted.sortText = item.sortText;
     if (documentation !== undefined) {
         converted.documentation =
             typeof documentation === 'string' ? documentation : toVsDocumentation(documentation);

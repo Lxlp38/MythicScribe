@@ -1,5 +1,3 @@
-import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
-import { ArrayKeySchemaElement, SchemaElement } from '@core/objectInfos';
 import * as vscode from 'vscode';
 import { EnumDatasetValue } from '@core/datasets/types/Enum';
 import { previousSymbol, PreviousSymbolRegexes, getParentKeys } from '@common/utils/yamlutils';
@@ -12,7 +10,6 @@ import {
 } from '@core/mechanicLine';
 import { fileTypeOf } from '@common/utils/vscodeValues';
 
-import { CompletionSchemaContext } from './types/CompletionSchemaContext';
 import { isInComment as isInCommentOfRow } from '../../../core/textPlaces';
 
 /** Whether the position is in a comment of its row. */
@@ -35,46 +32,6 @@ export function readMechanicLineAt(
         document.offsetAt(position),
         linesOfKeys(fileTypeOf(document))
     );
-}
-
-// --- Helper Functions (Hoisted) ---
-
-export function generateEnumCompletions(
-    datasetName: string,
-    context: CompletionSchemaContext,
-    prefix: string = ''
-): vscode.CompletionItem[] | undefined {
-    const dataset = getScribeEnumHandler().getEnum(datasetName);
-    if (!dataset) {
-        return undefined;
-    }
-
-    const items: vscode.CompletionItem[] = [];
-    dataset.getDataset().forEach((item, value) => {
-        const completionItem = getEnumCompletion(item, value);
-        // Adds space/prefix if necessary
-        const insertText = prefix + value + (context.suffix ?? '');
-        completionItem.insertText = new vscode.SnippetString(insertText);
-
-        if (context.command) {
-            completionItem.command = context.command;
-            completionItem.kind = vscode.CompletionItemKind.EnumMember;
-        }
-        items.push(completionItem);
-    });
-    return items;
-}
-
-export function handleArrayKeySchemaKey(element: SchemaElement) {
-    const iterableMapping: Array<{ key: string; element: SchemaElement }> = [];
-    const newMapping = (element as ArrayKeySchemaElement).possibleKeyValues();
-    newMapping.forEach((newElement, enumKey) => {
-        iterableMapping.push({
-            key: enumKey,
-            element: { ...element, description: newElement.description || '' },
-        });
-    });
-    return iterableMapping;
 }
 
 export function getEnumCompletion(item: EnumDatasetValue, value: string) {

@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
+import { completionsAt } from '@core/completions';
 import { mythicLanguages } from '@common/providers/mythicLanguages';
-import { generateFileCompletion } from '@common/schemas/resolution/schemaResolution';
-import { fileTypeOf } from '@common/utils/vscodeValues';
+import { getDefaultIndentation } from '@common/utils/yamlutils';
+import { fileTypeOf, fromVsUri, toVsCompletionItem } from '@common/utils/vscodeValues';
 
-/** The options of the Schema of the document's file type. */
+/** The options of the Schema of the document's file type, and the values that go after them. */
 export function genericFileCompletionProvider() {
     return mythicLanguages.registerCompletionItemProvider(
         {
@@ -13,11 +14,13 @@ export function genericFileCompletionProvider() {
                 _token: vscode.CancellationToken,
                 context: vscode.CompletionContext
             ) {
-                const schema = fileTypeOf(document)?.schema;
-                if (!schema) {
-                    return undefined;
-                }
-                return generateFileCompletion(document, position, context, schema);
+                return completionsAt(
+                    document.getText(),
+                    document.offsetAt(position),
+                    fileTypeOf(document),
+                    context.triggerCharacter,
+                    { uri: fromVsUri(document.uri), indent: getDefaultIndentation() }
+                )?.map(toVsCompletionItem);
             },
         },
         '\n'
