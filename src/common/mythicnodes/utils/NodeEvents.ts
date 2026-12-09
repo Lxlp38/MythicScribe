@@ -145,19 +145,26 @@ interface FoundFile extends NodeFile {
     document?: vscode.TextDocument;
 }
 
+/** A file of Nodes that the scan found, before it is read. */
+type UnreadFile = Omit<NodeFile, 'text'> & { file: vscode.Uri };
+
+/** The files of Nodes among the files found, with their file type. The others are not read. */
+function nodeFilesOf(files: vscode.Uri[]): UnreadFile[] {
+    return files.flatMap((file) => {
+        const uri = fromVsUri(file);
+        const fileType = getNodeFileType(uri);
+        return fileType ? [{ file, uri, fileType }] : [];
+    });
+}
+
 /**
- * The file of Nodes, or `null` for a file of no Nodes, which is not read. The disk is read even
- * for an open document, which may be closed without saving before the store reads it.
+ * Reads a file of Nodes. The disk is read even for an open document, which may be closed without
+ * saving before the store reads it.
  */
-async function findNodeFile(
-    file: vscode.Uri,
+async function readNodeFile(
+    { file, uri, fileType }: UnreadFile,
     openDocuments: Map<string, vscode.TextDocument>
-): Promise<FoundFile | null> {
-    const uri = fromVsUri(file);
-    const fileType = getNodeFileType(uri);
-    if (!fileType) {
-        return null;
-    }
+): Promise<FoundFile> {
     const text = withLineFeeds(decoder.decode(await vscode.workspace.fs.readFile(file)));
     return { uri, fileType, text, document: openDocuments.get(documentKey(file)) };
 }
@@ -220,17 +227,23 @@ export async function scanAllDocuments(): Promise<void> {
     }
     const limit = pLimit(limitAmount);
 
+    const nodeFiles = nodeFilesOf(files);
+    getLogger().debug(`Found ${files.length} files, ${nodeFiles.length} of them files of Nodes`);
+    getLogger().log(
+        `Document Filter Time: ${time.step()} ms`,
+        vscode.LogLevel.Debug,
+        'Time Report'
+    );
+
     const openDocuments = new Map(
         vscode.workspace.textDocuments.map((document) => [documentKey(document.uri), document])
     );
     const results = await Promise.allSettled(
-        files.map((file) => limit(() => findNodeFile(file, openDocuments)))
+        nodeFiles.map((file) => limit(() => readNodeFile(file, openDocuments)))
     );
-    getLogger().debug(`Found ${results.length} files`);
     const foundFiles = results
         .filter((result) => result.status === 'fulfilled')
-        .map((result) => result.value)
-        .filter((result) => result !== null);
+        .map((result) => result.value);
     getLogger().debug(`Read ${foundFiles.length} files`);
     const rejected = results.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
@@ -249,6 +262,7 @@ export async function scanAllDocuments(): Promise<void> {
         vscode.LogLevel.Debug,
         'Time Report'
     );
+    getLogger().debug(`The store holds ${nodeStore.nodeCount()} Nodes`);
     getLogger().debug('Finished scanning all documents');
     drawMarks();
 }

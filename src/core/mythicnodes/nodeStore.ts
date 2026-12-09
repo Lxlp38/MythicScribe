@@ -115,6 +115,15 @@ export class NodeStore implements NodeLookup {
         );
     }
 
+    /** How many Nodes the documents define, of every kind. */
+    nodeCount(): number {
+        let count = 0;
+        for (const { nodes } of this.documents.values()) {
+            count += nodes.length;
+        }
+        return count;
+    }
+
     /** The Nodes of the kind by name: the first of each name. */
     namedNodesOf(type: registryKey): Map<string, MythicNode> {
         const named = new Map<string, MythicNode>();
