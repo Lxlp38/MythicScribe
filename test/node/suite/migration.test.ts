@@ -277,12 +277,40 @@ suite('Config Migration', () => {
             ]);
         });
 
-        test('disabled only removes the old setting', async () => {
-            givenSettings({ diagnosticsPolicy: { globalValue: { enabled: false } } });
+        test('disabled in a scope turns the three Checks "off" there, so that it does not take them from the user settings, and removes the old setting', async () => {
+            givenSettings({
+                diagnosticsPolicy: {
+                    globalValue: { enabled: true },
+                    workspaceValue: { enabled: false },
+                },
+                checks: { workspaceValue: { 'missing-node': 'error' } },
+            });
 
             await migrateDiagnosticsPolicy(global);
+            await migrateDiagnosticsPolicy(workspace);
 
-            assert.deepStrictEqual(updateStub.args, [['diagnosticsPolicy', undefined, global]]);
+            assert.deepStrictEqual(updateStub.args, [
+                [
+                    'checks',
+                    {
+                        'duplicate-template': 'warning',
+                        'duplicate-entry': 'warning',
+                        'missing-node': 'warning',
+                    },
+                    global,
+                ],
+                ['diagnosticsPolicy', undefined, global],
+                [
+                    'checks',
+                    {
+                        'duplicate-template': 'off',
+                        'duplicate-entry': 'off',
+                        'missing-node': 'error',
+                    },
+                    workspace,
+                ],
+                ['diagnosticsPolicy', undefined, workspace],
+            ]);
         });
 
         test('a scope that does not set it is left as it is', async () => {

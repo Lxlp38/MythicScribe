@@ -63,7 +63,7 @@ ExampleMetaskill:
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
-- `MythicScribe.diagnosticsPolicy` configuration, replaced by `MythicScribe.checks`. Where `diagnosticsPolicy.enabled` was `true`, in the user or the workspace settings, `duplicate-template`, `duplicate-entry` and `missing-node` are set to `warning` there, unless `checks` already gives them a level
+- `MythicScribe.diagnosticsPolicy` configuration, replaced by `MythicScribe.checks`. Where `diagnosticsPolicy.enabled` was `true`, in the user or the workspace settings, `duplicate-template`, `duplicate-entry` and `missing-node` are set to `warning` there, and where it was `false`, to `off`, so that a workspace that turned them off does not take the user's level; unless `checks` already gives them a level there
 
 ### Fixed
 - The number before an AI goal or AI target, such as `- 1 meleeattack`, is read as its priority, and the word after it as its name, which the hover shows with or without braces. Before, the number was taken for the name

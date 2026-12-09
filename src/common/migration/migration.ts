@@ -69,10 +69,22 @@ const checksOfDiagnosticsPolicy: Check[] = [
     'missing-node',
 ];
 
+/** The level of the Checks that `diagnosticsPolicy.enabled` turned on, or off. */
+function levelOfPolicy(enabled: unknown): CheckLevel | undefined {
+    if (enabled === true) {
+        return 'warning';
+    }
+    if (enabled === false) {
+        return 'off';
+    }
+    return undefined;
+}
+
 /**
  * Replaces `diagnosticsPolicy` in a scope that sets it: `enabled: true` sets the Checks it turned
- * on to `"warning"`, unless `checks` already gives them a level there. Then `diagnosticsPolicy`
- * goes. Since 1.7.0 it was `{ enabled: false }` by default.
+ * on to `"warning"`, and `enabled: false` to `"off"`, so that the workspace does not take the
+ * level that the user settings give them. A level that `checks` already gives them there stays.
+ * Then `diagnosticsPolicy` goes. Since 1.7.0 it was `{ enabled: false }` by default.
  */
 export async function migrateDiagnosticsPolicy(scope: vscode.ConfigurationTarget) {
     const config = vscode.workspace.getConfiguration('MythicScribe');
@@ -81,10 +93,11 @@ export async function migrateDiagnosticsPolicy(scope: vscode.ConfigurationTarget
     if (policy === undefined) {
         return;
     }
-    if (policy?.enabled === true) {
+    const level = levelOfPolicy(policy?.enabled);
+    if (level) {
         const checks = config.inspect<Partial<Record<Check, CheckLevel>>>('checks')?.[valueIn];
-        const atWarning = checksOfDiagnosticsPolicy.map((check) => [check, 'warning']);
-        await config.update('checks', { ...Object.fromEntries(atWarning), ...checks }, scope);
+        const atLevel = checksOfDiagnosticsPolicy.map((check) => [check, level]);
+        await config.update('checks', { ...Object.fromEntries(atLevel), ...checks }, scope);
     }
     await config.update('diagnosticsPolicy', undefined, scope);
     getLogger().info('Migrated diagnosticsPolicy to checks');
