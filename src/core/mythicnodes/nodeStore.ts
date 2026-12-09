@@ -4,6 +4,7 @@
  * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
  * in the Problems panel, in `src/common/providers/nodeStoreProvider.ts`.
  */
+import type { Range } from 'vscode-languageserver-types';
 import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
 import { registryKey } from '@core/objectInfos';
@@ -166,16 +167,31 @@ export class NodeStore implements NodeLookup {
     }
 
     /**
-     * Drops the marks of a document that an edit made wrong, until it is read again. Says
-     * whether it dropped any.
+     * Drops the marks of a document that an edit made wrong, until it is read again, and says
+     * whether it dropped any. A change that adds or takes away a line break moves the rows below
+     * it: every mark from its row down goes. One within a row drops the delay of that row.
      */
-    dropMarks(uri: string, isWrong: (mark: NodeMark) => boolean): boolean {
+    edited(uri: string, changes: readonly { range: Range; text: string }[]): boolean {
         const document = this.documents.get(uri);
         if (!document) {
             return false;
         }
+        let firstMovedRow: number | undefined;
+        const typedRows = new Set<number>();
+        for (const { range, text } of changes) {
+            const row = range.start.line;
+            if (text.includes('\n') || range.end.line > row) {
+                firstMovedRow = Math.min(firstMovedRow ?? row, row);
+            } else {
+                typedRows.add(row);
+            }
+        }
         const count = document.marks.length;
-        document.marks = document.marks.filter((mark) => !isWrong(mark));
+        document.marks = document.marks.filter(
+            ({ kind, range }) =>
+                !(firstMovedRow !== undefined && range.end.line >= firstMovedRow) &&
+                !(kind === 'delayTracking' && typedRows.has(range.start.line))
+        );
         return document.marks.length < count;
     }
 

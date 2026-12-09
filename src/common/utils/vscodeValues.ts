@@ -23,6 +23,14 @@ export function toVsRange({ start, end }: Range): vscode.Range {
     return new vscode.Range(toVsPosition(start), toVsPosition(end));
 }
 
+/** The core's range of a `vscode` one. */
+export function fromVsRange({ start, end }: vscode.Range): Range {
+    return {
+        start: { line: start.line, character: start.character },
+        end: { line: end.line, character: end.character },
+    };
+}
+
 export function toVsUri(uri: string): vscode.Uri {
     return vscode.Uri.parse(uri);
 }

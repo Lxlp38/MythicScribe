@@ -7,7 +7,7 @@ import { getLogger } from '@common/providers/loggerProvider';
 import { openDocumentTactfully } from '@common/utils/uriutils';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
-import { fromVsUri } from '@common/utils/vscodeValues';
+import { fromVsRange, fromVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { drawMarks } from './NodeDecorations';
@@ -23,29 +23,6 @@ function readDocument(document: vscode.TextDocument): void {
     if (fileType) {
         nodeStore.replaceDocument(uri, fileType, document.getText());
     }
-}
-
-/** Until the document is read again, takes away the marks that an edit moved. */
-function dropMovedMarks(event: vscode.TextDocumentChangeEvent): boolean {
-    const uri = fromVsUri(event.document.uri);
-    let dropped = false;
-    let firstLine: number | undefined;
-    for (const change of event.contentChanges) {
-        const line = change.range.start.line;
-        if (change.text.includes('\n')) {
-            firstLine = Math.min(firstLine ?? line, line);
-        } else {
-            dropped =
-                nodeStore.dropMarks(
-                    uri,
-                    ({ kind, range }) => kind === 'delayTracking' && range.start.line === line
-                ) || dropped;
-        }
-    }
-    if (firstLine !== undefined) {
-        dropped = nodeStore.dropMarks(uri, ({ range }) => range.end.line >= firstLine) || dropped;
-    }
-    return dropped;
 }
 
 export function loadNodeEvents(context: vscode.ExtensionContext) {
@@ -73,7 +50,10 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             if (event.contentChanges.length === 0) {
                 return;
             }
-            const dropped = dropMovedMarks(event);
+            const dropped = nodeStore.edited(
+                fromVsUri(event.document.uri),
+                event.contentChanges.map(({ range, text }) => ({ range: fromVsRange(range), text }))
+            );
             if (ConfigProvider.registry.fileParsingPolicy.get('parseOnModification')) {
                 readDocument(event.document);
             } else if (!dropped) {
