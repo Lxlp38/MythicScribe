@@ -299,6 +299,19 @@ suite('Completions', () => {
             assert.ok(first);
             assert.strictEqual(skillIn(), first);
         });
+
+        test('a mechanic with two names, an item for each, with its description', () => {
+            useRegistries({ ...object('heal'), name: ['heal', 'h'] });
+            try {
+                const { text, offset } = splitCursor(skills(''));
+                const heal = (completionsAt(text, offset, fileTypeIn(), ' ') ?? [])
+                    .filter(({ detail }) => detail === 'the heal')
+                    .map(({ label, insertText }) => `${label}=${insertText}`);
+                assert.deepStrictEqual(heal, ['heal=heal{$0}', 'h=h{$0}']);
+            } finally {
+                useRegistries();
+            }
+        });
     });
 
     suite('After the mechanic of a line', () => {

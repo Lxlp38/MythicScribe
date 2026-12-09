@@ -652,7 +652,7 @@ export const ScribeMechanicHandler = {
     },
 };
 
-export function addMechanicCompletions(
+function addMechanicCompletions(
     mechanicList: MythicMechanic[],
     completionItems: CompletionItem[],
     defaultExtend?: string
