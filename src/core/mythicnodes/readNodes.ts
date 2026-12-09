@@ -10,11 +10,13 @@ import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
+import { type LineObjectKind, linesOfKeys, objectsOfMechanicLines } from '@core/mechanicLine';
 import { registryKey } from '@core/objectInfos';
 import {
     blankComments,
     indentPattern,
     keyRows,
+    lineCommentFor,
     nodeKeys,
     rangesOf,
     rowAt,
@@ -122,6 +124,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
         silenced: silencedRows(text),
     };
     const range = rangesOf(text);
+    readUnknownNames(text, fileType, range, reading);
     const links = findLinks(text, fileType);
     for (const { start, key, end } of nodePlaces(text)) {
         const keyEnd = key.start + key.text.length;
@@ -181,6 +184,91 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
         seen.add(id);
         node.links.push({ link, range: place });
     }
+}
+
+// --- Names that no Dataset knows ---
+
+/** Each Object type of a Mechanic line, in the words of the glossary. */
+const objectTypeWords: Record<LineObjectKind, string> = {
+    mechanic: 'mechanic',
+    targeter: 'targeter',
+    trigger: 'trigger',
+    condition: 'condition',
+    inlinecondition: 'inline condition',
+    aigoal: 'AI goal',
+    aitarget: 'AI target',
+    consumeeffect: 'consume effect',
+    auracomponent: 'aura component',
+};
+
+/**
+ * Each name on the Mechanic lines of the text that no Dataset knows is a Finding of
+ * `unknown-name`. An empty name, and a name with a placeholder (`<...>`) in it, are not checked.
+ */
+function readUnknownNames(
+    text: string,
+    fileType: NodeFileType,
+    range: (start: number, end: number) => Range,
+    reading: FileReading
+): void {
+    const known = new Map<LineObjectKind, string[]>();
+    const namesOf = (type: LineObjectKind) => {
+        const names = known.get(type) ?? ScribeMechanicHandler.registry[type].getNames();
+        known.set(type, names);
+        return names;
+    };
+    for (const { name, type, mechanic, start, end } of objectsOfMechanicLines(
+        text,
+        linesOfKeys(fileType)
+    )) {
+        if (!type || mechanic || name === '' || name.includes('<')) {
+            continue;
+        }
+        const near = nearName(name, namesOf(type));
+        reading.findings.push({
+            check: 'unknown-name',
+            range: range(start, end),
+            message: [
+                `Unknown ${objectTypeWords[type]} \`${name}\`.`,
+                ...(near ? [`Did you mean \`${near}\`?`] : []),
+                'If the name is right, add a Custom dataset that has it, set the Check to "off",',
+                `or write \`${lineCommentFor('unknown-name')}\` above the line.`,
+            ].join(' '),
+        });
+    }
+}
+
+/** The one known name that is one or two letters away from the name, case ignored, if one is. */
+function nearName(name: string, known: string[]): string | undefined {
+    const lowerName = name.toLowerCase();
+    const near = new Map<string, string>();
+    for (const other of known) {
+        const lowerOther = other.toLowerCase();
+        if (!near.has(lowerOther) && editDistance(lowerName, lowerOther, 2) <= 2) {
+            near.set(lowerOther, other);
+        }
+    }
+    return near.size === 1 ? [...near.values()][0] : undefined;
+}
+
+/**
+ * The Levenshtein distance between two words, or more than `most` when it is more: words whose
+ * lengths differ by more than `most` are not compared.
+ */
+function editDistance(a: string, b: string, most: number): number {
+    if (Math.abs(a.length - b.length) > most) {
+        return most + 1;
+    }
+    let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= b.length; j++) {
+            const substitution = previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+            current.push(Math.min(previous[j] + 1, current[j - 1] + 1, substitution));
+        }
+        previous = current;
+    }
+    return previous[b.length];
 }
 
 /** What the body says besides its Links: sounds, delays, variables and the like. */

@@ -334,7 +334,12 @@ export function silenceCheck(text: string, offset: number, check: string): Inser
     }
     const indent = rows[first].substring(0, indentOf(rows[first]));
     const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
-    return { offset: starts[first], text: `${indent}# ${DISABLE_NEXT_LINE} ${check}${lineBreak}` };
+    return { offset: starts[first], text: `${indent}${lineCommentFor(check)}${lineBreak}` };
+}
+
+/** The line comment that silences a Check. */
+export function lineCommentFor(check: string): string {
+    return `# ${DISABLE_NEXT_LINE} ${check}`;
 }
 
 /**

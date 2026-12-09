@@ -280,7 +280,7 @@ suite('Links', () => {
             await mechanic('summon', [attribute('mob', 'mob'), attribute('amount')]);
             await mechanic('modifyresource', [attribute('resource', 'reagent')]);
             await mechanic('cast', [attribute('spell', 'spell')]);
-            await mechanic('skill', [attribute('s')]);
+            await mechanic('skill', [attribute('s', 'metaskill')]);
             setConditionActions({
                 cast: { description, argument: { type: 'enum', enum: 'metaskill' } },
                 power: { description, argument: { type: 'float' } },

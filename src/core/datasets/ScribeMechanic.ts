@@ -184,6 +184,13 @@ export abstract class AbstractScribeMechanicRegistry {
         return [...this.mechanics.values, ...this.lambdaMechanics()];
     }
 
+    /** Every name that the registry knows, those that Enums give included. */
+    getNames(): string[] {
+        return [...this.getMechanics(), ...this.getMechanicsNamedByEnums()].flatMap(
+            ({ name }) => name
+        );
+    }
+
     getMechanicByName(name: string): MythicMechanic | undefined {
         const lowerName = name.toLowerCase();
         if (this.mechanics.nameMap.has(lowerName)) {
@@ -287,6 +294,9 @@ class ScribeInlineConditionRegistry extends ScribeConditionRegistry {
     }
     override getMechanicByName(name: string): MythicMechanic | undefined {
         return ScribeMechanicHandler.registry.condition.getMechanicByName(name);
+    }
+    override getNames(): string[] {
+        return ScribeMechanicHandler.registry.condition.getNames();
     }
     override getMechanicByClass(name: string): MythicMechanic | undefined {
         return ScribeMechanicHandler.registry.condition.getMechanicByClass(name);
@@ -506,6 +516,8 @@ export class MythicAttribute {
     readonly name: string[];
     /** The type to show: the Java class, or else the type. */
     readonly displayType?: string;
+    /** The name of its Enum, in lower case, as the Dataset gives it, whether it is loaded or not. */
+    readonly enumName?: string;
     readonly enum?: AbstractScribeEnum;
     readonly description: string | null;
     readonly link: string;
@@ -524,6 +536,7 @@ export class MythicAttribute {
         this.inheritable = attribute.inheritable ?? true;
 
         const enumName = (attribute.enum ?? attribute.of)?.toLowerCase();
+        this.enumName = enumName;
         if (enumName && enumName in attributeSpecialValues) {
             this.specialValue =
                 attributeSpecialValues[enumName as keyof typeof attributeSpecialValues];

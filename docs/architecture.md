@@ -12,6 +12,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What kind of file is this, with which Schema?                                                 | `fileType.ts`                                |
 | Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts`           |
 | Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                            |
+| Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts` |
 | What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                                   |
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                   |
 | What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`                   |

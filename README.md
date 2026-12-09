@@ -77,7 +77,8 @@ MythicScribe can look for problems in your config files and show them in the Pro
 "MythicScribe.checks": {
   "duplicate-template": "warning",
   "duplicate-entry": "warning",
-  "missing-node": "error"
+  "missing-node": "error",
+  "unknown-name": "warning"
 }
 ```
 
@@ -86,8 +87,11 @@ MythicScribe can look for problems in your config files and show them in the Pro
 | `duplicate-template` | A template given twice in one config |
 | `duplicate-entry` | The same name twice in a list that must be unique, such as a stat's `TriggerStats` |
 | `missing-node` | A name of a mob, item, metaskill or the like that no file defines |
+| `unknown-name` | A name on a mechanic line that no dataset knows: a mechanic, `@targeter`, `~trigger`, condition, `?inlinecondition`, AI goal, AI target or consume effect, also in lists such as `conditions=[ - ... ]` and an inline skill's `[ - ... ]` |
 
 Each entry of the Problems panel has its Check as its code. A change of the levels shows at once.
+
+`unknown-name` suggests the known name of the same kind that is one or two letters away, if only one is: "Unknown mechanic `damge`. Did you mean `damage`?". `warning` is a good level for it, since MythicMobs rejects an unknown mechanic. A word with a placeholder (`<...>`) in it is not checked. When the name is right, as for a plugin that the datasets do not cover, add a [Custom Dataset](#custom-datasets) that has it, set the Check to `"off"`, or write the comment below above the line. A new Custom Dataset takes the warning away at once.
 
 A comment on its own row silences Checks on the line below it: on the next row that is not a comment, and on every row of a mechanic line that spans several. Name the Checks after it, separated by commas or blanks; with no name, it silences every Check.
 
