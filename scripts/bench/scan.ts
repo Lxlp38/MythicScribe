@@ -237,19 +237,19 @@ async function runOnce(
     return JSON.parse(fs.readFileSync(out, 'utf8')) as HostResult;
 }
 
-/** A number that a line of the log gives, or NaN when no line matches. */
-function fromLog(log: string[], pattern: RegExp, group = 1): number {
+/** A number that a line of the log gives, or none when no line matches. */
+function fromLog(log: string[], pattern: RegExp, group = 1): number | undefined {
     for (const line of log) {
         const match = pattern.exec(line);
         if (match) {
             return Number(match[group]);
         }
     }
-    return NaN;
+    return undefined;
 }
 
 /** The timed steps of a start, in ms, in the order they happen. */
-const STEPS: [string, (result: HostResult) => number][] = [
+const STEPS: [string, (result: HostResult) => number | undefined][] = [
     ['activation', (result) => result.activateMs],
     ['Datasets load', ({ log }) => fromLog(log, /Loaded the Datasets in (\d+) ms/)],
     ['findFiles', ({ log }) => fromLog(log, /Document Find Time: (\d+) ms/)],
@@ -262,10 +262,11 @@ const STEPS: [string, (result: HostResult) => number][] = [
 
 /** What a run found, which should not change between runs. */
 function countsOf({ log }: HostResult): string {
-    const found = fromLog(log, /Found (\d+) files/);
-    const nodeFiles = fromLog(log, /Found \d+ files, (\d+) of them/);
-    const read = fromLog(log, /Read (\d+) files/);
-    const nodes = fromLog(log, /The store holds (\d+) Nodes/);
+    const count = (pattern: RegExp) => fromLog(log, pattern) ?? '?';
+    const found = count(/Found (\d+) files/);
+    const nodeFiles = count(/Found \d+ files, (\d+) of them/);
+    const read = count(/Read (\d+) files/);
+    const nodes = count(/The store holds (\d+) Nodes/);
     return `${found} files found, ${nodeFiles} files of Nodes, ${read} read, ${nodes} Nodes`;
 }
 
@@ -282,8 +283,8 @@ function printTable(results: HostResult[]): void {
         `\n${'ms'.padEnd(width)} ${'median'.padStart(7)} ${'min'.padStart(7)} ${'max'.padStart(7)}`
     );
     for (const [name, timeOf] of STEPS) {
-        const values = results.map(timeOf);
-        if (values.some(Number.isNaN)) {
+        const values = results.map(timeOf).filter((value) => value !== undefined);
+        if (values.length < results.length) {
             console.log(`${name.padEnd(width)}     (not in the log)`);
             continue;
         }
