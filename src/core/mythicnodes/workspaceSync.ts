@@ -26,8 +26,9 @@ export type ScanStep = 'find' | 'filter' | 'read' | 'store' | 'total';
 /** What the sync asks of the workspace. */
 export interface WorkspacePort {
     /**
-     * The files that match `include` and not `exclude`: in the workspace, or under `folder`. A
-     * URI that is no folder has none under it.
+     * The files that match `include` and not `exclude`: in the workspace, or under `folder`. The
+     * patterns are relative to the workspace folder, as VS Code's `findFiles` takes them, under
+     * `folder` too. A URI that is no folder has none under it.
      */
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]>;
     /** The bytes of a file. It rejects for a file that cannot be read. */
@@ -60,9 +61,6 @@ function decode(bytes: Uint8Array): string {
     return withLineFeeds(utf8.decode(bytes));
 }
 
-/** A file of Nodes, before it is read. */
-type UnreadFile = Omit<NodeFile, 'text'>;
-
 /** A rename of a file or a folder. */
 export interface Rename {
     oldUri: string;
@@ -79,6 +77,14 @@ function filePatterns(): { include: string; exclude: string | undefined } {
 }
 
 /**
+ * How many files are read at once, from the settings, rounded down, as `p-limit` takes a whole
+ * number: `unset` when they give none.
+ */
+function parallelParsingLimit(unset: number): number {
+    return Math.floor(getSettings().parallelParsingLimit() ?? unset);
+}
+
+/**
  * Keeps the store in step with the files of the workspace and its open documents. Each event
  * says whether the marks changed, so that the extension draws them again. The store's
  * {@link NodeStore.keyOf} says which URIs name one document.
@@ -92,7 +98,6 @@ export class WorkspaceSync {
     /** Reads every file of the workspace into the store, in place of what it had. */
     async scan(): Promise<boolean> {
         const time = timeCounter();
-        const settings = getSettings();
         const { include, exclude } = filePatterns();
         getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
 
@@ -100,9 +105,9 @@ export class WorkspaceSync {
         const files = await this.port.findFiles(include, exclude);
         this.port.timings?.('find', time.step(), files.length);
 
-        const limitAmount = settings.parallelParsingLimit() ?? 0;
+        const limitAmount = parallelParsingLimit(0);
         if (limitAmount <= 0) {
-            getLogger().warn('File Parsing disabled because parallelParsingLimit is set to <=0');
+            getLogger().warn('File Parsing disabled because parallelParsingLimit is below 1');
             this.store.forgetAll();
             return true;
         }
@@ -196,21 +201,25 @@ export class WorkspaceSync {
 
     /**
      * Reads into the store the files of Nodes that were created, and those under the folders
-     * created: the open document's text, else the file's bytes.
+     * created: the open document's text, else the file's bytes. A URI whose search fails is left
+     * out, and why goes to the log with the files that could not be read.
      */
     private async readCreated(uris: readonly string[]): Promise<boolean> {
         const { include, exclude } = filePatterns();
-        const found = await Promise.all(
+        const searches = await Promise.allSettled(
             uris.map(async (uri) => {
                 const under = await this.port.findFiles(include, exclude, uri);
                 return under.length > 0 ? under : [uri];
             })
         );
-        const { nodeFiles, failures } = nodeFilesOf(found.flat());
+        const found = searches.flatMap((search) =>
+            search.status === 'fulfilled' ? search.value : []
+        );
+        const { nodeFiles, failures } = nodeFilesOf(found);
         const { documents } = await this.readFiles(
             nodeFiles,
-            failures,
-            Math.max(1, getSettings().parallelParsingLimit() ?? 1)
+            [...rejectionsOf(searches), ...failures],
+            Math.max(1, parallelParsingLimit(1))
         );
         for (const { uri, fileType, text } of documents) {
             this.store.replaceDocument(uri, fileType, text);
@@ -224,24 +233,19 @@ export class WorkspaceSync {
      * {@link textOf} takes it, and how many files the disk gave.
      */
     private async readFiles(
-        nodeFiles: readonly UnreadFile[],
+        nodeFiles: readonly string[],
         failures: readonly unknown[],
         limitAmount: number
     ): Promise<{ documents: NodeFile[]; read: number }> {
         const limit = pLimit(limitAmount);
         const results = await Promise.allSettled(
-            nodeFiles.map((file) => limit(() => this.readBytes(file.uri)))
+            nodeFiles.map((uri) => limit(() => this.readBytes(uri)))
         );
-        logFailures([
-            ...failures,
-            ...results
-                .filter((result) => result.status === 'rejected')
-                .map((rejection) => rejection.reason),
-        ]);
+        logFailures([...failures, ...rejectionsOf(results)]);
         const openDocuments = this.openDocumentsNow();
         return {
             documents: nodeFiles.flatMap(
-                (file, index) => this.textOf(file, results[index], openDocuments) ?? []
+                (uri, index) => this.textOf(uri, results[index], openDocuments) ?? []
             ),
             read: results.filter((result) => result.status === 'fulfilled').length,
         };
@@ -260,16 +264,21 @@ export class WorkspaceSync {
 
     /**
      * The file as the store reads it, or `undefined` for a file closed in the editor that could
-     * not be read. The documents are looked up once every file is read, so that a document opened
-     * or edited during the scan gives its text as it is now, even when its disk could not be
-     * read. That text is kept under the document's URI, under which an edit reads the document
-     * again.
+     * not be read, or that is no file of Nodes any more. The documents and the file type are
+     * looked up once every file is read, so that a document opened or edited during the scan
+     * gives its text as it is now, even when its disk could not be read, and a new set of Datasets
+     * put in use meanwhile gives the file type. That text is kept under the document's URI, under
+     * which an edit reads the document again.
      */
     private textOf(
-        { uri, fileType }: UnreadFile,
+        uri: string,
         read: PromiseSettledResult<string>,
         openDocuments: Map<string, OpenDocument>
     ): NodeFile | undefined {
+        const fileType = nodeFileTypeNow(uri);
+        if (!fileType) {
+            return undefined;
+        }
         const document = openDocuments.get(this.store.keyOf(uri));
         if (document) {
             return { uri: document.uri, fileType, text: document.text() };
@@ -279,23 +288,39 @@ export class WorkspaceSync {
 }
 
 /**
- * The files of Nodes among the files found, with their file type. The others are not read. A file
- * whose file type cannot be told is not read either: why is among the failures.
+ * The files of Nodes among the files found: those with a file type of Nodes. The others are not
+ * read. A file whose file type cannot be told is not read either: why is among the failures.
  */
-function nodeFilesOf(files: readonly string[]): { nodeFiles: UnreadFile[]; failures: unknown[] } {
-    const nodeFiles: UnreadFile[] = [];
+function nodeFilesOf(files: readonly string[]): { nodeFiles: string[]; failures: unknown[] } {
+    const nodeFiles: string[] = [];
     const failures: unknown[] = [];
     for (const uri of files) {
         try {
-            const fileType = getNodeFileType(uri);
-            if (fileType) {
-                nodeFiles.push({ uri, fileType });
+            if (getNodeFileType(uri)) {
+                nodeFiles.push(uri);
             }
         } catch (error) {
             failures.push(error);
         }
     }
     return { nodeFiles, failures };
+}
+
+/**
+ * The file type of a file of Nodes once its text is read, or `undefined` if it has none now. One
+ * that cannot be told now counts as none.
+ */
+function nodeFileTypeNow(uri: string): NodeFile['fileType'] | undefined {
+    try {
+        return getNodeFileType(uri);
+    } catch {
+        return undefined;
+    }
+}
+
+/** Why each of the promises that were rejected was. */
+function rejectionsOf(results: readonly PromiseSettledResult<unknown>[]): unknown[] {
+    return results.flatMap((result) => (result.status === 'rejected' ? [result.reason] : []));
 }
 
 /** Logs why files could not be read. */

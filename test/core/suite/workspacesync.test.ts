@@ -224,6 +224,43 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['AMob']);
         });
 
+        test('a file whose file type goes while it is read is not stored under the old one', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('slow.yml'), mob('SlowMob'));
+            workspace.whileReading(mobFile('slow.yml'), noMobFolder);
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('reads the files of patterns relative to the workspace folder, with no leading **/', async () => {
+            setSettings(
+                defaultSettings({
+                    parsingGlobPattern: () => 'MythicMobs/Mobs/**/*.yml',
+                    excludeGlobPattern: () => 'MythicMobs/Mobs/old/**',
+                })
+            );
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('Bosses/b.yml'), mob('BMob'));
+            workspace.save(mobFile('old/c.yml'), mob('CMob'));
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+        });
+
+        test('a parallelParsingLimit that is no integer is rounded down, for the scan and the files created', async () => {
+            setSettings(defaultSettings({ parallelParsingLimit: () => 1.5 }));
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+
+            await sync.filesCreated([mobFile('b.yml')]);
+
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+        });
+
         test('with a parallelParsingLimit of 0, forgets everything and reads nothing', async () => {
             workspace.save(mobFile('a.yml'), mob('AMob'));
             await sync.scan();
@@ -234,6 +271,15 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), []);
         });
     });
+    /** Settings where no folder holds Mobs, as a new set of Datasets may make them. */
+    function noMobFolder(): void {
+        const settings = defaultSettings();
+        setSettings({
+            ...settings,
+            fileRegex: (name) => (name === 'Mob' ? 'NoSuchFolder' : settings.fileRegex(name)),
+        });
+    }
+
     suite('Files created, deleted and renamed', () => {
         test('a created file is read from its bytes, with the BOM rules', async () => {
             const bytes = Buffer.from(`\uFEFF${mob('NewMob')}`, 'utf16le');
@@ -246,6 +292,15 @@ suite('The sync of the store with the workspace', () => {
             );
 
             assert.deepStrictEqual(mobNames(), ['MacMob', 'NewMob']);
+        });
+
+        test('a created file whose file type goes while it is read is not stored under the old one', async () => {
+            workspace.save(mobFile('slow.yml'), mob('SlowMob'));
+            workspace.whileReading(mobFile('slow.yml'), noMobFolder);
+
+            assert.strictEqual(await sync.filesCreated([mobFile('slow.yml')]), false);
+
+            assert.deepStrictEqual(mobNames(), []);
         });
 
         test('a created file that is open is read from the editor', async () => {
@@ -281,6 +336,23 @@ suite('The sync of the store with the workspace', () => {
             await sync.filesCreated([mobFile('Bosses')]);
 
             assert.deepStrictEqual(mobNames(), ['BossMob']);
+        });
+
+        test('a created folder is read with patterns relative to the workspace folder, not to it', async () => {
+            setSettings(
+                defaultSettings({
+                    parsingGlobPattern: () => 'MythicMobs/Mobs/**/*.yml',
+                    excludeGlobPattern: () => 'MythicMobs/Mobs/Bosses/old/**',
+                })
+            );
+            workspace.save(mobFile('Bosses/boss.yml'), mob('BossMob'));
+            workspace.save(mobFile('Bosses/Deep/deep.yml'), mob('DeepMob'));
+            workspace.save(mobFile('Bosses/old/old.yml'), mob('OldMob'));
+            workspace.save(mobFile('outside.yml'), mob('OutsideMob'));
+
+            assert.strictEqual(await sync.filesCreated([mobFile('Bosses')]), true);
+
+            assert.deepStrictEqual(mobNames(), ['BossMob', 'DeepMob']);
         });
 
         test('a deleted file is forgotten', async () => {
@@ -342,6 +414,25 @@ suite('The sync of the store with the workspace', () => {
                 `AMob ${mobFile('Elites/a.yml')}`,
                 `BMob ${mobFile('Elites/Deep/b.yml')}`,
             ]);
+        });
+
+        test('a renamed folder whose search fails leaves the other renames of the batch to be read', async () => {
+            workspace.save(mobFile('Bosses/a.yml'), mob('AMob'));
+            workspace.save(mobFile('Minions/b.yml'), mob('BMob'));
+            await sync.scan();
+            workspace.move(mobFile('Bosses'), mobFile('Elites'));
+            workspace.move(mobFile('Minions'), mobFile('Grunts'));
+            workspace.makeUnsearchable(mobFile('Grunts'));
+
+            assert.strictEqual(
+                await sync.filesRenamed([
+                    { oldUri: mobFile('Bosses'), newUri: mobFile('Elites') },
+                    { oldUri: mobFile('Minions'), newUri: mobFile('Grunts') },
+                ]),
+                true
+            );
+
+            assert.deepStrictEqual(mobsAt(), [`AMob ${mobFile('Elites/a.yml')}`]);
         });
 
         test('where paths ignore case, a rename that only changes case leaves one document (B4)', async () => {

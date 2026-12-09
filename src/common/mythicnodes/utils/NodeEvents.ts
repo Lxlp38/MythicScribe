@@ -72,8 +72,14 @@ const workspacePort: WorkspacePort = {
         if (!(await isFolder(base))) {
             return [];
         }
-        const pattern = new vscode.RelativePattern(base, include);
-        return (await vscode.workspace.findFiles(pattern, exclude)).map(fromVsUri);
+        // The patterns are relative to the workspace folder, as in the scan: the search starts
+        // there, and keeps the files under the folder.
+        const searched = vscode.workspace.getWorkspaceFolder(base) ?? base;
+        const pattern = new vscode.RelativePattern(searched, include);
+        const under = `${base.toString().replace(/\/$/, '')}/`;
+        return (await vscode.workspace.findFiles(pattern, exclude))
+            .map(fromVsUri)
+            .filter((uri) => uri.startsWith(under));
     },
     readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(toVsUri(uri))),
     openDocuments: () =>

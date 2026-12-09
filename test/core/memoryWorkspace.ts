@@ -8,11 +8,6 @@ import type {
     WorkspacePort,
 } from '../../src/core/mythicnodes/workspaceSync';
 
-/** The path of a URI, from which globs match, as VS Code's `findFiles` matches them. */
-function pathOf(uri: string): string {
-    return URI.parse(uri).path;
-}
-
 /** Whether `uri` is under `folder`. */
 function isUnder(uri: string, folder: string): boolean {
     return uri.startsWith(`${folder.replace(/\/$/, '')}/`);
@@ -21,15 +16,20 @@ function isUnder(uri: string, folder: string): boolean {
 /**
  * A workspace in memory, as the sync sees VS Code's: its files as bytes, its open documents as
  * text. A folder is any URI that a file is under. A test changes it, then tells the sync what
- * VS Code would.
+ * VS Code would. Its one workspace folder is `root`: as VS Code's `findFiles`, it finds the files
+ * under it, and matches the globs against their paths relative to it.
  */
 export class MemoryWorkspace implements WorkspacePort {
+    constructor(private readonly root = 'file:///w') {}
+
     /** The bytes of each file, by URI. */
     private readonly files = new Map<string, Uint8Array>();
     /** The text of each open document, by URI, in the order they were opened. */
     private readonly documents = new Map<string, string>();
     /** The files whose reads fail. */
     private readonly unreadable = new Set<string>();
+    /** The folders whose searches fail. */
+    private readonly unsearchable = new Set<string>();
     /** What runs while a file is read, before its bytes come. */
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
     /** Each step that the sync reported, with its count. */
@@ -76,18 +76,30 @@ export class MemoryWorkspace implements WorkspacePort {
         this.unreadable.add(uri);
     }
 
+    /** Makes the searches under a folder fail. */
+    makeUnsearchable(folder: string): void {
+        this.unsearchable.add(folder);
+    }
+
     /** Runs `during` while the file is read, before its bytes come. */
     whileReading(uri: string, during: () => void | Promise<void>): void {
         this.duringReads.set(uri, during);
     }
 
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
-        const found = [...this.files.keys()].filter(
-            (file) =>
-                (folder === undefined || isUnder(file, folder)) &&
-                path.posix.matchesGlob(pathOf(file), include) &&
-                !(exclude && path.posix.matchesGlob(pathOf(file), exclude))
-        );
+        if (folder !== undefined && this.unsearchable.has(folder)) {
+            return Promise.reject(new Error(`Cannot search ${folder}`));
+        }
+        const found = [...this.files.keys()].filter((file) => {
+            if (!isUnder(file, this.root) || (folder !== undefined && !isUnder(file, folder))) {
+                return false;
+            }
+            const relative = path.posix.relative(URI.parse(this.root).path, URI.parse(file).path);
+            return (
+                path.posix.matchesGlob(relative, include) &&
+                !(exclude && path.posix.matchesGlob(relative, exclude))
+            );
+        });
         return Promise.resolve(found);
     }
 

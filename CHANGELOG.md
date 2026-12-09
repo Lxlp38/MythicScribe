@@ -115,6 +115,7 @@ ExampleMetaskill:
 - Deleting or renaming a folder leaving the Nodes of its files, with their warnings, marks and CodeLenses. Now they are forgotten, or moved to the new path
 - A folder pasted into the workspace not being read until the next scan
 - Renaming a file by changing only the case of its name counting its Nodes twice on Windows and macOS
+- A `fileParsingPolicy.parallelParsingLimit` that is no whole number, such as `1.5`, stopping the scan of the workspace. It is now rounded down, and the setting takes whole numbers
 - Adding or removing a Custom dataset losing the mechanics that metaskills define with `@mechanic`, even with `fileParsingPolicy.parseOnStartup` turned off. The files are no longer scanned again: what is known of them is read again with the new datasets
 
 ## [1.7.8]

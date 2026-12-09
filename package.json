@@ -575,7 +575,7 @@
             },
             "parallelParsingLimit": {
               "title": "Parallel Parsing Limit",
-              "type": "number",
+              "type": "integer",
               "minimum": 1,
               "description": "The maximum number of files to parse in parallel on startup or after the datasets are reloaded. Will decrease performance if set too high when a *very* large amount of files is present."
             }
