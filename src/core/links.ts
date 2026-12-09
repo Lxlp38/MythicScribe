@@ -7,7 +7,7 @@ import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionAc
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import type { FileTypeInfo } from '@core/fileType';
-import { linesOfKeys, LinesOfKey, readMechanicLine, readMechanicLines } from '@core/mechanicLine';
+import { linesOfKeys, LinesOfKey, readMechanicLines } from '@core/mechanicLine';
 import {
     isRegistryKey,
     registryKey,
@@ -415,17 +415,19 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
     }
     const escaped = actions.map((action) => action.replace(/[^\w]/g, '\\$&'));
     const regex = new RegExp(`(?<=\\s)(${escaped.join('|')})[ \\t]+([\\w-]+)`, 'gi');
-    const links: Link[] = [];
-    for (const match of text.matchAll(regex)) {
-        if (readMechanicLine(text, match.index, linesOf)?.lines !== 'condition') {
-            continue;
-        }
-        const start = match.index + match[0].length - match[2].length;
-        links.push(
-            newLink('conditionAction', registryOfEnum(getArgumentEnum(match[1]))!, match[2], start)
-        );
-    }
-    return links;
+    const matches = [...text.matchAll(regex)];
+    const places = readMechanicLines(
+        text,
+        matches.map((match) => match.index),
+        linesOf
+    );
+    return matches
+        .filter((_, index) => places[index]?.lines === 'condition')
+        .map((match) => {
+            const start = match.index + match[0].length - match[2].length;
+            const registry = registryOfEnum(getArgumentEnum(match[1]))!;
+            return newLink('conditionAction', registry, match[2], start);
+        });
 }
 
 // --- Placeholders and comments ---

@@ -348,6 +348,14 @@ suite('Links', () => {
             );
         });
 
+        test('a list of thousands of conditions, each with an action, is read at once', () => {
+            const row = '  - incombat true cast Fire';
+            const text = ['a:', '  Conditions:', ...Array<string>(5000).fill(row)].join('\n');
+            let found: Link[] = [];
+            assertQuick(() => (found = findLinks(text, skills)));
+            assert.strictEqual(found.length, 5000);
+        });
+
         test('a condition action is a whole word (B16)', () => {
             assert.deepStrictEqual(
                 links(skills, 'a:', '  Conditions:', '  - incombat true recast Fire'),
