@@ -1,0 +1,110 @@
+import * as path from 'path';
+
+import { URI } from 'vscode-uri';
+
+import type {
+    OpenDocument,
+    ScanStep,
+    WorkspacePort,
+} from '../../src/core/mythicnodes/workspaceSync';
+
+/** The path of a URI, from which globs match, as VS Code's `findFiles` matches them. */
+function pathOf(uri: string): string {
+    return URI.parse(uri).path;
+}
+
+/** Whether `uri` is under `folder`. */
+function isUnder(uri: string, folder: string): boolean {
+    return uri.startsWith(`${folder.replace(/\/$/, '')}/`);
+}
+
+/**
+ * A workspace in memory, as the sync sees VS Code's: its files as bytes, its open documents as
+ * text. A folder is any URI that a file is under. A test changes it, then tells the sync what
+ * VS Code would.
+ */
+export class MemoryWorkspace implements WorkspacePort {
+    /** The bytes of each file, by URI. */
+    private readonly files = new Map<string, Uint8Array>();
+    /** The text of each open document, by URI, in the order they were opened. */
+    private readonly documents = new Map<string, string>();
+    /** The files whose reads fail. */
+    private readonly unreadable = new Set<string>();
+    /** What runs while a file is read, before its bytes come. */
+    private readonly duringReads = new Map<string, () => void | Promise<void>>();
+    /** Each step that the sync reported, with its count. */
+    readonly steps: [ScanStep, number][] = [];
+
+    /** Saves a file: its text as UTF-8, or its bytes. */
+    save(uri: string, content: string | Uint8Array): void {
+        this.files.set(
+            uri,
+            typeof content === 'string' ? new TextEncoder().encode(content) : content
+        );
+    }
+
+    /** Opens a document with the text, as if typed and not saved. */
+    open(uri: string, text: string): void {
+        this.documents.set(uri, text);
+    }
+
+    close(uri: string): void {
+        this.documents.delete(uri);
+    }
+
+    /** Deletes a file, or a folder with every file under it. */
+    delete(uri: string): void {
+        for (const file of [...this.files.keys()]) {
+            if (file === uri || isUnder(file, uri)) {
+                this.files.delete(file);
+            }
+        }
+    }
+
+    /** Moves a file, or a folder with every file under it. */
+    move(from: string, to: string): void {
+        for (const [file, bytes] of [...this.files]) {
+            if (file === from || isUnder(file, from)) {
+                this.files.delete(file);
+                this.files.set(to + file.slice(from.length), bytes);
+            }
+        }
+    }
+
+    /** Makes the reads of a file fail. */
+    makeUnreadable(uri: string): void {
+        this.unreadable.add(uri);
+    }
+
+    /** Runs `during` while the file is read, before its bytes come. */
+    whileReading(uri: string, during: () => void | Promise<void>): void {
+        this.duringReads.set(uri, during);
+    }
+
+    findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
+        const found = [...this.files.keys()].filter(
+            (file) =>
+                (folder === undefined || isUnder(file, folder)) &&
+                path.posix.matchesGlob(pathOf(file), include) &&
+                !(exclude && path.posix.matchesGlob(pathOf(file), exclude))
+        );
+        return Promise.resolve(found);
+    }
+
+    async readFile(uri: string): Promise<Uint8Array> {
+        await this.duringReads.get(uri)?.();
+        const bytes = this.files.get(uri);
+        if (!bytes || this.unreadable.has(uri)) {
+            throw new Error(`Cannot read ${uri}`);
+        }
+        return bytes;
+    }
+
+    openDocuments(): OpenDocument[] {
+        return [...this.documents].map(([uri, text]) => ({ uri, text: () => text }));
+    }
+
+    timings(step: ScanStep, _ms: number, count: number): void {
+        this.steps.push([step, count]);
+    }
+}

@@ -3,6 +3,7 @@ import { type CoreSettings } from '../../src/core/settings';
 
 const settings = packageJson.contributes.configuration.properties;
 const fileRegex: Record<string, string | undefined> = settings['MythicScribe.fileRegex'].default;
+const fileParsingPolicy = settings['MythicScribe.fileParsingPolicy'].default;
 const enabledPlugins: Record<string, boolean | undefined> =
     settings['MythicScribe.enabledPlugins'].default;
 
@@ -18,6 +19,11 @@ export function defaultSettings(more: Partial<CoreSettings> = {}): CoreSettings 
         fileRegex: (name) => fileRegex[name],
         alwaysEnabled: () => settings['MythicScribe.alwaysEnabled'].default,
         customDatasets: () => Promise.resolve([]),
+        parsingGlobPattern: () => fileParsingPolicy.parsingGlobPattern,
+        excludeGlobPattern: () => fileParsingPolicy.excludeGlobPattern,
+        parallelParsingLimit: () => fileParsingPolicy.parallelParsingLimit,
+        parseOnSave: () => fileParsingPolicy.parseOnSave,
+        parseOnModification: () => fileParsingPolicy.parseOnModification,
         onDidChange: () => undefined,
         ...more,
     };

@@ -1,0 +1,295 @@
+/**
+ * Which text of which file the store holds, and when it is read again: the scan of the workspace,
+ * and the files created, deleted, renamed, saved and edited after it. It reads the workspace
+ * through a `WorkspacePort`, which the extension makes over VS Code in
+ * `src/common/mythicnodes/utils/NodeEvents.ts`.
+ */
+import pLimit from 'p-limit';
+import type { Range } from 'vscode-languageserver-types';
+import { getNodeFileType } from '@core/fileType';
+import { getLogger } from '@core/log';
+import { getSettings } from '@core/settings';
+import { withLineFeeds } from '@core/textPlaces';
+import { timeCounter } from '@core/utils/timeUtils';
+
+import type { NodeFile, NodeStore } from './nodeStore';
+
+/** A document open in the editor. */
+export interface OpenDocument {
+    uri: string;
+    /** Its text now, unsaved changes included. */
+    text(): string;
+}
+
+/** A step of the scan: `find`, `filter` and `read` the files, `store` them, and the `total`. */
+export type ScanStep = 'find' | 'filter' | 'read' | 'store' | 'total';
+
+/** What the sync asks of the workspace. */
+export interface WorkspacePort {
+    /**
+     * The files that match `include` and not `exclude`: in the workspace, or under `folder`. A
+     * URI that is no folder has none under it.
+     */
+    findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]>;
+    /** The bytes of a file. It rejects for a file that cannot be read. */
+    readFile(uri: string): Promise<Uint8Array>;
+    /** The documents open in the editor now. */
+    openDocuments(): OpenDocument[];
+    /**
+     * Each step of a scan, with how long it took and a count: the files found, the files of
+     * Nodes, the files read, the files stored, and, for the total, the Nodes of the store.
+     */
+    timings?(step: ScanStep, ms: number, count: number): void;
+}
+
+/** The decoders of a file, by its BOM. Each drops the BOM, as the editor does. */
+const utf8 = new TextDecoder();
+const utf16le = new TextDecoder('utf-16le');
+const utf16be = new TextDecoder('utf-16be');
+
+/**
+ * The text of a file's bytes, as the editor reads it: UTF-16 with a UTF-16 BOM, else UTF-8, and
+ * a lone carriage return is a line break.
+ */
+function decode(bytes: Uint8Array): string {
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+        return withLineFeeds(utf16le.decode(bytes));
+    }
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+        return withLineFeeds(utf16be.decode(bytes));
+    }
+    return withLineFeeds(utf8.decode(bytes));
+}
+
+/** A file of Nodes, before it is read. */
+type UnreadFile = Omit<NodeFile, 'text'>;
+
+/** A rename of a file or a folder. */
+export interface Rename {
+    oldUri: string;
+    newUri: string;
+}
+
+/** The patterns of the files that the scan reads and leaves out, from the settings. */
+function filePatterns(): { include: string; exclude: string | undefined } {
+    const settings = getSettings();
+    return {
+        include: settings.parsingGlobPattern() || '**/*.{yaml,yml}',
+        exclude: settings.excludeGlobPattern() || undefined,
+    };
+}
+
+/**
+ * Keeps the store in step with the files of the workspace and its open documents. Each event
+ * says whether the marks changed, so that the extension draws them again. The store's
+ * {@link NodeStore.keyOf} says which URIs name one document.
+ */
+export class WorkspaceSync {
+    constructor(
+        private readonly port: WorkspacePort,
+        private readonly store: NodeStore
+    ) {}
+
+    /** Reads every file of the workspace into the store, in place of what it had. */
+    async scan(): Promise<boolean> {
+        const time = timeCounter();
+        const settings = getSettings();
+        const { include, exclude } = filePatterns();
+        getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
+
+        time.step();
+        const files = await this.port.findFiles(include, exclude);
+        this.port.timings?.('find', time.step(), files.length);
+
+        const limitAmount = settings.parallelParsingLimit() ?? 0;
+        if (limitAmount <= 0) {
+            getLogger().warn('File Parsing disabled because parallelParsingLimit is set to <=0');
+            this.store.forgetAll();
+            return true;
+        }
+        const limit = pLimit(limitAmount);
+
+        const { nodeFiles, failures } = nodeFilesOf(files);
+        this.port.timings?.('filter', time.step(), nodeFiles.length);
+
+        const results = await Promise.allSettled(
+            nodeFiles.map((file) => limit(() => this.readBytes(file.uri)))
+        );
+        const read = results.filter((result) => result.status === 'fulfilled').length;
+        logFailures([
+            ...failures,
+            ...results
+                .filter((result) => result.status === 'rejected')
+                .map((rejection) => rejection.reason),
+        ]);
+        this.port.timings?.('read', time.step(), read);
+
+        const openDocuments = this.openDocumentsNow();
+        const documents = nodeFiles.flatMap(
+            (file, index) => this.textOf(file, results[index], openDocuments) ?? []
+        );
+        this.store.replaceAll(documents);
+        this.port.timings?.('store', time.step(), documents.length);
+        this.port.timings?.('total', time.delta(), this.store.nodeCount());
+        return true;
+    }
+
+    /**
+     * Reads the files created, if they are files of Nodes. A folder created reads the files under
+     * it that the scan would read.
+     */
+    filesCreated(uris: readonly string[]): Promise<boolean> {
+        return this.readCreated(uris);
+    }
+
+    /** Forgets the files deleted, and every document under a folder deleted. */
+    filesDeleted(uris: readonly string[]): boolean {
+        const held = uris.flatMap((uri) => this.store.urisUnder(uri));
+        for (const uri of held) {
+            this.store.forgetDocument(uri);
+        }
+        return held.length > 0;
+    }
+
+    /**
+     * Forgets each file at its old path, and reads it at its new one. A folder renamed forgets
+     * every document under its old path, and reads the files under its new one as if created.
+     */
+    async filesRenamed(renames: readonly Rename[]): Promise<boolean> {
+        const forgot = this.filesDeleted(renames.map(({ oldUri }) => oldUri));
+        const read = await this.readCreated(renames.map(({ newUri }) => newUri));
+        return forgot || read;
+    }
+
+    /**
+     * Reads a document again once saved, if the settings say so. Its text is asked only then.
+     */
+    documentSaved(uri: string, text: () => string): boolean {
+        if (!getSettings().parseOnSave()) {
+            return false;
+        }
+        return this.readText(uri, text);
+    }
+
+    /**
+     * Drops the marks that an edit made wrong, and reads the document again if the settings say
+     * so. Its text is asked only then: most edits drop at most a mark.
+     */
+    documentChanged(
+        uri: string,
+        text: () => string,
+        changes: readonly { range: Range; text: string }[]
+    ): boolean {
+        if (changes.length === 0) {
+            return false;
+        }
+        const dropped = this.store.edited(uri, changes);
+        if (getSettings().parseOnModification()) {
+            this.readText(uri, text);
+            return true;
+        }
+        return dropped;
+    }
+
+    /** Reads a document's text into the store, if it is a file of Nodes. */
+    private readText(uri: string, text: () => string): boolean {
+        const fileType = getNodeFileType(uri);
+        if (!fileType) {
+            return false;
+        }
+        this.store.replaceDocument(uri, fileType, text());
+        return true;
+    }
+
+    /**
+     * Reads into the store the files of Nodes that were created, and those under the folders
+     * created: the open document's text, else the file's bytes.
+     */
+    private async readCreated(uris: readonly string[]): Promise<boolean> {
+        const { include, exclude } = filePatterns();
+        const found = await Promise.all(
+            uris.map(async (uri) => {
+                const under = await this.port.findFiles(include, exclude, uri);
+                return under.length > 0 ? under : [uri];
+            })
+        );
+        const { nodeFiles, failures } = nodeFilesOf(found.flat());
+        const limit = pLimit(Math.max(1, getSettings().parallelParsingLimit() ?? 1));
+        const results = await Promise.allSettled(
+            nodeFiles.map((file) => limit(() => this.readBytes(file.uri)))
+        );
+        const openDocuments = this.openDocumentsNow();
+        const documents = nodeFiles.flatMap(
+            (file, index) => this.textOf(file, results[index], openDocuments) ?? []
+        );
+        logFailures([
+            ...failures,
+            ...results
+                .filter((result) => result.status === 'rejected')
+                .map((rejection) => rejection.reason),
+        ]);
+        for (const { uri, fileType, text } of documents) {
+            this.store.replaceDocument(uri, fileType, text);
+        }
+        return documents.length > 0;
+    }
+
+    private async readBytes(uri: string): Promise<string> {
+        return decode(await this.port.readFile(uri));
+    }
+
+    /** The documents open now, by their key. */
+    private openDocumentsNow(): Map<string, OpenDocument> {
+        return new Map(
+            this.port.openDocuments().map((document) => [this.store.keyOf(document.uri), document])
+        );
+    }
+
+    /**
+     * The file as the store reads it, or `undefined` for a file closed in the editor that could
+     * not be read. The documents are looked up once every file is read, so that a document opened
+     * or edited during the scan gives its text as it is now, even when its disk could not be
+     * read. That text is kept under the document's URI, under which an edit reads the document
+     * again.
+     */
+    private textOf(
+        { uri, fileType }: UnreadFile,
+        read: PromiseSettledResult<string>,
+        openDocuments: Map<string, OpenDocument>
+    ): NodeFile | undefined {
+        const document = openDocuments.get(this.store.keyOf(uri));
+        if (document) {
+            return { uri: document.uri, fileType, text: document.text() };
+        }
+        return read.status === 'fulfilled' ? { uri, fileType, text: read.value } : undefined;
+    }
+}
+
+/**
+ * The files of Nodes among the files found, with their file type. The others are not read. A file
+ * whose file type cannot be told is not read either: why is among the failures.
+ */
+function nodeFilesOf(files: readonly string[]): { nodeFiles: UnreadFile[]; failures: unknown[] } {
+    const nodeFiles: UnreadFile[] = [];
+    const failures: unknown[] = [];
+    for (const uri of files) {
+        try {
+            const fileType = getNodeFileType(uri);
+            if (fileType) {
+                nodeFiles.push({ uri, fileType });
+            }
+        } catch (error) {
+            failures.push(error);
+        }
+    }
+    return { nodeFiles, failures };
+}
+
+/** Logs why files could not be read. */
+function logFailures(reasons: readonly unknown[]): void {
+    if (reasons.length === 0) {
+        return;
+    }
+    getLogger().debug(`Failed to read ${reasons.length} files`);
+    reasons.forEach((reason, index) => getLogger().debug(`Reason ${index}: ${String(reason)}`));
+}

@@ -151,6 +151,58 @@ suite('The document store', () => {
         });
     });
 
+    suite('Path case', () => {
+        const lower = 'file:///w/MythicMobs/Mobs/a.yml';
+        const upper = 'file:///w/MythicMobs/Mobs/A.yml';
+
+        test('where paths ignore case, two casings of a file are one document, under the URI given last', () => {
+            const ignoring = new NodeStore({
+                findings: keepFindingsIn(reported),
+                pathsIgnoreCase: true,
+            });
+            ignoring.replaceDocument(lower, mobType, 'Rider:\n  Mount: Zed\n');
+            ignoring.replaceDocument(upper, mobType, 'Rider:\n  Mount: Zod\n');
+
+            assert.deepStrictEqual(
+                ignoring.nodesOf('mob').map(({ uri }) => uri),
+                [upper]
+            );
+            assert.deepStrictEqual([...reported.keys()], [upper]);
+            assert.deepStrictEqual(
+                ignoring.findingsOf(lower).map(({ message }) => message),
+                ['Unresolved mob at Rider -> Zod']
+            );
+
+            ignoring.forgetDocument(lower);
+            assert.deepStrictEqual([ignoring.nodeCount(), reported.size], [0, 0]);
+        });
+
+        test('where paths keep their case, two casings are two documents', () => {
+            store.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+            store.replaceDocument(upper, mobType, 'Foo:\n  Health: 1\n');
+
+            assert.strictEqual(store.nodeCount(), 2);
+        });
+
+        test('the documents under a folder, in any case where paths ignore it', () => {
+            const ignoring = new NodeStore({ pathsIgnoreCase: true });
+            ignoring.replaceDocument(upper, mobType, 'Foo:\n  Health: 1\n');
+            ignoring.replaceDocument('file:///w/MythicMobs/Mobs/Deep/b.yml', mobType, '');
+            ignoring.replaceDocument('file:///w/MythicMobs/Mobsters.yml', mobType, '');
+
+            assert.deepStrictEqual(ignoring.urisUnder('file:///w/mythicmobs/mobs'), [
+                upper,
+                'file:///w/MythicMobs/Mobs/Deep/b.yml',
+            ]);
+            assert.deepStrictEqual(ignoring.urisUnder('file:///w/MythicMobs/Mobs/'), [
+                upper,
+                'file:///w/MythicMobs/Mobs/Deep/b.yml',
+            ]);
+            assert.deepStrictEqual(ignoring.urisUnder(lower), [upper]);
+            assert.deepStrictEqual(store.urisUnder('file:///w/MythicMobs/mobs'), []);
+        });
+    });
+
     suite('Built-in names', () => {
         const description = '';
         const caster = nodeFileType('mob', {

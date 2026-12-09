@@ -13,7 +13,9 @@ import { setSettings } from '../../../src/core/settings';
 import { useShippedFileTypes } from '../../core/shippedDatasets';
 import { removeTestFolder } from '../removeTestFolder';
 
-// The test run has no workspace folder: the files of a temporary one stand in for what it finds.
+// The rules of the scan are tested in test/core/suite/workspacesync.test.ts. This checks that the
+// extension wires a scan to its store, through VS Code's files and documents. The test run has no
+// workspace folder: the files of a temporary one stand in for what it finds.
 suite('The scan of the workspace', () => {
     let folder: string;
     let mobs: string;
@@ -61,20 +63,6 @@ suite('The scan of the workspace', () => {
         return document;
     }
 
-    /** While the scan reads the file from the disk, waits for `during` to finish first. */
-    function whileReading(file: vscode.Uri, during: () => Promise<void>): void {
-        const fileSystem = vscode.workspace.fs;
-        sinon.stub(vscode.workspace, 'fs').get(() => ({
-            ...fileSystem,
-            readFile: async (uri: vscode.Uri) => {
-                if (uri.toString() === file.toString()) {
-                    await during();
-                }
-                return fileSystem.readFile(uri);
-            },
-        }));
-    }
-
     /** The names of the Mobs in the store. */
     function mobNames(): string[] {
         return nodeStore
@@ -83,7 +71,7 @@ suite('The scan of the workspace', () => {
             .sort();
     }
 
-    test('reads an open document with unsaved changes from the editor, and a closed file with a BOM from the disk', async () => {
+    test('reads an open document with unsaved changes from the editor, and a closed file from the disk', async () => {
         const open = savedFile('open.yml', 'SavedMob:\n  Type: ZOMBIE\n');
         const closed = savedFile('closed.yml', '\uFEFFClosedMob:\n  Type: ZOMBIE\n');
         await editWithoutSaving(open, 'UnsavedMob:\n  Type: ZOMBIE\n');
@@ -92,122 +80,5 @@ suite('The scan of the workspace', () => {
         await scanAllDocuments();
 
         assert.deepStrictEqual(mobNames(), ['ClosedMob', 'UnsavedMob']);
-    });
-
-    test('reads the text that an open document has once every file is read', async () => {
-        const open = savedFile('typing.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        const slow = savedFile('slow.yml', 'SlowMob:\n  Type: ZOMBIE\n');
-        await editWithoutSaving(open, 'TypedMob:\n  Type: ZOMBIE\n');
-        whileReading(slow, async () => {
-            await editWithoutSaving(open, 'LaterMob:\n  Type: ZOMBIE\n');
-        });
-        sinon.stub(vscode.workspace, 'findFiles').resolves([open, slow]);
-
-        await scanAllDocuments();
-
-        assert.deepStrictEqual(mobNames(), ['LaterMob', 'SlowMob']);
-    });
-
-    test('reads from the editor a document opened and edited during the scan', async () => {
-        const opened = savedFile('opened.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        const slow = savedFile('slow.yml', 'SlowMob:\n  Type: ZOMBIE\n');
-        whileReading(slow, async () => {
-            await editWithoutSaving(opened, 'OpenedMob:\n  Type: ZOMBIE\n');
-        });
-        sinon.stub(vscode.workspace, 'findFiles').resolves([opened, slow]);
-
-        await scanAllDocuments();
-
-        assert.deepStrictEqual(mobNames(), ['OpenedMob', 'SlowMob']);
-    });
-
-    // VS Code tells of a closed document late: a fake one closes at the moment the test says.
-    test('reads from the disk a document closed without saving during the scan', async () => {
-        const open = savedFile('discarded.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        const slow = savedFile('slow.yml', 'SlowMob:\n  Type: ZOMBIE\n');
-        const discarded = {
-            uri: open,
-            isClosed: false,
-            getText: () => 'DiscardedMob:\n  Type: ZOMBIE\n',
-        };
-        sinon.stub(vscode.workspace, 'textDocuments').get(() => [discarded]);
-        whileReading(slow, async () => {
-            discarded.isClosed = true;
-        });
-        sinon.stub(vscode.workspace, 'findFiles').resolves([open, slow]);
-
-        await scanAllDocuments();
-
-        assert.deepStrictEqual(mobNames(), ['SavedMob', 'SlowMob']);
-    });
-
-    test('where paths ignore case, reads an open document whose path is cased otherwise', async function () {
-        if (process.platform !== 'win32' && process.platform !== 'darwin') {
-            this.skip();
-        }
-        const found = savedFile('cased.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        const document = await editWithoutSaving(
-            vscode.Uri.file(path.join(mobs, 'CASED.yml')),
-            'UnsavedMob:\n  Type: ZOMBIE\n'
-        );
-        sinon.stub(vscode.workspace, 'findFiles').resolves([found]);
-
-        await scanAllDocuments();
-
-        // Under the document's URI, as the edits to it read it again.
-        const nodes = nodeStore.nodesOf('mob').map(({ name, uri }) => [name.text, uri]);
-        assert.deepStrictEqual(nodes, [['UnsavedMob', document.uri.toString()]]);
-    });
-
-    test('reads a closed file saved as UTF-16 with a BOM, as the editor does', async () => {
-        const little = path.join(mobs, 'utf16le.yml');
-        fs.writeFileSync(little, Buffer.from('\uFEFFLittleMob:\n  Type: ZOMBIE\n', 'utf16le'));
-        const big = path.join(mobs, 'utf16be.yml');
-        fs.writeFileSync(big, Buffer.from('\uFEFFBigMob:\n  Type: ZOMBIE\n', 'utf16le').swap16());
-        sinon
-            .stub(vscode.workspace, 'findFiles')
-            .resolves([vscode.Uri.file(little), vscode.Uri.file(big)]);
-
-        await scanAllDocuments();
-
-        assert.deepStrictEqual(mobNames(), ['BigMob', 'LittleMob']);
-    });
-
-    test('reads from the editor an open document whose file cannot be read from the disk', async () => {
-        const open = savedFile('unreadable.yml', 'SavedMob:\n  Type: ZOMBIE\n');
-        await editWithoutSaving(open, 'UnsavedMob:\n  Type: ZOMBIE\n');
-        const fileSystem = vscode.workspace.fs;
-        sinon.stub(vscode.workspace, 'fs').get(() => ({
-            ...fileSystem,
-            readFile: async (uri: vscode.Uri) => {
-                if (uri.toString() === open.toString()) {
-                    throw vscode.FileSystemError.NoPermissions(uri);
-                }
-                return fileSystem.readFile(uri);
-            },
-        }));
-        sinon.stub(vscode.workspace, 'findFiles').resolves([open]);
-
-        await scanAllDocuments();
-
-        assert.deepStrictEqual(mobNames(), ['UnsavedMob']);
-    });
-
-    test('reads a closed file whose rows end with a lone carriage return, as the editor does', async () => {
-        const closed = savedFile(
-            'oldmac.yml',
-            'FirstMob:\r  Type: ZOMBIE\rSecondMob:\r  Type: SKELETON\r'
-        );
-        sinon.stub(vscode.workspace, 'findFiles').resolves([closed]);
-
-        await scanAllDocuments();
-
-        const nodes = nodeStore
-            .nodesOf('mob')
-            .map(({ name }) => [name.text, name.range.start.line]);
-        assert.deepStrictEqual(nodes, [
-            ['FirstMob', 0],
-            ['SecondMob', 2],
-        ]);
     });
 });

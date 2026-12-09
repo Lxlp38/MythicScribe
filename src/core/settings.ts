@@ -29,11 +29,24 @@ export interface CoreSettings {
     alwaysEnabled(): boolean | undefined;
     /** The Custom datasets, in their order. */
     customDatasets(): Promise<CustomDataset[]>;
+    /** The pattern of the files that the scan of the workspace reads. */
+    parsingGlobPattern(): string | undefined;
+    /** The pattern of the files that the scan leaves out, if any. */
+    excludeGlobPattern(): string | undefined;
+    /** How many files the scan reads at once: none, and it reads nothing. */
+    parallelParsingLimit(): number | undefined;
+    /** Whether a document is read again when it is saved. */
+    parseOnSave(): boolean | undefined;
+    /** Whether a document is read again at each edit. */
+    parseOnModification(): boolean | undefined;
     /** Calls `listener` each time a setting that the core reads may have changed. */
     onDidChange(listener: () => void): void;
 }
 
-/** No setting set: the newest version, every plugin, the data's patterns, no Custom dataset. */
+/**
+ * No setting set: the newest version, every plugin, the data's patterns, no Custom dataset, and
+ * the defaults of `fileParsingPolicy` in `package.json`.
+ */
 const noSettings: CoreSettings = {
     datasetSource: () => undefined,
     minecraftVersion: (versions) => versions[0],
@@ -41,6 +54,11 @@ const noSettings: CoreSettings = {
     fileRegex: () => undefined,
     alwaysEnabled: () => undefined,
     customDatasets: () => Promise.resolve([]),
+    parsingGlobPattern: () => '**/*.{yaml,yml}',
+    excludeGlobPattern: () => undefined,
+    parallelParsingLimit: () => 10,
+    parseOnSave: () => true,
+    parseOnModification: () => false,
     onDidChange: () => undefined,
 };
 

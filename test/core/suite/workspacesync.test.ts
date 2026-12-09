@@ -1,0 +1,444 @@
+import * as assert from 'assert';
+
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
+import { setSettings } from '../../../src/core/settings';
+import { defaultSettings } from '../defaultSettings';
+import { MemoryWorkspace } from '../memoryWorkspace';
+import { useShippedFileTypes } from '../shippedDatasets';
+
+const mobs = 'file:///w/MythicMobs/Mobs';
+
+/** A file of the Mobs folder. */
+function mobFile(name: string): string {
+    return `${mobs}/${name}`;
+}
+
+/** A file that defines one Mob. */
+function mob(name: string): string {
+    return `${name}:\n  Type: ZOMBIE\n`;
+}
+
+// The sync reads a workspace in memory: no VS Code, no disk.
+suite('The sync of the store with the workspace', () => {
+    let workspace: MemoryWorkspace;
+    let store: NodeStore;
+    let sync: WorkspaceSync;
+
+    suiteSetup(() => {
+        setSettings(defaultSettings());
+        useShippedFileTypes();
+    });
+
+    teardown(() => setSettings(defaultSettings()));
+
+    /** A sync of a new workspace and store, where paths ignore case or not. */
+    function start(pathsIgnoreCase = false): void {
+        workspace = new MemoryWorkspace();
+        store = new NodeStore({ pathsIgnoreCase });
+        sync = new WorkspaceSync(workspace, store);
+    }
+
+    setup(() => start());
+
+    /** The names of the Mobs in the store. */
+    function mobNames(): string[] {
+        return store
+            .nodesOf('mob')
+            .map(({ name }) => name.text)
+            .sort();
+    }
+
+    /** The Mobs in the store, as `<name> <URI>`. */
+    function mobsAt(): string[] {
+        return store
+            .nodesOf('mob')
+            .map(({ name, uri }) => `${name.text} ${uri}`)
+            .sort();
+    }
+
+    suite('The scan', () => {
+        test('reads an open document with unsaved changes from the editor, and a closed file with a BOM from the disk', async () => {
+            workspace.save(mobFile('open.yml'), mob('SavedMob'));
+            workspace.open(mobFile('open.yml'), mob('UnsavedMob'));
+            workspace.save(mobFile('closed.yml'), `\uFEFF${mob('ClosedMob')}`);
+
+            assert.strictEqual(await sync.scan(), true);
+
+            assert.deepStrictEqual(mobNames(), ['ClosedMob', 'UnsavedMob']);
+        });
+
+        test('reads the text that an open document has once every file is read', async () => {
+            workspace.save(mobFile('typing.yml'), mob('SavedMob'));
+            workspace.open(mobFile('typing.yml'), mob('TypedMob'));
+            workspace.save(mobFile('slow.yml'), mob('SlowMob'));
+            workspace.whileReading(mobFile('slow.yml'), () =>
+                workspace.open(mobFile('typing.yml'), mob('LaterMob'))
+            );
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['LaterMob', 'SlowMob']);
+        });
+
+        test('reads from the editor a document opened and edited during the scan', async () => {
+            workspace.save(mobFile('opened.yml'), mob('SavedMob'));
+            workspace.save(mobFile('slow.yml'), mob('SlowMob'));
+            workspace.whileReading(mobFile('slow.yml'), () =>
+                workspace.open(mobFile('opened.yml'), mob('OpenedMob'))
+            );
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['OpenedMob', 'SlowMob']);
+        });
+
+        test('reads from the disk a document closed without saving during the scan', async () => {
+            workspace.save(mobFile('discarded.yml'), mob('SavedMob'));
+            workspace.open(mobFile('discarded.yml'), mob('DiscardedMob'));
+            workspace.save(mobFile('slow.yml'), mob('SlowMob'));
+            workspace.whileReading(mobFile('slow.yml'), () =>
+                workspace.close(mobFile('discarded.yml'))
+            );
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['SavedMob', 'SlowMob']);
+        });
+
+        test('where paths ignore case, reads an open document whose path is cased otherwise, under its URI', async () => {
+            start(true);
+            workspace.save(mobFile('cased.yml'), mob('SavedMob'));
+            workspace.open(mobFile('CASED.yml'), mob('UnsavedMob'));
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobsAt(), [`UnsavedMob ${mobFile('CASED.yml')}`]);
+        });
+
+        test('where paths keep their case, a document cased otherwise is another file', async () => {
+            workspace.save(mobFile('cased.yml'), mob('SavedMob'));
+            workspace.open(mobFile('CASED.yml'), mob('UnsavedMob'));
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobsAt(), [`SavedMob ${mobFile('cased.yml')}`]);
+        });
+
+        test('reads a closed file saved as UTF-16 with a BOM, as the editor does', async () => {
+            const little = Buffer.from(`\uFEFF${mob('LittleMob')}`, 'utf16le');
+            workspace.save(mobFile('utf16le.yml'), little);
+            const big = Buffer.from(`\uFEFF${mob('BigMob')}`, 'utf16le').swap16();
+            workspace.save(mobFile('utf16be.yml'), big);
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['BigMob', 'LittleMob']);
+        });
+
+        test('reads from the editor an open document whose file cannot be read, and leaves out a closed one', async () => {
+            workspace.save(mobFile('unreadable.yml'), mob('SavedMob'));
+            workspace.makeUnreadable(mobFile('unreadable.yml'));
+            workspace.open(mobFile('unreadable.yml'), mob('UnsavedMob'));
+            workspace.save(mobFile('closed.yml'), mob('ClosedMob'));
+            workspace.makeUnreadable(mobFile('closed.yml'));
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['UnsavedMob']);
+        });
+
+        test('reads a closed file whose rows end with a lone carriage return, as the editor does', async () => {
+            workspace.save(
+                mobFile('oldmac.yml'),
+                'FirstMob:\r  Type: ZOMBIE\rSecondMob:\r  Type: SKELETON\r'
+            );
+
+            await sync.scan();
+
+            const nodes = store
+                .nodesOf('mob')
+                .map(({ name }) => [name.text, name.range.start.line]);
+            assert.deepStrictEqual(nodes, [
+                ['FirstMob', 0],
+                ['SecondMob', 2],
+            ]);
+        });
+
+        test('does not read a file whose type cannot be told, and ends', async () => {
+            const settings = defaultSettings();
+            setSettings({
+                ...settings,
+                fileRegex: (name) => (name === 'Mob' ? '(' : settings.fileRegex(name)),
+            });
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save('file:///w/MythicMobs/Skills/s.yml', 'Skill:\n  Skills:\n  - delay 1\n');
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), []);
+            assert.deepStrictEqual(workspace.steps, [
+                ['find', 2],
+                ['filter', 0],
+                ['read', 0],
+                ['store', 0],
+                ['total', 0],
+            ]);
+        });
+
+        test('reports each step, with the files found, of Nodes, read and stored, then the Nodes', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob') + mob('BMob'));
+            workspace.save(mobFile('b.yml'), mob('CMob'));
+            workspace.save(mobFile('notes.txt'), 'not found');
+            workspace.save('file:///w/elsewhere.yml', 'Not: a file of Nodes\n');
+
+            await sync.scan();
+
+            assert.deepStrictEqual(workspace.steps, [
+                ['find', 3],
+                ['filter', 2],
+                ['read', 2],
+                ['store', 2],
+                ['total', 3],
+            ]);
+        });
+
+        test('reads only the files of the patterns of the settings', async () => {
+            setSettings(
+                defaultSettings({
+                    parsingGlobPattern: () => '**/*.yml',
+                    excludeGlobPattern: () => '**/old/**',
+                })
+            );
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('b.yaml'), mob('BMob'));
+            workspace.save(mobFile('old/c.yml'), mob('CMob'));
+
+            await sync.scan();
+
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('with a parallelParsingLimit of 0, forgets everything and reads nothing', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            setSettings(defaultSettings({ parallelParsingLimit: () => 0 }));
+
+            assert.strictEqual(await sync.scan(), true);
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+    });
+    suite('Files created, deleted and renamed', () => {
+        test('a created file is read from its bytes, with the BOM rules', async () => {
+            const bytes = Buffer.from(`\uFEFF${mob('NewMob')}`, 'utf16le');
+            workspace.save(mobFile('new.yml'), bytes);
+            workspace.save(mobFile('mac.yml'), 'MacMob:\r  Type: ZOMBIE\r');
+
+            assert.strictEqual(
+                await sync.filesCreated([mobFile('new.yml'), mobFile('mac.yml')]),
+                true
+            );
+
+            assert.deepStrictEqual(mobNames(), ['MacMob', 'NewMob']);
+        });
+
+        test('a created file that is open is read from the editor', async () => {
+            workspace.save(mobFile('new.yml'), mob('SavedMob'));
+            workspace.open(mobFile('new.yml'), mob('TypedMob'));
+
+            await sync.filesCreated([mobFile('new.yml')]);
+
+            assert.deepStrictEqual(mobNames(), ['TypedMob']);
+        });
+
+        test('a created file that is no file of Nodes changes nothing', async () => {
+            workspace.save('file:///w/notes.yml', mob('NotAMob'));
+
+            assert.strictEqual(await sync.filesCreated(['file:///w/notes.yml']), false);
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('a created folder is read: the files of the patterns under it (B3)', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('Bosses/boss.yml'), mob('BossMob'));
+            workspace.save(mobFile('Bosses/notes.txt'), mob('NotesMob'));
+
+            assert.strictEqual(await sync.filesCreated([mobs]), true);
+
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BossMob']);
+        });
+
+        test('a created folder under one of Nodes is read (B3)', async () => {
+            workspace.save(mobFile('Bosses/boss.yml'), mob('BossMob'));
+
+            await sync.filesCreated([mobFile('Bosses')]);
+
+            assert.deepStrictEqual(mobNames(), ['BossMob']);
+        });
+
+        test('a deleted file is forgotten', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+            await sync.scan();
+            workspace.delete(mobFile('a.yml'));
+
+            assert.strictEqual(sync.filesDeleted([mobFile('a.yml')]), true);
+
+            assert.deepStrictEqual(mobNames(), ['BMob']);
+        });
+
+        test('a deleted folder forgets every document under it (B2)', async () => {
+            workspace.save(mobFile('Bosses/a.yml'), mob('AMob'));
+            workspace.save(mobFile('Bosses/Deep/b.yml'), mob('BMob'));
+            workspace.save(mobFile('Bossesque.yml'), mob('NextDoorMob'));
+            await sync.scan();
+            workspace.delete(mobFile('Bosses'));
+
+            assert.strictEqual(sync.filesDeleted([mobFile('Bosses')]), true);
+
+            assert.deepStrictEqual(mobNames(), ['NextDoorMob']);
+        });
+
+        test('a renamed file is forgotten at its old path and read from its bytes at its new one', async () => {
+            workspace.save(mobFile('old.yml'), mob('OldMob'));
+            await sync.scan();
+            workspace.move(mobFile('old.yml'), mobFile('new.yml'));
+
+            assert.strictEqual(
+                await sync.filesRenamed([
+                    { oldUri: mobFile('old.yml'), newUri: mobFile('new.yml') },
+                ]),
+                true
+            );
+
+            assert.deepStrictEqual(mobsAt(), [`OldMob ${mobFile('new.yml')}`]);
+        });
+
+        test('a file renamed with a UTF-16 BOM is read as the editor reads it', async () => {
+            workspace.save(mobFile('old.txt'), Buffer.from(`\uFEFF${mob('WideMob')}`, 'utf16le'));
+            workspace.move(mobFile('old.txt'), mobFile('wide.yml'));
+
+            await sync.filesRenamed([{ oldUri: mobFile('old.txt'), newUri: mobFile('wide.yml') }]);
+
+            assert.deepStrictEqual(mobNames(), ['WideMob']);
+        });
+
+        test('a renamed folder moves its documents (B2)', async () => {
+            workspace.save(mobFile('Bosses/a.yml'), mob('AMob'));
+            workspace.save(mobFile('Bosses/Deep/b.yml'), mob('BMob'));
+            await sync.scan();
+            workspace.move(mobFile('Bosses'), mobFile('Elites'));
+
+            await sync.filesRenamed([{ oldUri: mobFile('Bosses'), newUri: mobFile('Elites') }]);
+
+            assert.deepStrictEqual(mobsAt(), [
+                `AMob ${mobFile('Elites/a.yml')}`,
+                `BMob ${mobFile('Elites/Deep/b.yml')}`,
+            ]);
+        });
+
+        test('where paths ignore case, a rename that only changes case leaves one document (B4)', async () => {
+            start(true);
+            workspace.save(mobFile('cased.yml'), mob('SavedMob'));
+            workspace.open(mobFile('CASED.yml'), mob('OpenMob'));
+            await sync.scan();
+            // The editor renames the open document with its file.
+            workspace.move(mobFile('cased.yml'), mobFile('Cased.yml'));
+            workspace.close(mobFile('CASED.yml'));
+            workspace.open(mobFile('Cased.yml'), mob('OpenMob'));
+
+            await sync.filesRenamed([
+                { oldUri: mobFile('cased.yml'), newUri: mobFile('Cased.yml') },
+            ]);
+
+            assert.deepStrictEqual(mobsAt(), [`OpenMob ${mobFile('Cased.yml')}`]);
+        });
+
+        test('where paths ignore case, a deleted file cased otherwise is forgotten (B4)', async () => {
+            start(true);
+            workspace.save(mobFile('cased.yml'), mob('SavedMob'));
+            workspace.open(mobFile('CASED.yml'), mob('OpenMob'));
+            await sync.scan();
+            workspace.close(mobFile('CASED.yml'));
+            workspace.delete(mobFile('cased.yml'));
+
+            sync.filesDeleted([mobFile('cased.yml')]);
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+    });
+
+    suite('Documents saved and edited', () => {
+        const edit = {
+            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+            text: 'x',
+        };
+
+        test('a saved document is read again from its text', async () => {
+            workspace.save(mobFile('a.yml'), mob('OldMob'));
+            await sync.scan();
+
+            assert.strictEqual(
+                sync.documentSaved(mobFile('a.yml'), () => mob('NewMob')),
+                true
+            );
+
+            assert.deepStrictEqual(mobNames(), ['NewMob']);
+        });
+
+        test('without parseOnSave, a saved document is not read again', async () => {
+            workspace.save(mobFile('a.yml'), mob('OldMob'));
+            await sync.scan();
+            setSettings(defaultSettings({ parseOnSave: () => false }));
+
+            assert.strictEqual(
+                sync.documentSaved(mobFile('a.yml'), () => mob('NewMob')),
+                false
+            );
+
+            assert.deepStrictEqual(mobNames(), ['OldMob']);
+        });
+
+        test('an edited document is read again with parseOnModification', async () => {
+            workspace.save(mobFile('a.yml'), mob('OldMob'));
+            await sync.scan();
+            setSettings(defaultSettings({ parseOnModification: () => true }));
+
+            assert.strictEqual(
+                sync.documentChanged(mobFile('a.yml'), () => mob('NewMob'), [edit]),
+                true
+            );
+
+            assert.deepStrictEqual(mobNames(), ['NewMob']);
+        });
+
+        test('without parseOnModification, an edit only drops the marks it made wrong', async () => {
+            const skills = 'file:///w/MythicMobs/Skills/s.yml';
+            const text = 'Skill:\n  Skills:\n  - delay 10\n  - delay 10\n';
+            workspace.save(skills, text);
+            await sync.scan();
+            assert.strictEqual(store.marksOf(skills).length, 2);
+            const typed = {
+                range: { start: { line: 3, character: 4 }, end: { line: 3, character: 4 } },
+                text: '1',
+            };
+
+            assert.strictEqual(
+                sync.documentChanged(skills, () => text, [typed]),
+                true
+            );
+            assert.strictEqual(
+                sync.documentChanged(skills, () => text, [edit]),
+                false
+            );
+
+            assert.strictEqual(store.marksOf(skills).length, 1);
+            assert.deepStrictEqual(
+                store.nodesOf('metaskill').map(({ name }) => name.text),
+                ['Skill']
+            );
+        });
+    });
+});

@@ -5,6 +5,7 @@
  * in the Problems panel, in `src/common/providers/nodeStoreProvider.ts`.
  */
 import type { Range } from 'vscode-languageserver-types';
+import { URI } from 'vscode-uri';
 import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
 import { registryKey } from '@core/objectInfos';
@@ -45,6 +46,7 @@ function nameKey(type: registryKey, name: string): string {
 }
 
 export class NodeStore implements NodeLookup {
+    /** The documents, by {@link keyOf} their URI. */
     private documents = new Map<string, StoredDocument>();
     /** The Nodes of each name: two files can define the same one. */
     private named = new Map<string, MythicNode[]>();
@@ -57,13 +59,41 @@ export class NodeStore implements NodeLookup {
             warn?: () => boolean;
             /** Whether the settings turn a kind of mark on. All are on by default. */
             showMark?: (kind: NodeMark['kind']) => boolean;
+            /**
+             * Whether two `file:` URIs whose paths differ only in case name one document, as on
+             * the disks of Windows and macOS.
+             */
+            pathsIgnoreCase?: boolean;
         } = {}
     ) {}
+
+    /**
+     * The key of a URI: equal for the URIs of one document. Every lookup of a document goes
+     * through it. The store keeps the URI it was given, under which the Findings go.
+     */
+    keyOf(uri: string): string {
+        if (!this.options.pathsIgnoreCase || !uri.startsWith('file:')) {
+            return uri;
+        }
+        const parsed = URI.parse(uri);
+        return parsed.with({ path: parsed.path.toLowerCase() }).toString();
+    }
+
+    /** The URIs of the documents at a URI or under it, as a folder. */
+    urisUnder(folderUri: string): string[] {
+        const folder = this.keyOf(folderUri).replace(/\/$/, '');
+        return [...this.documents]
+            .filter(([key]) => key === folder || key.startsWith(`${folder}/`))
+            .map(([, { uri }]) => uri);
+    }
 
     /** Reads the text of a document and keeps it in place of what was read before. */
     replaceDocument(uri: string, fileType: NodeFileType, text: string): void {
         const before = this.namesIn(uri);
-        this.remove(uri);
+        const stored = this.remove(uri);
+        if (stored && stored.uri !== uri) {
+            this.options.findings?.forget(stored.uri);
+        }
         const document = this.add(uri, fileType, text);
         this.checkLinks(document);
         this.publish(document.uri);
@@ -83,8 +113,8 @@ export class NodeStore implements NodeLookup {
     /** Forgets a document: its Nodes, marks, CodeLenses and warnings together. */
     forgetDocument(uri: string): void {
         const before = this.namesIn(uri);
-        this.remove(uri);
-        this.options.findings?.forget(uri);
+        const stored = this.remove(uri);
+        this.options.findings?.forget(stored?.uri ?? uri);
         this.recheckLinksTo(before, uri);
     }
 
@@ -148,7 +178,7 @@ export class NodeStore implements NodeLookup {
 
     /** The Findings of a document: those of its reading and its Links that name nothing. */
     findingsOf(uri: string): Finding[] {
-        const document = this.documents.get(uri);
+        const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return [];
         }
@@ -157,7 +187,7 @@ export class NodeStore implements NodeLookup {
 
     /** The marks of a document. */
     marksOf(uri: string): readonly NodeMark[] {
-        return this.documents.get(uri)?.marks ?? [];
+        return this.documents.get(this.keyOf(uri))?.marks ?? [];
     }
 
     /** The marks of a document that the settings turn on. */
@@ -172,7 +202,7 @@ export class NodeStore implements NodeLookup {
      * it: every mark from its row down goes. One within a row drops the delay of that row.
      */
     edited(uri: string, changes: readonly { range: Range; text: string }[]): boolean {
-        const document = this.documents.get(uri);
+        const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return false;
         }
@@ -211,7 +241,7 @@ export class NodeStore implements NodeLookup {
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
         const reading = readNodes(text, fileType, uri);
         const document: StoredDocument = { uri, ...reading, brokenLinks: [] };
-        this.documents.set(uri, document);
+        this.documents.set(this.keyOf(uri), document);
         for (const node of document.nodes) {
             const key = nameKey(node.type, node.name.text);
             this.named.set(key, [...(this.named.get(key) ?? []), node]);
@@ -223,12 +253,14 @@ export class NodeStore implements NodeLookup {
         return document;
     }
 
-    private remove(uri: string): void {
-        const document = this.documents.get(uri);
+    /** Takes a document out of the store, and gives what it kept of it. */
+    private remove(uri: string): StoredDocument | undefined {
+        const key = this.keyOf(uri);
+        const document = this.documents.get(key);
         if (!document) {
-            return;
+            return undefined;
         }
-        this.documents.delete(uri);
+        this.documents.delete(key);
         for (const node of document.nodes) {
             const key = nameKey(node.type, node.name.text);
             const left = (this.named.get(key) ?? []).filter((named) => named !== node);
@@ -238,12 +270,13 @@ export class NodeStore implements NodeLookup {
                 this.named.delete(key);
             }
         }
-        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(uri);
+        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(document.uri);
+        return document;
     }
 
     /** The names that a document defines. */
     private namesIn(uri: string): Set<string> {
-        const nodes = this.documents.get(uri)?.nodes ?? [];
+        const nodes = this.documents.get(this.keyOf(uri))?.nodes ?? [];
         return new Set(nodes.map((node) => nameKey(node.type, node.name.text)));
     }
 
@@ -272,8 +305,9 @@ export class NodeStore implements NodeLookup {
         if (names.size === 0) {
             return;
         }
-        for (const document of this.documents.values()) {
-            if (document.uri === except) {
+        const exceptKey = this.keyOf(except);
+        for (const [key, document] of this.documents) {
+            if (key === exceptKey) {
                 continue;
             }
             const linksToName = document.nodes.some((node) =>

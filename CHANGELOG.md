@@ -100,6 +100,9 @@ ExampleMetaskill:
 - Completions after a placeholder with two meta keywords that take arguments, such as `<caster.var.x.indexof{value=a}.formatted.remove{value=b}.`, following the first one instead of the last
 - A sound that a Custom Dataset adds to the `sound` Enum without its sound files stopping the reading of a file that plays it, so the names, links and marks of that file went missing. Such a sound now has no playback button
 - Deleting a line break leaving the marks below it, such as delays and sound playback buttons, on the wrong rows
+- Deleting or renaming a folder leaving the Nodes of its files, with their warnings, marks and CodeLenses. Now they are forgotten, or moved to the new path
+- A folder pasted into the workspace not being read until the next scan
+- Renaming a file by changing only the case of its name counting its Nodes twice on Windows and macOS
 
 ## [1.7.8]
 

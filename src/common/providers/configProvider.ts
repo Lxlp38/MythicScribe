@@ -291,6 +291,12 @@ export const extensionSettings: CoreSettings = {
     fileRegex: (name) => ConfigProvider.registry.fileRegex.get(name),
     alwaysEnabled: () => ConfigProvider.registry.generic.get('alwaysEnabled'),
     customDatasets: customDatasetsOfSettings,
+    parsingGlobPattern: () => ConfigProvider.registry.fileParsingPolicy.get('parsingGlobPattern'),
+    excludeGlobPattern: () => ConfigProvider.registry.fileParsingPolicy.get('excludeGlobPattern'),
+    parallelParsingLimit: () =>
+        ConfigProvider.registry.fileParsingPolicy.get('parallelParsingLimit'),
+    parseOnSave: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnSave'),
+    parseOnModification: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnModification'),
     onDidChange(listener) {
         ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);
         ConfigProvider.registry.generic.registerCallback('configChange', listener);
