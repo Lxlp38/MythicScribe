@@ -133,13 +133,33 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     context.subscriptions.push(...disposables);
 }
 
-type OpenedFile = [NodeFileType, vscode.TextDocument] | null;
-async function openFile(uri: vscode.Uri): Promise<OpenedFile> {
-    const fileType = getNodeFileType(fromVsUri(uri));
+/** A file of Nodes, as the store reads it. */
+interface NodeFile {
+    uri: string;
+    fileType: NodeFileType;
+    text: string;
+}
+
+/** Drops a BOM, as the editor does. */
+const decoder = new TextDecoder();
+
+/**
+ * The text of a file of Nodes: that of its open document, which may have unsaved changes, or else
+ * that on the disk. `null` for a file of no Nodes, which is not read.
+ */
+async function readNodeFile(
+    file: vscode.Uri,
+    openDocuments: Map<string, vscode.TextDocument>
+): Promise<NodeFile | null> {
+    const uri = fromVsUri(file);
+    const fileType = getNodeFileType(uri);
     if (!fileType) {
         return null;
     }
-    return [fileType, await vscode.workspace.openTextDocument(uri)];
+    const text =
+        openDocuments.get(file.toString())?.getText() ??
+        decoder.decode(await vscode.workspace.fs.readFile(file));
+    return { uri, fileType, text };
 }
 
 /** Reads every file of the workspace into the store, in place of what it had. */
@@ -164,7 +184,7 @@ export async function scanAllDocuments(): Promise<void> {
     );
     getLogger().log(`Document Find Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
-    // Process all files, filtering out those that are not relevant and opening up the rest
+    // Process all files, filtering out those that are not relevant and reading the rest
     const limitAmount = ConfigProvider.registry.fileParsingPolicy.get(
         'parallelParsingLimit'
     ) as number;
@@ -176,29 +196,28 @@ export async function scanAllDocuments(): Promise<void> {
     }
     const limit = pLimit(limitAmount);
 
-    const results = await Promise.allSettled(files.map((file) => limit(() => openFile(file))));
+    const openDocuments = new Map(
+        vscode.workspace.textDocuments.map((document) => [document.uri.toString(), document])
+    );
+    const results = await Promise.allSettled(
+        files.map((file) => limit(() => readNodeFile(file, openDocuments)))
+    );
     getLogger().debug(`Found ${results.length} files`);
-    const openedFiles = results
+    const readFiles = results
         .filter((result) => result.status === 'fulfilled')
         .map((result) => result.value)
         .filter((result) => result !== null);
-    getLogger().debug(`Opened ${openedFiles.length} files`);
+    getLogger().debug(`Read ${readFiles.length} files`);
     const rejected = results.filter((result) => result.status === 'rejected');
     if (rejected.length > 0) {
-        getLogger().debug(`Failed to open ${rejected.length} files`);
+        getLogger().debug(`Failed to read ${rejected.length} files`);
         rejected.forEach((rejection, index) =>
             getLogger().debug(`Reason ${index}: ${rejection.reason}`)
         );
     }
-    getLogger().log(`Document Open Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
+    getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
-    nodeStore.replaceAll(
-        openedFiles.map(([fileType, document]) => ({
-            uri: fromVsUri(document.uri),
-            fileType,
-            text: document.getText(),
-        }))
-    );
+    nodeStore.replaceAll(readFiles);
     getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
     getLogger().log(
