@@ -2,11 +2,11 @@
 <div align="center"><h1>MythicScribe</h1></div>
 
 <div align="center">
-    <a href="https://github.com/Lxlp38/MythicScribe/releases">
-      <img alt="GitHub Release" src="https://img.shields.io/github/v/release/Lxlp38/MythicScribe">
+    <a href="https://github.com/MythicScribe/MythicScribe/releases">
+      <img alt="GitHub Release" src="https://img.shields.io/github/v/release/MythicScribe/MythicScribe">
     </a>
-    <a href="https://github.com/Lxlp38/MythicScribe/blob/master/LICENSE.txt">
-      <img alt="GitHub License" src="https://img.shields.io/github/license/Lxlp38/MythicScribe">
+    <a href="https://github.com/MythicScribe/MythicScribe/blob/master/LICENSE.txt">
+      <img alt="GitHub License" src="https://img.shields.io/github/license/MythicScribe/MythicScribe">
     </a>
 </div>
 
@@ -45,28 +45,28 @@ It provides hover text with information about the pointed object and offers auto
 # Features
 
 ## Syntax Highlighting
-![Syntax Highlighting Demo](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/syntax-highlighting-demo.png)
+![Syntax Highlighting Demo](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/syntax-highlighting-demo.png)
 
 ## Autocompletions
-![Autocompletion Demo](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/autocompletion-demo.gif)
-![Autocompletion Demo](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/autocompletion2-demo.gif)
-![Color Picker](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/ColorPicker-demo.gif)
+![Autocompletion Demo](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/autocompletion-demo.gif)
+![Autocompletion Demo](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/autocompletion2-demo.gif)
+![Color Picker](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/ColorPicker-demo.gif)
 
 ## Hover Information
-![Hover Demo](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/hover-demo.gif)
+![Hover Demo](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/hover-demo.gif)
 
 ## Formatter
-![Formatter Demo](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/formatter-demo.gif)
+![Formatter Demo](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/formatter-demo.gif)
 
 ## File Parser
 ### Go To Definition
-![Go To Definition](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/GoToDefinition-demo.gif)
+![Go To Definition](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/GoToDefinition-demo.gif)
 ### Created Skill/Mobs/Items/Stats Autocompletions
-![Node Autocompletions](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeAutocompletion-demo.gif)
+![Node Autocompletions](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/NodeAutocompletion-demo.gif)
 
 ## Config Visualization
-![Node Graph](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeGraph-demo.gif)
-![Node Go To Definition](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeDefinition-demo.gif)
+![Node Graph](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/NodeGraph-demo.gif)
+![Node Go To Definition](https://raw.githubusercontent.com/MythicScribe/MythicScribe/refs/heads/master/demos/NodeDefinition-demo.gif)
 
 
 # Checks
@@ -154,9 +154,9 @@ Earlier versions of MythicScribe cannot read files with a `version`.
 
 # Dev Builds
 
-You can download Dev Builds from the [Github Repository](https://github.com/Lxlp38/MythicScribe) in the following ways
-- The latest dev build is available on the [Dev Build Release](https://github.com/Lxlp38/MythicScribe/releases/tag/dev), always updated to the latest commit on `master`.
-- A build is generated as an artifact and made public for each commit, for a duration of 90 days. You can download it from the commit's associated [Action](https://github.com/Lxlp38/MythicScribe/actions/workflows/commit-build-artifact.yml)
+You can download Dev Builds from the [Github Repository](https://github.com/MythicScribe/MythicScribe) in the following ways
+- The latest dev build is available on the [Dev Build Release](https://github.com/MythicScribe/MythicScribe/releases/tag/dev), always updated to the latest commit on `master`.
+- A build is generated as an artifact and made public for each commit, for a duration of 90 days. You can download it from the commit's associated [Action](https://github.com/MythicScribe/MythicScribe/actions/workflows/commit-build-artifact.yml)
 
 
 # Credits and Acknowledgements

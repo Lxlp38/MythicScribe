@@ -10,7 +10,7 @@ export const PUBLISHED_DATASETS_FILE = `datasets-v${DATASET_SHAPE}.json`;
 export const DATASET_SHAPE_FILE = `datasets-v${DATASET_SHAPE}.shape.json`;
 
 /** Where MythicChecker publishes the newest Published datasets. */
-export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/Lxlp38/MythicScribe-Data/published/${PUBLISHED_DATASETS_FILE}`;
+export const PUBLISHED_DATASETS_URL = `https://raw.githubusercontent.com/MythicScribe/MythicScribe-Data/published/${PUBLISHED_DATASETS_FILE}`;
 
 // The layout of the Published datasets: MythicChecker owns it (its ADR 0004). Every folder and
 // path of it that the extension reads is named here, and nowhere else.

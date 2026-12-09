@@ -140,7 +140,7 @@ export function checkExtensionVersion(context: vscode.ExtensionContext): boolean
     if (version && version !== savedVersion) {
         const checkExtensionVersionOptions: Parameters<typeof showInfoMessageWithOptions>[1] = {
             'Check Changelogs': {
-                target: 'https://github.com/Lxlp38/MythicScribe/blob/master/CHANGELOG.md',
+                target: 'https://github.com/MythicScribe/MythicScribe/blob/master/CHANGELOG.md',
                 type: 'external',
             },
         };
