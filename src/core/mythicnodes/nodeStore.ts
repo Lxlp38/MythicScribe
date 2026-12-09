@@ -1,17 +1,20 @@
 /**
- * The document store: what was read of each document, its Nodes, Findings and marks. It is the
- * only place that replaces or forgets a document. Drawing, CodeLenses, warnings, the graph and
- * the lists of names read from it. The extension keeps the one it uses, and shows its Findings
- * in the Problems panel, in `src/common/providers/nodeStoreProvider.ts`.
+ * The document store: the text of each document and what was read of it, its Nodes, Findings
+ * and marks. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
+ * warnings, the graph, the lists of names and the registry of mechanics, for the Lambda
+ * Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
+ * Problems panel, and has it read its documents again when a new set of Datasets is put in use,
+ * in `src/common/providers/nodeStoreProvider.ts`.
  */
 import type { Range } from 'vscode-languageserver-types';
 import { URI } from 'vscode-uri';
-import { ScribeMechanicHandler, type MythicMechanic } from '@core/datasets/ScribeMechanic';
+import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
+import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
 import { registryKey } from '@core/objectInfos';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
-import { Finding, NodeFileType, NodeMark, readNodes } from './readNodes';
+import { Finding, lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** A document of Nodes, as the store reads it. */
 export interface NodeFile {
@@ -23,6 +26,8 @@ export interface NodeFile {
 /** What the store keeps of a document. */
 interface StoredDocument {
     uri: string;
+    /** The text it was read from, which a new set of Datasets reads again. */
+    text: string;
     nodes: MythicNode[];
     findings: Finding[];
     marks: NodeMark[];
@@ -45,11 +50,28 @@ function nameKey(type: registryKey, name: string): string {
     return `${type}:${name}`;
 }
 
-export class NodeStore implements NodeLookup {
+/** Adds a value to the list of a key. */
+function addTo<T>(map: Map<string, T[]>, key: string, value: T): void {
+    map.set(key, [...(map.get(key) ?? []), value]);
+}
+
+/** Takes a value out of the list of a key, and the key with its last value. */
+function takeFrom<T>(map: Map<string, T[]>, key: string, value: T): void {
+    const left = (map.get(key) ?? []).filter((other) => other !== value);
+    if (left.length > 0) {
+        map.set(key, left);
+    } else {
+        map.delete(key);
+    }
+}
+
+export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     /** The documents, by {@link keyOf} their URI. */
     private documents = new Map<string, StoredDocument>();
     /** The Nodes of each name: two files can define the same one. */
     private named = new Map<string, MythicNode[]>();
+    /** The definitions of the Lambda Mechanics of each name, in lower case, one per Node. */
+    private lambdas = new Map<string, Mechanic[]>();
 
     constructor(
         private readonly options: {
@@ -110,6 +132,19 @@ export class NodeStore implements NodeLookup {
         }
     }
 
+    /**
+     * Reads every document again from the text it keeps, with the file type that its URI has now,
+     * and checks the Links once all are read: what a new set of Datasets asks. No disk is read. A
+     * document whose URI has no file type of Nodes now is forgotten.
+     */
+    readAllAgain(fileTypeOf: (uri: string) => NodeFileType | undefined): void {
+        const documents = [...this.documents.values()].flatMap(({ uri, text }) => {
+            const fileType = fileTypeOf(uri);
+            return fileType ? [{ uri, fileType, text }] : [];
+        });
+        this.replaceAll(documents);
+    }
+
     /** Forgets a document: its Nodes, marks, CodeLenses and warnings together. */
     forgetDocument(uri: string): void {
         const before = this.namesIn(uri);
@@ -123,6 +158,16 @@ export class NodeStore implements NodeLookup {
             this.remove(uri);
         }
         this.options.findings?.forgetAll();
+    }
+
+    /** The definition of the Lambda Mechanic of a name, such as `skill:Foo`, in any case. */
+    lambdaMechanic(name: string): Mechanic | undefined {
+        return this.lambdas.get(name.toLowerCase())?.[0];
+    }
+
+    /** The definition of the Lambda Mechanic of each metaskill that defines one. */
+    lambdaMechanics(): Mechanic[] {
+        return [...this.lambdas.values()].flat();
     }
 
     /** The first Node of the kind with the name. */
@@ -240,15 +285,12 @@ export class NodeStore implements NodeLookup {
 
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
         const reading = readNodes(text, fileType, uri);
-        const document: StoredDocument = { uri, ...reading, brokenLinks: [] };
+        const document: StoredDocument = { uri, text, ...reading, brokenLinks: [] };
         this.documents.set(this.keyOf(uri), document);
         for (const node of document.nodes) {
-            const key = nameKey(node.type, node.name.text);
-            this.named.set(key, [...(this.named.get(key) ?? []), node]);
-            const mechanic = node.metadata.get('lambdaMechanic') as MythicMechanic | undefined;
-            if (mechanic) {
-                ScribeMechanicHandler.registry.mechanic.addLambdaMechanic(uri, mechanic);
-            }
+            addTo(this.named, nameKey(node.type, node.name.text), node);
+            const mechanic = lambdaMechanicOf(node);
+            mechanic?.name.forEach((name) => addTo(this.lambdas, name.toLowerCase(), mechanic));
         }
         return document;
     }
@@ -262,15 +304,10 @@ export class NodeStore implements NodeLookup {
         }
         this.documents.delete(key);
         for (const node of document.nodes) {
-            const key = nameKey(node.type, node.name.text);
-            const left = (this.named.get(key) ?? []).filter((named) => named !== node);
-            if (left.length > 0) {
-                this.named.set(key, left);
-            } else {
-                this.named.delete(key);
-            }
+            takeFrom(this.named, nameKey(node.type, node.name.text), node);
+            const mechanic = lambdaMechanicOf(node);
+            mechanic?.name.forEach((name) => takeFrom(this.lambdas, name.toLowerCase(), mechanic));
         }
-        ScribeMechanicHandler.registry.mechanic.clearLambdaContainer(document.uri);
         return document;
     }
 

@@ -5,8 +5,9 @@
  */
 import type { Command, Range } from 'vscode-languageserver-types';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
-import { MythicMechanic, ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
+import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
+import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
 import { registryKey } from '@core/objectInfos';
 import {
@@ -220,7 +221,10 @@ function firstEntry(body: string, key: string): string | undefined {
         ?.groups?.entry.trim();
 }
 
-/** A metaskill whose description says `@mechanic` is a mechanic too. */
+/**
+ * A metaskill whose description says `@mechanic` is a Lambda Mechanic too. The Node keeps its
+ * definition, which the registry of mechanics pulls from the store: see `lambdaMechanicOf`.
+ */
 function readLambdaMechanic(node: MythicNode): void {
     const description = node.description.text;
     if (!description.includes('@mechanic')) {
@@ -231,11 +235,13 @@ function readLambdaMechanic(node: MythicNode): void {
         documentUri: node.uri,
     });
     if (mechanic) {
-        node.metadata.set(
-            'lambdaMechanic',
-            new MythicMechanic(mechanic, ScribeMechanicHandler.registry.mechanic)
-        );
+        node.metadata.set('lambdaMechanic', mechanic);
     }
+}
+
+/** The definition of the Lambda Mechanic of a Node, if it is a metaskill that defines one. */
+export function lambdaMechanicOf(node: MythicNode): Mechanic | undefined {
+    return node.metadata.get('lambdaMechanic') as Mechanic | undefined;
 }
 
 // --- Sounds ---

@@ -9,16 +9,21 @@ import {
     removeCustomDataset,
 } from './customDatasetCommands';
 import { scanAllDocuments } from '../mythicnodes/utils/NodeEvents';
-import { builtInBuild, readAndUseDatasets } from '../../core/datasets/datasetLoader';
+import { drawMarks } from '../mythicnodes/utils/NodeDecorations';
+import {
+    builtInBuild,
+    readAndUseDatasets,
+    whenDatasetsLoaded,
+} from '../../core/datasets/datasetLoader';
 import { downloadNewerDatasets } from '../../core/datasets/datasetCopies';
 import { datasetHostOf } from './extensionDatasetHost';
 
 /**
- * Loads the Datasets ({@link readAndUseDatasets}), then updates the enabled Plugins and, with
- * `parseOnStartup`, scans the documents again: what changing the Custom datasets runs. A load
- * that a later one replaces stops there.
+ * Loads the Datasets ({@link readAndUseDatasets}), which has the store read its documents again
+ * (`nodeStoreProvider.ts`), then draws the marks and updates the enabled Plugins: what changing
+ * the Custom datasets runs. A load that a later one replaces stops there.
  */
-export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
+async function loadDatasets(context: vscode.ExtensionContext) {
     getLogger().debug(
         'Loading datasets from',
         ConfigProvider.registry.generic.get('datasetSource') || 'undefined'
@@ -27,9 +32,28 @@ export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
     if (!(await readAndUseDatasets(datasetHostOf(context)))) {
         return;
     }
+    drawMarks();
 
     // Updates the plugins list based on newly found ones in datasets
     await finallySetEnabledPlugins();
+}
+
+/** Whether a load has run the scan, or passed it by as `parseOnStartup` is off. */
+let scanned = false;
+
+/**
+ * {@link loadDatasets}, then, the first time only and with `parseOnStartup`, scans the
+ * documents: at start-up. A later set of Datasets does not scan, as the store reads again what
+ * it holds.
+ */
+export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
+    await loadDatasets(context);
+    if (scanned) {
+        return;
+    }
+    scanned = true;
+    // A later load may have replaced this one: the scan waits for a set of Datasets in use.
+    await whenDatasetsLoaded();
     if (ConfigProvider.registry.fileParsingPolicy.get('parseOnStartup')) {
         await scanAllDocuments();
     }
@@ -38,17 +62,17 @@ export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
 export namespace CustomDatasetsHandling {
     export async function handleRemoveCustomDataset(ctx: vscode.ExtensionContext) {
         await removeCustomDataset();
-        await loadDatasetsAndScan(ctx);
+        await loadDatasets(ctx);
     }
 
     export async function handleCreateBundleDataset(ctx: vscode.ExtensionContext) {
         await createBundleDataset();
-        await loadDatasetsAndScan(ctx);
+        await loadDatasets(ctx);
     }
 
     export async function handleAddCustomDataset(ctx: vscode.ExtensionContext) {
         await addCustomDataset();
-        await loadDatasetsAndScan(ctx);
+        await loadDatasets(ctx);
     }
 }
 

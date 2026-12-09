@@ -59,6 +59,17 @@ let latestLoad = 0;
 let inUse: DatasetFiles | undefined;
 let markLoaded: () => void;
 const loaded = new Promise<void>((resolve) => (markLoaded = resolve));
+/** What runs each time a set of Datasets is put in use. */
+const putInUseListeners = new Set<() => void>();
+
+/**
+ * Calls `listener` each time a set of Datasets is put in use, once it is: the store reads its
+ * documents again. It gives what stops it.
+ */
+export function onDidPutInUse(listener: () => void): () => void {
+    putInUseListeners.add(listener);
+    return () => putInUseListeners.delete(listener);
+}
 
 /** Settles once the first set of Datasets is in use: the one signal that the Datasets are ready. */
 export function whenDatasetsLoaded(): Promise<void> {
@@ -72,9 +83,9 @@ export function builtInBuild(): number | undefined {
 
 /**
  * Reads a whole new set of Datasets, the built-in ones and the Custom datasets, then puts it in
- * use at once, in place of the old one, and does nothing more: the documents are not scanned
- * again. Until then the old set stays in use, and nothing of it stays after. It is false when a
- * later load started meanwhile, whose set is put in use instead.
+ * use at once, in place of the old one, and tells the {@link onDidPutInUse} listeners: the
+ * documents are not scanned again. Until then the old set stays in use, and nothing of it stays
+ * after. It is false when a later load started meanwhile, whose set is put in use instead.
  * When no Published datasets can be read, the built-in Datasets in use stay, with the new Custom
  * datasets: broken data never replaces working data.
  * The host gives the copies of the Published datasets, and reads the files of the Custom datasets.
@@ -90,6 +101,13 @@ export async function readAndUseDatasets(host: DatasetHost): Promise<boolean> {
     useDatasets(files);
     // The bench, scripts/bench/scan.ts, parses this line.
     getLogger().debug('Loaded the Datasets in', time.stop());
+    for (const listener of putInUseListeners) {
+        try {
+            listener();
+        } catch (error) {
+            getLogger().error(error, 'Error after a new set of Datasets was put in use');
+        }
+    }
     markLoaded();
     return true;
 }

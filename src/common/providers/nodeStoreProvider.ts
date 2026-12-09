@@ -1,4 +1,7 @@
+import { onDidPutInUse } from '@core/datasets/datasetLoader';
+import { setLambdaMechanics } from '@core/datasets/ScribeMechanic';
 import { setNodesInFiles } from '@core/datasets/ScriptedEnums';
+import { getNodeFileType } from '@core/fileType';
 import { NodeStore } from '@core/mythicnodes/nodeStore';
 
 import { ConfigProvider } from './configProvider';
@@ -6,9 +9,10 @@ import { NodeDiagnosticCollection, reportFindingsTo } from './diagnosticProvider
 
 /**
  * The store of the extension: its Findings go to the Problems panel when the setting says so,
- * and the Enums made of Nodes found in files read it. On Windows and macOS, whose disks ignore
- * case, VS Code takes two `file:` URIs whose paths differ only in case for one document; the web
- * build's `process` says `browser`.
+ * and the Enums made of Nodes found in files and the registry of mechanics, for the Lambda
+ * Mechanics, read it. Each new set of Datasets has it read its documents again, from the text it
+ * keeps. On Windows and macOS, whose disks ignore case, VS Code takes two `file:` URIs whose
+ * paths differ only in case for one document; the web build's `process` says `browser`.
  */
 export const nodeStore = new NodeStore({
     findings: reportFindingsTo(NodeDiagnosticCollection),
@@ -18,3 +22,5 @@ export const nodeStore = new NodeStore({
 });
 
 setNodesInFiles(nodeStore);
+setLambdaMechanics(nodeStore);
+onDidPutInUse(() => nodeStore.readAllAgain(getNodeFileType));

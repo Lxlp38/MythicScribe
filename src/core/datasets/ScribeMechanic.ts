@@ -31,108 +31,29 @@ class MechanicContainer {
         this.classMap.clear();
         this.completionsCache.clear();
     }
-
-    add(mechanic: MythicMechanic, defaultExtend?: string) {
-        this.values.push(mechanic);
-        mechanic.name.forEach((name) => {
-            this.nameMap.set(name.toLowerCase(), mechanic);
-        });
-        this.classMap.set(mechanic.class.toLowerCase(), mechanic);
-        mechanic.name.forEach((name) => {
-            this.completionsCache.set(
-                name.toLowerCase(),
-                mechanicCompletion(mechanic, name, defaultExtend)
-            );
-        });
-    }
-
-    getByName(name: string): MythicMechanic | undefined {
-        return this.nameMap.get(name.toLowerCase());
-    }
-
-    getByClass(name: string): MythicMechanic | undefined {
-        return this.classMap.get(name.toLowerCase());
-    }
 }
 
-class MechanicMultiContainer {
-    private containers: Map<string, MechanicContainer> = new Map();
-    private nameResolutionMap: Map<string, MechanicContainer> = new Map();
-    private classResolutionMap: Map<string, MechanicContainer> = new Map();
+/**
+ * Where the registry of mechanics finds the Lambda Mechanics: the store of the metaskills that
+ * define them, which `activate` gives it. Each is a definition, as the comment gives it: the
+ * registry builds its own Mechanic from it.
+ */
+export interface LambdaMechanicLookup {
+    /** The definition of the Lambda Mechanic of a name, such as `skill:Foo`, in any case. */
+    lambdaMechanic(name: string): Mechanic | undefined;
+    /** The definition of each Lambda Mechanic. */
+    lambdaMechanics(): Mechanic[];
+}
 
-    getContainer(id: string): MechanicContainer {
-        if (!this.containers.has(id)) {
-            this.containers.set(id, new MechanicContainer());
-        }
-        return this.containers.get(id)!;
-    }
+/** The Lambda Mechanics that the registries pull: none until `activate` gives the store. */
+let lambdaLookup: LambdaMechanicLookup = {
+    lambdaMechanic: () => undefined,
+    lambdaMechanics: () => [],
+};
 
-    getContainers(): MechanicContainer[] {
-        return Array.from(this.containers.values());
-    }
-
-    clear() {
-        this.containers.clear();
-        this.nameResolutionMap.clear();
-        this.classResolutionMap.clear();
-    }
-
-    clearContainer(id: string) {
-        if (this.containers.has(id)) {
-            this.containers.get(id)!.clear();
-        }
-    }
-
-    addToContainer(id: string, mechanic: MythicMechanic) {
-        const container = this.getContainer(id);
-        container.add(mechanic);
-    }
-
-    getByNameFromAllContainers(name: string): MythicMechanic | undefined {
-        const lowerName = name.toLowerCase();
-        if (this.nameResolutionMap.has(lowerName)) {
-            const maybeValue = this.nameResolutionMap.get(lowerName)!.getByName(lowerName);
-            if (maybeValue) {
-                return maybeValue;
-            }
-            this.nameResolutionMap.delete(lowerName);
-        }
-        for (const container of this.containers.values()) {
-            const ret = container.getByName(lowerName);
-            if (ret) {
-                this.nameResolutionMap.set(lowerName, container);
-                return ret;
-            }
-        }
-        return undefined;
-    }
-
-    getByClassFromAllContainers(name: string): MythicMechanic | undefined {
-        const lowerName = name.toLowerCase();
-        if (this.classResolutionMap.has(lowerName)) {
-            const maybeValue = this.classResolutionMap.get(lowerName)!.getByClass(lowerName);
-            if (maybeValue) {
-                return maybeValue;
-            }
-            this.classResolutionMap.delete(lowerName);
-        }
-        for (const container of this.containers.values()) {
-            const ret = container.getByClass(lowerName);
-            if (ret) {
-                this.classResolutionMap.set(lowerName, container);
-                return ret;
-            }
-        }
-        return undefined;
-    }
-
-    getCompletionsFromAllContainers(): CompletionItem[] {
-        const completions: CompletionItem[] = [];
-        for (const container of this.containers.values()) {
-            completions.push(...container.completionsCache.values());
-        }
-        return completions;
-    }
+/** Sets where the registry of mechanics finds the Lambda Mechanics: the extension's store. */
+export function setLambdaMechanics(lookup: LambdaMechanicLookup): void {
+    lambdaLookup = lookup;
 }
 
 /** The values of the Enum that gives a mechanic its names. */
@@ -149,11 +70,17 @@ export abstract class AbstractScribeMechanicRegistry {
     /** The folder of the Datasets of the registry, if it has its own. */
     readonly folder: string | undefined = undefined;
     readonly defaultExtend: string | undefined = undefined;
+    /** Whether the metaskills' Lambda Mechanics are of the registry. */
+    protected readonly pullsLambdaMechanics: boolean = false;
 
     private mechanics: MechanicContainer = new MechanicContainer();
     /** The Mechanics of Custom datasets: a name of theirs is shared with none. */
     private customMechanics: Set<MythicMechanic> = new Set();
-    private lambdaMechanics: MechanicMultiContainer = new MechanicMultiContainer();
+    /**
+     * The Mechanic that the registry built from the definition of each Lambda Mechanic: a new
+     * registry builds its own, with the Enums of its set of Datasets.
+     */
+    private lambdaBuilt: WeakMap<Mechanic, MythicMechanic> = new WeakMap();
     /** The mechanics that an Enum gives names to. */
     private enumNamed: Mechanic[] = [];
     /** What they are by each of those names, in lower case. */
@@ -162,11 +89,7 @@ export abstract class AbstractScribeMechanicRegistry {
     get mechanicCompletions() {
         const completions = [...this.mechanics.completionsCache.values()];
         addMechanicCompletions(this.getMechanicsNamedByEnums(), completions, this.defaultExtend);
-        completions.push(...this.lambdaMechanics.getCompletionsFromAllContainers());
-        // console.log(
-        //     'Lambda Completions are',
-        //     this.lambdaMechanics.getCompletionsFromAllContainers()
-        // );
+        addMechanicCompletions(this.lambdaMechanics(), completions, this.defaultExtend);
         return completions;
     }
 
@@ -258,11 +181,7 @@ export abstract class AbstractScribeMechanicRegistry {
     }
 
     getMechanics(): MythicMechanic[] {
-        const allMechanics = [...this.mechanics.values];
-        for (const container of this.lambdaMechanics.getContainers()) {
-            allMechanics.push(...container.values);
-        }
-        return allMechanics;
+        return [...this.mechanics.values, ...this.lambdaMechanics()];
     }
 
     getMechanicByName(name: string): MythicMechanic | undefined {
@@ -270,11 +189,7 @@ export abstract class AbstractScribeMechanicRegistry {
         if (this.mechanics.nameMap.has(lowerName)) {
             return this.mechanics.nameMap.get(lowerName);
         }
-        const maybeMechanic = this.lambdaMechanics.getByNameFromAllContainers(lowerName);
-        if (maybeMechanic) {
-            return maybeMechanic;
-        }
-        return this.getMechanicByEnumName(lowerName);
+        return this.lambdaMechanicByName(lowerName) ?? this.getMechanicByEnumName(lowerName);
     }
 
     /** The Enum is read each time, so that the names follow its values, whenever they come. */
@@ -312,11 +227,32 @@ export abstract class AbstractScribeMechanicRegistry {
         if (this.mechanics.classMap.has(lowerName)) {
             return this.mechanics.classMap.get(lowerName);
         }
-        const maybeMechanic = this.lambdaMechanics.getByClassFromAllContainers(lowerName);
-        if (maybeMechanic) {
-            return maybeMechanic;
+        return this.lambdaMechanics().find(
+            (mechanic) => mechanic.class.toLowerCase() === lowerName
+        );
+    }
+
+    /** The Lambda Mechanics that the store holds now, if they are of the registry. */
+    private lambdaMechanics(): MythicMechanic[] {
+        if (!this.pullsLambdaMechanics) {
+            return [];
         }
-        return undefined;
+        return lambdaLookup.lambdaMechanics().map((definition) => this.lambdaBuiltFrom(definition));
+    }
+
+    private lambdaMechanicByName(lowerName: string): MythicMechanic | undefined {
+        const definition = this.pullsLambdaMechanics && lambdaLookup.lambdaMechanic(lowerName);
+        return definition ? this.lambdaBuiltFrom(definition) : undefined;
+    }
+
+    /** The registry's own Mechanic of a definition, built the first time it is asked. */
+    private lambdaBuiltFrom(definition: Mechanic): MythicMechanic {
+        let mechanic = this.lambdaBuilt.get(definition);
+        if (!mechanic) {
+            mechanic = new MythicMechanic(definition, this);
+            this.lambdaBuilt.set(definition, mechanic);
+        }
+        return mechanic;
     }
 
     emptyDatasets() {
@@ -324,29 +260,13 @@ export abstract class AbstractScribeMechanicRegistry {
         this.customMechanics.clear();
         this.enumNamed = [];
         this.byEnumName.clear();
-        for (const container of this.lambdaMechanics.getContainers()) {
-            container.clear();
-        }
-    }
-
-    addLambdaMechanic(id: string, mechanic: MythicMechanic) {
-        this.lambdaMechanics.addToContainer(id, mechanic);
-        return;
-    }
-
-    clearLambdaContainer(id: string) {
-        this.lambdaMechanics.clearContainer(id);
-    }
-
-    clearAllLambdaContainers() {
-        for (const container of this.lambdaMechanics.getContainers()) {
-            container.clear();
-        }
+        this.lambdaBuilt = new WeakMap();
     }
 }
 class ScribeMechanicRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.MECHANIC;
     override readonly folder: string | undefined = MECHANIC_FOLDERS.mechanic;
+    protected override readonly pullsLambdaMechanics: boolean = true;
 }
 class ScribeAuraComponentRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AURACOMPONENT;
