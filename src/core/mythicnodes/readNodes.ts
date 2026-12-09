@@ -10,6 +10,7 @@ import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
 import { registryKey } from '@core/objectInfos';
+import type { Check } from '@core/packageData';
 import {
     blankComments,
     indentPattern,
@@ -43,8 +44,9 @@ export interface NodeMark {
     command?: Command;
 }
 
-/** Something wrong in the file, which becomes a warning. */
+/** Something wrong in the file, found by one of the Checks (`checks.ts`). */
 export interface Finding {
+    check: Check;
     range: Range;
     message: string;
 }
@@ -160,6 +162,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
         if (kind === 'template') {
             if (node.templates.has(name)) {
                 reading.findings.push({
+                    check: 'duplicate-template',
                     range: place,
                     message: `Duplicate template ${name} found in ${node.type} ${node.name.text}`,
                 });
@@ -170,6 +173,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
         const id = `${option}:${name}`;
         if (option && unique.includes(option) && seen.has(id)) {
             reading.findings.push({
+                check: 'duplicate-entry',
                 range: place,
                 message: `Duplicate ${registry} ${name} found in ${option} of ${node.type} ${node.name.text}`,
             });

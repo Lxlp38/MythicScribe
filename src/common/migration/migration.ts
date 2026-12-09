@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 
+import type { Check, CheckLevel } from '../../core/packageData';
 import { getLogger } from '../providers/loggerProvider';
 
 export async function migrateConfiguration(
@@ -61,8 +62,37 @@ export async function changeCustomDatasetsSource(
     }
 }
 
+/** The Checks that `diagnosticsPolicy.enabled` turned on, before each Check had a level. */
+const checksOfDiagnosticsPolicy: Check[] = [
+    'duplicate-template',
+    'duplicate-entry',
+    'missing-node',
+];
+
+/**
+ * Replaces `diagnosticsPolicy` in a scope that sets it: `enabled: true` sets the Checks it turned
+ * on to `"warning"`, unless `checks` already gives them a level there. Then `diagnosticsPolicy`
+ * goes. Since 1.7.0 it was `{ enabled: false }` by default.
+ */
+export async function migrateDiagnosticsPolicy(scope: vscode.ConfigurationTarget) {
+    const config = vscode.workspace.getConfiguration('MythicScribe');
+    const valueIn = scope === vscode.ConfigurationTarget.Global ? 'globalValue' : 'workspaceValue';
+    const policy = config.inspect<{ enabled?: unknown }>('diagnosticsPolicy')?.[valueIn];
+    if (policy === undefined) {
+        return;
+    }
+    if (policy?.enabled === true) {
+        const checks = config.inspect<Partial<Record<Check, CheckLevel>>>('checks')?.[valueIn];
+        const atWarning = checksOfDiagnosticsPolicy.map((check) => [check, 'warning']);
+        await config.update('checks', { ...Object.fromEntries(atWarning), ...checks }, scope);
+    }
+    await config.update('diagnosticsPolicy', undefined, scope);
+    getLogger().info('Migrated diagnosticsPolicy to checks');
+}
+
 export async function doVersionSpecificMigrations(scope: vscode.ConfigurationTarget) {
     getLogger().debug('Running version specific migrations for', scope.toString());
+    await migrateDiagnosticsPolicy(scope);
     // await Promise.all([
     //     migrateConfiguration('regexForMythicmobsFile', 'fileRegex', 'MythicMobs', scope),
     //     migrateConfiguration('regexForMobFile', 'fileRegex', 'Mob', scope),

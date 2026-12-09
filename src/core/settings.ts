@@ -3,7 +3,13 @@
  * (docs/adr/0001-the-core-does-not-depend-on-vs-code.md): the extension gives it its settings at
  * activation, and until it does the core reads none, as below.
  */
-import type { CustomDatasetElementType, CustomDatasetSource, DatasetSource } from './packageData';
+import type {
+    Check,
+    CheckLevel,
+    CustomDatasetElementType,
+    CustomDatasetSource,
+    DatasetSource,
+} from './packageData';
 
 /** A Custom dataset, as the settings list it: a file, a link, or a Bundle of others. */
 export interface CustomDataset {
@@ -39,13 +45,15 @@ export interface CoreSettings {
     parseOnSave(): boolean | undefined;
     /** Whether a document is read again at each edit. */
     parseOnModification(): boolean | undefined;
+    /** The level of a Check: `off` drops its Findings. */
+    checkLevel(check: Check): CheckLevel;
     /** Calls `listener` each time a setting that the core reads may have changed. */
     onDidChange(listener: () => void): void;
 }
 
 /**
- * No setting set: the newest version, every plugin, the data's patterns, no Custom dataset, and
- * the defaults of `fileParsingPolicy` in `package.json`.
+ * No setting set: the newest version, every plugin, the data's patterns, no Custom dataset, the
+ * defaults of `fileParsingPolicy` in `package.json`, and every Check off.
  */
 const noSettings: CoreSettings = {
     datasetSource: () => undefined,
@@ -59,6 +67,7 @@ const noSettings: CoreSettings = {
     parallelParsingLimit: () => 10,
     parseOnSave: () => true,
     parseOnModification: () => false,
+    checkLevel: () => 'off',
     onDidChange: () => undefined,
 };
 

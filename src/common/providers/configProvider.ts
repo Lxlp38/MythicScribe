@@ -1,7 +1,13 @@
 import * as vscode from 'vscode';
 
 import { getLogger } from './loggerProvider';
-import { attributeAliasUsedInCompletions, DatasetSource, LogLevel } from '../../core/packageData';
+import {
+    attributeAliasUsedInCompletions,
+    Check,
+    CheckLevel,
+    DatasetSource,
+    LogLevel,
+} from '../../core/packageData';
 import { CallbackProvider } from './callbackProvider';
 import type { MarkKind } from '../../core/mythicnodes/readNodes';
 import type { CoreSettings } from '../../core/settings';
@@ -103,9 +109,10 @@ const colorProviderOptionsConfigCache = {
     charColor: undefined as string | undefined,
 };
 
-const diagnosticsPolicyConfigCache = {
-    enabled: undefined as boolean | undefined,
-};
+const checksConfigCache = Object.fromEntries(Check.map((check) => [check, undefined])) as Record<
+    Check,
+    string | undefined
+>;
 
 const nodeGraphConfigCache = {
     wheelSensitivity: undefined as number | undefined,
@@ -128,7 +135,7 @@ class ConfigProviderImpl {
         fileRegex: ConfigCache<typeof fileRegexConfigCache>;
         fileParsingPolicy: ConfigCache<typeof fileParsingPolicyConfigCache>;
         colorProviderOptions: ConfigCache<typeof colorProviderOptionsConfigCache>;
-        diagnosticsPolicy: ConfigCache<typeof diagnosticsPolicyConfigCache>;
+        checks: ConfigCache<typeof checksConfigCache>;
         nodeGraph: ConfigCache<typeof nodeGraphConfigCache>;
         decorationOptions: ConfigCache<typeof decorationOptions>;
         editor: ConfigCache<typeof editorConfigCache>;
@@ -146,10 +153,7 @@ class ConfigProviderImpl {
                 initialCache: colorProviderOptionsConfigCache,
                 prefix: 'colorProviderOptions',
             }),
-            diagnosticsPolicy: new ConfigCache({
-                initialCache: diagnosticsPolicyConfigCache,
-                prefix: 'diagnosticsPolicy',
-            }),
+            checks: new ConfigCache({ initialCache: checksConfigCache, prefix: 'checks' }),
             nodeGraph: new ConfigCache({ initialCache: nodeGraphConfigCache, prefix: 'nodeGraph' }),
             decorationOptions: new ConfigCache({
                 initialCache: decorationOptions,
@@ -283,6 +287,12 @@ function isPluginEnabled(plugin: string | undefined) {
     return maybePlugin;
 }
 
+/** The level of a Check in `MythicScribe.checks`: one that is not a level is `off`. */
+function checkLevel(check: Check): CheckLevel {
+    const level = ConfigProvider.registry.checks.get(check);
+    return CheckLevel.find((known) => known === level) ?? 'off';
+}
+
 /** The settings that the core reads, from those of the extension: `activate` gives them to it. */
 export const extensionSettings: CoreSettings = {
     datasetSource: () => ConfigProvider.registry.generic.get('datasetSource'),
@@ -297,7 +307,9 @@ export const extensionSettings: CoreSettings = {
         ConfigProvider.registry.fileParsingPolicy.get('parallelParsingLimit'),
     parseOnSave: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnSave'),
     parseOnModification: () => ConfigProvider.registry.fileParsingPolicy.get('parseOnModification'),
+    checkLevel,
     onDidChange(listener) {
+        ConfigProvider.registry.checks.registerCallback('configChange', listener);
         ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);
         ConfigProvider.registry.generic.registerCallback('configChange', listener);
     },

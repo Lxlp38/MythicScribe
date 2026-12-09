@@ -35,6 +35,7 @@ It provides hover text with information about the pointed object and offers auto
     - [Go To Definition](#go-to-definition)
     - [Created Skill/Mobs/Items/Stats Autocompletions](#created-skillmobsitemsstats-autocompletions)
   - [Config Visualization](#config-visualization)
+- [Checks](#checks)
 - [Custom Datasets](#custom-datasets)
 - [Known Issues](#known-issues)
 - [Dev Builds](#dev-builds)
@@ -67,6 +68,26 @@ It provides hover text with information about the pointed object and offers auto
 ![Node Graph](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeGraph-demo.gif)
 ![Node Go To Definition](https://raw.githubusercontent.com/Lxlp38/MythicScribe/refs/heads/master/demos/NodeDefinition-demo.gif)
 
+
+# Checks
+
+MythicScribe can look for problems in your config files and show them in the Problems panel. Each kind of problem is a Check, and the `MythicScribe.checks` configuration gives each one a level: `off`, `information`, `warning` or `error`. Every Check is `off` by default.
+
+```json
+"MythicScribe.checks": {
+  "duplicate-template": "warning",
+  "duplicate-entry": "warning",
+  "missing-node": "error"
+}
+```
+
+| Check | What it reports |
+| --- | --- |
+| `duplicate-template` | A template given twice in one config |
+| `duplicate-entry` | The same name twice in a list that must be unique, such as a stat's `TriggerStats` |
+| `missing-node` | A name of a mob, item, metaskill or the like that no file defines |
+
+Each entry of the Problems panel has its Check as its code. A change of the levels shows at once.
 
 # Custom Datasets
 

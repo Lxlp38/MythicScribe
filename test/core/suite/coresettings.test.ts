@@ -27,6 +27,7 @@ function givenSettings(fileRegex: Record<string, string | undefined>) {
         parallelParsingLimit: () => undefined,
         parseOnSave: () => undefined,
         parseOnModification: () => undefined,
+        checkLevel: () => 'off',
         onDidChange: (listener) => listeners.push(listener),
     };
     return { settings, changed: () => listeners.forEach((listener) => listener()) };

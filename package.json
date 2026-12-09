@@ -588,21 +588,74 @@
             "parallelParsingLimit": 10
           }
         },
-        "MythicScribe.diagnosticsPolicy": {
-          "title": "Diagnostics Policy",
-          "description": "The policies to use when showing diagnostics.",
+        "MythicScribe.checks": {
+          "title": "Checks",
+          "markdownDescription": "The level of each Check: a kind of problem that MythicScribe looks for in your config files and shows in the Problems panel. `off` looks for none.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": {
-              "title": "Enable Diagnostics",
-              "type": "boolean",
-              "default": false,
-              "description": "Whether to enable diagnostics."
+            "duplicate-template": {
+              "type": "string",
+              "enum": [
+                "off",
+                "information",
+                "warning",
+                "error"
+              ],
+              "default": "off",
+              "markdownDescription": "A template given twice in one config."
+            },
+            "duplicate-entry": {
+              "type": "string",
+              "enum": [
+                "off",
+                "information",
+                "warning",
+                "error"
+              ],
+              "default": "off",
+              "markdownDescription": "The same name twice in a list that must be unique, such as a stat's `TriggerStats`."
+            },
+            "missing-node": {
+              "type": "string",
+              "enum": [
+                "off",
+                "information",
+                "warning",
+                "error"
+              ],
+              "default": "off",
+              "markdownDescription": "A name of a mob, item, metaskill or the like that no file defines."
+            },
+            "unknown-name": {
+              "type": "string",
+              "enum": [
+                "off",
+                "information",
+                "warning",
+                "error"
+              ],
+              "default": "off",
+              "markdownDescription": "A name on a mechanic line that no dataset knows. `warning` is suggested: MythicMobs rejects an unknown mechanic."
+            },
+            "disabled-plugin-name": {
+              "type": "string",
+              "enum": [
+                "off",
+                "information",
+                "warning",
+                "error"
+              ],
+              "default": "off",
+              "markdownDescription": "A name on a mechanic line that only a plugin disabled in `MythicScribe.enabledPlugins` knows. `information` is suggested: you chose to disable the plugin."
             }
           },
           "default": {
-            "enabled": false
+            "duplicate-template": "off",
+            "duplicate-entry": "off",
+            "missing-node": "off",
+            "unknown-name": "off",
+            "disabled-plugin-name": "off"
           }
         },
         "MythicScribe.colorProviderOptions": {

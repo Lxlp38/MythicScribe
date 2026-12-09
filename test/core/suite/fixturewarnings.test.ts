@@ -30,14 +30,20 @@ suite(
         suiteSetup(async function () {
             this.timeout(60000);
             storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
-            setSettings(defaultSettings());
+            setSettings(defaultSettings({ checkLevel: () => 'warning' }));
             const nodes = new NodeStore();
             mobVariables.value = (context) => getMobVariables(context, nodes);
             await readAndUseDatasets(nodeDatasetHost(storage));
         });
-        suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
+        suiteTeardown(() => {
+            setSettings(defaultSettings());
+            fs.rmSync(storage, { recursive: true });
+        });
 
-        /** Each warning of a scan of the folder, as `<file>:<line>: <message>`. */
+        /**
+         * Each warning of a scan of the folder, with every Check at `"warning"`, as
+         * `<file>:<line>: <check>: <message>`.
+         */
         function scan(): string[] {
             // As scanAllDocuments: the files of the default `parsingGlobPattern` that have a
             // file type whose Nodes are read, read together into one store.
@@ -55,7 +61,10 @@ suite(
             return documents.flatMap(({ file, uri }) =>
                 store
                     .findingsOf(uri)
-                    .map(({ range, message }) => ({ line: range.start.line + 1, message }))
+                    .map(({ check, range, message }) => ({
+                        line: range.start.line + 1,
+                        message: `${check}: ${message}`,
+                    }))
                     .sort((a, b) => a.line - b.line || a.message.localeCompare(b.message))
                     .map(({ line, message }) => `${file}:${line}: ${message}`)
             );

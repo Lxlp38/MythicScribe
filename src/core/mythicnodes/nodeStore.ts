@@ -8,6 +8,7 @@
  */
 import type { Range } from 'vscode-languageserver-types';
 import { URI } from 'vscode-uri';
+import { ShownFinding, shownFindings } from '@core/checks';
 import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
@@ -35,10 +36,13 @@ interface StoredDocument {
     brokenLinks: Finding[];
 }
 
-/** Where the store sends the Findings of each document, such as the Problems panel. */
+/**
+ * Where the store sends the Findings of each document, such as the Problems panel: those of the
+ * Checks that are on, each with its level.
+ */
 export interface FindingsReport {
     /** Shows the Findings of a document, in place of those it showed before. */
-    report(uri: string, findings: Finding[]): void;
+    report(uri: string, findings: ShownFinding[]): void;
     /** Takes away the Findings of a document. */
     forget(uri: string): void;
     /** Takes away the Findings of every document. */
@@ -77,8 +81,6 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         private readonly options: {
             /** Where the Findings go. */
             findings?: FindingsReport;
-            /** Whether to show the warnings now. */
-            warn?: () => boolean;
             /** Whether the settings turn a kind of mark on. All are on by default. */
             showMark?: (kind: NodeMark['kind']) => boolean;
             /**
@@ -221,13 +223,23 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         );
     }
 
-    /** The Findings of a document: those of its reading and its Links that name nothing. */
-    findingsOf(uri: string): Finding[] {
+    /**
+     * The Findings of a document, of the Checks that are on now: those of its reading and its
+     * Links that name nothing.
+     */
+    findingsOf(uri: string): ShownFinding[] {
         const document = this.documents.get(this.keyOf(uri));
         if (!document) {
             return [];
         }
-        return [...document.findings, ...document.brokenLinks];
+        return shownFindings([...document.findings, ...document.brokenLinks]);
+    }
+
+    /** Sends the Findings of every document again: what a change of the levels of the Checks asks. */
+    publishAll(): void {
+        for (const { uri } of this.documents.values()) {
+            this.publish(uri);
+        }
     }
 
     /** The marks of a document. */
@@ -270,17 +282,9 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return document.marks.length < count;
     }
 
-    /** Sends the Findings of a document where they are shown, or takes them away. */
+    /** Sends the Findings of a document where they are shown. */
     private publish(uri: string): void {
-        const { findings, warn } = this.options;
-        if (!findings) {
-            return;
-        }
-        if (warn && !warn()) {
-            findings.forget(uri);
-            return;
-        }
-        findings.report(uri, this.findingsOf(uri));
+        this.options.findings?.report(uri, this.findingsOf(uri));
     }
 
     private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
@@ -331,6 +335,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
             this.linksOf(node)
                 .filter(({ link }) => !isNamed(link, (type, name) => this.hasNode(type, name)))
                 .map(({ link, range }) => ({
+                    check: 'missing-node' as const,
                     range,
                     message: `Unresolved ${link.registry} at ${node.name.text} -> ${link.name}`,
                 }))

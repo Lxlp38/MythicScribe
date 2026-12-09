@@ -59,7 +59,12 @@ suite('Lambda Mechanics and a new set of Datasets', () => {
         this.timeout(60000);
         storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
         customDatasets = [];
-        setSettings(defaultSettings({ customDatasets: () => Promise.resolve(customDatasets) }));
+        setSettings(
+            defaultSettings({
+                customDatasets: () => Promise.resolve(customDatasets),
+                checkLevel: () => 'warning',
+            })
+        );
         mobVariables.value = (context) => getMobVariables(context, store);
         await reload();
     });

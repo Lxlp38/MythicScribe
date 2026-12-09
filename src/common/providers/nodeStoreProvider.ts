@@ -8,15 +8,14 @@ import { ConfigProvider } from './configProvider';
 import { NodeDiagnosticCollection, reportFindingsTo } from './diagnosticProvider';
 
 /**
- * The store of the extension: its Findings go to the Problems panel when the setting says so,
- * and the Enums made of Nodes found in files and the registry of mechanics, for the Lambda
- * Mechanics, read it. Each new set of Datasets has it read its documents again, from the text it
+ * The store of the extension: its Findings go to the Problems panel, at the levels that
+ * `MythicScribe.checks` gives, and all of them again at once when that setting changes. The Enums
+ * made of Nodes found in files and the registry of mechanics, for the Lambda Mechanics, read it. Each new set of Datasets has it read its documents again, from the text it
  * keeps. On Windows and macOS, whose disks ignore case, VS Code takes two `file:` URIs whose
  * paths differ only in case for one document; the web build's `process` says `browser`.
  */
 export const nodeStore = new NodeStore({
     findings: reportFindingsTo(NodeDiagnosticCollection),
-    warn: () => !!ConfigProvider.registry.diagnosticsPolicy.get('enabled'),
     showMark: (kind) => !!ConfigProvider.registry.decorationOptions.get(kind),
     pathsIgnoreCase: process.platform === 'win32' || process.platform === 'darwin',
 });
@@ -24,3 +23,4 @@ export const nodeStore = new NodeStore({
 setNodesInFiles(nodeStore);
 setLambdaMechanics(nodeStore);
 onDidPutInUse(() => nodeStore.readAllAgain(getNodeFileType));
+ConfigProvider.registry.checks.registerCallback('configChange', () => nodeStore.publishAll());

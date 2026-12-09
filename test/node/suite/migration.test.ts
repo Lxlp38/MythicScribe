@@ -6,6 +6,7 @@ import * as sinon from 'sinon';
 import {
     migrateConfiguration,
     changeCustomDatasetsSource,
+    migrateDiagnosticsPolicy,
 } from '../../../src/common/migration/migration';
 
 suite('Config Migration', () => {
@@ -219,6 +220,75 @@ suite('Config Migration', () => {
             });
 
             await changeCustomDatasetsSource('customDatasets', /oldValue/, 'newValue');
+
+            assert.strictEqual(updateStub.called, false);
+        });
+    });
+
+    suite('migrateDiagnosticsPolicy', () => {
+        const global = vscode.ConfigurationTarget.Global;
+        const workspace = vscode.ConfigurationTarget.Workspace;
+
+        /** Settings whose scopes hold the values given, by key. */
+        function givenSettings(
+            values: Record<string, { globalValue?: unknown; workspaceValue?: unknown }>
+        ) {
+            getConfigurationStub.returns({
+                inspect: (key: string) => ({ key, ...values[key] }),
+                get: () => ({}),
+                update: updateStub,
+            });
+        }
+
+        test('enabled turns the three Checks of today to "warning", in each scope, and removes the old setting', async () => {
+            givenSettings({
+                diagnosticsPolicy: {
+                    globalValue: { enabled: true },
+                    workspaceValue: { enabled: true },
+                },
+                checks: { workspaceValue: { 'missing-node': 'error', 'unknown-name': 'warning' } },
+            });
+
+            await migrateDiagnosticsPolicy(global);
+            await migrateDiagnosticsPolicy(workspace);
+
+            assert.deepStrictEqual(updateStub.args, [
+                [
+                    'checks',
+                    {
+                        'duplicate-template': 'warning',
+                        'duplicate-entry': 'warning',
+                        'missing-node': 'warning',
+                    },
+                    global,
+                ],
+                ['diagnosticsPolicy', undefined, global],
+                [
+                    'checks',
+                    {
+                        'duplicate-template': 'warning',
+                        'duplicate-entry': 'warning',
+                        'missing-node': 'error',
+                        'unknown-name': 'warning',
+                    },
+                    workspace,
+                ],
+                ['diagnosticsPolicy', undefined, workspace],
+            ]);
+        });
+
+        test('disabled only removes the old setting', async () => {
+            givenSettings({ diagnosticsPolicy: { globalValue: { enabled: false } } });
+
+            await migrateDiagnosticsPolicy(global);
+
+            assert.deepStrictEqual(updateStub.args, [['diagnosticsPolicy', undefined, global]]);
+        });
+
+        test('a scope that does not set it is left as it is', async () => {
+            givenSettings({ diagnosticsPolicy: { globalValue: { enabled: true } } });
+
+            await migrateDiagnosticsPolicy(workspace);
 
             assert.strictEqual(updateStub.called, false);
         });

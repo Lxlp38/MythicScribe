@@ -208,13 +208,53 @@ suite('Links in the editor', () => {
     });
 
     suite('Warnings', () => {
+        const atWarning = {
+            'duplicate-template': 'warning',
+            'duplicate-entry': 'warning',
+            'missing-node': 'warning',
+        };
+
         setup(async () => {
             await settings().update('fileParsingPolicy', { parseOnModification: true }, global);
-            await settings().update('diagnosticsPolicy', { enabled: true }, global);
+            await settings().update('checks', atWarning, global);
         });
         teardown(async () => {
             await settings().update('fileParsingPolicy', undefined, global);
-            await settings().update('diagnosticsPolicy', undefined, global);
+            await settings().update('checks', undefined, global);
+        });
+
+        /** The entries of the Problems panel for a document, as `<severity> <code>: <message>`. */
+        function entries(document: vscode.TextDocument): string[] {
+            return vscode.languages
+                .getDiagnostics(document.uri)
+                .map(
+                    ({ severity, code, message }) =>
+                        `${vscode.DiagnosticSeverity[severity]} ${String(code)}: ${message}`
+                );
+        }
+
+        test('a change of the level of a Check shows at once, with the Check as code', async () => {
+            const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n');
+            const missing = 'missing-node: Unresolved mob at a -> NoSuchNode';
+            const shown = await eventually(
+                async () => entries(document),
+                (found) => found.length > 0
+            );
+            assert.deepStrictEqual(shown, [`Warning ${missing}`]);
+
+            await settings().update('checks', { ...atWarning, 'missing-node': 'error' }, global);
+            const errors = await eventually(
+                async () => entries(document),
+                (found) => found.some((entry) => entry.startsWith('Error'))
+            );
+            assert.deepStrictEqual(errors, [`Error ${missing}`]);
+
+            await settings().update('checks', { ...atWarning, 'missing-node': 'off' }, global);
+            const none = await eventually(
+                async () => entries(document),
+                (found) => found.length === 0
+            );
+            assert.deepStrictEqual(none, []);
         });
 
         /** The warnings of the text, once the one about `NoSuchNode` is there. */

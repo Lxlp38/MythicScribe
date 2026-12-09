@@ -3,8 +3,11 @@ import * as assert from 'assert';
 import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { ShownFinding } from '../../../src/core/checks';
 import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
-import { Finding } from '../../../src/core/mythicnodes/readNodes';
+import type { CheckLevel } from '../../../src/core/packageData';
+import { setSettings } from '../../../src/core/settings';
+import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
 
 const a = 'untitled:a.yml';
@@ -13,11 +16,11 @@ const b = 'untitled:b.yml';
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
     /** The Findings that the store reported, by document. */
-    let reported: Map<string, Finding[]>;
+    let reported: Map<string, ShownFinding[]>;
     let store: NodeStore;
 
     /** Keeps the Findings that a store reports, as the extension's warnings show them. */
-    function keepFindingsIn(found: Map<string, Finding[]>): FindingsReport {
+    function keepFindingsIn(found: Map<string, ShownFinding[]>): FindingsReport {
         return {
             report: (uri, findings) => found.set(uri, findings),
             forget: (uri) => found.delete(uri),
@@ -25,10 +28,13 @@ suite('The document store', () => {
         };
     }
 
+    // Every Check at `"warning"`, unless a test says otherwise.
     setup(() => {
+        setSettings(defaultSettings({ checkLevel: () => 'warning' }));
         reported = new Map();
         store = new NodeStore({ findings: keepFindingsIn(reported) });
     });
+    suiteTeardown(() => setSettings(defaultSettings()));
 
     /** The messages of the warnings that the store sent for a document. */
     function warnings(uri: string): string[] {
@@ -95,6 +101,54 @@ suite('The document store', () => {
     });
 
     suite('Warnings', () => {
+        test('each names its Check, and has the level that the settings give it', () => {
+            const spawn = nodeFileType('randomspawn', {
+                Types: { type: 'list', of: 'mob', description: '' },
+            });
+            const levels: Record<string, CheckLevel> = { 'missing-node': 'error' };
+            setSettings(defaultSettings({ checkLevel: (check) => levels[check] ?? 'warning' }));
+            store.replaceDocument(a, mobType, 'A:\n  Health: 1\nB:\n  Template: A, A\n');
+            store.replaceDocument(b, spawn, 'S:\n  Types:\n  - Zed\n  - Zed\n');
+
+            const named = (uri: string) =>
+                (reported.get(uri) ?? []).map(({ check, level }) => `${check} ${level}`);
+            assert.deepStrictEqual(
+                [named(a), named(b)],
+                [
+                    ['duplicate-template warning'],
+                    ['duplicate-entry warning', 'missing-node error', 'missing-node error'],
+                ]
+            );
+        });
+
+        test('of a Check that is off are not sent', () => {
+            setSettings(
+                defaultSettings({
+                    checkLevel: (check) => (check === 'missing-node' ? 'off' : 'warning'),
+                })
+            );
+            store.replaceDocument(
+                a,
+                mobType,
+                'A:\n  Health: 1\nB:\n  Template: A, A\n  Mount: Zed\n'
+            );
+
+            assert.deepStrictEqual(warnings(a), ['Duplicate template A found in mob B']);
+            assert.deepStrictEqual(
+                store.findingsOf(a).map(({ check }) => check),
+                ['duplicate-template']
+            );
+        });
+
+        test('are all sent again, at the levels the settings give now', () => {
+            store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
+            setSettings(defaultSettings({ checkLevel: () => 'off' }));
+            assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
+
+            store.publishAll();
+            assert.deepStrictEqual(warnings(a), []);
+        });
+
         test('a Link to a name that no file defines warns', () => {
             store.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
             assert.deepStrictEqual(warnings(a), ['Unresolved mob at Rider -> Zed']);
@@ -133,20 +187,6 @@ suite('The document store', () => {
             assert.deepStrictEqual(
                 reported.get(a)?.map(({ message, range }) => `${message} ${range.start.line}`),
                 ['Duplicate template A found in mob B 3']
-            );
-        });
-
-        test('are not sent while the setting turns them off', () => {
-            const quiet = new NodeStore({
-                findings: keepFindingsIn(reported),
-                warn: () => false,
-            });
-            quiet.replaceDocument(a, mobType, 'Rider:\n  Mount: Zed\n');
-
-            assert.deepStrictEqual(warnings(a), []);
-            assert.deepStrictEqual(
-                quiet.findingsOf(a).map(({ message }) => message),
-                ['Unresolved mob at Rider -> Zed']
             );
         });
     });

@@ -1,4 +1,5 @@
 import packageJson from '../../package.json';
+import type { Check, CheckLevel } from '../../src/core/packageData';
 import { type CoreSettings } from '../../src/core/settings';
 
 const settings = packageJson.contributes.configuration.properties;
@@ -6,6 +7,10 @@ const fileRegex: Record<string, string | undefined> = settings['MythicScribe.fil
 const fileParsingPolicy = settings['MythicScribe.fileParsingPolicy'].default;
 const enabledPlugins: Record<string, boolean | undefined> =
     settings['MythicScribe.enabledPlugins'].default;
+const checks: Record<Check, CheckLevel> = settings['MythicScribe.checks'].default as Record<
+    Check,
+    CheckLevel
+>;
 
 /**
  * The settings that the extension gives the core when the user set none, with `datasetSource`
@@ -24,6 +29,7 @@ export function defaultSettings(more: Partial<CoreSettings> = {}): CoreSettings 
         parallelParsingLimit: () => fileParsingPolicy.parallelParsingLimit,
         parseOnSave: () => fileParsingPolicy.parseOnSave,
         parseOnModification: () => fileParsingPolicy.parseOnModification,
+        checkLevel: (check) => checks[check],
         onDidChange: () => undefined,
         ...more,
     };

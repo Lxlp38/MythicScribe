@@ -8,6 +8,7 @@
   - Only the text that is *after* the `@mechanic` string will be parsed to make the mechanic 
 - `decorationOptions.specificSoundPlayback` configuration to better handle what kind of sound playback decorations should pop up. This configuration defaults to false, hiding all sound playback decoration *except* for the ones on top of Metaskills to play all sounds inside of it. If you want to hide *those* too, the `decorationOptions.soundPlayback` configuration can be set to false to hide those specifically
 - Completion support for variable placeholders' meta keywords
+- `MythicScribe.checks` configuration: a level (`off`, `information`, `warning` or `error`) for each kind of problem that MythicScribe shows in the Problems panel, its Checks: `duplicate-template`, `duplicate-entry` and `missing-node`. All are `off` by default. A change shows at once, without a reload. See "Checks" in the README
 
 ```yaml
 # This piece will not be parsed because it's before the mechanic tag
@@ -34,6 +35,7 @@ ExampleMetaskill:
 - An option's aliases, such as `Model` for an item's `CustomModelData`, get the hover, completions and suggestions of the option, and the hover says which option they stand for. Completions offer only the option, and its hover lists its aliases
 
 ### Changed
+- An entry of the Problems panel has the severity of its Check's level, and the name of the Check as its code. Before, every one was a warning
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics
 - With the `GitHub` dataset source, the datasets come as one file, downloaded in the background at startup and when you run "Load datasets": only when it changed, and never with `Local`. Newer datasets are used from the next start, or at once with "Reload now", file types and Minecraft versions included. A download that fails or is broken never replaces the datasets you have, and an extension update with newer built-in datasets uses those. The datasets that earlier versions downloaded, file by file, are deleted
 - The datasets have a new format, and come with the extension as one file. A datasets file that cannot be read never replaces the datasets in use. The `data` folder stays for earlier versions
@@ -55,6 +57,7 @@ ExampleMetaskill:
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.
+- `MythicScribe.diagnosticsPolicy` configuration, replaced by `MythicScribe.checks`. Where `diagnosticsPolicy.enabled` was `true`, in the user or the workspace settings, `duplicate-template`, `duplicate-entry` and `missing-node` are set to `warning` there, unless `checks` already gives them a level
 
 ### Fixed
 - delay decorations moving around when a newline was added at the end of the delay itself
@@ -79,7 +82,7 @@ ExampleMetaskill:
 - The variables offered below a mob's `Variables` coming from another file that defines a mob of the same name, and leaving out the changes not yet saved
 - With two editors side by side, the one not in focus getting the completions and hovers of the other one's file type
 - A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
-- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `diagnosticsPolicy`, `nodeGraph` and `decorationOptions` settings needing a restart
+- Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `nodeGraph` and `decorationOptions` settings needing a restart
 - Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
 - No hover on targeters (`@`), triggers (`~`) and inline conditions (`?`) on the lines of `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects`
 - No hover on an attribute written after a space after `;`, as `b` in `health{a=1; b=2}`, under `Conditions`
