@@ -100,26 +100,140 @@ export function readMechanicLine(
     offset: number,
     linesOf: LinesOfKey
 ): MechanicLineHere | undefined {
-    const start = rowStart(text, offset);
-    const rowKey = keyOfLine(text.substring(start, rowEnd(text, offset)));
-    if (rowKey) {
-        // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
-        if (offset - start <= rowKey.end) {
-            return undefined;
-        }
-        const reader = new Reader(text, start + rowKey.end + 1);
-        reader.readTo(endOfWord(text, offset));
-        return { key: rowKey.name, ...reader.here(offset) };
+    const start = listStart(text, offset, rowOf(text, rowStart(text, offset)), (below) =>
+        keyAbove(text, below)
+    );
+    if (!start) {
+        return undefined;
     }
-    const key = keyAbove(text, start);
-    const lines = key && linesOf(key.name);
-    const reader = new Reader(text, key ? rowEnd(text, key.at) : 0, lines);
-    reader.readTo(endOfWord(text, offset));
-    return { key: key?.name, lines, ...reader.here(offset) };
+    const list = openList(text, start, linesOf);
+    list.reader.readTo(endOfWord(text, offset));
+    return { ...list.about, ...list.reader.here(offset) };
 }
 
-/** The nearest key in a row above the row that starts at `below`. */
-function keyAbove(text: string, below: number): { name: string; at: number } | undefined {
+/** A key, and where its row starts. */
+interface KeyAt {
+    name: string;
+    at: number;
+}
+
+/** A row: where it starts, and the key it starts with, if it does. */
+interface Row {
+    start: number;
+    key: ReturnType<typeof keyOfLine>;
+}
+
+function rowOf(text: string, start: number): Row {
+    return { start, key: keyOfLine(text.substring(start, rowEnd(text, start))) };
+}
+
+/** Where the list of lines that holds an offset starts, and its key. */
+interface ListStart {
+    from: number;
+    key?: string;
+    /** The key is on the row of the offset, which holds the list after it. */
+    onRow: boolean;
+}
+
+/**
+ * Where the list of lines that holds the offset of the row starts: after the key of the row, or
+ * else below the key above the row, which `keyAbove` says. Undefined on the key of the row.
+ */
+function listStart(
+    text: string,
+    offset: number,
+    row: Row,
+    keyAbove: (below: number) => KeyAt | undefined
+): ListStart | undefined {
+    if (row.key) {
+        return offset - row.start <= row.key.end
+            ? undefined
+            : { from: row.start + row.key.end + 1, key: row.key.name, onRow: true };
+    }
+    const key = keyAbove(row.start);
+    return { from: key ? rowEnd(text, key.at) : 0, key: key?.name, onRow: false };
+}
+
+/** A list of lines to read, and what `readMechanicLine` says of all of it. */
+interface OpenList {
+    reader: Reader;
+    about: Pick<MechanicLineHere, 'key' | 'lines'>;
+}
+
+function openList(text: string, start: ListStart, linesOf: LinesOfKey): OpenList {
+    // The value of a key on its own row, such as `Disguise: x{a=1}`, holds no lines.
+    if (start.onRow) {
+        return { reader: new Reader(text, start.from), about: { key: start.key } };
+    }
+    const lines = start.key === undefined ? undefined : linesOf(start.key);
+    return { reader: new Reader(text, start.from, lines), about: { key: start.key, lines } };
+}
+
+/**
+ * What is at each offset, as `readMechanicLine` says, in one pass: each list of lines is read
+ * once, from its key to its last offset, rather than once for each offset. The offsets must
+ * ascend, as the matches of a regex do: the reading of a list only goes on.
+ */
+export function readMechanicLines(
+    text: string,
+    offsets: number[],
+    linesOf: LinesOfKey
+): (MechanicLineHere | undefined)[] {
+    const keys = keysAbove(text);
+    let row: Row | undefined;
+    let list: (OpenList & { from: number }) | undefined;
+    return offsets.map((offset) => {
+        const end = endOfWord(text, offset);
+        // At the end of its reading, the reader decides on text it has not read yet: whether a
+        // `-` or a line break just before the end starts an entry. Going on from such an end
+        // could differ from reading to a later end at once, so an empty word or a `-` is read on
+        // its own.
+        const word = text.substring(offset, end);
+        if (word === '' || word === '-') {
+            return readMechanicLine(text, offset, linesOf);
+        }
+        const startOfRow = rowStart(text, offset);
+        if (row?.start !== startOfRow) {
+            row = rowOf(text, startOfRow);
+        }
+        const start = listStart(text, offset, row, keys);
+        if (!start) {
+            return undefined;
+        }
+        if (list?.from !== start.from) {
+            list = { from: start.from, ...openList(text, start, linesOf) };
+        }
+        list.reader.readTo(end);
+        return { ...list.about, ...list.reader.here(offset) };
+    });
+}
+
+/**
+ * Says the key above a row, as `keyAbove` does, for rows in ascending order. It reads down from the
+ * top of the text and goes on from the row it reached, so each row is read once over all the rows
+ * asked; `keyAbove` reads up from one row, which is quicker for a single row.
+ */
+function keysAbove(text: string): (below: number) => KeyAt | undefined {
+    let found: KeyAt | undefined;
+    let next = 0;
+    return (below) => {
+        while (next < below) {
+            const end = rowEnd(text, next);
+            const key = keyOfLine(text.substring(next, end));
+            if (key) {
+                found = { name: key.name, at: next };
+            }
+            next = end + 1;
+        }
+        return found;
+    };
+}
+
+/**
+ * The nearest key in a row above the row that starts at `below`, read up from that row. For many
+ * rows in ascending order, `keysAbove` gives the same keys reading each row once.
+ */
+function keyAbove(text: string, below: number): KeyAt | undefined {
     let end = below - 1;
     while (end > 0) {
         const start = rowStart(text, end);
@@ -216,23 +330,28 @@ class Reader {
         }
     }
 
-    /** Skips the comment rows, and starts over at the dash of a new entry. */
+    /**
+     * Skips the next row if it is a comment row, and starts over at the dash of a new entry. A
+     * comment row is skipped to its end, wherever the reading stops, so that a reading can go on
+     * from where it stopped.
+     */
     private newRow(end: number) {
         this.endWord();
-        let next = this.at + 1;
-        while (next < end) {
-            const nextEnd = Math.min(rowEnd(this.text, next), end);
-            const row = this.text.substring(next, nextEnd);
-            if (!isCommentRow(row)) {
-                const content = row.trimStart();
-                const indent = row.length - content.length;
-                if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
-                    this.stack = [this.rootFrame()];
-                }
-                return;
-            }
-            this.at = nextEnd;
-            next = nextEnd + 1;
+        const next = this.at + 1;
+        if (next >= end) {
+            return;
+        }
+        const nextEnd = rowEnd(this.text, next);
+        if (isCommentRow(this.text.substring(next, nextEnd))) {
+            // The loop of `readTo` steps onto the row's line break, which reads the row after it.
+            this.at = nextEnd - 1;
+            return;
+        }
+        const row = this.text.substring(next, Math.min(nextEnd, end));
+        const content = row.trimStart();
+        const indent = row.length - content.length;
+        if (/^-(\s|$)/.test(content) && indent <= this.entryIndent) {
+            this.stack = [this.rootFrame()];
         }
     }
 

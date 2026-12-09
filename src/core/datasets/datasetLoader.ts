@@ -88,6 +88,7 @@ export async function readAndUseDatasets(host: DatasetHost): Promise<boolean> {
         return false;
     }
     useDatasets(files);
+    // The bench, scripts/bench/scan.ts, parses this line.
     getLogger().debug('Loaded the Datasets in', time.stop());
     markLoaded();
     return true;

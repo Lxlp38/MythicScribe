@@ -40,6 +40,8 @@ pnpm test
 
 This builds, then downloads about 1 GB of VS Code into `.vscode-test/` the first time. To share one copy between several checkouts, set `VSCODE_TEST_CACHE` to a shared folder. VS Code prints many unrelated errors during the run: search the output for `passing|failing`.
 
+To time the extension's start and each step of its scan on a folder of config files, in that VS Code, run `pnpm run bench:scan -- <folder> [--runs N]` ([scripts/bench/scan.ts](scripts/bench/scan.ts)).
+
 The tests under `test/web/` run the web build in VS Code for the Web, in a headless Chromium (see [Set up](#set-up)):
 
 ```

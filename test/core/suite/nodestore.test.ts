@@ -47,6 +47,13 @@ suite('The document store', () => {
         );
     });
 
+    test('counts the Nodes of every document, two of one name included', () => {
+        store.replaceDocument(a, mobType, 'Foo:\n  Health: 1\n');
+        store.replaceDocument(b, mobType, 'Bar:\n  Health: 1\nFoo:\n  Health: 2\n');
+
+        assert.strictEqual(store.nodeCount(), 3);
+    });
+
     test('a name stays while another file defines it (B5)', () => {
         store.replaceDocument(a, mobType, 'Foo:\n  Health: 1\n');
         store.replaceDocument(b, mobType, 'Foo:\n  Health: 2\n');

@@ -13,6 +13,7 @@ import { getLogger } from '../../../src/core/log';
 import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { readShippedFile } from '../../core/shippedDatasets';
+import { removeTestFolder } from '../removeTestFolder';
 
 // Each test file has its own copy of the extension's code: here, no Datasets have loaded yet.
 suite('The first load of the Datasets', () => {
@@ -24,7 +25,7 @@ suite('The first load of the Datasets', () => {
     });
 
     suiteTeardown(() => {
-        fs.rmSync(folder, { recursive: true });
+        removeTestFolder(folder);
     });
 
     teardown(() => sinon.restore());

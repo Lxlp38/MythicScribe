@@ -7,7 +7,7 @@ import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionAc
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import type { FileTypeInfo } from '@core/fileType';
-import { linesOfKeys, LinesOfKey, readMechanicLine } from '@core/mechanicLine';
+import { linesOfKeys, LinesOfKey, readMechanicLines } from '@core/mechanicLine';
 import {
     isRegistryKey,
     registryKey,
@@ -378,16 +378,22 @@ function findSpecialOptionLinks(text: string, fileType: string): Link[] {
 
 /** `summon{mob=Zed}`: the value of an attribute whose Enum names Nodes. */
 function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
-    const links: Link[] = [];
-    for (const match of text.matchAll(/=\s*([\w-]+)(?=\s*[;}])/g)) {
-        const start = match.index + match[0].length - match[1].length;
-        const here = readMechanicLine(text, start, linesOf);
+    const values = [...text.matchAll(/=\s*([\w-]+)(?=\s*[;}])/g)].map((match) => ({
+        name: match[1],
+        start: match.index + match[0].length - match[1].length,
+    }));
+    const places = readMechanicLines(
+        text,
+        values.map(({ start }) => start),
+        linesOf
+    );
+    return values.flatMap(({ name, start }, index) => {
+        const here = places[index];
         const registry = registryOfEnum(here?.attribute?.attribute?.enum?.identifier);
-        if (here?.on === 'value' && registry) {
-            links.push(newLink('attribute', registry, match[1], start));
-        }
-    }
-    return links;
+        return here?.on === 'value' && registry
+            ? [newLink('attribute', registry, name, start)]
+            : [];
+    });
 }
 
 /** `- skill:Name` */
@@ -407,17 +413,20 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
     }
     const escaped = actions.map((action) => action.replace(/[^\w]/g, '\\$&'));
     const regex = new RegExp(`(?<=\\s)(${escaped.join('|')})[ \\t]+([\\w-]+)`, 'gi');
-    const links: Link[] = [];
-    for (const match of text.matchAll(regex)) {
-        if (readMechanicLine(text, match.index, linesOf)?.lines !== 'condition') {
-            continue;
+    const matches = [...text.matchAll(regex)];
+    const places = readMechanicLines(
+        text,
+        matches.map((match) => match.index),
+        linesOf
+    );
+    return matches.flatMap((match, index) => {
+        if (places[index]?.lines !== 'condition') {
+            return [];
         }
         const start = match.index + match[0].length - match[2].length;
-        links.push(
-            newLink('conditionAction', registryOfEnum(getArgumentEnum(match[1]))!, match[2], start)
-        );
-    }
-    return links;
+        const registry = registryOfEnum(getArgumentEnum(match[1]))!;
+        return [newLink('conditionAction', registry, match[2], start)];
+    });
 }
 
 // --- Placeholders and comments ---

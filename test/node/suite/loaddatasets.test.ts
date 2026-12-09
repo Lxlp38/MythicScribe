@@ -25,6 +25,7 @@ import { getLogger } from '../../../src/core/log';
 import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
 import { readShippedFile, shippedDatasets, shippedFileTypes } from '../../core/shippedDatasets';
+import { removeTestFolder } from '../removeTestFolder';
 
 // The built-in Datasets are those the extension ships with; the Custom datasets are written here.
 suite('Loading the Datasets', () => {
@@ -70,7 +71,7 @@ suite('Loading the Datasets', () => {
 
     suiteTeardown(() => {
         server.close();
-        fs.rmSync(folder, { recursive: true });
+        removeTestFolder(folder);
     });
 
     setup(() => {
@@ -649,7 +650,7 @@ suite('Loading the Datasets', () => {
         });
 
         test('the storage is cleaned when it does not exist yet', async function () {
-            fs.rmSync(github.globalStorageUri.fsPath, { recursive: true });
+            removeTestFolder(github.globalStorageUri.fsPath);
             await assert.doesNotReject(deleteLeftoverStorage(datasetHostOf(github)));
         });
     });

@@ -732,6 +732,7 @@
     "openweb": "pnpm run compile && vscode-test-web --extensionPath .",
     "scripts": "tsx ./scripts/preScripts.ts && tsx ./scripts/runScripts.ts",
     "data": "tsx ./scripts/downloadDatasets.ts",
+    "bench:scan": "node esbuild.js && tsx ./scripts/bench/scan.ts",
     "prepare": "husky"
   },
   "devDependencies": {

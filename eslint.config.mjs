@@ -68,6 +68,12 @@ export default [
             'no-throw-literal': 'warn', // Prevent throwing literals as exceptions
             'no-console': 'warn', // Discourage console usage
             'no-debugger': 'warn', // Discourage debugger usage
+            // An invisible character (a BOM, a no-break space) in the code, a string, a template
+            // or a regex: write it as an escape, so a reader sees it.
+            'no-irregular-whitespace': [
+                'error',
+                { skipStrings: false, skipTemplates: false, skipRegExps: false },
+            ],
 
             // Import Rules
             'import-x/order': [
