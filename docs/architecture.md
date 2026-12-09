@@ -4,28 +4,28 @@ Each question about a config file has one home module. Ask it there, and add a n
 
 Paths start at `src/core/`, where the core is. Those of the extension are written in full, from `src/common/`.
 
-| Question                                                                                      | Home                                         |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Where do rows start and end, which text is a comment, where does a Node start?                | `textPlaces.ts`                              |
-| Which rows does a line comment cover, and where does the quick fix write it?                  | `textPlaces.ts`                              |
-| Which Schema rule applies here, and what can go on a new line?                                | `schemas/schemaElement.ts`                   |
-| What can be written here?                                                                     | `completionsAt` in `completions.ts`          |
-| What can be written under an Option?                                                          | `schemas/schemaCompletions.ts`               |
-| What can be written here on a Mechanic line?                                                  | `mechanicLineCompletions.ts`                 |
-| What can be written in a comment: a metaskill's tags, the Checks of a line comment?           | `commentCompletions.ts`                      |
-| What kind of file is this, with which Schema?                                                 | `fileType.ts`                                |
-| Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts`           |
-| Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                            |
+| Question                                                                                      | Home                                          |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Where do rows start and end, which text is a comment, where does a Node start?                | `textPlaces.ts`                               |
+| Which rows does a line comment cover, and where does the quick fix write it?                  | `textPlaces.ts`                               |
+| Which Schema rule applies here, and what can go on a new line?                                | `schemas/schemaElement.ts`                    |
+| What can be written here?                                                                     | `completionsAt` in `completions.ts`           |
+| What can be written under an Option?                                                          | `schemas/schemaCompletions.ts`                |
+| What can be written here on a Mechanic line?                                                  | `mechanicLineCompletions.ts`                  |
+| What can be written in a comment: a metaskill's tags, the Checks of a line comment?           | `commentCompletions.ts`                       |
+| What kind of file is this, with which Schema?                                                 | `fileType.ts`                                 |
+| Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts`            |
+| Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                             |
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts` |
-| What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                                   |
-| Where is each segment of a written placeholder, and what completes after its `<` or a `.`?    | `datasets/ScribePlaceholder.ts`              |
-| What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                   |
-| What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`                   |
-| Which Checks are there, at which level, and which does a line comment silence?                | `checks.ts`                                  |
-| Which marks does an edit make wrong?                                                          | `edited` in `mythicnodes/nodeStore.ts`       |
-| Which text of which file does the store hold, and when is it read again?                      | `mythicnodes/workspaceSync.ts`               |
-| What follows from a new set of Datasets?                                                      | `readAllAgain` in `mythicnodes/nodeStore.ts` |
-| Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`                   |
+| What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                                    |
+| Where is each segment of a written placeholder, and what completes after its `<` or a `.`?    | `datasets/ScribePlaceholder.ts`               |
+| What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                    |
+| What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`                    |
+| Which Checks are there, at which level, and which does a line comment silence?                | `checks.ts`                                   |
+| Which marks does an edit make wrong?                                                          | `edited` in `mythicnodes/nodeStore.ts`        |
+| Which text of which file does the store hold, and when is it read again?                      | `mythicnodes/workspaceSync.ts`                |
+| What follows from a new set of Datasets?                                                      | `readAllAgain` in `mythicnodes/nodeStore.ts`  |
+| Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`                    |
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 

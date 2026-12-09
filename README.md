@@ -88,7 +88,7 @@ MythicScribe can look for problems in your config files and show them in the Pro
 | `duplicate-template` | A template given twice in one config |
 | `duplicate-entry` | The same name twice in a list that must be unique, such as a stat's `TriggerStats` |
 | `missing-node` | A name of a mob, item, metaskill or the like that no file defines |
-| `unknown-name` | A name on a mechanic line that no dataset knows: a mechanic, `@targeter`, `~trigger`, condition, `?inlinecondition`, AI goal, AI target or consume effect, also in lists such as `conditions=[ - ... ]` and an inline skill's `[ - ... ]` |
+| `unknown-name` | A name on a mechanic line that no dataset knows: a mechanic, `@targeter`, `~trigger`, condition, `?inlinecondition`, AI goal, AI target, consume effect or aura component, also in lists such as `conditions=[ - ... ]` and an inline skill's `[ - ... ]` |
 | `disabled-plugin-name` | A name on a mechanic line that only plugins turned off in `MythicScribe.enabledPlugins` know, such as `model` with ModelEngine off. It is never an `unknown-name` |
 
 Each entry of the Problems panel has its Check as its code. A change of the levels shows at once.
