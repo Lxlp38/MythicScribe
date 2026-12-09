@@ -144,12 +144,17 @@ interface NodeFile {
 const decoder = new TextDecoder();
 
 /**
- * A file of Nodes that the scan found: its open document, which may have unsaved changes, or else
- * the text on the disk.
+ * A file of Nodes that the scan found: the text on the disk, and its document if it was open when
+ * the scan started, which may have unsaved changes.
  */
-type FoundFile = Omit<NodeFile, 'text'> & ({ document: vscode.TextDocument } | { text: string });
+interface FoundFile extends NodeFile {
+    document?: vscode.TextDocument;
+}
 
-/** The file of Nodes, or `null` for a file of no Nodes, which is not read. */
+/**
+ * The file of Nodes, or `null` for a file of no Nodes, which is not read. The disk is read even
+ * for an open document, which may be closed without saving before the store reads it.
+ */
 async function findNodeFile(
     file: vscode.Uri,
     openDocuments: Map<string, vscode.TextDocument>
@@ -159,23 +164,16 @@ async function findNodeFile(
     if (!fileType) {
         return null;
     }
-    const document = openDocuments.get(file.toString());
-    if (document) {
-        return { uri, fileType, document };
-    }
-    return { uri, fileType, text: decoder.decode(await vscode.workspace.fs.readFile(file)) };
+    const text = decoder.decode(await vscode.workspace.fs.readFile(file));
+    return { uri, fileType, text, document: openDocuments.get(file.toString()) };
 }
 
 /**
- * The file as the store reads it. The text of an open document is taken now, once every file is
- * read, so that an edit typed during the scan is in it.
+ * The file as the store reads it. The text of a document still open is taken now, once every
+ * file is read, so that an edit typed during the scan is in it.
  */
-function textOf(file: FoundFile): NodeFile {
-    if ('text' in file) {
-        return file;
-    }
-    const { document, ...rest } = file;
-    return { ...rest, text: document.getText() };
+function textOf({ document, ...file }: FoundFile): NodeFile {
+    return document && !document.isClosed ? { ...file, text: document.getText() } : file;
 }
 
 /** Reads every file of the workspace into the store, in place of what it had. */
