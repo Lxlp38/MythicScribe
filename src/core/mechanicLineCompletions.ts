@@ -362,7 +362,7 @@ function attributeNames(
     if (!pick) {
         return { inserted: names[0], listed: [...names] };
     }
-    const inserted = names.reduce(pick, names[0]);
+    const inserted = names.reduce((chosen, name) => pick(chosen, name), names[0]);
     return { inserted, listed: [inserted, ...names.filter((name) => name !== inserted)] };
 }
 
