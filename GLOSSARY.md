@@ -28,6 +28,10 @@ _Avoid_: edge, reference
 A problem that MythicScribe reports in a config file, such as a **Link** that names no **Node** or a template defined twice.
 _Avoid_: diagnostic, problem, warning
 
+**Check**:
+A kind of **Finding** that MythicScribe looks for, such as a template defined twice. The user can turn each Check off as a whole.
+_Avoid_: rule, lint, diagnostic code
+
 **Mechanic line**:
 One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word.
 _Avoid_: skill line
