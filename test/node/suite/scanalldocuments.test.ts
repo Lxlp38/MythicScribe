@@ -159,6 +159,40 @@ suite('The scan of the workspace', () => {
         assert.deepStrictEqual(nodes, [['UnsavedMob', document.uri.toString()]]);
     });
 
+    test('reads a closed file saved as UTF-16 with a BOM, as the editor does', async () => {
+        const little = path.join(mobs, 'utf16le.yml');
+        fs.writeFileSync(little, Buffer.from('\uFEFFLittleMob:\n  Type: ZOMBIE\n', 'utf16le'));
+        const big = path.join(mobs, 'utf16be.yml');
+        fs.writeFileSync(big, Buffer.from('\uFEFFBigMob:\n  Type: ZOMBIE\n', 'utf16le').swap16());
+        sinon
+            .stub(vscode.workspace, 'findFiles')
+            .resolves([vscode.Uri.file(little), vscode.Uri.file(big)]);
+
+        await scanAllDocuments();
+
+        assert.deepStrictEqual(mobNames(), ['BigMob', 'LittleMob']);
+    });
+
+    test('reads from the editor an open document whose file cannot be read from the disk', async () => {
+        const open = savedFile('unreadable.yml', 'SavedMob:\n  Type: ZOMBIE\n');
+        await editWithoutSaving(open, 'UnsavedMob:\n  Type: ZOMBIE\n');
+        const fileSystem = vscode.workspace.fs;
+        sinon.stub(vscode.workspace, 'fs').get(() => ({
+            ...fileSystem,
+            readFile: async (uri: vscode.Uri) => {
+                if (uri.toString() === open.toString()) {
+                    throw vscode.FileSystemError.NoPermissions(uri);
+                }
+                return fileSystem.readFile(uri);
+            },
+        }));
+        sinon.stub(vscode.workspace, 'findFiles').resolves([open]);
+
+        await scanAllDocuments();
+
+        assert.deepStrictEqual(mobNames(), ['UnsavedMob']);
+    });
+
     test('reads a closed file whose rows end with a lone carriage return, as the editor does', async () => {
         const closed = savedFile(
             'oldmac.yml',

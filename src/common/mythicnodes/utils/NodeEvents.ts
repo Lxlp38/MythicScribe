@@ -134,14 +134,27 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     context.subscriptions.push(...disposables);
 }
 
-/** Drops a BOM, as the editor does. */
-const decoder = new TextDecoder();
+/** The decoders of a file, by its BOM. Each drops the BOM, as the editor does. */
+const utf8 = new TextDecoder();
+const utf16le = new TextDecoder('utf-16le');
+const utf16be = new TextDecoder('utf-16be');
+
+/**
+ * The text of a file's bytes. A file with a UTF-16 BOM is UTF-16, as the editor reads it; any
+ * other is UTF-8.
+ */
+function decode(bytes: Uint8Array): string {
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+        return utf16le.decode(bytes);
+    }
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+        return utf16be.decode(bytes);
+    }
+    return utf8.decode(bytes);
+}
 
 /** A file of Nodes that the scan found, before it is read. */
 type UnreadFile = Omit<NodeFile, 'text'> & { file: vscode.Uri };
-
-/** A file of Nodes that the scan found, with its text on the disk. */
-type FoundFile = NodeFile & { file: vscode.Uri };
 
 /**
  * The files of Nodes among the files found, with their file type. The others are not read. A file
@@ -165,12 +178,11 @@ function nodeFilesOf(files: vscode.Uri[]): { nodeFiles: UnreadFile[]; failures: 
 }
 
 /**
- * Reads a file of Nodes. The disk is read even for an open document, which may be closed without
- * saving before the store reads it.
+ * The text of a file of Nodes on the disk. The disk is read even for an open document, which may be
+ * closed without saving before the store reads it.
  */
-async function readNodeFile({ file, uri, fileType }: UnreadFile): Promise<FoundFile> {
-    const text = withLineFeeds(decoder.decode(await vscode.workspace.fs.readFile(file)));
-    return { file, uri, fileType, text };
+async function readNodeFile({ file }: UnreadFile): Promise<string> {
+    return withLineFeeds(decode(await vscode.workspace.fs.readFile(file)));
 }
 
 /** The documents open now, by their key. */
@@ -181,18 +193,21 @@ function openDocumentsNow(): Map<string, vscode.TextDocument> {
 }
 
 /**
- * The file as the store reads it. The documents are looked up once every file is read, so that a
- * document opened or edited during the scan gives its text as it is now. That text is kept under
- * the document's URI, under which an edit reads the document again.
+ * The file as the store reads it, or `undefined` for a file closed in the editor that could not be
+ * read. The documents are looked up once every file is read, so that a document opened or edited
+ * during the scan gives its text as it is now, even when its disk could not be read. That text is
+ * kept under the document's URI, under which an edit reads the document again.
  */
 function textOf(
-    { file, ...found }: FoundFile,
+    { file, uri, fileType }: UnreadFile,
+    read: PromiseSettledResult<string>,
     openDocuments: Map<string, vscode.TextDocument>
-): NodeFile {
+): NodeFile | undefined {
     const document = openDocuments.get(documentKey(file));
-    return document && !document.isClosed
-        ? { ...found, uri: fromVsUri(document.uri), text: document.getText() }
-        : found;
+    if (document && !document.isClosed) {
+        return { uri: fromVsUri(document.uri), fileType, text: document.getText() };
+    }
+    return read.status === 'fulfilled' ? { uri, fileType, text: read.value } : undefined;
 }
 
 /**
@@ -256,11 +271,10 @@ export async function scanAllDocuments(): Promise<void> {
     const results = await Promise.allSettled(
         nodeFiles.map((file) => limit(() => readNodeFile(file)))
     );
-    const foundFiles = results
-        .filter((result) => result.status === 'fulfilled')
-        .map((result) => result.value);
     // The bench parses this line.
-    getLogger().debug(`Read ${foundFiles.length} files`);
+    getLogger().debug(
+        `Read ${results.filter((result) => result.status === 'fulfilled').length} files`
+    );
     const reasons = [
         ...failures,
         ...results
@@ -275,7 +289,9 @@ export async function scanAllDocuments(): Promise<void> {
     getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
     const openDocuments = openDocumentsNow();
-    nodeStore.replaceAll(foundFiles.map((file) => textOf(file, openDocuments)));
+    nodeStore.replaceAll(
+        nodeFiles.flatMap((file, index) => textOf(file, results[index], openDocuments) ?? [])
+    );
     // The bench parses this line.
     getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
