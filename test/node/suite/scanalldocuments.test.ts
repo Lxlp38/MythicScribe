@@ -25,7 +25,9 @@ suite('The scan of the workspace', () => {
         fs.mkdirSync(mobs, { recursive: true });
     });
 
-    suiteTeardown(() => fs.rmSync(folder, { recursive: true }));
+    // VS Code may still watch the folder of a document it just closed, which Windows refuses to
+    // delete for a moment.
+    suiteTeardown(() => fs.rmSync(folder, { recursive: true, maxRetries: 10 }));
 
     /** The documents a test edits, which it leaves with unsaved changes. */
     const edited: vscode.Uri[] = [];
