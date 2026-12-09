@@ -108,6 +108,19 @@ suite('The scan of the workspace', () => {
         assert.deepStrictEqual(mobNames(), ['LaterMob', 'SlowMob']);
     });
 
+    test('reads from the editor a document opened and edited during the scan', async () => {
+        const opened = savedFile('opened.yml', 'SavedMob:\n  Type: ZOMBIE\n');
+        const slow = savedFile('slow.yml', 'SlowMob:\n  Type: ZOMBIE\n');
+        whileReading(slow, async () => {
+            await editWithoutSaving(opened, 'OpenedMob:\n  Type: ZOMBIE\n');
+        });
+        sinon.stub(vscode.workspace, 'findFiles').resolves([opened, slow]);
+
+        await scanAllDocuments();
+
+        assert.deepStrictEqual(mobNames(), ['OpenedMob', 'SlowMob']);
+    });
+
     // VS Code tells of a closed document late: a fake one closes at the moment the test says.
     test('reads from the disk a document closed without saving during the scan', async () => {
         const open = savedFile('discarded.yml', 'SavedMob:\n  Type: ZOMBIE\n');

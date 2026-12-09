@@ -137,16 +137,11 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
 /** Drops a BOM, as the editor does. */
 const decoder = new TextDecoder();
 
-/**
- * A file of Nodes that the scan found: the text on the disk, and its document if it was open when
- * the scan started, which may have unsaved changes.
- */
-interface FoundFile extends NodeFile {
-    document?: vscode.TextDocument;
-}
-
 /** A file of Nodes that the scan found, before it is read. */
 type UnreadFile = Omit<NodeFile, 'text'> & { file: vscode.Uri };
+
+/** A file of Nodes that the scan found, with its text on the disk. */
+type FoundFile = NodeFile & { file: vscode.Uri };
 
 /**
  * The files of Nodes among the files found, with their file type. The others are not read. A file
@@ -173,23 +168,31 @@ function nodeFilesOf(files: vscode.Uri[]): { nodeFiles: UnreadFile[]; failures: 
  * Reads a file of Nodes. The disk is read even for an open document, which may be closed without
  * saving before the store reads it.
  */
-async function readNodeFile(
-    { file, uri, fileType }: UnreadFile,
-    openDocuments: Map<string, vscode.TextDocument>
-): Promise<FoundFile> {
+async function readNodeFile({ file, uri, fileType }: UnreadFile): Promise<FoundFile> {
     const text = withLineFeeds(decoder.decode(await vscode.workspace.fs.readFile(file)));
-    return { uri, fileType, text, document: openDocuments.get(documentKey(file)) };
+    return { file, uri, fileType, text };
+}
+
+/** The documents open now, by their key. */
+function openDocumentsNow(): Map<string, vscode.TextDocument> {
+    return new Map(
+        vscode.workspace.textDocuments.map((document) => [documentKey(document.uri), document])
+    );
 }
 
 /**
- * The file as the store reads it. The text of a document still open is taken now, once every
- * file is read, so that an edit typed during the scan is in it. It is kept under the document's
- * URI, under which an edit reads the document again.
+ * The file as the store reads it. The documents are looked up once every file is read, so that a
+ * document opened or edited during the scan gives its text as it is now. That text is kept under
+ * the document's URI, under which an edit reads the document again.
  */
-function textOf({ document, ...file }: FoundFile): NodeFile {
+function textOf(
+    { file, ...found }: FoundFile,
+    openDocuments: Map<string, vscode.TextDocument>
+): NodeFile {
+    const document = openDocuments.get(documentKey(file));
     return document && !document.isClosed
-        ? { ...file, uri: fromVsUri(document.uri), text: document.getText() }
-        : file;
+        ? { ...found, uri: fromVsUri(document.uri), text: document.getText() }
+        : found;
 }
 
 /**
@@ -250,11 +253,8 @@ export async function scanAllDocuments(): Promise<void> {
         'Time Report'
     );
 
-    const openDocuments = new Map(
-        vscode.workspace.textDocuments.map((document) => [documentKey(document.uri), document])
-    );
     const results = await Promise.allSettled(
-        nodeFiles.map((file) => limit(() => readNodeFile(file, openDocuments)))
+        nodeFiles.map((file) => limit(() => readNodeFile(file)))
     );
     const foundFiles = results
         .filter((result) => result.status === 'fulfilled')
@@ -274,7 +274,8 @@ export async function scanAllDocuments(): Promise<void> {
     // The bench parses this line.
     getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
-    nodeStore.replaceAll(foundFiles.map(textOf));
+    const openDocuments = openDocumentsNow();
+    nodeStore.replaceAll(foundFiles.map((file) => textOf(file, openDocuments)));
     // The bench parses this line.
     getLogger().log(`Document Scan Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
