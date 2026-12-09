@@ -1,10 +1,15 @@
 import * as assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 
+import { onDidPutInUse, readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { MemoryWorkspace } from '../memoryWorkspace';
+import { nodeDatasetHost } from '../nodeDatasetHost';
 import { useShippedFileTypes } from '../shippedDatasets';
 
 const mobs = 'file:///w/MythicMobs/Mobs';
@@ -438,6 +443,60 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(
                 store.nodesOf('metaskill').map(({ name }) => name.text),
                 ['Skill']
+            );
+        });
+    });
+
+    // The Datasets that the extension ships, loaded as activate() loads them.
+    suite('A new set of Datasets', () => {
+        let storage: string;
+        let stopReadingAgain: () => void;
+
+        suiteSetup(() => {
+            storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
+        });
+
+        suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
+
+        // As the extension does: each new set of Datasets has the sync read the store again.
+        setup(() => {
+            stopReadingAgain = onDidPutInUse(() => sync.datasetsPutInUse());
+        });
+
+        teardown(() => stopReadingAgain());
+
+        test('reads an open document with unsaved changes from the editor, with its marks', async function () {
+            this.timeout(60000);
+            const skills = 'file:///w/MythicMobs/Skills/s.yml';
+            const saved = 'Skill:\n  Skills:\n  - delay 10\n  - delay 10\n';
+            workspace.save(skills, saved);
+            await sync.scan();
+            const typed = `Other:\n  Skills:\n  - delay 5\n${saved}`;
+            workspace.open(skills, typed);
+            const linesAdded = {
+                range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+                text: 'Other:\n  Skills:\n  - delay 5\n',
+            };
+            assert.strictEqual(
+                sync.documentChanged(skills, () => typed, [linesAdded]),
+                true
+            );
+
+            assert.ok(
+                await readAndUseDatasets(nodeDatasetHost(storage)),
+                'a later load replaced it'
+            );
+
+            assert.deepStrictEqual(
+                store
+                    .nodesOf('metaskill')
+                    .map(({ name }) => name.text)
+                    .sort(),
+                ['Other', 'Skill']
+            );
+            assert.deepStrictEqual(
+                store.marksOf(skills).map(({ range }) => range.start.line),
+                [2, 5, 6]
             );
         });
     });

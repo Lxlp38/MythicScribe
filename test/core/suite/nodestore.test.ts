@@ -241,6 +241,25 @@ suite('The document store', () => {
             assert.deepStrictEqual(ignoring.urisUnder(lower), [upper]);
             assert.deepStrictEqual(store.urisUnder('file:///w/MythicMobs/mobs'), []);
         });
+
+        test('the Nodes of the documents at some URIs, in any case where paths ignore it', () => {
+            const ignoring = new NodeStore({ pathsIgnoreCase: true });
+            ignoring.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+            ignoring.replaceDocument(
+                'file:///w/MythicMobs/Mobs/b.yml',
+                mobType,
+                'Bar:\n  Health: 1\n'
+            );
+            store.replaceDocument(lower, mobType, 'Foo:\n  Health: 1\n');
+
+            assert.deepStrictEqual(
+                ignoring
+                    .nodesIn([upper, 'file:///w/MythicMobs/Mobs/c.yml'])
+                    .map(({ name }) => name.text),
+                ['Foo']
+            );
+            assert.deepStrictEqual(store.nodesIn([upper]), []);
+        });
     });
 
     suite('Built-in names', () => {

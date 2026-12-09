@@ -244,12 +244,10 @@ function startingNodes(selectedElements: selectedElementsType): MythicNode[] {
     if (selectedElements === selectedElementsType.blank) {
         return [];
     }
-    const nodes = registryKey.flatMap((type) => nodeStore.nodesOf(type));
     if (selectedElements === selectedElementsType.all) {
-        return nodes;
+        return registryKey.flatMap((type) => nodeStore.nodesOf(type));
     }
-    const openUris = fetchSelectedElements(selectedElements);
-    return nodes.filter((node) => openUris.includes(node.uri));
+    return nodeStore.nodesIn(fetchSelectedElements(selectedElements));
 }
 
 /** How each bucket of the graph is drawn, over the colour and shape of its kind. */

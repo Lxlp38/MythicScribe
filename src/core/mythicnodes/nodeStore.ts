@@ -3,8 +3,8 @@
  * and marks. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
  * warnings, the graph, the lists of names and the registry of mechanics, for the Lambda
  * Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
- * Problems panel, and has it read its documents again when a new set of Datasets is put in use,
- * in `src/common/providers/nodeStoreProvider.ts`.
+ * Problems panel in `src/common/providers/nodeStoreProvider.ts`, and has it read its documents
+ * again when a new set of Datasets is put in use, in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import type { Range } from 'vscode-languageserver-types';
 import { URI } from 'vscode-uri';
@@ -137,14 +137,18 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     }
 
     /**
-     * Reads every document again from the text it keeps, with the file type that its URI has now,
-     * and checks the Links once all are read: what a new set of Datasets asks. No disk is read. A
+     * Reads every document again, with the file type that its URI has now, and checks the Links
+     * once all are read: what a new set of Datasets asks. A document open in the editor is read
+     * from the text that `openText` gives, else from the text the store keeps: no disk is read. A
      * document whose URI has no file type of Nodes now is forgotten.
      */
-    readAllAgain(fileTypeOf: (uri: string) => NodeFileType | undefined): void {
+    readAllAgain(
+        fileTypeOf: (uri: string) => NodeFileType | undefined,
+        openText: (uri: string) => string | undefined = () => undefined
+    ): void {
         const documents = [...this.documents.values()].flatMap(({ uri, text }) => {
             const fileType = fileTypeOf(uri);
-            return fileType ? [{ uri, fileType, text }] : [];
+            return fileType ? [{ uri, fileType, text: openText(uri) ?? text }] : [];
         });
         this.replaceAll(documents);
     }
@@ -193,6 +197,14 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return [...this.documents.values()].flatMap(({ nodes }) =>
             nodes.filter((node) => node.type === type)
         );
+    }
+
+    /** The Nodes of the documents at the URIs, of every kind. */
+    nodesIn(uris: readonly string[]): MythicNode[] {
+        const keys = new Set(uris.map((uri) => this.keyOf(uri)));
+        return [...this.documents]
+            .filter(([key]) => keys.has(key))
+            .flatMap(([, { nodes }]) => nodes);
     }
 
     /** How many Nodes the documents define, of every kind. */

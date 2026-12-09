@@ -50,7 +50,10 @@ export interface CoreSettings {
     checkLevel(check: Check): CheckLevel;
     /** Which name of an attribute its completion inserts and lists first. */
     attributeAliasUsedInCompletions(): attributeAliasUsedInCompletions | undefined;
-    /** Calls `listener` each time a setting that the core reads may have changed. */
+    /**
+     * Calls `listener` each time a setting that the core keeps something of may have changed: the
+     * file types and the plugins. The levels of the Checks are read each time they are needed.
+     */
     onDidChange(listener: () => void): void;
 }
 

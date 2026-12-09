@@ -328,7 +328,6 @@ export const extensionSettings: CoreSettings = {
     attributeAliasUsedInCompletions: () =>
         ConfigProvider.registry.generic.get('attributeAliasUsedInCompletions'),
     onDidChange(listener) {
-        ConfigProvider.registry.checks.registerCallback('configChange', listener);
         ConfigProvider.registry.fileRegex.registerCallback('configChange', listener);
         ConfigProvider.registry.generic.registerCallback('configChange', listener);
     },

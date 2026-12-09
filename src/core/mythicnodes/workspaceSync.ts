@@ -1,6 +1,6 @@
 /**
  * Which text of which file the store holds, and when it is read again: the scan of the workspace,
- * and the files created, deleted, renamed, saved and edited after it. It reads the workspace
+ * the files created, deleted, renamed, saved and edited after it, and each new set of Datasets. It reads the workspace
  * through a `WorkspacePort`, which the extension makes over VS Code in
  * `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
@@ -189,6 +189,18 @@ export class WorkspaceSync {
             return true;
         }
         return dropped;
+    }
+
+    /**
+     * Reads every document of the store again, as a new set of Datasets asks: an open document's
+     * text, else the text the store keeps. No disk is read.
+     */
+    datasetsPutInUse(): boolean {
+        const openDocuments = this.openDocumentsNow();
+        this.store.readAllAgain(getNodeFileType, (uri) =>
+            openDocuments.get(this.store.keyOf(uri))?.text()
+        );
+        return true;
     }
 
     /** Reads a document's text into the store, if it is a file of Nodes. */
