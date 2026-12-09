@@ -148,13 +148,25 @@ interface FoundFile extends NodeFile {
 /** A file of Nodes that the scan found, before it is read. */
 type UnreadFile = Omit<NodeFile, 'text'> & { file: vscode.Uri };
 
-/** The files of Nodes among the files found, with their file type. The others are not read. */
-function nodeFilesOf(files: vscode.Uri[]): UnreadFile[] {
-    return files.flatMap((file) => {
-        const uri = fromVsUri(file);
-        const fileType = getNodeFileType(uri);
-        return fileType ? [{ file, uri, fileType }] : [];
-    });
+/**
+ * The files of Nodes among the files found, with their file type. The others are not read. A file
+ * whose file type cannot be told is not read either: why is among the failures.
+ */
+function nodeFilesOf(files: vscode.Uri[]): { nodeFiles: UnreadFile[]; failures: unknown[] } {
+    const nodeFiles: UnreadFile[] = [];
+    const failures: unknown[] = [];
+    for (const file of files) {
+        try {
+            const uri = fromVsUri(file);
+            const fileType = getNodeFileType(uri);
+            if (fileType) {
+                nodeFiles.push({ file, uri, fileType });
+            }
+        } catch (error) {
+            failures.push(error);
+        }
+    }
+    return { nodeFiles, failures };
 }
 
 /**
@@ -227,7 +239,7 @@ export async function scanAllDocuments(): Promise<void> {
     }
     const limit = pLimit(limitAmount);
 
-    const nodeFiles = nodeFilesOf(files);
+    const { nodeFiles, failures } = nodeFilesOf(files);
     getLogger().debug(`Found ${files.length} files, ${nodeFiles.length} of them files of Nodes`);
     getLogger().log(
         `Document Filter Time: ${time.step()} ms`,
@@ -245,12 +257,15 @@ export async function scanAllDocuments(): Promise<void> {
         .filter((result) => result.status === 'fulfilled')
         .map((result) => result.value);
     getLogger().debug(`Read ${foundFiles.length} files`);
-    const rejected = results.filter((result) => result.status === 'rejected');
-    if (rejected.length > 0) {
-        getLogger().debug(`Failed to read ${rejected.length} files`);
-        rejected.forEach((rejection, index) =>
-            getLogger().debug(`Reason ${index}: ${rejection.reason}`)
-        );
+    const reasons = [
+        ...failures,
+        ...results
+            .filter((result) => result.status === 'rejected')
+            .map((rejection) => rejection.reason),
+    ];
+    if (reasons.length > 0) {
+        getLogger().debug(`Failed to read ${reasons.length} files`);
+        reasons.forEach((reason, index) => getLogger().debug(`Reason ${index}: ${reason}`));
     }
     getLogger().log(`Document Read Time: ${time.step()} ms`, vscode.LogLevel.Debug, 'Time Report');
 
