@@ -11,7 +11,6 @@ import type { MythicScribeApi } from '../../src/MythicScribe';
 /** What one run writes, for scan.ts to read. Times are in ms from the start of the activation. */
 export interface HostResult {
     activateMs: number;
-    datasetsLoadedMs: number;
     /** When the log said that the scan had ended. */
     scanDoneMs: number;
     /** The lines of the extension's debug log. */
@@ -50,10 +49,11 @@ export async function run(): Promise<void> {
     const start = performance.now();
     const api = await extension.activate();
     const activateMs = performance.now() - start;
+    // The log is polled only from the end of the Dataset load, which the scan follows: its reads
+    // of the log block this thread, which the extension shares, and would slow the load down.
     await api.whenDatasetsLoaded();
-    const datasetsLoadedMs = performance.now() - start;
 
-    // The scan follows the Dataset load: its last line in the log says it has ended.
+    // The last line of the scan in the log says it has ended.
     let log = logLines(logs);
     while (!log.some((line) => line.includes('Finished scanning all documents'))) {
         if (performance.now() - start > SCAN_TIMEOUT_MS) {
@@ -64,6 +64,6 @@ export async function run(): Promise<void> {
     }
     const scanDoneMs = performance.now() - start;
 
-    const result: HostResult = { activateMs, datasetsLoadedMs, scanDoneMs, log };
+    const result: HostResult = { activateMs, scanDoneMs, log };
     fs.writeFileSync(out, JSON.stringify(result));
 }
