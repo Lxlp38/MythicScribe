@@ -61,6 +61,9 @@ ExampleMetaskill:
 - At start-up, MythicScribe reads the workspace's files without opening them as documents, which is faster and no longer makes other YAML extensions check each one
 - Typing `.` in a placeholder, as in `<caster.name.`, suggests what can follow it. Before, the suggestions came only when asked for with Ctrl+Space
 - The repositories moved from `Lxlp38` to the GitHub organization `MythicScribe`: MythicScribe is now at https://github.com/MythicScribe/MythicScribe, and the `GitHub` dataset source downloads the datasets from `MythicScribe/MythicScribe-Data`. The old addresses still lead to the new ones
+- A mechanic, targeter, condition, AI goal, AI target, consume effect or aura component with no options, neither its own nor any it inherits, completes as its name alone, without `{}`, as AI goals such as `float` already did. The `fly` aura component and the `clearalleffects` consume effect now do too
+- The meta keywords after a variable's name, as in `<caster.var.name.`, follow the placeholder data: every scope it gives a `var.[VariableName]` placeholder gets them all, at any depth, such as `<caster.furniture.var.name.`. Before, only `caster`, `target`, `skill`, `world`, `global` and `furniture` did
+- In a Custom Dataset of the new format, an attribute is a boolean, with `true` and `false` as completions, only when its `type` says so: its Java class alone no longer makes it one. Custom Datasets of the old format still take the type from the Java class
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.

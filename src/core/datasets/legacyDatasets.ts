@@ -1,7 +1,7 @@
 // The only code that knows the old shape of the Datasets, which custom datasets can have.
 
-import { readEnumText, typeOfClass } from './attributeValues';
-import { Attribute } from './types/Attribute';
+import { readEnumText } from './attributeValues';
+import { Attribute, TypeWord } from './types/Attribute';
 import { Enum, EnumDatasetValue } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
 
@@ -17,6 +17,24 @@ interface LegacyAttribute {
     default_value: string | null;
     inheritable?: boolean;
 }
+
+/**
+ * The Java classes that say clearly what a value is, the same as in MythicChecker: the type of an
+ * old-shape Attribute, which has only its class. The new shape writes the type itself.
+ */
+const classesOfTypes: Partial<Record<TypeWord, string[]>> = {
+    boolean: ['Boolean', 'PlaceholderBoolean'],
+    string: ['String', 'PlaceholderString', 'VariableScopedName'],
+    integer: ['Integer', 'Long', 'PlaceholderInteger', 'PlaceholderLong'],
+    float: ['Float', 'Double', 'PlaceholderFloat', 'PlaceholderDouble'],
+    vector: ['PlaceholderVector'],
+    list: ['StringList', 'LocationList'],
+};
+const typeOfClass = new Map(
+    Object.entries(classesOfTypes).flatMap(([type, classes]) =>
+        classes.map((name) => [name, type as TypeWord])
+    )
+);
 
 type WithLegacyAttributes<T> = Omit<T, 'attributes'> & { attributes?: LegacyAttribute[] };
 

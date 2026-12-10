@@ -105,7 +105,7 @@ function assertOffered(textWithCursor: string, place: Place, expected: Shown[]):
 
 function object(
     name: string,
-    attributes: { name: string[]; enum?: string }[] = [],
+    attributes: { name: string[]; enum?: string; inheritable?: boolean }[] = [],
     implementsTypes?: string[]
 ): Mechanic {
     return {
@@ -144,7 +144,8 @@ const MECHANICS = [
     again('message', 'message{$0}'),
     again('skill', 'skill{$0}'),
 ];
-const CONDITIONS = [again('incombat', 'incombat{$0}'), again('onground', 'onground{$0}')];
+/** Conditions with no Attributes: their names alone. */
+const CONDITIONS = [plain('incombat'), plain('onground')];
 const COLORS = [plain('BLUE'), plain('RED')];
 
 /** Under a Node of a mob file. */
@@ -273,21 +274,19 @@ suite('Completions', () => {
 
         test('after the dash of each other Object type, its objects', () => {
             assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ' }, [
-                again('meleeattack', 'meleeattack{$0}'),
+                plain('meleeattack'),
             ]);
             assertOffered(mob('  AITargetSelectors:\n  - |'), { trigger: ' ' }, [
-                again('attacker', 'attacker{$0}'),
+                plain('attacker'),
             ]);
-            assertOffered(mob('  ConsumeEffects:\n  - |'), { trigger: ' ' }, [
-                again('heal', 'heal{$0}'),
-            ]);
+            assertOffered(mob('  ConsumeEffects:\n  - |'), { trigger: ' ' }, [plain('heal')]);
         });
 
         test('below a key that holds no lines, nothing', () => {
             assertOffered(mob('  Name:\n  - |'), { trigger: ' ' }, []);
         });
 
-        // A Mechanic's completion is made when the Datasets load, and every request offers it again.
+        // A Mechanic's completion is made at the first request, and every request offers it again.
         test('a second request gets the same items for the Mechanics', () => {
             const skillIn = () => {
                 const { text, offset } = splitCursor(skills(''));
@@ -301,13 +300,59 @@ suite('Completions', () => {
         });
 
         test('a mechanic with two names, an item for each, with its description', () => {
-            useRegistries({ ...object('heal'), name: ['heal', 'h'] });
+            useRegistries({ ...object('heal', [{ name: ['amount'] }]), name: ['heal', 'h'] });
             try {
                 const { text, offset } = splitCursor(skills(''));
                 const heal = (completionsAt(text, offset, fileTypeIn(), ' ') ?? [])
                     .filter(({ detail }) => detail === 'the heal')
                     .map(({ label, insertText }) => `${label}=${insertText}`);
                 assert.deepStrictEqual(heal, ['heal=heal{$0}', 'h=h{$0}']);
+            } finally {
+                useRegistries();
+            }
+        });
+
+        test('a mechanic with no Attributes of its own, but some of its parent, gets braces', () => {
+            const registry = ScribeMechanicHandler.registry;
+            // Each child is added before its parent, one in another registry.
+            registry.aigoal.addMechanic(
+                { ...object('fromothers'), extends: 'mechanic:OtherParent' },
+                { ...object('fromown'), extends: 'OwnParent' },
+                { ...object('fromhidden'), extends: 'HiddenParent' }
+            );
+            registry.aigoal.addMechanic(
+                object('OwnParent', [{ name: ['range'] }]),
+                object('HiddenParent', [{ name: ['secret'], inheritable: false }])
+            );
+            registry.mechanic.addMechanic(object('OtherParent', [{ name: ['speed'] }]));
+            try {
+                assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ' }, [
+                    plain('meleeattack'),
+                    again('fromothers', 'fromothers{$0}'),
+                    again('fromown', 'fromown{$0}'),
+                    plain('fromhidden'),
+                    again('OwnParent', 'OwnParent{$0}'),
+                    again('HiddenParent', 'HiddenParent{$0}'),
+                ]);
+            } finally {
+                useRegistries();
+            }
+        });
+
+        test('a Shared name gets braces when one of its mechanics has Attributes', () => {
+            const registry = ScribeMechanicHandler.registry;
+            registry.consumeeffect.addMechanic({
+                ...object('heal', [{ name: ['amount'] }]),
+                plugin: 'Other',
+            });
+            registry.aitarget.addMechanic({ ...object('attacker'), plugin: 'Other' });
+            try {
+                assertOffered(mob('  ConsumeEffects:\n  - |'), { trigger: ' ' }, [
+                    again('heal (shared by CoreCompletions and Other)', 'heal{$0}'),
+                ]);
+                assertOffered(mob('  AITargetSelectors:\n  - |'), { trigger: ' ' }, [
+                    plain('attacker (shared by CoreCompletions and Other)', 'attacker'),
+                ]);
             } finally {
                 useRegistries();
             }
@@ -402,7 +447,7 @@ suite('Completions', () => {
     });
 
     suite('Targeters', () => {
-        const TARGETERS = [again('Self', 'Self{$0}'), again('Target', 'Target{$0}')];
+        const TARGETERS = [plain('Self'), plain('Target')];
 
         test('after `@`, the targeters', () => {
             assertOffered(skills('damage @'), { trigger: '@' }, TARGETERS);
