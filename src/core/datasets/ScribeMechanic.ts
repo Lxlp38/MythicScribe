@@ -22,14 +22,21 @@ class MechanicContainer {
     values: MythicMechanic[] = [];
     nameMap: Map<string, MythicMechanic> = new Map();
     classMap: Map<string, MythicMechanic> = new Map();
-    /** The completion of each name, by the name in lower case. */
-    completionsCache: Map<string, CompletionItem> = new Map();
+    /** The Mechanic that each name offers, by the name in lower case, with the name as written. */
+    offered: Map<string, { mechanic: MythicMechanic; name: string }> = new Map();
+    /**
+     * The completions of the offered names, made at the first request once the Mechanics are
+     * added: whether a Mechanic gets braces depends on the Attributes it inherits, which a
+     * registry loaded after it may hold.
+     */
+    completions: CompletionItem[] | undefined = undefined;
 
     clear() {
         this.values = [];
         this.nameMap.clear();
         this.classMap.clear();
-        this.completionsCache.clear();
+        this.offered.clear();
+        this.completions = undefined;
     }
 }
 
@@ -69,7 +76,6 @@ export abstract class AbstractScribeMechanicRegistry {
     readonly type: ObjectType = ObjectType.MECHANIC;
     /** The folder of the Datasets of the registry, if it has its own. */
     readonly folder: string | undefined = undefined;
-    readonly defaultExtend: string | undefined = undefined;
     /** Whether the metaskills' Lambda Mechanics are of the registry. */
     protected readonly pullsLambdaMechanics: boolean = false;
 
@@ -92,9 +98,12 @@ export abstract class AbstractScribeMechanicRegistry {
     private disabled: Mechanic[] = [];
 
     get mechanicCompletions() {
-        const completions = [...this.mechanics.completionsCache.values()];
-        addMechanicCompletions(this.getMechanicsNamedByEnums(), completions, this.defaultExtend);
-        addMechanicCompletions(this.lambdaMechanics(), completions, this.defaultExtend);
+        this.mechanics.completions ??= [...this.mechanics.offered.values()].map(
+            ({ mechanic, name }) => mechanicCompletion(mechanic, name)
+        );
+        const completions = [...this.mechanics.completions];
+        addMechanicCompletions(this.getMechanicsNamedByEnums(), completions);
+        addMechanicCompletions(this.lambdaMechanics(), completions);
         return completions;
     }
 
@@ -183,10 +192,8 @@ export abstract class AbstractScribeMechanicRegistry {
     /** Offers the Mechanic by the name, in place of what was offered by it. */
     private offer(mechanic: MythicMechanic, lowerName: string): void {
         const name = mechanic.name.find((own) => own.toLowerCase() === lowerName)!;
-        this.mechanics.completionsCache.set(
-            lowerName,
-            mechanicCompletion(mechanic, name, this.defaultExtend)
-        );
+        this.mechanics.offered.set(lowerName, { mechanic, name });
+        this.mechanics.completions = undefined;
     }
 
     getMechanics(): MythicMechanic[] {
@@ -338,12 +345,10 @@ class ScribeTriggerRegistry extends AbstractScribeMechanicRegistry {
 class ScribeAITargetRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AITARGET;
     override readonly folder: string | undefined = MECHANIC_FOLDERS.aitarget;
-    override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeAIGoalRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.AIGOAL;
     override readonly folder: string | undefined = MECHANIC_FOLDERS.aigoal;
-    override readonly defaultExtend: string = 'WrappedPathfindingGoal';
 }
 class ScribeConsumeEffectRegistry extends AbstractScribeMechanicRegistry {
     override readonly type: ObjectType = ObjectType.CONSUMEEFFECT;
@@ -667,24 +672,21 @@ export const ScribeMechanicHandler = {
     },
 };
 
-function addMechanicCompletions(
-    mechanicList: MythicMechanic[],
-    completionItems: CompletionItem[],
-    defaultExtend?: string
-) {
+function addMechanicCompletions(mechanicList: MythicMechanic[], completionItems: CompletionItem[]) {
     mechanicList.forEach((mechanic: MythicMechanic) => {
         mechanic.name.forEach((name: string) => {
-            completionItems.push(mechanicCompletion(mechanic, name, defaultExtend));
+            completionItems.push(mechanicCompletion(mechanic, name));
         });
     });
 }
 
-/** The completion of a Mechanic by one of its names. A Shared name says the plugins that share it. */
-function mechanicCompletion(
-    mechanic: MythicMechanic,
-    name: string,
-    defaultExtend: string | undefined
-): CompletionItem {
+/**
+ * The completion of a Mechanic by one of its names. A Shared name says the plugins that share it.
+ * A Mechanic with no Attributes, its own and those it inherits alike, puts in its name alone; any
+ * other puts in braces and asks for completions in them. Ask it once every registry is loaded:
+ * it resolves what the Mechanic inherits.
+ */
+function mechanicCompletion(mechanic: MythicMechanic, name: string): CompletionItem {
     const shared = mechanic.mechanics();
     const completionItem: CompletionItem = {
         label: name,
@@ -695,12 +697,7 @@ function mechanicCompletion(
     if (shared.length > 1) {
         completionItem.labelDetails = { description: `shared by ${joinedPlugins(shared)}` };
     }
-    if (
-        mechanic.getMyAttributes().length === 0 &&
-        mechanic.extends &&
-        defaultExtend &&
-        mechanic.extends === defaultExtend
-    ) {
+    if (mechanic.getAttributes().length === 0) {
         completionItem.insertText = name;
     } else {
         completionItem.insertText = name + '{$0}';
