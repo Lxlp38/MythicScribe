@@ -3,7 +3,6 @@ import { HangingObject } from '@core/utils/HangingObject';
 import { type FileType } from '../fileTypes';
 import {
     getKeySchema,
-    keyAliases,
     Schema,
     SchemaContext,
     SchemaElement,
@@ -11,7 +10,7 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { getLogger } from '../log';
-import { type BuiltInDatasets, META_DATASETS, SCHEMAS_FOLDER } from './publishedDatasets';
+import { type BuiltInDatasets, SCHEMAS_FOLDER } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
 import { getScribeEnumHandler } from './ScribeEnum';
 import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
@@ -185,15 +184,4 @@ export function setSchemaDatasets(files: SchemaFile[]): void {
     }
     updateLineKeys();
     getLogger().debug(`Loaded ${files.length} Schemas`);
-}
-
-export function readKeyAliases(datasets: BuiltInDatasets): Record<string, string[]> {
-    return datasets.object(META_DATASETS.keyAliases);
-}
-
-/** Puts the key aliases of a new set of Datasets in use: a list that it lacks is emptied. */
-export function setKeyAliases(data: Record<string, string[]>): void {
-    for (const [name, keys] of Object.entries(keyAliases)) {
-        replaceArray(keys, data[name] ?? []);
-    }
 }

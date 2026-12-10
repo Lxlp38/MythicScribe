@@ -11,7 +11,6 @@ import {
 } from '@core/datasets/ScribeMechanic';
 import { lineObjectTypes, type LineObjectType } from '@core/datasets/types/Schema';
 import type { FileTypeInfo } from '@core/fileType';
-import { keyAliases } from '@core/objectInfos';
 import { keyOfLine } from '@core/schemas/schemaElement';
 import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@core/textPlaces';
 
@@ -69,27 +68,19 @@ export interface MechanicLineHere {
 
 /**
  * The keys that hold lines of an Object type in a file of the type: only what its Schema
- * says. In a file with no type, the global list of `meta/keyaliases.json` says it.
+ * says. A file with no type has none.
  */
 export function keysOfLines(
     type: Pick<FileTypeInfo, 'lineKeys'> | null | undefined,
     lines: LineObjectType
 ): string[] {
-    return type ? type.lineKeys(lines) : keyAliases[aliasesOf[lines]];
+    return type ? type.lineKeys(lines) : [];
 }
 
 /** What the lines under a key are in a file of the type. See `keysOfLines`. */
 export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
     return (key) => lineObjectTypes.find((lines) => keysOfLines(type, lines).includes(key));
 }
-
-const aliasesOf: Record<LineObjectType, keyof typeof keyAliases> = {
-    mechanic: 'Skills',
-    condition: 'Conditions',
-    aigoal: 'AIGoalSelectors',
-    aitarget: 'AITargetSelectors',
-    consumeeffect: 'ConsumeEffects',
-};
 
 /**
  * What is at `offset` of a mechanic line of the text. The line is read from the key above

@@ -22,13 +22,7 @@ import {
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
-import {
-    readKeyAliases,
-    readSchemaDatasets,
-    type SchemaFile,
-    setKeyAliases,
-    setSchemaDatasets,
-} from './schemaDatasets';
+import { readSchemaDatasets, type SchemaFile, setSchemaDatasets } from './schemaDatasets';
 import { addScriptedEnums } from './ScriptedEnums';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
@@ -42,7 +36,6 @@ interface BuiltInFiles {
     enums: { identifier: string; path: string; values: Enum }[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
     schemas: SchemaFile[];
-    keyAliases: Record<string, string[]>;
     conditionActions: Enum;
     placeholders: PlaceholderFiles;
     fileTypes: Record<string, FileType>;
@@ -133,7 +126,6 @@ function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFile
         enums: readEnums(datasets, getSettings().minecraftVersion(versions)),
         mechanics: readMechanics(datasets),
         schemas: readSchemaDatasets(datasets),
-        keyAliases: readKeyAliases(datasets),
         conditionActions: readConditionActions(datasets),
         placeholders: readPlaceholders(datasets),
         fileTypes: datasets.object(META_DATASETS.fileTypes),
@@ -211,7 +203,6 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     ScribeMechanicHandler.finalize();
 
     setSchemaDatasets(builtIn.schemas);
-    setKeyAliases(builtIn.keyAliases);
     setConditionActions(builtIn.conditionActions);
     try {
         setPlaceholders(builtIn.placeholders);

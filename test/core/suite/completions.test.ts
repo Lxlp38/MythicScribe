@@ -23,7 +23,6 @@ import {
     setNodesForCompletions,
 } from '../../../src/core/mechanicLineCompletions';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
-import { keyAliases } from '../../../src/core/objectInfos';
 import { attributeAliasUsedInCompletions } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 
@@ -601,19 +600,16 @@ suite('Completions', () => {
         });
     });
 
-    // `meta/keyaliases.json` lists the keys of each Object type for a file with no type.
     suite('Which keys hold mechanic lines', () => {
-        suiteSetup(() => keyAliases.Skills.push('Skills', 'OnlyGlobal'));
-        suiteTeardown(() => keyAliases.Skills.splice(-2, 2));
-
         test('in a file with a type, only its Schema says', () => {
-            assertOffered(mob('  OnlyGlobal:\n  - |'), { trigger: ' ' }, []);
+            assertOffered(mob('  Skills:\n  - |'), { trigger: ' ' }, MECHANICS);
+            assertOffered(mob('  Other:\n  - |'), { trigger: ' ' }, []);
         });
 
-        test('in a file with no type, the keys of the global list', () => {
-            assertOffered(mob('  Skills:\n  - |'), { trigger: ' ', folder: '' }, MECHANICS);
-            assertOffered(mob('  OnlyGlobal:\n  - |'), { trigger: ' ', folder: '' }, MECHANICS);
-            assertOffered(mob('  AIGoalSelectors:\n  - |'), { trigger: ' ', folder: '' }, []);
+        test('in a file with no type, no key holds them', () => {
+            for (const key of Object.keys(mobSchema).filter((key) => key !== 'Name')) {
+                assertOffered(mob(`  ${key}:\n  - |`), { trigger: ' ', folder: '' }, []);
+            }
         });
     });
 

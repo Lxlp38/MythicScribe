@@ -122,15 +122,6 @@ export interface SchemaContext {
 /** The options of a section: a Schema, or one that depends on where it is asked for. */
 export type SchemaKeys = Schema | ((context?: SchemaContext) => Schema);
 
-/** The keys that hold lines of each Object type. Filled from `meta/keyaliases.json`. */
-export const keyAliases = {
-    Skills: [] as string[],
-    Conditions: [] as string[],
-    AITargetSelectors: [] as string[],
-    AIGoalSelectors: [] as string[],
-    ConsumeEffects: [] as string[],
-};
-
 export const registryKey = [
     'metaskill',
     'mob',
