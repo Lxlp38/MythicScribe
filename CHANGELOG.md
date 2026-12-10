@@ -70,6 +70,7 @@ ExampleMetaskill:
 - `MythicScribe.diagnosticsPolicy` configuration, replaced by `MythicScribe.checks`. Where `diagnosticsPolicy.enabled` was `true`, in the user or the workspace settings, `duplicate-template`, `duplicate-entry` and `missing-node` are set to `warning` there, and where it was `false`, to `off`, so that a workspace that turned them off does not take the user's level; unless `checks` already gives them a level there
 
 ### Fixed
+- A comment tag such as `# @randomspawn: A, B` or `# @augments: A` is highlighted like `# @mob: A`, whatever its word, where it opens the comment. Before, only `@metaskill`, `@mob`, `@item`, `@dataset` and `@stat` were. `# mail me@example.com` stays plain
 - The number before an AI goal or AI target, such as `- 1 meleeattack`, is read as its priority, and the word after it as its name, which the hover shows with or without braces. Before, the number was taken for the name
 - A list in the value of an attribute that holds no mechanic lines, such as `blockType{types=[ - STONE ]}`, is no longer read as mechanic lines
 - Turning a plugin on or off in `MythicScribe.enabledPlugins` loads the datasets again at once, and reads the files again. Before, the change was used only after a restart
