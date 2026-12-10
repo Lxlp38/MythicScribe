@@ -32,6 +32,8 @@ The tests under `test/core/` check the core, the code that imports nothing of VS
 pnpm run test:core
 ```
 
+They also check the highlighting grammar, `syntaxes/mythicscript.tmLanguage.json`, with the TextMate engine that VS Code uses (`vscode-textmate`), in `test/core/suite/grammar.test.ts`.
+
 The tests under `test/node/` run in VS Code:
 
 ```
