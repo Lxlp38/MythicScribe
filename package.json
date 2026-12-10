@@ -821,7 +821,9 @@
     "prettier": "^3.10.1",
     "sinon": "^22.1.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   },
   "dependencies": {
     "comment-parser": "^1.4.11",
