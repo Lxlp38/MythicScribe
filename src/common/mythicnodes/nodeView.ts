@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
+import { type NodeKind, nodeKinds } from '@core/fileType';
 import { kindsOf } from '@core/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { MythicNode } from '../../core/mythicnodes/MythicNode';
 import { NodeBucket, nodeGraph } from '../../core/mythicnodes/nodeGraph';
-import { extendedRegistryKey, registryKey } from '../../core/objectInfos';
 
 let openWebView: vscode.WebviewPanel | undefined = undefined;
 const webViewDisposables: vscode.Disposable[] = [];
@@ -83,8 +83,29 @@ interface NodeCompulsoryData {
 interface NodeAdditionalData extends Partial<NodeCompulsoryData> {
     shape?: Shape;
     unknown?: boolean;
-    image?: extendedRegistryKey;
+    image?: NodeImage;
 }
+
+/** The images of the graph, one `assets/nodegraph/<name>.png` each. */
+const nodeImages = [
+    'mob',
+    'item',
+    'metaskill',
+    'droptable',
+    'stat',
+    'pin',
+    'placeholder',
+    'randomspawn',
+    'equipmentset',
+    'archetype',
+    'reagent',
+    'menu',
+    'achievement',
+    'furniture',
+    'block',
+    'spell',
+] as const;
+type NodeImage = (typeof nodeImages)[number];
 
 type NodeData = NodeCompulsoryData & NodeAdditionalData;
 
@@ -99,7 +120,8 @@ type EdgeAdditionalData = {
     opacity: number;
 };
 
-const NodeTypeToAdditionalData: Record<registryKey, NodeData> = {
+/** The look of each kind of Node, by its File type. A kind with none has `defaultLook`. */
+const NodeTypeToAdditionalData: Partial<Record<NodeKind, NodeData>> = {
     mob: {
         shape: 'rectangle',
         color: '#007acc',
@@ -128,8 +150,16 @@ const NodeTypeToAdditionalData: Record<registryKey, NodeData> = {
     enchantment: { shape: 'star', color: '#8e7dff', image: 'achievement' },
 };
 
+/** The look of a kind of Node that has none of its own. */
+const defaultLook: NodeData = { shape: 'round-octagon', color: '#a0a0a0', image: 'archetype' };
+
+/** The look of a kind of Node. */
+function lookOf(kind: NodeKind): NodeData {
+    return NodeTypeToAdditionalData[kind] ?? defaultLook;
+}
+
 const NodeSpecialTypeToAdditionalData: Partial<
-    Record<registryKey, (node: MythicNode) => NodeAdditionalData | undefined>
+    Record<NodeKind, (node: MythicNode) => NodeAdditionalData | undefined>
 > = {
     item: (node: MythicNode) => {
         switch (node.getTemplatedMetadata<string>('type', nodeStore)) {
@@ -175,7 +205,7 @@ interface CytoscapeNode {
     data: NodeData & {
         id: string;
         label: string;
-        registry: registryKey;
+        registry: NodeKind;
     };
 }
 
@@ -194,10 +224,13 @@ enum selectedElementsType {
     blank,
 }
 
-const GraphOptionsFilters = Object.entries(NodeTypeToAdditionalData).map(([key]) => ({
-    label: `Hide ${key.charAt(0).toUpperCase() + key.slice(1)}`,
-    value: key as registryKey,
-}));
+/** A filter that hides each kind of Node of the Datasets in use. */
+function graphFilters(): { label: string; value: NodeKind }[] {
+    return nodeKinds().map((kind) => ({
+        label: `Hide ${kind.charAt(0).toUpperCase() + kind.slice(1)}`,
+        value: kind,
+    }));
+}
 
 const GraphOptions = {
     selectedElements: {
@@ -211,11 +244,10 @@ const GraphOptions = {
     },
     filters: {
         query: 'Select the elements to hide',
-        options: GraphOptionsFilters,
     },
 };
 
-function getIdName(id: registryKey | MythicNode, name?: string): string {
+function getIdName(id: NodeKind | MythicNode, name?: string): string {
     if (typeof id === 'string') {
         return `${id}_${name}`;
     }
@@ -245,7 +277,7 @@ function startingNodes(selectedElements: selectedElementsType): MythicNode[] {
         return [];
     }
     if (selectedElements === selectedElementsType.all) {
-        return registryKey.flatMap((type) => nodeStore.nodesOf(type));
+        return nodeKinds().flatMap((type) => nodeStore.nodesOf(type));
     }
     return nodeStore.nodesIn(fetchSelectedElements(selectedElements));
 }
@@ -260,7 +292,7 @@ const BucketToAdditionalData: Record<NodeBucket, NodeAdditionalData> = {
 /** The elements that Cytoscape draws for the graph of the Nodes. */
 function buildCytoscapeElements(
     startNodes: MythicNode[],
-    selectedFilters: registryKey[]
+    selectedFilters: NodeKind[]
 ): {
     nodes: CytoscapeNode[];
     edges: CytoscapeEdge[];
@@ -271,7 +303,7 @@ function buildCytoscapeElements(
             id: getIdName(node),
             label: node.name.text,
             registry: node.type,
-            ...NodeTypeToAdditionalData[node.type],
+            ...lookOf(node.type),
             ...NodeSpecialTypeToAdditionalData[node.type]?.(node),
             ...BucketToAdditionalData[bucket],
         },
@@ -309,9 +341,10 @@ export async function showNodeGraph(context: vscode.ExtensionContext): Promise<v
             }
             return selectedOption.value;
         });
+    const filters = graphFilters();
     const selectedFilters = await vscode.window
         .showQuickPick(
-            GraphOptions.filters.options.map((option) => option.label),
+            filters.map((option) => option.label),
             { title: GraphOptions.filters.query, canPickMany: true }
         )
         .then((selected) => {
@@ -320,9 +353,7 @@ export async function showNodeGraph(context: vscode.ExtensionContext): Promise<v
             }
             return selected
                 .map((selected) => {
-                    const selectedOption = GraphOptions.filters.options.find(
-                        (option) => option.label === selected
-                    );
+                    const selectedOption = filters.find((option) => option.label === selected);
                     if (!selectedOption) {
                         return undefined;
                     }
@@ -345,14 +376,14 @@ export async function showNodeGraph(context: vscode.ExtensionContext): Promise<v
 
 function processMessage(
     selectedElements: selectedElementsType | undefined,
-    selectedFilters: registryKey[] | undefined
+    selectedFilters: NodeKind[] | undefined
 ) {
     openWebView!.webview.onDidReceiveMessage(
         (message) => {
             switch (message.type) {
                 case 'goToNode':
                     const node = nodeStore.getNode(
-                        message.data.registry as registryKey,
+                        message.data.registry as NodeKind,
                         message.data.label as string
                     );
                     if (!node) {
@@ -366,7 +397,7 @@ function processMessage(
                 case 'goToEdge':
                     function getData(type: 'source' | 'target') {
                         const data = (message.data[type] as string).split('_');
-                        const registry = data.shift() as registryKey;
+                        const registry = data.shift() as NodeKind;
                         const name = data.join('_');
                         return {
                             registry,
@@ -409,7 +440,7 @@ function processMessage(
                     break;
                 case 'discoverNode':
                     const newNode = nodeStore.getNode(
-                        message.data.registry as registryKey,
+                        message.data.registry as NodeKind,
                         message.data.label as string
                     );
                     if (!newNode) {
@@ -492,13 +523,12 @@ function getWebviewContent(context: vscode.ExtensionContext): string {
     );
     const scriptUri = openWebView.webview.asWebviewUri(scriptPathOnDisk);
 
-    const imageUriMap: Record<extendedRegistryKey, vscode.Uri> = extendedRegistryKey.reduce(
-        (acc, key) => {
-            acc[key] = processWebViewImageUri(openWebView!, `${key}.png`, context);
-            return acc;
-        },
-        {} as Record<extendedRegistryKey, vscode.Uri>
-    );
+    const imageUriMap = Object.fromEntries(
+        nodeImages.map((name) => [
+            name,
+            processWebViewImageUri(openWebView!, `${name}.png`, context),
+        ])
+    ) as Record<NodeImage, vscode.Uri>;
     return /*html*/ `
 <!DOCTYPE html>
 <html lang="en">
@@ -619,7 +649,7 @@ function getWebviewContent(context: vscode.ExtensionContext): string {
     </div>
     <div id="cy"></div>
     
-    ${extendedRegistryKey
+    ${nodeImages
         .map(
             (key) => `
         <input type="hidden" id="${key}ImgUri" value="${imageUriMap[key]}">`

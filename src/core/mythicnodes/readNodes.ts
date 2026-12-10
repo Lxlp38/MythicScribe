@@ -11,7 +11,7 @@ import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { findLinks, Link, LinkFileType } from '@core/links';
 import { type LineObjectKind, linesOfKeys, objectsOfMechanicLines } from '@core/mechanicLine';
-import { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 import {
     blankComments,
     indentPattern,
@@ -30,7 +30,7 @@ import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';
 
 /** What a file type needs for its Nodes to be read: its kind of Node, and its Links. */
-export type NodeFileType = LinkFileType & { registry: registryKey };
+export type NodeFileType = LinkFileType & { registry: NodeKind };
 
 /** A kind of mark, named as in the setting that turns it on (`decorationOptions`). */
 export type MarkKind =
@@ -98,7 +98,7 @@ function endOfRowBefore(text: string, start: number): number {
 }
 
 /** The options of a kind of Node that should not name the same thing twice. */
-const uniqueOptions: Partial<Record<registryKey, string[]>> = {
+const uniqueOptions: Partial<Record<NodeKind, string[]>> = {
     stat: ['TriggerStats'],
     randomspawn: ['Type', 'Types'],
 };

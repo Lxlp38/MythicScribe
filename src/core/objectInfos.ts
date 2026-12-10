@@ -131,36 +131,6 @@ export const keyAliases = {
     ConsumeEffects: [] as string[],
 };
 
-export const registryKey = [
-    'metaskill',
-    'mob',
-    'item',
-    'droptable',
-    'stat',
-    'pin',
-    'placeholder',
-    'randomspawn',
-    'equipmentset',
-    'archetype',
-    'talenttree',
-    'reagent',
-    'experiencecurve',
-    'experiencesource',
-    'point',
-    'menu',
-    'achievement',
-    'enchantment',
-] as const;
-export type registryKey = (typeof registryKey)[number];
-
-/** Whether a name is a kind of Node. */
-export function isRegistryKey(name: string): name is registryKey {
-    return (registryKey as readonly string[]).includes(name);
-}
-
-export const extendedRegistryKey = [...registryKey, 'furniture', 'block', 'spell'] as const;
-export type extendedRegistryKey = (typeof extendedRegistryKey)[number];
-
 export function getKeySchema(maybeSchema: SchemaKeys, context?: SchemaContext): Schema {
     if (typeof maybeSchema === 'function') {
         return maybeSchema(context);

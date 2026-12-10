@@ -9,7 +9,9 @@ import { waitForMythicScript } from '..';
 
 /** What the extension sends the webview of the graph. */
 interface GraphData {
-    nodes: { data: { id: string; color: string; unknown?: boolean } }[];
+    nodes: {
+        data: { id: string; color: string; unknown?: boolean; shape?: string; image?: string };
+    }[];
     edges: { data: { id: string; source: string; target: string; type: string } }[];
 }
 
@@ -163,6 +165,26 @@ suite('The graph view', () => {
             'mob_GraphHorse #007acc false',
         ]);
         assert.deepStrictEqual(edges(posted[1]), ['mob_GraphFoal -association-> mob_GraphHorse']);
+    });
+
+    test('a kind of Node with no look of its own is drawn with the default one', async function () {
+        this.timeout(20000);
+        const dialog = await createFile('dialogs/graphtalk.yml', 'GraphTalk:\n  Title: Hi\n');
+        const speaker = await createFile(
+            'mobs/graphspeaker.yml',
+            'GraphSpeaker:\n  # @dialog: GraphTalk\n  Health: 1\n'
+        );
+        // Go to Definition finds the dialog once the scan has read both files.
+        await scanned(speaker, new vscode.Position(1, 16));
+        await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(dialog));
+
+        await showGraph();
+
+        const drawn = posted[0].data.nodes.map(({ data }) => data);
+        assert.deepStrictEqual(
+            drawn.map(({ id, color, shape, image }) => `${id} ${color} ${shape} ${image}`),
+            ['dialog_GraphTalk #a0a0a0 round-octagon archetype']
+        );
     });
 
     test('a template and a Link between the same two Nodes are two edges', async function () {

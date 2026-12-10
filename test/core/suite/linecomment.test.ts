@@ -6,12 +6,16 @@ import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 const uri = 'untitled:a.yml';
 const skills = nodeFileType('metaskill');
 
 // `# mythicscribe-disable-next-line`, read by the store from plain text.
 suite('The line comment', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+
     let store: NodeStore;
 
     suiteSetup(() => {

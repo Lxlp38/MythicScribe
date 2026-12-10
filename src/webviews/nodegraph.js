@@ -8,25 +8,13 @@ cytoscape.use(fcose);
 let cy = null;
 let cyContextMenuInstance = null;
 
-const imgMap = {
-    mob: document.getElementById('mobImgUri').value,
-    metaskill: document.getElementById('metaskillImgUri').value,
-    item: document.getElementById('itemImgUri').value,
-    droptable: document.getElementById('droptableImgUri').value,
-    placeholder: document.getElementById('placeholderImgUri').value,
-    randomspawn: document.getElementById('randomspawnImgUri').value,
-    equipmentset: document.getElementById('equipmentsetImgUri').value,
-    archetype: document.getElementById('archetypeImgUri').value,
-    reagent: document.getElementById('reagentImgUri').value,
-    stat: document.getElementById('statImgUri').value,
-    pin: document.getElementById('pinImgUri').value,
-    menu: document.getElementById('menuImgUri').value,
-    achievement: document.getElementById('achievementImgUri').value,
-
-    furniture: document.getElementById('furnitureImgUri').value,
-    block: document.getElementById('blockImgUri').value,
-    spell: document.getElementById('spellImgUri').value,
-};
+// The image of each name, from the hidden inputs `<name>ImgUri` that the page is written with.
+const imgMap = Object.fromEntries(
+    [...document.querySelectorAll('input[id$="ImgUri"]')].map((input) => [
+        input.id.slice(0, -'ImgUri'.length),
+        input.value,
+    ])
+);
 
 let wheelSensitivity = document.getElementById('wheelSensitivity').value
     ? Number.parseFloat(document.getElementById('wheelSensitivity').value)

@@ -4,8 +4,12 @@ import { MobMythicNode } from '../../../src/core/mythicnodes/MythicNode';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { mobType } from '../nodeFileType';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 suite('Variables of a mob', () => {
+    // A template names a Node of a kind that the Datasets in use have.
+    suiteSetup(() => useShippedFileTypes());
+
     /** The mob of the store after reading the text. */
     function read(text: string, name: string): [MobMythicNode, NodeStore] {
         const store = new NodeStore();
@@ -44,9 +48,12 @@ suite('Variables of a mob', () => {
         const firstText = 'Zed:\n  Template: base\n  Variables:\n    x: 1\n';
         const secondText = 'Zed:\n  Template: base\n  Variables:\n    y: 2\n';
         const store = new NodeStore();
-        store.replaceDocument(base, mobType, 'base:\n  Variables:\n    x: 1\n    y: 2\n');
-        store.replaceDocument(first, mobType, firstText);
-        store.replaceDocument(second, mobType, secondText);
+
+        suiteSetup(() => {
+            store.replaceDocument(base, mobType, 'base:\n  Variables:\n    x: 1\n    y: 2\n');
+            store.replaceDocument(first, mobType, firstText);
+            store.replaceDocument(second, mobType, secondText);
+        });
 
         /** The variables offered under `Variables` of Zed, asked in the document. */
         function offered(document?: { uri: string; text: string }): string[] {

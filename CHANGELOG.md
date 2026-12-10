@@ -37,6 +37,7 @@ ExampleMetaskill:
 - added support for new aura components
 - Placeholder and meta keyword completions show their description and the type they return
 - An option's aliases, such as `Model` for an item's `CustomModelData`, get the hover, completions and suggestions of the option, and the hover says which option they stand for. Completions offer only the option, and its hover lists its aliases
+- Augment, dialog, font, spawner, graveyard and waystone files now hold Nodes, as mob and item files do: a comment such as `# @dialog: Name` links to one, Go to Definition goes to it, the `missing-node` Check warns of a name that no file defines, and the node graph shows them, each kind with a "Hide" filter. Fonts show in the graph with nothing linking to them yet: no option names a font. Which files hold Nodes now comes with the datasets, so a new MythicMobs file type holds them with no extension update. A kind with no look of its own is drawn in the graph as a grey octagon
 
 ### Changed
 - An entry of the Problems panel has the severity of its Check's level, and the name of the Check as its code. Before, every one was a warning

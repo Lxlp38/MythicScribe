@@ -9,6 +9,7 @@ import type { AbstractScribeEnum } from '../../../src/core/datasets/ScribeEnum';
 import { readNodes } from '../../../src/core/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
 import { assertQuick, blankRows } from '../quick';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -26,6 +27,9 @@ function span(range: Range): string {
 
 // The reader takes plain text: no document, no editor, no scan of the workspace.
 suite('Reading Nodes', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+
     test("a file's text gives its Nodes, counted from the start of the file", () => {
         const text = '# A mob\nZed:\n  Health: 1\n\nRider:\n  Mount: Zed\n';
         const { nodes } = readNodes(text, mobType, uri);

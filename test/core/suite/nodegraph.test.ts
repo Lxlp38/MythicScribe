@@ -3,6 +3,7 @@ import * as assert from 'assert';
 import { nodeGraph } from '../../../src/core/mythicnodes/nodeGraph';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { nodeFileType } from '../nodeFileType';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 /** Mobs that name mobs in `Template`, `Mount` and `Escort`, and an item in `Weapon`. */
@@ -18,6 +19,9 @@ const b = 'untitled:b.yml';
 
 // The graph reads a store filled from plain text: no webview, no editor.
 suite('The graph of Nodes', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+
     let store: NodeStore;
 
     setup(() => {

@@ -4,7 +4,7 @@
  * draws it.
  */
 import { kindsOf } from '@core/links';
-import { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 
 import { MockMythicNode, MythicNode } from './MythicNode';
 import type { NodeStore } from './nodeStore';
@@ -43,9 +43,9 @@ export type GraphLookup = Pick<NodeStore, 'getNode' | 'linksOf'>;
 export function nodeGraph(
     lookup: GraphLookup,
     startNodes: MythicNode[],
-    hiddenTypes: registryKey[]
+    hiddenTypes: NodeKind[]
 ): NodeGraph {
-    const shown = (type: registryKey) => !hiddenTypes.includes(type);
+    const shown = (type: NodeKind) => !hiddenTypes.includes(type);
     const buckets: Record<NodeBucket, Map<string, MythicNode>> = {
         inScope: new Map(),
         linked: new Map(),

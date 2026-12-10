@@ -1,6 +1,6 @@
 import { Range } from 'vscode-languageserver-types';
 import type { Link } from '@core/links';
-import type { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 
 /** The places of the templates of a Node, by name. */
 type NodeTemplates = Map<string, Range[]>;
@@ -13,7 +13,7 @@ export interface NodeLink {
 
 /** Finds a Node by its kind and name, such as the document store. */
 export interface NodeLookup {
-    getNode(type: registryKey, name: string): MythicNode | undefined;
+    getNode(type: NodeKind, name: string): MythicNode | undefined;
 }
 
 /** A part of a Node: its text and its place in the file. */
@@ -31,7 +31,7 @@ export class MythicNode {
     metadata = new Map<string, unknown>();
 
     constructor(
-        public type: registryKey,
+        public type: NodeKind,
         public uri: string,
         public range: Range,
         /** The comment lines above it, without their `#`. */
@@ -106,7 +106,7 @@ export class MobMythicNode extends MythicNode {
 
 /** A template that no file defines, for the graph. */
 export class MockMythicNode extends MythicNode {
-    constructor(type: registryKey, name: string, creator: MythicNode) {
+    constructor(type: NodeKind, name: string, creator: MythicNode) {
         const nowhere = Range.create(0, 0, 0, 0);
         super(
             type,

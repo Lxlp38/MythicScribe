@@ -1,12 +1,12 @@
 import { convertSchema } from '../../src/core/datasets/schemaConversion';
 import type { SchemaDataset } from '../../src/core/datasets/types/Schema';
 import type { NodeFileType } from '../../src/core/mythicnodes/readNodes';
-import type { registryKey } from '../../src/core/objectInfos';
+import type { NodeKind } from '../../src/core/fileType';
 
 const description = '';
 
 /** A file type with only the Schema given: `Skills` holds mechanic lines. */
-export function nodeFileType(registry: registryKey, data: SchemaDataset = {}): NodeFileType {
+export function nodeFileType(registry: NodeKind, data: SchemaDataset = {}): NodeFileType {
     return {
         key: registry,
         registry,

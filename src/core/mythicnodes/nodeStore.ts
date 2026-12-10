@@ -12,7 +12,7 @@ import { type Finding, ShownFinding, shownFindings, type SilencedRows } from '@c
 import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsOf } from '@core/links';
-import { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
 import { lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
@@ -58,7 +58,7 @@ export interface FindingsReport {
 }
 
 /** A kind of Node and a name, as one key. */
-function nameKey(type: registryKey, name: string): string {
+function nameKey(type: NodeKind, name: string): string {
     return `${type}:${name}`;
 }
 
@@ -185,21 +185,21 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     }
 
     /** The first Node of the kind with the name. */
-    getNode(type: registryKey, name: string): MythicNode | undefined {
+    getNode(type: NodeKind, name: string): MythicNode | undefined {
         return this.named.get(nameKey(type, name))?.[0];
     }
 
     /** Each Node of the kind with the name, one per file that defines it. */
-    getNodes(type: registryKey, name: string): MythicNode[] {
+    getNodes(type: NodeKind, name: string): MythicNode[] {
         return this.named.get(nameKey(type, name)) ?? [];
     }
 
-    hasNode(type: registryKey, name: string): boolean {
+    hasNode(type: NodeKind, name: string): boolean {
         return this.named.has(nameKey(type, name));
     }
 
     /** Each Node of the kind, in every document. */
-    nodesOf(type: registryKey): MythicNode[] {
+    nodesOf(type: NodeKind): MythicNode[] {
         return [...this.documents.values()].flatMap(({ nodes }) =>
             nodes.filter((node) => node.type === type)
         );
@@ -223,7 +223,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     }
 
     /** The Nodes of the kind by name: the first of each name. */
-    namedNodesOf(type: registryKey): Map<string, MythicNode> {
+    namedNodesOf(type: NodeKind): Map<string, MythicNode> {
         const named = new Map<string, MythicNode>();
         for (const node of this.nodesOf(type)) {
             if (!named.has(node.name.text)) {

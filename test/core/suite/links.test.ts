@@ -19,6 +19,7 @@ import {
     Link,
     LinkFileType,
 } from '../../../src/core/links';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -59,6 +60,9 @@ function linkAt(type: LinkFileType, textWithCursor: string): string | undefined 
 
 // The module reads plain text: no document, no editor.
 suite('Links', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+
     suite('Options', () => {
         const mob = fileType('mob', {
             Skill: { type: 'enum', enum: 'metaskill', description },

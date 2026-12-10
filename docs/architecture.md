@@ -15,6 +15,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What can be written here on a Mechanic line?                                                  | `mechanicLineCompletions.ts`                         |
 | What can be written in a comment: a metaskill's tags, the Checks of a line comment?           | `commentCompletions.ts`                              |
 | What kind of file is this, with which Schema?                                                 | `fileType.ts`                                        |
+| Which names are kinds of Node? (the File types whose `nodes` is true)                         | `isNodeKind` and `nodeKinds` in `fileType.ts`        |
 | Which keys hold mechanic lines?                                                               | `keysOfLines` in `mechanicLine.ts`                   |
 | Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                                    |
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts`        |
@@ -41,7 +42,7 @@ The `NodeStore` class of `mythicnodes/nodeStore.ts` is in the core: it sends the
 
 Two names are close:
 
-- `fileType.ts` decides the file type of a document. The list of file types comes with the Datasets, which put it there (`setFileTypes`).
+- `fileType.ts` decides the file type of a document, and which names are kinds of Node: a Node's kind is its File type, and the File types whose `nodes` is true are the kinds, with no list of them in code ([ADR 0005](adr/0005-mythicmobs-knowledge-lives-in-the-datasets.md)). The list of file types comes with the Datasets, which put it there (`setFileTypes`).
 - `fileTypes.ts` says what a file type is and makes its regex. The build scripts read it too, so it uses nothing of VS Code.
 
 `datasets/datasetLoader.ts` makes the whole set of Datasets, in order, and puts it in use at once, or puts the set in use before back when an error stops it: change there what is loaded, and in which order. It reads the Custom datasets of the settings through `datasets/customDatasets.ts`, and the built-in ones through `datasets/datasetCopies.ts`, which chooses between the Bundled copy and the Downloaded copy and downloads newer data, and `datasets/publishedDatasets.ts`, which says what a Published datasets file is (its shape and its checks), names every folder and path of its layout, which MythicChecker owns (its ADR 0004), and finds its Datasets by path. Which Enums are read, for which Minecraft version, is in `datasets/enumSources.ts`. The build scripts read the file with it too, so it uses nothing of VS Code. The types of the Datasets are generated from `datasets-v3.shape.json`, the Dataset shape that MythicChecker writes, into `datasets/types/generated.ts` by `pnpm run scripts`; the files beside it, and `FileType` in `fileTypes.ts`, re-export each one under the name its callers import (`SchemaOption` for `SchemaElement`). Why they are generated: [ADR 0002](adr/0002-the-dataset-types-are-generated-from-the-dataset-shape.md).

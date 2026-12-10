@@ -9,12 +9,16 @@ import type { CheckLevel } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
+import { useShippedFileTypes } from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
 const b = 'untitled:b.yml';
 
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+
     /** The Findings that the store reported, by document. */
     let reported: Map<string, ShownFinding[]>;
     let store: NodeStore;
