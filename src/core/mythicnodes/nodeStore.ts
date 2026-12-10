@@ -234,8 +234,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     }
 
     /**
-     * The Links of a Node. A Built-in name of a reagent or an enchantment is one only while a
-     * file defines the Node.
+     * The Links of a Node. A Built-in name is one only while a file defines the Node.
      */
     linksOf(node: MythicNode): NodeLink[] {
         return node.links.filter(({ link }) =>

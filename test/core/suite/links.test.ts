@@ -9,6 +9,7 @@ import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { initializePlaceholders } from '../../../src/core/datasets/ScribePlaceholder';
 import type { Enum } from '../../../src/core/datasets/types/Enum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { setFileTypes } from '../../../src/core/fileType';
 import {
     findLinkAt,
     findLinks,
@@ -524,6 +525,21 @@ suite('Links', () => {
             assert.ok(named('enchantment', 'SHARPNESS', true));
             assert.ok(named('enchantment', 'DAMAGE_ALL'));
             assert.ok(named('mob', 'Zed'));
+        });
+
+        test('any File type with Built-in names has them, by the same rule', () => {
+            setFileTypes({
+                ward: { title: 'Wards', plugin: 'MythicMobs', nodes: true, builtInNames: 'ward' },
+            });
+            getScribeEnumHandler().addLambdaEnum('ward', ['NORTH']);
+            try {
+                assert.ok(isBuiltInName('ward', 'north'));
+                assert.ok(!isLink({ registry: 'ward', name: 'NORTH' }, () => false));
+                assert.ok(isLink({ registry: 'ward', name: 'NORTH' }, () => true));
+                assert.ok(isLink({ registry: 'ward', name: 'SOUTH' }, () => false));
+            } finally {
+                useShippedFileTypes();
+            }
         });
     });
 });

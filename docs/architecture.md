@@ -16,6 +16,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What can be written in a comment: a metaskill's tags, the Checks of a line comment?           | `commentCompletions.ts`                              |
 | What kind of file is this, with which Schema?                                                 | `fileType.ts`                                        |
 | Which names are kinds of Node? (the File types whose `nodes` is true)                         | `isNodeKind` and `nodeKinds` in `fileType.ts`        |
+| Which Enum lists a kind's Built-in names? (its File type's `builtInNames`)                    | `builtInNamesOf` in `fileType.ts`                    |
 | Which keys hold mechanic lines? Only a File type's Schema says: a file with none has none.    | `keysOfLines` in `mechanicLine.ts`                   |
 | Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                                    |
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts`        |

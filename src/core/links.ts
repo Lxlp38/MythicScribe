@@ -6,7 +6,7 @@
 import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionActions';
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
-import { type FileTypeInfo, isNodeKind, type NodeKind } from '@core/fileType';
+import { builtInNamesOf, type FileTypeInfo, isNodeKind, type NodeKind } from '@core/fileType';
 import { linesOfKeys, LinesOfKey, readMechanicLines } from '@core/mechanicLine';
 import { Schema, SchemaElement, SchemaElementTypes } from '@core/objectInfos';
 import { findKeys } from '@core/schemas/schemaElement';
@@ -81,19 +81,14 @@ function registryOfEnum(identifier: string | undefined): NodeKind | undefined {
     return isNodeKind(name) ? name : undefined;
 }
 
-/** The Enums that list the Built-in names of a kind of Node. */
-const builtInLists: Partial<Record<NodeKind, string[]>> = {
-    item: ['material'],
-    enchantment: ['enchantment'],
-    reagent: ['builtinreagent'],
-};
-
 /**
- * Whether a name of a kind of Node needs no file: it is in a list of Built-in names, whatever
- * its capital letters. A kind whose list is not loaded gives no warnings, so its names count too.
+ * Whether a name of a kind of Node needs no file: it is in the Enum of its File type's Built-in
+ * names, whatever its capital letters. A kind whose Enum is not loaded gives no warnings, so its
+ * names count too.
  */
 export function isBuiltInName(registry: NodeKind, name: string): boolean {
-    return (builtInLists[registry] ?? []).some((list) => isInList(list, name));
+    const list = builtInNamesOf(registry);
+    return list !== undefined && isInList(list, name);
 }
 
 /** Whether the name is in the list, whatever its capital letters, or the list is not loaded. */
@@ -102,23 +97,16 @@ function isInList(list: string, name: string): boolean {
     return !names || names.has(name, true);
 }
 
-/** The kinds of Node whose Built-in names are Links only when a file defines the Node. */
-const linkedWhenDefined: NodeKind[] = ['reagent', 'enchantment'];
-
 /**
- * Whether a name that `findLinks` found is a Link. A reagent or enchantment name that no file
- * defines and that is a Built-in name is not: it names no Node, so it gives no graph Node, no
- * Go to Definition target and no warning. A kind whose list is not loaded counts as listing it.
+ * Whether a name that `findLinks` found is a Link. A Built-in name that no file defines is not:
+ * it names no Node, so it gives no graph Node, no Go to Definition target and no warning. A kind
+ * whose Enum is not loaded counts as listing it.
  */
 export function isLink(
     link: Pick<Link, 'registry' | 'name'>,
     isDefined: (registry: NodeKind, name: string) => boolean
 ): boolean {
-    return (
-        !linkedWhenDefined.includes(link.registry) ||
-        isDefined(link.registry, link.name) ||
-        !isBuiltInName(link.registry, link.name)
-    );
+    return isDefined(link.registry, link.name) || !isBuiltInName(link.registry, link.name);
 }
 
 /** The kinds of Node that a Link may name: a drop may name a droptable too. */
