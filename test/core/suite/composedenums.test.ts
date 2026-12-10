@@ -1,0 +1,224 @@
+import * as assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+
+import { addComposedEnums, setNodesInFiles } from '../../../src/core/datasets/composedEnums';
+import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { completionsAt } from '../../../src/core/completions';
+import { type FileTypeInfo, getNodeFileType } from '../../../src/core/fileType';
+import { findLinks } from '../../../src/core/links';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { setSettings } from '../../../src/core/settings';
+import { defaultSettings } from '../defaultSettings';
+import { nodeDatasetHost } from '../nodeDatasetHost';
+import { nodeFileType } from '../nodeFileType';
+
+const description = '';
+
+/** A document at the path below the folder of the plugins. */
+function fileAt(place: string): string {
+    return `file:///w/${place}`;
+}
+
+/** A file type of the key with only the Schema given, as a Dataset could add one. */
+function testFileType(key: string, data: SchemaDataset): FileTypeInfo {
+    return {
+        ...nodeFileType('mob', data),
+        key,
+        registry: undefined,
+        triggerTypes: new Map(),
+    };
+}
+
+// The Composed Enums of the Datasets that the extension ships, loaded as activate() loads them,
+// and a store of plain text, as the extension's.
+suite('Composed Enums', () => {
+    let storage: string;
+    let store: NodeStore;
+
+    suiteSetup(async function () {
+        this.timeout(60000);
+        storage = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
+        setSettings(defaultSettings());
+        await readAndUseDatasets(nodeDatasetHost(storage));
+    });
+    suiteTeardown(async function () {
+        this.timeout(60000);
+        setNodesInFiles(new NodeStore());
+        // Leaves the shipped Composed Enums in use for the next suite, as a test adds parts.
+        await readAndUseDatasets(nodeDatasetHost(storage));
+        fs.rmSync(storage, { recursive: true });
+    });
+    setup(() => {
+        store = new NodeStore();
+        setNodesInFiles(store);
+    });
+
+    /** Writes a document at the path into the store, with the file type of its path. */
+    function write(place: string, text: string): void {
+        const uri = fileAt(place);
+        store.replaceDocument(uri, getNodeFileType(uri)!, text);
+    }
+
+    function values(name: string): string[] {
+        return [...getScribeEnumHandler().getEnum(name)!.getDataset().keys()];
+    }
+
+    test('every Enum that the code composed before comes from the data, with `drop`', () => {
+        const composedBefore = [
+            ...['mechaniclist', 'targeterlist', 'triggerlist', 'conditionlist'],
+            ...['mob', 'metaskill', 'droptable', 'stat', 'pin', 'customplaceholder'],
+            ...['randomspawn', 'equipmentset', 'mythicitem', 'archetype', 'reagent', 'menu'],
+            'achievement',
+            ...['item', 'targeter', 'trigger', 'reagentvalue', 'spell', 'furniture'],
+            ...['customblock', 'block'],
+            ...['mobschema', 'itemschema', 'metaskillschema', 'droptableschema', 'statschema'],
+            ...['randomspawnschema', 'placeholderschema', 'equipmentsetschema', 'reagentschema'],
+            ...['menuschema', 'achievementschema'],
+        ];
+        const missing = [...composedBefore, 'drop', 'boolean', 'color', 'rgbcolor'].filter(
+            (name) => !getScribeEnumHandler().getEnum(name)
+        );
+        assert.deepStrictEqual(missing, []);
+    });
+
+    suite('`nodes`', () => {
+        test('the Nodes of a File type, with their descriptions', () => {
+            write('MythicMobs/Mobs/a.yml', '# The first\nZed:\n  Health: 1\nYan:\n  Health: 2\n');
+            write('MythicMobs/placeholders.yml', 'greeting:\n  Value: hi\n');
+            assert.deepStrictEqual(values('mob'), ['Zed', 'Yan']);
+            assert.strictEqual(
+                getScribeEnumHandler().getEnum('mob')!.getDataset().get('Zed')?.description?.trim(),
+                'The first'
+            );
+            assert.deepStrictEqual(values('customplaceholder'), ['greeting']);
+        });
+
+        test('`achievement` holds the achievement Nodes', () => {
+            write('MythicMobs/Achievements/a.yml', 'FirstKill:\n  Display: Kill one\n');
+            assert.deepStrictEqual(values('achievement'), ['FirstKill']);
+        });
+
+        test('only those whose option has the value, through templates, two that are templates of each other included', () => {
+            write(
+                'MythicMobs/Items/a.yml',
+                [
+                    'Chair:\n  Type: FURNITURE',
+                    'Seat:\n  Template: Chair',
+                    'Ore:\n  Type: block',
+                    'Sword:\n  Id: DIAMOND_SWORD',
+                    'A:\n  Template: B',
+                    'B:\n  Template: A',
+                ].join('\n')
+            );
+            assert.deepStrictEqual(values('furniture'), ['Chair', 'Seat']);
+            assert.deepStrictEqual(values('customblock'), ['Ore']);
+            assert.deepStrictEqual(values('mythicitem'), [
+                'Chair',
+                'Seat',
+                'Ore',
+                'Sword',
+                'A',
+                'B',
+            ]);
+        });
+
+        test('`spell` follows `Spell: true` through a template', () => {
+            // A metaskill File type whose `Template` names its templates: no shipped one has one.
+            // Its `template: true` says so; until the Options say which are templates, the key
+            // `item` does.
+            const skills = {
+                ...nodeFileType('metaskill', {
+                    Template: { type: 'csv', of: 'metaskill', template: true, description },
+                    Spell: { type: 'boolean', description },
+                }),
+                key: 'item',
+            };
+            store.replaceDocument(
+                fileAt('MythicMobs/Skills/a.yml'),
+                skills,
+                'Base:\n  Spell: true\nFire:\n  Template: Base\nWalk:\n  Spell: false\n'
+            );
+            assert.deepStrictEqual(values('spell'), ['Base', 'Fire']);
+        });
+    });
+
+    test('`enum`: the values of another Enum, Composed Enums included', () => {
+        write('MythicMobs/Items/a.yml', 'Sword:\n  Id: DIAMOND_SWORD\nOre:\n  Type: BLOCK\n');
+        const item = values('item');
+        assert.deepStrictEqual(item.slice(0, 2), ['Sword', 'Ore']);
+        assert.ok(item.includes('DIAMOND'));
+        const block = values('block');
+        assert.deepStrictEqual(block[0], 'Ore');
+        assert.ok(block.includes('STONE'));
+        assert.ok(!block.includes('Sword'));
+    });
+
+    test('`objects`: every name of every Mechanic of an Object type, after the prefix', () => {
+        assert.ok(values('mechaniclist').includes('damage'));
+        assert.ok(values('targeterlist').includes('self'));
+        assert.ok(values('targeter').includes('@self'));
+        assert.ok(!values('targeter').includes('self'));
+        assert.ok(values('trigger').includes('~onDamaged'));
+        assert.ok(values('conditionlist').includes('incombat'));
+    });
+
+    test('`options`: the top-level options of a Schema', () => {
+        const options = values('mobschema');
+        assert.ok(options.includes('Health'));
+        assert.ok(options.includes('Skills'));
+        assert.ok(!options.includes('Helmet'));
+    });
+
+    test('`values`: the values written out, Ranges too, after the stats of `reagentvalue`', () => {
+        write('MythicMobs/stats.yml', 'Strength:\n  Display: Str\n');
+        assert.deepStrictEqual(values('reagentvalue'), [
+            'stat.Strength',
+            ...['0.00', '1.00', '2.00', '3.00', '4.00', '5.00'],
+        ]);
+    });
+
+    test('a Composed Enum that no code names completes and links, its prefix taken off', () => {
+        addComposedEnums(getScribeEnumHandler(), [
+            {
+                name: 'Gadget',
+                recipe: {
+                    parts: [
+                        { source: 'nodes', fileType: 'mob', prefix: 'g:' },
+                        { source: 'values', values: ['none'] },
+                    ],
+                },
+            },
+        ]);
+        write('MythicMobs/Mobs/a.yml', 'Zed:\n  Health: 1\n');
+        const gadgets = testFileType('gadgets', {
+            Gadget: { type: 'enum', enum: 'gadget', description },
+        });
+
+        const text = 'a:\n  Gadget: ';
+        const labels = (completionsAt(text, text.length, gadgets, undefined) ?? []).map(
+            ({ label }) => label
+        );
+        assert.deepStrictEqual(labels.sort(), ['g:Zed', 'none']);
+
+        const links = findLinks('a:\n  Gadget: g:Zed\nb:\n  Gadget: none\n', gadgets);
+        assert.deepStrictEqual(
+            links.map(({ registry, name }) => `${registry} ${name}`),
+            ['mob Zed']
+        );
+    });
+
+    test("a Custom dataset's parts add to a built-in Composed Enum", () => {
+        write('MythicMobs/Items/a.yml', 'Sword:\n  Id: DIAMOND_SWORD\n');
+        addComposedEnums(getScribeEnumHandler(), [
+            { name: 'item', recipe: { parts: [{ source: 'values', values: ['ADDON_GEM'] }] } },
+        ]);
+        const item = values('item');
+        assert.strictEqual(item[0], 'Sword');
+        assert.ok(item.includes('DIAMOND'));
+        assert.strictEqual(item[item.length - 1], 'ADDON_GEM');
+    });
+});

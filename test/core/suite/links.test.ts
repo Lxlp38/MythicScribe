@@ -2,6 +2,7 @@ import * as assert from 'assert';
 
 import { splitCursor } from '../cursorMarker';
 import { assertQuick, blankRows } from '../quick';
+import { addComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { setConditionActions } from '../../../src/core/datasets/conditionActions';
 import { convertSchema } from '../../../src/core/datasets/schemaConversion';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -19,7 +20,7 @@ import {
     Link,
     LinkFileType,
 } from '../../../src/core/links';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -62,6 +63,8 @@ function linkAt(type: LinkFileType, textWithCursor: string): string | undefined 
 suite('Links', () => {
     // A name is a kind of Node while the Datasets in use say so.
     suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
 
     suite('Options', () => {
         const mob = fileType('mob', {
@@ -113,7 +116,7 @@ suite('Links', () => {
             ]);
         });
 
-        test('one table says which Enum names which kind of Node', () => {
+        test('the Composed Enum of an option says which kind of Node it names', () => {
             assert.deepStrictEqual(
                 links(mob, 'a:', '  Base: Sword', '  Head: Ore', '  Spells:', '  - Fire'),
                 ['option item Sword', 'option item Ore', 'option metaskill Fire']
@@ -381,7 +384,18 @@ suite('Links', () => {
 
     suite('Placeholders', () => {
         suiteSetup(async () => {
-            getScribeEnumHandler().addLambdaEnum('stat', ['STR']);
+            // A stat that the Enum holds, as a file defined it.
+            addComposedEnums(getScribeEnumHandler(), [
+                {
+                    name: 'stat',
+                    recipe: {
+                        parts: [
+                            { source: 'nodes', fileType: 'stat' },
+                            { source: 'values', values: ['STR'] },
+                        ],
+                    },
+                },
+            ]);
             await initializePlaceholders({
                 'caster.stat.[Stat]': { aliases: [], description, returnType: 'ALL' },
                 'caster.name': { aliases: [], description, returnType: 'ALL' },

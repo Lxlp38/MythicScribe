@@ -3,7 +3,8 @@
  * It reads plain text and says what the cursor is on: which object, of which Object type,
  * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
  */
-import { attributeSpecialValues, scriptedEnums } from '@core/datasets/enumSources';
+import { nodeSourcesOf } from '@core/datasets/composedEnums';
+import { attributeSpecialValues } from '@core/datasets/enumSources';
 import {
     MythicAttribute,
     MythicMechanic,
@@ -550,7 +551,11 @@ class Reader {
             case attributeSpecialValues.auracomponents:
                 return 'auracomponent';
             default:
-                return attribute.enumName === scriptedEnums.Metaskill ? 'mechanic' : undefined;
+                // An inline skill goes where a metaskill does.
+                return attribute.enumName &&
+                    nodeSourcesOf(attribute.enumName).some(({ kind }) => kind === 'metaskill')
+                    ? 'mechanic'
+                    : undefined;
         }
     }
 

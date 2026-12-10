@@ -2,11 +2,17 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
+    addComposedEnums,
+    type ComposedEnumFile,
+    readComposedEnums,
+} from '../../src/core/datasets/composedEnums';
+import {
     BuiltInDatasets,
     META_DATASETS,
     parsePublishedDatasets,
     PUBLISHED_DATASETS_FILE,
 } from '../../src/core/datasets/publishedDatasets';
+import { getScribeEnumHandler } from '../../src/core/datasets/ScribeEnum';
 import { setFileTypes } from '../../src/core/fileType';
 import { type FileType } from '../../src/core/fileTypes';
 
@@ -52,4 +58,23 @@ export function shippedFileTypes(): Record<string, FileType> {
  */
 export function useShippedFileTypes(): void {
     setFileTypes(shippedFileTypes());
+}
+
+let shippedComposedEnums: ComposedEnumFile[] | undefined;
+
+/**
+ * Call it in a suite: before each test, adds the Composed Enums that the extension ships to the
+ * Enums in use, those it lacks, as an Enum draws from Nodes, and its words are Links, while the
+ * Datasets in use say so; after the suite, empties the Enums.
+ */
+export function useShippedComposedEnums(): void {
+    setup(() => {
+        shippedComposedEnums ??= readComposedEnums(shippedDatasets());
+        const handler = getScribeEnumHandler();
+        addComposedEnums(
+            handler,
+            shippedComposedEnums.filter(({ name }) => !handler.getEnum(name))
+        );
+    });
+    suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 }

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
+import { composedEnumHolds } from '@core/datasets/composedEnums';
 import { type NodeKind, nodeKinds } from '@core/fileType';
 import { kindsOf } from '@core/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
@@ -158,25 +159,20 @@ function lookOf(kind: NodeKind): NodeData {
     return NodeTypeToAdditionalData[kind] ?? defaultLook;
 }
 
-const NodeSpecialTypeToAdditionalData: Partial<
-    Record<NodeKind, (node: MythicNode) => NodeAdditionalData | undefined>
-> = {
-    item: (node: MythicNode) => {
-        switch (node.getTemplatedMetadata<string>('type', nodeStore)) {
-            case 'furniture':
-                return { image: 'furniture' };
-            case 'block':
-                return { image: 'block' };
-        }
-        return undefined;
-    },
-    metaskill: (node: MythicNode) => {
-        if (node.metadata.get('spell') === true) {
-            return { image: 'spell' };
-        }
-        return undefined;
-    },
+/** The image of a Node that a Composed Enum holds, by the name of that Enum, in place of its kind's. */
+const imageOfComposedEnum: Record<string, NodeAdditionalData['image']> = {
+    spell: 'spell',
+    furniture: 'furniture',
+    customblock: 'block',
 };
+
+/** The look of a Node by the Composed Enums it is in: none if none has a look. */
+function composedLookOf(node: MythicNode): NodeAdditionalData | undefined {
+    const found = Object.entries(imageOfComposedEnum).find(([name]) =>
+        composedEnumHolds(name, node, nodeStore)
+    );
+    return found && { image: found[1] };
+}
 
 const EdgeTypeToAdditionalData: Record<EdgeType, EdgeAdditionalData> = {
     inheritance: {
@@ -304,7 +300,7 @@ function buildCytoscapeElements(
             label: node.name.text,
             registry: node.type,
             ...lookOf(node.type),
-            ...NodeSpecialTypeToAdditionalData[node.type]?.(node),
+            ...composedLookOf(node),
             ...BucketToAdditionalData[bucket],
         },
     }));

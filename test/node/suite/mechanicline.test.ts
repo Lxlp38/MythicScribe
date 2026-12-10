@@ -3,6 +3,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { splitCursor } from '../../core/cursorMarker';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';
@@ -110,7 +111,12 @@ async function hoverAt(textWithCursor: string): Promise<string | null | undefine
 
 // The module reads plain text: no document, no editor.
 suite('Reading a mechanic line', () => {
-    suiteSetup(addObjects);
+    // An Enum named after a kind of Node, such as `metaskill`, names that kind while the
+    // Datasets in use say so.
+    suiteSetup(() => {
+        useShippedFileTypes();
+        return addObjects();
+    });
     suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
 
     suite('The key above decides what the first word is', () => {

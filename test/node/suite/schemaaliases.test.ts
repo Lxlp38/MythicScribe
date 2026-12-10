@@ -4,11 +4,10 @@ import * as vscode from 'vscode';
 
 import { aliasErrors, checkDatasetShape } from '../../../scripts/suite/checkJsons';
 import { getHoverForFileElement } from '../../../src/common/cursorLocationActions/providers/hoverprovider';
+import { addComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { convertSchema } from '../../../src/core/datasets/schemaConversion';
 import { getSchema } from '../../../src/core/datasets/schemaDatasets';
-import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
-import { addScriptedEnums } from '../../../src/core/datasets/ScriptedEnums';
 import { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { getKeySchema, Schema, SchemaElementTypes } from '../../../src/core/objectInfos';
 import { findOptions } from '../../../src/core/schemas/schemaElement';
@@ -122,9 +121,11 @@ suite('Aliases of a Schema option', () => {
     test('the Enum of the options of a file type leaves out Aliases', () => {
         const mob = getSchema('mob');
         mob.TestAlias = { ...schema.Armour };
+        addComposedEnums(getScribeEnumHandler(), [
+            { name: 'testmoboptions', recipe: { parts: [{ source: 'options', schema: 'mob' }] } },
+        ]);
         try {
-            addScriptedEnums(getScribeEnumHandler(), ScribeMechanicHandler);
-            const options = getScribeEnumHandler().getEnum('mobschema')!.getDataset();
+            const options = getScribeEnumHandler().getEnum('testmoboptions')!.getDataset();
             assert.ok(!options.has('TestAlias'));
         } finally {
             delete mob.TestAlias;

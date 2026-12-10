@@ -47,6 +47,9 @@ export const META_KEYWORDS_DATASET = `${PLACEHOLDERS_FOLDER}/metakeywords.json`;
 export const VERSIONLESS_ENUMS_FOLDER = 'mythic';
 export const CONDITION_ACTIONS_DATASET = `${VERSIONLESS_ENUMS_FOLDER}/conditionaction.json`;
 
+/** The folder of the Composed Enums: what each is made of, under its name. */
+export const COMPOSED_ENUMS_FOLDER = 'composed';
+
 /** The folder of the Enums of one Minecraft version. */
 export function versionEnumsFolder(minecraftVersion: string): string {
     return `versions/${minecraftVersion}`;

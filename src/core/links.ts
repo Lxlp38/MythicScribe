@@ -3,6 +3,7 @@
  * text of a file type. The scan, hover, Go to Definition, the graph and the warnings use it.
  * See "Link" in `GLOSSARY.md`.
  */
+import { nodeSourcesOf } from '@core/datasets/composedEnums';
 import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionActions';
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
@@ -57,28 +58,34 @@ export interface Link {
 /** What the Links of a text depend on in its file type. */
 export type LinkFileType = Pick<FileTypeInfo, 'key' | 'schema' | 'lineKeys'>;
 
-// --- The table of Enums ---
+// --- The Enums of Nodes ---
 
-/** The Enums whose values are Nodes of a kind with another name. Other Enums are named after their kind. */
-const kindOfEnum: Record<string, NodeKind> = {
-    mythicitem: 'item',
-    block: 'item',
-    customblock: 'item',
-    furniture: 'item',
-    spell: 'metaskill',
-    customplaceholder: 'placeholder',
-};
+/**
+ * What a word of an Enum names, if the Enum draws from Nodes: the first kind whose prefix the
+ * word has, and the name without it. The `nodes` parts of the Composed Enum say which kinds, in
+ * order: `spell` draws from metaskills, `reagentvalue` from stats after `stat.`.
+ */
+function nameInEnum(
+    identifier: string | undefined,
+    word: Word
+): { registry: NodeKind; word: Word } | undefined {
+    const source = identifier
+        ? nodeSourcesOf(identifier).find(({ prefix }) => word.text.startsWith(prefix))
+        : undefined;
+    return (
+        source && {
+            registry: source.kind,
+            word: {
+                text: word.text.substring(source.prefix.length),
+                start: word.start + source.prefix.length,
+            },
+        }
+    );
+}
 
-/** The kind of Node that the values of an Enum are, if they are Nodes. */
-function registryOfEnum(identifier: string | undefined): NodeKind | undefined {
-    const name = identifier?.toLowerCase();
-    if (!name) {
-        return undefined;
-    }
-    if (name in kindOfEnum) {
-        return kindOfEnum[name];
-    }
-    return isNodeKind(name) ? name : undefined;
+/** Whether an Enum draws from Nodes. */
+function namesNodes(identifier: string | undefined): boolean {
+    return !!identifier && nodeSourcesOf(identifier).length > 0;
 }
 
 /** The Enums that list the Built-in names of a kind of Node. */
@@ -336,11 +343,10 @@ function findInParts(parts: SchemaElement[], line: string, from: number): [NodeK
 }
 
 function pickNames(identifier: string | undefined, words: Word[]): [NodeKind, Word][] {
-    const registry = registryOfEnum(identifier);
-    if (!registry) {
-        return [];
-    }
-    return words.filter(({ text }) => NAME.test(text)).map((word) => [registry, word]);
+    return words.flatMap((word) => {
+        const named = nameInEnum(identifier, word);
+        return named && NAME.test(named.word.text) ? [[named.registry, named.word]] : [];
+    });
 }
 
 /** Options whose Schema says no Enum, as their values hold more than a name. */
@@ -383,9 +389,12 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
     );
     return values.flatMap(({ name, start }, index) => {
         const here = places[index];
-        const registry = registryOfEnum(here?.attribute?.attribute?.enum?.identifier);
-        return here?.on === 'value' && registry
-            ? [newLink('attribute', registry, name, start)]
+        const named = nameInEnum(here?.attribute?.attribute?.enum?.identifier, {
+            text: name,
+            start,
+        });
+        return here?.on === 'value' && named
+            ? [newLink('attribute', named.registry, named.word.text, named.word.start)]
             : [];
     });
 }
@@ -399,9 +408,7 @@ function findSkillLinks(text: string): Link[] {
 
 /** `- incombat true cast Name`, on the lines of a key of conditions. The action is a whole word. */
 function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
-    const actions = getConditionActions().filter((action) =>
-        registryOfEnum(getArgumentEnum(action))
-    );
+    const actions = getConditionActions().filter((action) => namesNodes(getArgumentEnum(action)));
     if (actions.length === 0) {
         return [];
     }
@@ -418,8 +425,10 @@ function findConditionActionLinks(text: string, linesOf: LinesOfKey): Link[] {
             return [];
         }
         const start = match.index + match[0].length - match[2].length;
-        const registry = registryOfEnum(getArgumentEnum(match[1]))!;
-        return [newLink('conditionAction', registry, match[2], start)];
+        const named = nameInEnum(getArgumentEnum(match[1]), { text: match[2], start });
+        return named
+            ? [newLink('conditionAction', named.registry, named.word.text, named.word.start)]
+            : [];
     });
 }
 
@@ -430,9 +439,14 @@ function findPlaceholderLinks(text: string): Link[] {
     const links: Link[] = [];
     for (const match of text.matchAll(/<([\w\-.]+)>/g)) {
         for (const { node, name, start } of parseWrittenPlaceholder(match[1]).segments) {
-            const registry = registryOfPlaceholder(node);
-            if (registry) {
-                links.push(newLink('placeholder', registry, name, match.index + 1 + start));
+            const named = nameInEnum(enumOfPlaceholder(node), {
+                text: name,
+                start: match.index + 1 + start,
+            });
+            if (named) {
+                links.push(
+                    newLink('placeholder', named.registry, named.word.text, named.word.start)
+                );
             }
         }
     }
@@ -440,10 +454,10 @@ function findPlaceholderLinks(text: string): Link[] {
 }
 
 /** A case such as `[Stat]` is an Enum. */
-function registryOfPlaceholder(node: PlaceholderNode): NodeKind | undefined {
+function enumOfPlaceholder(node: PlaceholderNode): string | undefined {
     const identifier = node.value.identifier;
     return identifier.startsWith('[') && identifier.endsWith(']')
-        ? registryOfEnum(identifier.slice(1, -1))
+        ? identifier.slice(1, -1)
         : undefined;
 }
 

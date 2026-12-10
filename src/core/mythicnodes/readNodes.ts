@@ -5,6 +5,7 @@
  */
 import type { Command, Range } from 'vscode-languageserver-types';
 import { type Finding, silencedRows, type SilencedRows } from '@core/checks';
+import { optionsAskedOf } from '@core/datasets/composedEnums';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
@@ -110,6 +111,8 @@ interface NodeReader {
     bodyStart: number;
     range: (start: number, end: number) => Range;
     reading: FileReading;
+    /** The top-level options that the Composed Enums ask of a Node of its kind. */
+    askedOptions: string[];
 }
 
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
@@ -126,6 +129,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
     const range = rangesOf(text);
     readUnknownNames(text, fileType, range, reading);
     const links = findLinks(text, fileType);
+    const askedOptions = optionsAskedOf(fileType.registry);
     for (const { start, key, end } of nodePlaces(text)) {
         const keyEnd = key.start + key.text.length;
         const bodyStart = keyEnd + 1;
@@ -145,6 +149,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
             bodyStart,
             range,
             reading,
+            askedOptions,
         };
         readLinks(
             reader,
@@ -239,11 +244,14 @@ function readBody(reader: NodeReader): void {
         return;
     }
     readSounds(reader);
+    for (const option of reader.askedOptions) {
+        const value = firstEntry(body, option);
+        if (value !== undefined) {
+            node.options.set(option, value);
+        }
+    }
     switch (node.type) {
         case 'metaskill':
-            if (firstEntry(body, 'Spell')?.toLowerCase() === 'true') {
-                node.metadata.set('spell', true);
-            }
             readDelays(reader);
             readSkillParameters(reader);
             break;
@@ -254,20 +262,14 @@ function readBody(reader: NodeReader): void {
             }
             break;
         }
-        case 'item': {
-            const type = firstEntry(body, 'Type')?.toLowerCase();
-            if (type === 'block' || type === 'furniture') {
-                node.metadata.set('type', type);
-            }
-            break;
-        }
     }
 }
 
 /** The value of the first `Key: value` of the body. */
 function firstEntry(body: string, key: string): string | undefined {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return body
-        .match(new RegExp(`^${indentPattern}${key}:\\s*(?<entry>.*)`, 'm'))
+        .match(new RegExp(`^${indentPattern}${escaped}:\\s*(?<entry>.*)`, 'm'))
         ?.groups?.entry.trim();
 }
 

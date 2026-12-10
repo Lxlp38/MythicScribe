@@ -6,7 +6,7 @@ import {
 import { getScribeEnumHandler, AbstractScribeEnum } from '@core/datasets/ScribeEnum';
 
 import { getListedValues, getListedValuesKey, isBoolean } from './attributeValues';
-import { attributeSpecialValues, scriptedEnums } from './enumSources';
+import { attributeSpecialValues, formatEnums } from './enumSources';
 import { getLogger } from '../log';
 import { getSettings } from '../settings';
 import { Mechanic } from './types/Mechanic';
@@ -591,7 +591,7 @@ export class MythicAttribute {
             return handler.addLambdaEnum(getListedValuesKey(attribute), getListedValues(attribute));
         }
         if (isBoolean(attribute)) {
-            return handler.getEnum(scriptedEnums.Boolean);
+            return handler.getEnum(formatEnums.Boolean);
         }
         return undefined;
     }

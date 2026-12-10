@@ -3,6 +3,7 @@ import { type FileType } from '../fileTypes';
 import { getLogger } from '../log';
 import { getSettings } from '../settings';
 import { timeCounter } from '../utils/timeUtils';
+import { addComposedEnums, type ComposedEnumFile, readComposedEnums } from './composedEnums';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {
     addCustomEnums,
@@ -23,7 +24,6 @@ import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
 import { readSchemaDatasets, type SchemaFile, setSchemaDatasets } from './schemaDatasets';
-import { addScriptedEnums } from './ScriptedEnums';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -34,6 +34,7 @@ interface BuiltInFiles {
     /** The build number of the Published datasets: none when they cannot be read. */
     build: number | undefined;
     enums: { identifier: string; path: string; values: Enum }[];
+    composedEnums: ComposedEnumFile[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
     schemas: SchemaFile[];
     conditionActions: Enum;
@@ -124,6 +125,7 @@ function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFile
     return {
         build: published?.build,
         enums: readEnums(datasets, getSettings().minecraftVersion(versions)),
+        composedEnums: readComposedEnums(datasets),
         mechanics: readMechanics(datasets),
         schemas: readSchemaDatasets(datasets),
         conditionActions: readConditionActions(datasets),
@@ -187,7 +189,7 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
         }
     }
     enums.initializeScriptedEnums();
-    addScriptedEnums(enums, ScribeMechanicHandler);
+    addComposedEnums(enums, builtIn.composedEnums);
     addCustomEnums(enums, custom);
     setScribeEnumHandler(enums);
 

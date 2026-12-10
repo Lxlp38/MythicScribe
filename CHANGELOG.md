@@ -65,6 +65,8 @@ ExampleMetaskill:
 - A mechanic, targeter, condition, AI goal, AI target, consume effect or aura component with no options, neither its own nor any it inherits, completes as its name alone, without `{}`, as AI goals such as `float` already did. The `fly` aura component and the `clearalleffects` consume effect now do too
 - The meta keywords after a variable's name, as in `<caster.var.name.`, follow the placeholder data: every scope it gives a `var.[VariableName]` placeholder gets them all, at any depth, such as `<caster.furniture.var.name.`. Before, only `caster`, `target`, `skill`, `world`, `global` and `furniture` did
 - In a Custom Dataset of the new format, an attribute is a boolean, with `true` and `false` as completions, only when its `type` says so: its Java class alone no longer makes it one. Custom Datasets of the old format still take the type from the Java class
+- Which suggestions list the names that your files define, such as the spells, the furniture, the custom blocks, or the items with the materials, now comes with the datasets: a new such list needs no extension update.
+- The `achievement` attribute of `grantachievement`, `incrementachievement` and `hasachievement`, and an achievement's `Parent`, now suggest the achievements that your files define. Before, they suggested none
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.

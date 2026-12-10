@@ -9,7 +9,7 @@ import type { CheckLevel } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
 const b = 'untitled:b.yml';
@@ -18,6 +18,8 @@ const b = 'untitled:b.yml';
 suite('The document store', () => {
     // A name is a kind of Node while the Datasets in use say so.
     suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
 
     /** The Findings that the store reported, by document. */
     let reported: Map<string, ShownFinding[]>;
@@ -86,22 +88,6 @@ suite('The document store', () => {
             store.nodesOf('mob').map(({ name }) => name.text),
             ['Foo']
         );
-    });
-
-    test('metadata comes from the templates, also when two are templates of each other', () => {
-        const item = nodeFileType('item', {
-            Template: { type: 'csv', of: 'item', description: '' },
-        });
-        store.replaceDocument(
-            a,
-            item,
-            'Chair:\n  Type: FURNITURE\nSeat:\n  Template: Chair\n' +
-                'A:\n  Template: B\nB:\n  Template: A\n'
-        );
-        const type = (name: string) =>
-            store.getNode('item', name)?.getTemplatedMetadata<string>('type', store);
-
-        assert.deepStrictEqual([type('Seat'), type('A')], ['furniture', undefined]);
     });
 
     suite('Warnings', () => {

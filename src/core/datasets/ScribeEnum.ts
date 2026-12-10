@@ -1,5 +1,5 @@
 import { getLogger, logRejection } from '../log';
-import { scriptedEnums } from './enumSources';
+import { formatEnums } from './enumSources';
 import { Attribute } from './types/Attribute';
 import { EnumDatasetValue, Enum } from './types/Enum';
 
@@ -180,12 +180,12 @@ export class ScribeEnumHandlerImpl {
     }
 
     initializeScriptedEnums(): void {
-        this.addLambdaEnum(scriptedEnums.Boolean, ['true', 'false']);
+        this.addLambdaEnum(formatEnums.Boolean, ['true', 'false']);
         // Asking for their values opens the colour picker; they have none to give.
-        this.addScriptedEnum(scriptedEnums.Color, () => {
+        this.addScriptedEnum(formatEnums.Color, () => {
             logRejection(insertColor('#000000'), 'Error while inserting a colour');
         });
-        this.addScriptedEnum(scriptedEnums.RGBColor, () => {
+        this.addScriptedEnum(formatEnums.RGBColor, () => {
             logRejection(insertColor('255,255,255'), 'Error while inserting a colour');
         });
     }

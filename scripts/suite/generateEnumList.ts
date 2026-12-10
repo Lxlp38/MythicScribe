@@ -2,12 +2,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
-    scriptedEnums,
+    formatEnums,
     attributeSpecialValues,
     versionEnumPaths,
     versionlessEnumPaths,
 } from '../../src/core/datasets/enumSources';
-import { datasetName, META_DATASETS } from '../../src/core/datasets/publishedDatasets';
+import {
+    COMPOSED_ENUMS_FOLDER,
+    datasetName,
+    META_DATASETS,
+} from '../../src/core/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 interface enumInfo {
@@ -19,6 +23,7 @@ interface enumInfo {
 enum EnumType {
     Static = 'Static',
     Volatile = 'Volatile',
+    Composed = 'Composed',
     Scripted = 'Scripted',
 }
 
@@ -33,7 +38,8 @@ export function generateEnumList() {
         versionEnumPaths(datasets, latestVersion).map(datasetName),
         EnumType.Volatile
     );
-    iterateOverEnum(enums, Object.keys(scriptedEnums), EnumType.Scripted);
+    iterateOverEnum(enums, datasets.pathsIn(COMPOSED_ENUMS_FOLDER), EnumType.Composed);
+    iterateOverEnum(enums, Object.values(formatEnums), EnumType.Scripted);
     iterateOverEnum(enums, Object.keys(attributeSpecialValues), EnumType.Scripted);
 
     const outputPath = path.join(__dirname, '../../generated/enumList/enumList');

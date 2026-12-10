@@ -670,6 +670,191 @@
     "type": "Volatile"
   },
   {
+    "id": "achievement",
+    "path": "composed/achievement.json",
+    "type": "Composed"
+  },
+  {
+    "id": "achievementschema",
+    "path": "composed/achievementschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "archetype",
+    "path": "composed/archetype.json",
+    "type": "Composed"
+  },
+  {
+    "id": "block",
+    "path": "composed/block.json",
+    "type": "Composed"
+  },
+  {
+    "id": "conditionlist",
+    "path": "composed/conditionlist.json",
+    "type": "Composed"
+  },
+  {
+    "id": "customblock",
+    "path": "composed/customblock.json",
+    "type": "Composed"
+  },
+  {
+    "id": "customplaceholder",
+    "path": "composed/customplaceholder.json",
+    "type": "Composed"
+  },
+  {
+    "id": "drop",
+    "path": "composed/drop.json",
+    "type": "Composed"
+  },
+  {
+    "id": "droptable",
+    "path": "composed/droptable.json",
+    "type": "Composed"
+  },
+  {
+    "id": "droptableschema",
+    "path": "composed/droptableschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "equipmentset",
+    "path": "composed/equipmentset.json",
+    "type": "Composed"
+  },
+  {
+    "id": "equipmentsetschema",
+    "path": "composed/equipmentsetschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "furniture",
+    "path": "composed/furniture.json",
+    "type": "Composed"
+  },
+  {
+    "id": "item",
+    "path": "composed/item.json",
+    "type": "Composed"
+  },
+  {
+    "id": "itemschema",
+    "path": "composed/itemschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "mechaniclist",
+    "path": "composed/mechaniclist.json",
+    "type": "Composed"
+  },
+  {
+    "id": "menu",
+    "path": "composed/menu.json",
+    "type": "Composed"
+  },
+  {
+    "id": "menuschema",
+    "path": "composed/menuschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "metaskill",
+    "path": "composed/metaskill.json",
+    "type": "Composed"
+  },
+  {
+    "id": "metaskillschema",
+    "path": "composed/metaskillschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "mob",
+    "path": "composed/mob.json",
+    "type": "Composed"
+  },
+  {
+    "id": "mobschema",
+    "path": "composed/mobschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "mythicitem",
+    "path": "composed/mythicitem.json",
+    "type": "Composed"
+  },
+  {
+    "id": "pin",
+    "path": "composed/pin.json",
+    "type": "Composed"
+  },
+  {
+    "id": "placeholderschema",
+    "path": "composed/placeholderschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "randomspawn",
+    "path": "composed/randomspawn.json",
+    "type": "Composed"
+  },
+  {
+    "id": "randomspawnschema",
+    "path": "composed/randomspawnschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "reagent",
+    "path": "composed/reagent.json",
+    "type": "Composed"
+  },
+  {
+    "id": "reagentschema",
+    "path": "composed/reagentschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "reagentvalue",
+    "path": "composed/reagentvalue.json",
+    "type": "Composed"
+  },
+  {
+    "id": "spell",
+    "path": "composed/spell.json",
+    "type": "Composed"
+  },
+  {
+    "id": "stat",
+    "path": "composed/stat.json",
+    "type": "Composed"
+  },
+  {
+    "id": "statschema",
+    "path": "composed/statschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "targeter",
+    "path": "composed/targeter.json",
+    "type": "Composed"
+  },
+  {
+    "id": "targeterlist",
+    "path": "composed/targeterlist.json",
+    "type": "Composed"
+  },
+  {
+    "id": "trigger",
+    "path": "composed/trigger.json",
+    "type": "Composed"
+  },
+  {
+    "id": "triggerlist",
+    "path": "composed/triggerlist.json",
+    "type": "Composed"
+  },
+  {
     "id": "color",
     "path": null,
     "type": "Scripted"
@@ -681,186 +866,6 @@
   },
   {
     "id": "boolean",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "mechaniclist",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "targeterlist",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "triggerlist",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "conditionlist",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "mob",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "metaskill",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "droptable",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "stat",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "pin",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "customplaceholder",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "randomspawn",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "equipmentset",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "mythicitem",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "archetype",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "reagent",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "menu",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "achievement",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "item",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "targeter",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "trigger",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "reagentvalue",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "spell",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "furniture",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "customblock",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "block",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "mobschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "itemschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "metaskillschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "droptableschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "statschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "randomspawnschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "placeholderschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "equipmentsetschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "reagentschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "menuschema",
-    "path": null,
-    "type": "Scripted"
-  },
-  {
-    "id": "achievementschema",
     "path": null,
     "type": "Scripted"
   },

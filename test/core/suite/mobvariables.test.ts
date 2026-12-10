@@ -4,11 +4,13 @@ import { MobMythicNode } from '../../../src/core/mythicnodes/MythicNode';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { getMobVariables } from '../../../src/core/schemas/actions/getMobVariables';
 import { mobType } from '../nodeFileType';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 suite('Variables of a mob', () => {
     // A template names a Node of a kind that the Datasets in use have.
     suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
 
     /** The mob of the store after reading the text. */
     function read(text: string, name: string): [MobMythicNode, NodeStore] {

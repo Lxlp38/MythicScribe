@@ -29,6 +29,11 @@ export class MythicNode {
     /** Its Links to other Nodes, in the order of the text. Templates are in `templates` instead. */
     links: NodeLink[] = [];
     metadata = new Map<string, unknown>();
+    /**
+     * The values of its top-level options that the Composed Enums ask about (`where`), as
+     * written, such as `Spell: true`.
+     */
+    options = new Map<string, string>();
 
     constructor(
         public type: NodeKind,
@@ -43,23 +48,24 @@ export class MythicNode {
         return `${this.uri}#${this.range.start.line}`;
     }
 
-    /** Its own metadata, or else that of its nearest template that has it. */
-    public getTemplatedMetadata<T>(
-        target: string,
+    /** The value of one of its `options`, or else that of its nearest template that sets it. */
+    public templatedOption(
+        option: string,
         nodes: NodeLookup,
         seen = new Set<MythicNode>()
-    ): T | undefined {
-        if (this.metadata.has(target)) {
-            return this.metadata.get(target) as T;
+    ): string | undefined {
+        const own = this.options.get(option);
+        if (own !== undefined) {
+            return own;
         }
         // Two Nodes can be templates of each other.
         seen.add(this);
         for (const [name] of Array.from(this.templates).reverse()) {
             const template = nodes.getNode(this.type, name);
             if (template && !seen.has(template)) {
-                const metadata = template.getTemplatedMetadata<T>(target, nodes, seen);
-                if (metadata) {
-                    return metadata;
+                const value = template.templatedOption(option, nodes, seen);
+                if (value !== undefined) {
+                    return value;
                 }
             }
         }
