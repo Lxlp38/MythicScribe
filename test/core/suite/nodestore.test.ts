@@ -309,6 +309,40 @@ suite('The document store', () => {
                 'enchantment sharpness',
             ]);
         });
+
+        suite('of items', () => {
+            const dropper = nodeFileType('mob', {
+                Drops: {
+                    type: 'list',
+                    description,
+                    parts: [
+                        { type: 'enum', enum: 'item', description },
+                        { type: 'integer', description },
+                    ],
+                },
+            });
+            const drops = 'Dropper:\n  Drops:\n  - DIAMOND 1\n';
+
+            suiteSetup(() => {
+                getScribeEnumHandler().addLambdaEnum('material', ['DIAMOND']);
+                getScribeEnumHandler().addLambdaEnum('droptype', ['EXP']);
+            });
+
+            test('a material name that no item defines is no Link, and warns of nothing', () => {
+                store.replaceDocument(a, dropper, drops);
+
+                assert.deepStrictEqual(links(a), []);
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a material name is a Link once an item file defines it', () => {
+                store.replaceDocument(a, dropper, drops);
+                store.replaceDocument(b, nodeFileType('item'), 'DIAMOND:\n  Id: STONE\n');
+
+                assert.deepStrictEqual(links(a), ['item DIAMOND']);
+                assert.deepStrictEqual(warnings(a), []);
+            });
+        });
     });
 
     suite('Forgetting a document (B10)', () => {
