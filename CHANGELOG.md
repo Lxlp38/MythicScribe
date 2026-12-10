@@ -55,6 +55,7 @@ ExampleMetaskill:
 - Options whose values are items, reagents or enchantments, such as a mob's `Drops` or an item's `Enchantments`, now link to those nodes: the node graph shows them, and the diagnostics check them. An enchantment name is checked against the enchantments of the Minecraft version. A reagent name gives no warning yet. An entry of `Drops` may also name a droptable, which Go to Definition goes to, or a drop type such as `exp` or `money`
 - A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
 - Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
+- A stat's `ParentStats` is no longer a template: the node graph links the stat to each of them as to any other stat it names, not as to a template, and a stat named twice in it is a `duplicate-entry`, no longer a `duplicate-template`. Which options name templates, and which must not name a thing twice, now comes with the datasets
 - In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, no key holds mechanic lines, `Skills` included: their lines get no suggestions and no Go to Definition. Only the Schema of a file type says which keys hold them. Such a file keeps its highlighting, placeholders, comment suggestions and shortcuts
 - Go to Definition on a name that two files define lists both
 - A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does

@@ -24,7 +24,10 @@ import {
 type LinkKind =
     /** The value of an option of a Schema, such as `Mount: Zed`. */
     | 'option'
-    /** An option that names the templates of the Node, such as `Template: Zed`. */
+    /**
+     * The value of an option whose Schema says `template`: it names a template of the Node, such
+     * as `Template: Zed`.
+     */
     | 'template'
     /** The value of an attribute on a mechanic line, such as `summon{mob=Zed}`. */
     | 'attribute'
@@ -52,6 +55,8 @@ export interface Link {
     end: number;
     /** The option that names it, for an option or a template. */
     option?: string;
+    /** The option's Schema says `unique`: its values must not repeat a name. */
+    unique?: true;
 }
 
 /** What the Links of a text depend on in its file type. */
@@ -144,13 +149,6 @@ export function isNamed(
 
 // --- Finding the Links ---
 
-/** The options whose Links are templates, by file type. */
-const templateOptions: Record<string, string[]> = {
-    mob: ['Template'],
-    item: ['Template'],
-    stat: ['ParentStats'],
-};
-
 /**
  * Each Link of a text of the file type, in the order of the rules. Whether a Built-in name is
  * one depends on the other files: see `isLink`.
@@ -210,19 +208,21 @@ function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
         return [];
     }
     const starts = lineStarts(text);
-    const templates = templateOptions[fileType.key] ?? [];
-    return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) =>
-        newLink(
-            templates.includes(option)
-                ? 'template'
-                : option === 'Drops' && registry === 'item'
-                  ? 'drop'
-                  : 'option',
-            registry,
-            word.text,
-            starts[line] + word.start,
-            option
-        )
+    return findSchemaLinks(text, fileType.schema).map(
+        ({ registry, word, option, line, element }) => ({
+            ...newLink(
+                element.template
+                    ? 'template'
+                    : option === 'Drops' && registry === 'item'
+                      ? 'drop'
+                      : 'option',
+                registry,
+                word.text,
+                starts[line] + word.start,
+                option
+            ),
+            ...(element.unique && { unique: true }),
+        })
     );
 }
 
@@ -231,6 +231,8 @@ interface SchemaLink {
     word: Word;
     option: string;
     line: number;
+    /** The option's element in the Schema. */
+    element: SchemaElement;
 }
 
 /** What the options of a text name, by the Enums in the Schema. */
@@ -242,7 +244,9 @@ function findSchemaLinks(text: string, schema: Schema): SchemaLink[] {
             continue;
         }
         const add = (found: [NodeKind, Word][], at: number) =>
-            found.forEach(([registry, word]) => links.push({ registry, word, option, line: at }));
+            found.forEach(([registry, word]) =>
+                links.push({ registry, word, option, line: at, element })
+            );
         if (element.type !== SchemaElementTypes.LIST) {
             add(findInValue(element, lines[line], lines[line].indexOf(':') + 1), line);
             continue;

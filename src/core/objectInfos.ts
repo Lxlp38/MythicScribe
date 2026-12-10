@@ -45,6 +45,10 @@ type BaseSchemaElement = {
     aliases?: string[];
     /** In the element of an Alias: the option that it is another name of. */
     aliasOf?: string;
+    /** Its values name Nodes of the same File type, which this Node builds on. */
+    template?: true;
+    /** Its values must not repeat a name. */
+    unique?: true;
 };
 
 type EntrySchemaElement = {

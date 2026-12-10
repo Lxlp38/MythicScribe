@@ -22,6 +22,6 @@ export function nodeFileType(registry: NodeKind, data: SchemaDataset = {}): Node
 /** Mobs that name mobs in `Mount` and `Template`. */
 export const mobType = nodeFileType('mob', {
     Mount: { type: 'enum', enum: 'mob', description },
-    Template: { type: 'csv', of: 'mob', description },
+    Template: { type: 'csv', of: 'mob', template: true, description },
     Skills: { type: 'list', description },
 });

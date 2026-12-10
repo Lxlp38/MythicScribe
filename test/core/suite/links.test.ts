@@ -73,7 +73,8 @@ suite('Links', () => {
             Spells: { type: 'list', of: 'spell', description },
             Cost: { type: 'list', of: 'reagent', description },
             Mount: { type: 'enum', enum: 'mob', description },
-            Template: { type: 'csv', of: 'mob', description },
+            Template: { type: 'csv', of: 'mob', template: true, description },
+            Parents: { type: 'list', of: 'mob', template: true, description },
             Type: { type: 'csv', of: 'mob', description },
             Stats: { type: 'list', of: 'stat', description },
             Color: { type: 'enum', enum: 'color', description },
@@ -141,6 +142,17 @@ suite('Links', () => {
                 'template mob A',
                 'template mob B',
             ]);
+        });
+
+        test('an Option holds templates when its Schema says `template`, whatever its name', () => {
+            assert.deepStrictEqual(links(mob, 'a:', '  Parents:', '  - A', '  Mount: B'), [
+                'template mob A',
+                'option mob B',
+            ]);
+            const stat = fileType('stat', {
+                Template: { type: 'csv', of: 'stat', description },
+            });
+            assert.deepStrictEqual(links(stat, 'a:', '  Template: A'), ['option stat A']);
         });
 
         test('several values separated by commas', () => {

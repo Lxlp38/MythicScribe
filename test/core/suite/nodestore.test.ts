@@ -90,7 +90,7 @@ suite('The document store', () => {
 
     test('metadata comes from the templates, also when two are templates of each other', () => {
         const item = nodeFileType('item', {
-            Template: { type: 'csv', of: 'item', description: '' },
+            Template: { type: 'csv', of: 'item', template: true, description: '' },
         });
         store.replaceDocument(
             a,
@@ -107,7 +107,7 @@ suite('The document store', () => {
     suite('Warnings', () => {
         test('each names its Check, and has the level that the settings give it', () => {
             const spawn = nodeFileType('randomspawn', {
-                Types: { type: 'list', of: 'mob', description: '' },
+                Types: { type: 'list', of: 'mob', unique: true, description: '' },
             });
             const levels: Record<string, CheckLevel> = { 'missing-node': 'error' };
             setSettings(defaultSettings({ checkLevel: (check) => levels[check] ?? 'warning' }));

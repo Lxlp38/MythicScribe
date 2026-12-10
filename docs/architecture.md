@@ -20,6 +20,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                                    |
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts`        |
 | What does this name point to? Is a name a Built-in name? Which Enum names which kind of Node? | `links.ts`                                           |
+| Which Options name templates, and which must not repeat a name? (their `template`, `unique`)  | `findLinks` in `links.ts`                            |
 | Where is each segment of a written placeholder, and what completes after its `<` or a `.`?    | `datasets/ScribePlaceholder.ts`                      |
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                           |
 | What does a Finding of a name that no Dataset knows say, and which name does it suggest?      | `unknownNames.ts`                                    |
