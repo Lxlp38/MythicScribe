@@ -10,6 +10,7 @@ import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { initializePlaceholders } from '../../../src/core/datasets/ScribePlaceholder';
 import type { Enum } from '../../../src/core/datasets/types/Enum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { setFileTypes } from '../../../src/core/fileType';
 import {
     findLinkAt,
     findLinks,
@@ -76,7 +77,8 @@ suite('Links', () => {
             Spells: { type: 'list', of: 'spell', description },
             Cost: { type: 'list', of: 'reagent', description },
             Mount: { type: 'enum', enum: 'mob', description },
-            Template: { type: 'csv', of: 'mob', description },
+            Template: { type: 'csv', of: 'mob', template: true, description },
+            Parents: { type: 'list', of: 'mob', template: true, description },
             Type: { type: 'csv', of: 'mob', description },
             Stats: { type: 'list', of: 'stat', description },
             Color: { type: 'enum', enum: 'color', description },
@@ -144,6 +146,17 @@ suite('Links', () => {
                 'template mob A',
                 'template mob B',
             ]);
+        });
+
+        test('an Option holds templates when its Schema says `template`, whatever its name', () => {
+            assert.deepStrictEqual(links(mob, 'a:', '  Parents:', '  - A', '  Mount: B'), [
+                'template mob A',
+                'option mob B',
+            ]);
+            const stat = fileType('stat', {
+                Template: { type: 'csv', of: 'stat', description },
+            });
+            assert.deepStrictEqual(links(stat, 'a:', '  Template: A'), ['option stat A']);
         });
 
         test('several values separated by commas', () => {
@@ -538,6 +551,21 @@ suite('Links', () => {
             assert.ok(named('enchantment', 'SHARPNESS', true));
             assert.ok(named('enchantment', 'DAMAGE_ALL'));
             assert.ok(named('mob', 'Zed'));
+        });
+
+        test('any File type with Built-in names has them, by the same rule', () => {
+            setFileTypes({
+                ward: { title: 'Wards', plugin: 'MythicMobs', nodes: true, builtInNames: 'ward' },
+            });
+            getScribeEnumHandler().addLambdaEnum('ward', ['NORTH']);
+            try {
+                assert.ok(isBuiltInName('ward', 'north'));
+                assert.ok(!isLink({ registry: 'ward', name: 'NORTH' }, () => false));
+                assert.ok(isLink({ registry: 'ward', name: 'NORTH' }, () => true));
+                assert.ok(isLink({ registry: 'ward', name: 'SOUTH' }, () => false));
+            } finally {
+                useShippedFileTypes();
+            }
         });
     });
 });

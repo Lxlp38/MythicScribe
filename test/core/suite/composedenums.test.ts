@@ -128,15 +128,10 @@ suite('Composed Enums', () => {
 
         test('`spell` follows `Spell: true` through a template', () => {
             // A metaskill File type whose `Template` names its templates: no shipped one has one.
-            // Its `template: true` says so; until the Options say which are templates, the key
-            // `item` does.
-            const skills = {
-                ...nodeFileType('metaskill', {
-                    Template: { type: 'csv', of: 'metaskill', template: true, description },
-                    Spell: { type: 'boolean', description },
-                }),
-                key: 'item',
-            };
+            const skills = nodeFileType('metaskill', {
+                Template: { type: 'csv', of: 'metaskill', template: true, description },
+                Spell: { type: 'boolean', description },
+            });
             store.replaceDocument(
                 fileAt('MythicMobs/Skills/a.yml'),
                 skills,

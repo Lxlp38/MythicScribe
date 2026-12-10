@@ -98,12 +98,6 @@ function endOfRowBefore(text: string, start: number): number {
     return text[start - 2] === '\r' ? start - 2 : start - 1;
 }
 
-/** The options of a kind of Node that should not name the same thing twice. */
-const uniqueOptions: Partial<Record<NodeKind, string[]>> = {
-    stat: ['TriggerStats'],
-    randomspawn: ['Type', 'Types'],
-};
-
 /** What reads a Node: its body without comments, and where that body starts in the file. */
 interface NodeReader {
     node: MythicNode;
@@ -161,11 +155,15 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
     return reading;
 }
 
+/**
+ * Puts each Link in its Node: a template in its templates, any other in its Links. A template
+ * named twice, and a name that an option whose Schema says `unique` names twice, are Findings.
+ * A Link holds one name, so a line such as `- Stat FormulaKey` counts by its stat alone.
+ */
 function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
     const seen = new Set<string>();
-    const unique = uniqueOptions[node.type] ?? [];
     for (const link of links) {
-        const { kind, registry, name, option, start, end } = link;
+        const { kind, registry, name, option, unique, start, end } = link;
         const place = range(start, end);
         if (kind === 'template') {
             if (node.templates.has(name)) {
@@ -179,7 +177,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
             continue;
         }
         const id = `${option}:${name}`;
-        if (option && unique.includes(option) && seen.has(id)) {
+        if (unique && seen.has(id)) {
             reading.findings.push({
                 check: 'duplicate-entry',
                 range: place,

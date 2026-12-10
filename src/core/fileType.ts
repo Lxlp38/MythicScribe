@@ -61,6 +61,11 @@ export function isNodeKind(name: string): boolean {
     return Object.hasOwn(fileTypes, name) && fileTypes[name].nodes === true;
 }
 
+/** The Enum of a kind's Built-in names: its File type's `builtInNames`, if it has one. */
+export function builtInNamesOf(kind: NodeKind): string | undefined {
+    return isNodeKind(kind) ? fileTypes[kind].builtInNames : undefined;
+}
+
 /** The kinds of Node of the Datasets in use, in the order of their list of File types. */
 export function nodeKinds(): NodeKind[] {
     return Object.keys(fileTypes).filter(isNodeKind);

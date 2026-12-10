@@ -93,7 +93,7 @@ suite('The document store', () => {
     suite('Warnings', () => {
         test('each names its Check, and has the level that the settings give it', () => {
             const spawn = nodeFileType('randomspawn', {
-                Types: { type: 'list', of: 'mob', description: '' },
+                Types: { type: 'list', of: 'mob', unique: true, description: '' },
             });
             const levels: Record<string, CheckLevel> = { 'missing-node': 'error' };
             setSettings(defaultSettings({ checkLevel: (check) => levels[check] ?? 'warning' }));
@@ -294,6 +294,40 @@ suite('The document store', () => {
                 'reagent NOPE',
                 'enchantment sharpness',
             ]);
+        });
+
+        suite('of items', () => {
+            const dropper = nodeFileType('mob', {
+                Drops: {
+                    type: 'list',
+                    description,
+                    parts: [
+                        { type: 'enum', enum: 'item', description },
+                        { type: 'integer', description },
+                    ],
+                },
+            });
+            const drops = 'Dropper:\n  Drops:\n  - DIAMOND 1\n';
+
+            suiteSetup(() => {
+                getScribeEnumHandler().addLambdaEnum('material', ['DIAMOND']);
+                getScribeEnumHandler().addLambdaEnum('droptype', ['EXP']);
+            });
+
+            test('a material name that no item defines is no Link, and warns of nothing', () => {
+                store.replaceDocument(a, dropper, drops);
+
+                assert.deepStrictEqual(links(a), []);
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a material name is a Link once an item file defines it', () => {
+                store.replaceDocument(a, dropper, drops);
+                store.replaceDocument(b, nodeFileType('item'), 'DIAMOND:\n  Id: STONE\n');
+
+                assert.deepStrictEqual(links(a), ['item DIAMOND']);
+                assert.deepStrictEqual(warnings(a), []);
+            });
         });
     });
 

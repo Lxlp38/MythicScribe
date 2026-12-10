@@ -16,12 +16,14 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What can be written in a comment: a metaskill's tags, the Checks of a line comment?           | `commentCompletions.ts`                              |
 | What kind of file is this, with which Schema?                                                 | `fileType.ts`                                        |
 | Which names are kinds of Node? (the File types whose `nodes` is true)                         | `isNodeKind` and `nodeKinds` in `fileType.ts`        |
+| Which Enum lists a kind's Built-in names? (its File type's `builtInNames`)                    | `builtInNamesOf` in `fileType.ts`                    |
 | Which keys hold mechanic lines? Only a File type's Schema says: a file with none has none.    | `keysOfLines` in `mechanicLine.ts`                   |
 | Which object and attribute is the cursor on? (from a text and an offset)                      | `mechanicLine.ts`                                    |
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts`        |
 | What does this name point to? Is a name a Built-in name?                                      | `links.ts`                                           |
 | Which Enum names which kinds of Node, after which prefix? (its Composed Enum's `nodes` parts) | `nodeSourcesOf` in `datasets/composedEnums.ts`       |
 | What are the values of a Composed Enum, and which Nodes does it hold?                         | `datasets/composedEnums.ts`                          |
+| Which Options name templates, and which must not repeat a name? (their `template`, `unique`)  | `findLinks` in `links.ts`                            |
 | Where is each segment of a written placeholder, and what completes after its `<` or a `.`?    | `datasets/ScribePlaceholder.ts`                      |
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                           |
 | What does a Finding of a name that no Dataset knows say, and which name does it suggest?      | `unknownNames.ts`                                    |

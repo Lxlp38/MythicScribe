@@ -8,7 +8,7 @@ import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets
 const description = '';
 /** Mobs that name mobs in `Template`, `Mount` and `Escort`, and an item in `Weapon`. */
 const mobs = nodeFileType('mob', {
-    Template: { type: 'csv', of: 'mob', description },
+    Template: { type: 'csv', of: 'mob', template: true, description },
     Mount: { type: 'enum', enum: 'mob', description },
     Escort: { type: 'enum', enum: 'mob', description },
     Weapon: { type: 'enum', enum: 'item', description },

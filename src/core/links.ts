@@ -7,7 +7,7 @@ import { nodeSourcesOf } from '@core/datasets/composedEnums';
 import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionActions';
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
-import { type FileTypeInfo, isNodeKind, type NodeKind } from '@core/fileType';
+import { builtInNamesOf, type FileTypeInfo, isNodeKind, type NodeKind } from '@core/fileType';
 import { linesOfKeys, LinesOfKey, readMechanicLines } from '@core/mechanicLine';
 import { Schema, SchemaElement, SchemaElementTypes } from '@core/objectInfos';
 import { findKeys } from '@core/schemas/schemaElement';
@@ -25,7 +25,10 @@ import {
 type LinkKind =
     /** The value of an option of a Schema, such as `Mount: Zed`. */
     | 'option'
-    /** An option that names the templates of the Node, such as `Template: Zed`. */
+    /**
+     * The value of an option whose Schema says `template`: it names a template of the Node, such
+     * as `Template: Zed`.
+     */
     | 'template'
     /** The value of an attribute on a mechanic line, such as `summon{mob=Zed}`. */
     | 'attribute'
@@ -53,6 +56,8 @@ export interface Link {
     end: number;
     /** The option that names it, for an option or a template. */
     option?: string;
+    /** The option's Schema says `unique`: its values must not repeat a name. */
+    unique?: true;
 }
 
 /** What the Links of a text depend on in its file type. */
@@ -88,19 +93,14 @@ function namesNodes(identifier: string | undefined): boolean {
     return !!identifier && nodeSourcesOf(identifier).length > 0;
 }
 
-/** The Enums that list the Built-in names of a kind of Node. */
-const builtInLists: Partial<Record<NodeKind, string[]>> = {
-    item: ['material'],
-    enchantment: ['enchantment'],
-    reagent: ['builtinreagent'],
-};
-
 /**
- * Whether a name of a kind of Node needs no file: it is in a list of Built-in names, whatever
- * its capital letters. A kind whose list is not loaded gives no warnings, so its names count too.
+ * Whether a name of a kind of Node needs no file: it is in the Enum of its File type's Built-in
+ * names, whatever its capital letters. A kind whose Enum is not loaded gives no warnings, so its
+ * names count too.
  */
 export function isBuiltInName(registry: NodeKind, name: string): boolean {
-    return (builtInLists[registry] ?? []).some((list) => isInList(list, name));
+    const list = builtInNamesOf(registry);
+    return list !== undefined && isInList(list, name);
 }
 
 /** Whether the name is in the list, whatever its capital letters, or the list is not loaded. */
@@ -109,23 +109,16 @@ function isInList(list: string, name: string): boolean {
     return !names || names.has(name, true);
 }
 
-/** The kinds of Node whose Built-in names are Links only when a file defines the Node. */
-const linkedWhenDefined: NodeKind[] = ['reagent', 'enchantment'];
-
 /**
- * Whether a name that `findLinks` found is a Link. A reagent or enchantment name that no file
- * defines and that is a Built-in name is not: it names no Node, so it gives no graph Node, no
- * Go to Definition target and no warning. A kind whose list is not loaded counts as listing it.
+ * Whether a name that `findLinks` found is a Link. A Built-in name that no file defines is not:
+ * it names no Node, so it gives no graph Node, no Go to Definition target and no warning. A kind
+ * whose Enum is not loaded counts as listing it.
  */
 export function isLink(
     link: Pick<Link, 'registry' | 'name'>,
     isDefined: (registry: NodeKind, name: string) => boolean
 ): boolean {
-    return (
-        !linkedWhenDefined.includes(link.registry) ||
-        isDefined(link.registry, link.name) ||
-        !isBuiltInName(link.registry, link.name)
-    );
+    return isDefined(link.registry, link.name) || !isBuiltInName(link.registry, link.name);
 }
 
 /** The kinds of Node that a Link may name: a drop may name a droptable too. */
@@ -150,13 +143,6 @@ export function isNamed(
 }
 
 // --- Finding the Links ---
-
-/** The options whose Links are templates, by file type. */
-const templateOptions: Record<string, string[]> = {
-    mob: ['Template'],
-    item: ['Template'],
-    stat: ['ParentStats'],
-};
 
 /**
  * Each Link of a text of the file type, in the order of the rules. Whether a Built-in name is
@@ -217,19 +203,21 @@ function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
         return [];
     }
     const starts = lineStarts(text);
-    const templates = templateOptions[fileType.key] ?? [];
-    return findSchemaLinks(text, fileType.schema).map(({ registry, word, option, line }) =>
-        newLink(
-            templates.includes(option)
-                ? 'template'
-                : option === 'Drops' && registry === 'item'
-                  ? 'drop'
-                  : 'option',
-            registry,
-            word.text,
-            starts[line] + word.start,
-            option
-        )
+    return findSchemaLinks(text, fileType.schema).map(
+        ({ registry, word, option, line, element }) => ({
+            ...newLink(
+                element.template
+                    ? 'template'
+                    : option === 'Drops' && registry === 'item'
+                      ? 'drop'
+                      : 'option',
+                registry,
+                word.text,
+                starts[line] + word.start,
+                option
+            ),
+            ...(element.unique && { unique: true }),
+        })
     );
 }
 
@@ -238,6 +226,8 @@ interface SchemaLink {
     word: Word;
     option: string;
     line: number;
+    /** The option's element in the Schema. */
+    element: SchemaElement;
 }
 
 /** What the options of a text name, by the Enums in the Schema. */
@@ -249,7 +239,9 @@ function findSchemaLinks(text: string, schema: Schema): SchemaLink[] {
             continue;
         }
         const add = (found: [NodeKind, Word][], at: number) =>
-            found.forEach(([registry, word]) => links.push({ registry, word, option, line: at }));
+            found.forEach(([registry, word]) =>
+                links.push({ registry, word, option, line: at, element })
+            );
         if (element.type !== SchemaElementTypes.LIST) {
             add(findInValue(element, lines[line], lines[line].indexOf(':') + 1), line);
             continue;
