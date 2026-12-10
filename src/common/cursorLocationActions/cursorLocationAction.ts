@@ -7,7 +7,7 @@ import { MythicMechanic, MythicAttribute } from '../../core/datasets/ScribeMecha
 import { Schema, SchemaElement } from '../../core/objectInfos';
 import { MythicNode } from '../../core/mythicnodes/MythicNode';
 import { findElement } from '../../core/schemas/schemaElement';
-import { keysOfLines, LinesOfKey, readMechanicLine } from '../../core/mechanicLine';
+import { LinesOfKey, readMechanicLine } from '../../core/mechanicLine';
 
 type SchemaCallbacks<T> = {
     /** On the name of a key: the key and its element. */
@@ -79,5 +79,5 @@ export namespace CursorLocationAction {
     }
 }
 
-/** A file of MythicMobs with no file type: the global list says which keys hold lines. */
-const noFileType: LinkFileType = { key: '', lineKeys: (lines) => keysOfLines(undefined, lines) };
+/** A file of MythicMobs with no file type: no key holds lines. */
+const noFileType: LinkFileType = { key: '', lineKeys: () => [] };

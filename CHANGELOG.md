@@ -55,13 +55,16 @@ ExampleMetaskill:
 - Options whose values are items, reagents or enchantments, such as a mob's `Drops` or an item's `Enchantments`, now link to those nodes: the node graph shows them, and the diagnostics check them. An enchantment name is checked against the enchantments of the Minecraft version. A reagent name gives no warning yet. An entry of `Drops` may also name a droptable, which Go to Definition goes to, or a drop type such as `exp` or `money`
 - A condition action such as `cast` links to its metaskill only on the lines of a key of conditions, such as `Conditions` or `TargetConditions`
 - Only `Template` names the templates of a mob or an item, as its Schema says: `Templates` no longer does
-- In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, the lines under `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects` now get suggestions, as those under `Skills` already did. In a file with a file type, only its Schema says which keys hold such lines
+- In a file of MythicMobs with no file type, such as `MythicMobs/notes.yml`, no key holds mechanic lines, `Skills` included: their lines get no suggestions and no Go to Definition. Only the Schema of a file type says which keys hold them. Such a file keeps its highlighting, placeholders, comment suggestions and shortcuts
 - Go to Definition on a name that two files define lists both
 - A warning about a name that no file defines goes away as soon as another file defines it, and comes back when that file no longer does
 - Delay marks, sound buttons and the Create Metaskill Documentation button stay when their file is closed and opened again
 - At start-up, MythicScribe reads the workspace's files without opening them as documents, which is faster and no longer makes other YAML extensions check each one
 - Typing `.` in a placeholder, as in `<caster.name.`, suggests what can follow it. Before, the suggestions came only when asked for with Ctrl+Space
 - The repositories moved from `Lxlp38` to the GitHub organization `MythicScribe`: MythicScribe is now at https://github.com/MythicScribe/MythicScribe, and the `GitHub` dataset source downloads the datasets from `MythicScribe/MythicScribe-Data`. The old addresses still lead to the new ones
+- A mechanic, targeter, condition, AI goal, AI target, consume effect or aura component with no options, neither its own nor any it inherits, completes as its name alone, without `{}`, as AI goals such as `float` already did. The `fly` aura component and the `clearalleffects` consume effect now do too
+- The meta keywords after a variable's name, as in `<caster.var.name.`, follow the placeholder data: every scope it gives a `var.[VariableName]` placeholder gets them all, at any depth, such as `<caster.furniture.var.name.`. Before, only `caster`, `target`, `skill`, `world`, `global` and `furniture` did
+- In a Custom Dataset of the new format, an attribute is a boolean, with `true` and `false` as completions, only when its `type` says so: its Java class alone no longer makes it one. Custom Datasets of the old format still take the type from the Java class
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.

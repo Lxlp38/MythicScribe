@@ -22,8 +22,6 @@ export const META_DATASETS = {
     fileTypes: 'meta/filetypes.json',
     /** The Plugins, in the order the old data merges their placeholders in. */
     plugins: 'meta/plugins.json',
-    /** The keys that hold lines of each Object type. */
-    keyAliases: 'meta/keyaliases.json',
 } as const;
 
 /** The folder of the Mechanics of each registry that has its own. */

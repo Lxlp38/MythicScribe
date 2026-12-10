@@ -33,7 +33,7 @@ A kind of **Finding** that MythicScribe looks for, such as a template defined tw
 _Avoid_: rule, lint, diagnostic code
 
 **Mechanic line**:
-One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word.
+One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word. Only the Schema of a **File type** says which keys hold Mechanic lines: a file with no File type has none.
 _Avoid_: skill line
 
 **Object type**:

@@ -484,19 +484,40 @@ export function initializeMetaKeywords(mkDataset: MetaKeyword[]) {
         });
     });
 
-    ['caster', 'target', 'skill', 'world', 'global', 'furniture'].forEach((name) => {
-        const variablePlaceholderLastNode = ScribePlaceholderRoot.getChild(name)
-            ?.getChild('var')
-            ?.getChild('[variablename]');
-
-        if (variablePlaceholderLastNode) {
-            ScribePlaceholderMetaKeywordsRoot.forEach((mk) => {
-                variablePlaceholderLastNode.addNodes(Array.from(mk.nodes));
-            });
-        }
+    // A variable can hold any type, so every Meta keyword can follow its name.
+    variableNameNodes().forEach((variableName) => {
+        ScribePlaceholderMetaKeywordsRoot.forEach((mk) => {
+            variableName.addNodes(Array.from(mk.nodes));
+        });
     });
 
     linkReturnTypesToMetaKeywords();
+}
+
+/**
+ * The `[VariableName]` node of each placeholder `<scope>.var.[VariableName]`, whatever the scope
+ * and at any depth, as `caster.furniture.var.[VariableName]`.
+ */
+function variableNameNodes(): PlaceholderNode[] {
+    const found: PlaceholderNode[] = [];
+    const visited = new WeakSet<PlaceholderNode>();
+
+    function visitScopes(node: PlaceholderNode) {
+        for (const scope of Object.values(node.children)) {
+            if (visited.has(scope)) {
+                continue;
+            }
+            visited.add(scope);
+            const variableName = scope.getChild('var')?.getChild('[variablename]');
+            if (variableName) {
+                found.push(variableName);
+            }
+            visitScopes(scope);
+        }
+    }
+
+    visitScopes(ScribePlaceholderRoot);
+    return found;
 }
 
 function linkReturnTypesToMetaKeywords() {
