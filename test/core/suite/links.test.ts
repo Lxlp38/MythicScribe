@@ -10,7 +10,7 @@ import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { initializePlaceholders } from '../../../src/core/datasets/ScribePlaceholder';
 import type { Enum } from '../../../src/core/datasets/types/Enum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
-import { setFileTypes } from '../../../src/core/fileType';
+import { builtInNamesOf, setFileTypes } from '../../../src/core/fileType';
 import {
     findLinkAt,
     findLinks,
@@ -539,9 +539,16 @@ suite('Links', () => {
     suite('Built-in names', () => {
         suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 
+        /** The Enum of Built-in enchantment names that the shipped File type names. */
+        const enchantmentNames = () => {
+            const names = builtInNamesOf('enchantment');
+            assert.ok(names, 'the shipped File type enchantment has Built-in names');
+            return names;
+        };
+
         test('a name of a list of Built-in names, whatever its capital letters', () => {
             getScribeEnumHandler().addLambdaEnum('material', ['STONE']);
-            getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
+            getScribeEnumHandler().addLambdaEnum(enchantmentNames(), ['sharpness']);
             assert.ok(isBuiltInName('item', 'stone'));
             assert.ok(!isBuiltInName('item', 'Sword'));
             assert.ok(isBuiltInName('enchantment', 'SHARPNESS'));
@@ -576,7 +583,7 @@ suite('Links', () => {
         });
 
         test('a Built-in reagent or enchantment name is a Link only when a file defines it', () => {
-            getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
+            getScribeEnumHandler().addLambdaEnum(enchantmentNames(), ['sharpness']);
             const named = (kind: 'enchantment' | 'mob', name: string, defined = false) =>
                 isLink({ nodeKinds: [kind], name }, () => defined);
             assert.ok(!named('enchantment', 'SHARPNESS'));
