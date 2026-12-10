@@ -16,7 +16,7 @@ import {
     getConditionActions,
     isConditionAction,
 } from '@core/datasets/conditionActions';
-import { nodeSourcesOf } from '@core/datasets/composedEnums';
+import { drawsFromEveryNodeOf } from '@core/datasets/composedEnums';
 import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import type { LineObjectType } from '@core/datasets/types/Schema';
 import type { FileTypeInfo } from '@core/fileType';
@@ -196,8 +196,7 @@ const conditionsOfLine: Part = {
         const word = lastWord(request.before);
         if (isConditionAction(word)) {
             const argument = getArgumentEnum(word);
-            const castsMetaskill =
-                !!argument && nodeSourcesOf(argument).some(({ kind }) => kind === 'metaskill');
+            const castsMetaskill = !!argument && drawsFromEveryNodeOf(argument, 'metaskill');
             return castsMetaskill ? metaskills(' $0') : operators();
         }
         if (['- ', '( ', '| ', '& '].includes(charsBefore)) {

@@ -3,7 +3,11 @@
  * text of a file type. The scan, hover, Go to Definition, the graph and the warnings use it.
  * See "Link" in `GLOSSARY.md`.
  */
-import { nodeSourcesOf } from '@core/datasets/composedEnums';
+import {
+    composedEnumHoldsWord,
+    type NodeLookup,
+    nodeSourcesOf,
+} from '@core/datasets/composedEnums';
 import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionActions';
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
@@ -67,18 +71,28 @@ export type LinkFileType = Pick<FileTypeInfo, 'key' | 'schema' | 'lineKeys'>;
 
 // --- The Enums of Nodes ---
 
+/** A word that names a Node: the kinds it may name, the name, and the Enum it is a word of. */
+type NamedWord = Pick<Link, 'registries' | 'fromEnum'> & { word: Word };
+
 /** A word of an Enum that draws from Nodes: the kinds it may name, and the name. */
-type EnumName = Required<Pick<Link, 'registries' | 'fromEnum'>> & { word: Word };
+type EnumName = Required<NamedWord>;
 
 /**
- * What a word of an Enum names, if the Enum draws from Nodes: each kind of the first prefix that
- * the word has, and the name without it. The `nodes` parts of the Composed Enum say which kinds,
- * in order: `spell` draws from metaskills, `drop` from items and droptables, `reagentvalue` from
- * stats after `stat.`.
+ * What a word of an Enum names, if the Enum draws from Nodes: each kind of the longest prefix
+ * that the word has, and the name without it. The `nodes` parts of the Composed Enum say which
+ * kinds, in order: `spell` draws from metaskills, `drop` from items and droptables,
+ * `reagentvalue` from stats after `stat.`.
  */
 function nameInEnum(identifier: string | undefined, word: Word): EnumName | undefined {
     const sources = identifier ? nodeSourcesOf(identifier) : [];
-    const prefix = sources.find((source) => word.text.startsWith(source.prefix))?.prefix;
+    const prefix = sources
+        .map((source) => source.prefix)
+        .filter((before) => word.text.startsWith(before))
+        .reduce<string | undefined>(
+            (longest, before) =>
+                longest === undefined || before.length > longest.length ? before : longest,
+            undefined
+        );
     if (!identifier || prefix === undefined) {
         return undefined;
     }
@@ -89,9 +103,9 @@ function nameInEnum(identifier: string | undefined, word: Word): EnumName | unde
     };
 }
 
-/** The Link of a word of an Enum. */
-function enumLink(kind: LinkKind, { registries, word, fromEnum }: EnumName): Link {
-    return { ...newLink(kind, registries, word.text, word.start), fromEnum };
+/** The Link of a word that names a Node. */
+function enumLink(kind: LinkKind, { registries, word, fromEnum }: NamedWord): Link {
+    return { ...newLink(kind, registries, word.text, word.start), ...(fromEnum && { fromEnum }) };
 }
 
 /** Whether an Enum draws from Nodes. */
@@ -131,16 +145,25 @@ export function isLink(
 }
 
 /**
- * Whether a Link names something: a Node of one of its kinds that a file defines, a Built-in
- * name of one of them, or a word that its Enum holds, such as a drop type in `drop`.
+ * Whether a Link names something. A word of a Composed Enum does when the Enum holds it, its
+ * prefix and all: a drop type in `drop`, but no metaskill without `Spell: true` in `spell`. Any
+ * other Link does when it names a Node of one of its kinds that a file defines, a Built-in name of
+ * one of them, or a word that its Enum holds.
  */
 export function isNamed(
     link: Pick<Link, 'registries' | 'name' | 'fromEnum'>,
-    isDefined: (registry: NodeKind, name: string) => boolean
+    nodes: NodeLookup
 ): boolean {
+    const held =
+        link.fromEnum && composedEnumHoldsWord(link.fromEnum.identifier, link.fromEnum.word, nodes);
+    if (held !== undefined) {
+        return held;
+    }
     return (
         link.registries.some(
-            (registry) => isDefined(registry, link.name) || isBuiltInName(registry, link.name)
+            (registry) =>
+                nodes.getNode(registry, link.name) !== undefined ||
+                isBuiltInName(registry, link.name)
         ) ||
         (link.fromEnum !== undefined && isInList(link.fromEnum.identifier, link.fromEnum.word))
     );
@@ -200,34 +223,56 @@ function findOptionLinks(text: string, fileType: LinkFileType): Link[] {
         return [];
     }
     const starts = lineStarts(text);
-    return findSchemaLinks(text, fileType.schema).map(({ named, option, line, element }) => ({
-        ...enumLink(element.template ? 'template' : 'option', {
-            ...named,
-            word: { ...named.word, start: starts[line] + named.word.start },
-        }),
-        option,
-        ...(element.unique && { unique: true }),
-    }));
+    const ownKind = isNodeKind(fileType.key) ? fileType.key : undefined;
+    return findSchemaLinks(text, fileType.schema, ownKind).map(
+        ({ named, option, line, element }) => ({
+            ...enumLink(element.template ? 'template' : 'option', {
+                ...named,
+                word: { ...named.word, start: starts[line] + named.word.start },
+            }),
+            option,
+            ...(element.unique && { unique: true }),
+        })
+    );
 }
 
 interface SchemaLink {
-    named: EnumName;
+    named: NamedWord;
     option: string;
     line: number;
     /** The option's element in the Schema. */
     element: SchemaElement;
 }
 
-/** What the options of a text name, by the Enums in the Schema. */
-function findSchemaLinks(text: string, schema: Schema): SchemaLink[] {
+/**
+ * What the options of a text name, by the Enums in the Schema. The values of an option whose
+ * Schema says `template` name Nodes of the file's own kind, whatever its Enum: none in a file
+ * whose File type has no Nodes.
+ */
+function findSchemaLinks(
+    text: string,
+    schema: Schema,
+    ownKind: NodeKind | undefined
+): SchemaLink[] {
     const lines = rowsOf(text);
     const links: SchemaLink[] = [];
     for (const { name: option, line, element } of findKeys(text, schema)) {
         if (!element) {
             continue;
         }
-        const add = (found: EnumName[], at: number) =>
-            found.forEach((named) => links.push({ named, option, line: at, element }));
+        const nameOf = ({ identifier, word }: EnumWord): NamedWord | undefined => {
+            if (!element.template) {
+                return nameInEnum(identifier, word);
+            }
+            return ownKind === undefined ? undefined : { registries: [ownKind], word };
+        };
+        const add = (found: EnumWord[], at: number) => {
+            for (const named of found.map(nameOf)) {
+                if (named && NAME.test(named.word.text)) {
+                    links.push({ named, option, line: at, element });
+                }
+            }
+        };
         if (element.type !== SchemaElementTypes.LIST) {
             add(findInValue(element, lines[line], lines[line].indexOf(':') + 1), line);
             continue;
@@ -281,12 +326,18 @@ function findParts(line: string, from: number): Word[] {
     return parts;
 }
 
-function findInValue(element: SchemaElement, line: string, from: number): EnumName[] {
+/** A word of a value, and the Enum of its place in the Schema. */
+interface EnumWord {
+    identifier: string | undefined;
+    word: Word;
+}
+
+function findInValue(element: SchemaElement, line: string, from: number): EnumWord[] {
     switch (element.type) {
         case SchemaElementTypes.ENUM:
-            return pickNames(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
+            return wordsOf(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
         case SchemaElementTypes.CSV:
-            return pickNames(element.dataset, findWords(line, from, /[^\s,'"]+/g));
+            return wordsOf(element.dataset, findWords(line, from, /[^\s,'"]+/g));
         case SchemaElementTypes.ENTRY_LIST:
             return findInParts(element.entries, line, from);
         default:
@@ -294,14 +345,14 @@ function findInValue(element: SchemaElement, line: string, from: number): EnumNa
     }
 }
 
-function findInListLine(element: SchemaElement, line: string, from: number) {
+function findInListLine(element: SchemaElement, line: string, from: number): EnumWord[] {
     if (element.type !== SchemaElementTypes.LIST) {
         return [];
     }
     if (element.entries) {
         return findInParts(element.entries, line, from);
     }
-    return pickNames(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
+    return wordsOf(element.dataset, findWords(line, from, /[^\s'"]+/g).slice(0, 1));
 }
 
 /** `[A, B]`: each element starts after the bracket or a comma. */
@@ -311,20 +362,17 @@ function findInInlineList(element: SchemaElement, line: string, from: number) {
     );
 }
 
-function findInParts(parts: SchemaElement[], line: string, from: number): EnumName[] {
+function findInParts(parts: SchemaElement[], line: string, from: number): EnumWord[] {
     const words = findParts(line, from);
     return parts.flatMap((part, index) =>
         part.type === SchemaElementTypes.ENUM && words[index]
-            ? pickNames(part.dataset, [words[index]])
+            ? wordsOf(part.dataset, [words[index]])
             : []
     );
 }
 
-function pickNames(identifier: string | undefined, words: Word[]): EnumName[] {
-    return words.flatMap((word) => {
-        const named = nameInEnum(identifier, word);
-        return named && NAME.test(named.word.text) ? [named] : [];
-    });
+function wordsOf(identifier: string | undefined, words: Word[]): EnumWord[] {
+    return words.map((word) => ({ identifier, word }));
 }
 
 // --- Mechanic lines ---

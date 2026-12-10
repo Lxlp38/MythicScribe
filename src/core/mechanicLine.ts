@@ -3,7 +3,7 @@
  * It reads plain text and says what the cursor is on: which object, of which Object type,
  * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
  */
-import { nodeSourcesOf } from '@core/datasets/composedEnums';
+import { drawsFromEveryNodeOf } from '@core/datasets/composedEnums';
 import { attributeSpecialValues } from '@core/datasets/enumSources';
 import {
     MythicAttribute,
@@ -551,9 +551,9 @@ class Reader {
             case attributeSpecialValues.auracomponents:
                 return 'auracomponent';
             default:
-                // An inline skill goes where a metaskill does.
-                return attribute.enumName &&
-                    nodeSourcesOf(attribute.enumName).some(({ kind }) => kind === 'metaskill')
+                // An inline skill is an anonymous metaskill: it goes where any metaskill does,
+                // not where only some do, such as a spell.
+                return attribute.enumName && drawsFromEveryNodeOf(attribute.enumName, 'metaskill')
                     ? 'mechanic'
                     : undefined;
         }

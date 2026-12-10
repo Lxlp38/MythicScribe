@@ -20,6 +20,8 @@ import {
     Link,
     LinkFileType,
 } from '../../../src/core/links';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { nodeFileType } from '../nodeFileType';
 import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
@@ -146,6 +148,17 @@ suite('Links', () => {
             assert.deepStrictEqual(links(stat, 'a:', '  Template: A'), ['option stat A']);
         });
 
+        test("a template names a Node of the file's own File type, whatever the Enum of its Option", () => {
+            const item = fileType('item', {
+                Template: { type: 'csv', of: 'mob', template: true, description },
+                Parents: { type: 'list', template: true, description },
+            });
+            assert.deepStrictEqual(links(item, 'a:', '  Template: A', '  Parents:', '  - B'), [
+                'template item A',
+                'template item B',
+            ]);
+        });
+
         test('several values separated by commas', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Type: A,B , C'), [
                 'option mob A',
@@ -194,6 +207,35 @@ suite('Links', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Buttons:', '    first:', '      Skill: Y'), [
                 'option metaskill Y',
             ]);
+        });
+
+        test('a word names the kinds of the longest prefix it starts with, whatever the order of the parts', () => {
+            addComposedEnums(getScribeEnumHandler(), [
+                {
+                    name: 'mountorstat',
+                    recipe: {
+                        parts: [
+                            { source: 'nodes', fileType: 'mob' },
+                            { source: 'nodes', fileType: 'stat', prefix: 'stat.' },
+                        ],
+                    },
+                },
+            ]);
+            const rider = fileType('mob', {
+                Bound: { type: 'list', of: 'mountorstat', description },
+            });
+            assert.deepStrictEqual(links(rider, 'a:', '  Bound:', '  - stat.Power', '  - Zed'), [
+                'option stat Power',
+                'option mob Zed',
+            ]);
+        });
+
+        test('an Enum that no Dataset has names nothing, even with the name of a kind of Node', () => {
+            assert.strictEqual(getScribeEnumHandler().getEnum('talenttree'), undefined);
+            const tree = fileType('mob', {
+                Tree: { type: 'enum', enum: 'talenttree', description },
+            });
+            assert.deepStrictEqual(links(tree, 'a:', '  Tree: Warrior'), []);
         });
 
         test('a placeholder, nothing or an unknown option is no Link', () => {
@@ -313,6 +355,14 @@ suite('Links', () => {
             assert.deepStrictEqual(
                 links(skills, 'a:', '  Skills:', '  - skill{s=[ - summon{mob=Zed} ]}'),
                 ['attribute mob Zed']
+            );
+        });
+
+        test('only an attribute whose Enum holds every metaskill takes an inline skill list', () => {
+            // `spell` holds the metaskills with `Spell: true`: a list there makes no spell.
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - cast{spell=[ - summon{mob=Zed} ]}'),
+                []
             );
         });
 
@@ -506,12 +556,14 @@ suite('Links', () => {
                 'mob',
                 shippedDatasets().object<SchemaDataset>('schemas/mob.json')
             );
-            const isDefined = (registry: string, name: string) =>
-                registry === 'droptable' && name === 'MyTable';
+            const store = new NodeStore();
+            store.replaceDocument(
+                'untitled:t.yml',
+                nodeFileType('droptable'),
+                'MyTable:\n  A: 1\n'
+            );
             const named = (word: string) =>
-                findLinks(`a:\n  Drops:\n  - ${word} 1\n`, mob).map((link) =>
-                    isNamed(link, isDefined)
-                );
+                findLinks(`a:\n  Drops:\n  - ${word} 1\n`, mob).map((link) => isNamed(link, store));
             assert.deepStrictEqual(named('exp'), [true]);
             assert.deepStrictEqual(named('MyTable'), [true]);
             assert.deepStrictEqual(named('stone'), [true]);

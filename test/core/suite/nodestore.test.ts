@@ -2,6 +2,8 @@ import * as assert from 'assert';
 
 import { URI } from 'vscode-uri';
 
+import { setNodesInFiles } from '../../../src/core/datasets/composedEnums';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import type { ShownFinding } from '../../../src/core/checks';
@@ -10,6 +12,7 @@ import type { CheckLevel } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
+import { assertQuick } from '../quick';
 import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
@@ -171,6 +174,52 @@ suite('The document store', () => {
             store.forgetDocument(b);
 
             assert.deepStrictEqual(warnings(a), []);
+        });
+
+        suite('of a word of a Composed Enum', () => {
+            const skills = nodeFileType('metaskill', {
+                Spell: { type: 'boolean', description: '' },
+                Template: { type: 'csv', of: 'metaskill', template: true, description: '' },
+                Skills: { type: 'list', description: '' },
+            });
+
+            suiteSetup(() =>
+                ScribeMechanicHandler.registry.mechanic.addMechanic({
+                    plugin: 'MythicMobs',
+                    class: 'teach',
+                    name: ['teach'],
+                    description: '',
+                    link: '',
+                    attributes: [
+                        {
+                            name: ['spell'],
+                            description: '',
+                            default_value: '',
+                            type: 'enum',
+                            enum: 'spell',
+                        },
+                    ],
+                })
+            );
+            suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
+
+            test('`spell` names a metaskill only when it has `Spell: true`, its own or its template’s', () => {
+                store.replaceDocument(
+                    b,
+                    skills,
+                    'Base:\n  Spell: true\nFire:\n  Template: Base\nWalk:\n  Spell: false\nRun:\n  Skills: []\n'
+                );
+                store.replaceDocument(
+                    a,
+                    skills,
+                    'Caster:\n  Skills:\n  - teach{spell=Base}\n  - teach{spell=Fire}\n  - teach{spell=Walk}\n  - teach{spell=Run}\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved metaskill at Caster -> Walk',
+                    'Unresolved metaskill at Caster -> Run',
+                ]);
+            });
         });
 
         test('include the findings of the reading', () => {
@@ -351,6 +400,30 @@ suite('The document store', () => {
                 assert.deepStrictEqual(warnings(a), [
                     'Unresolved item or droptable at Chair -> Nope',
                 ]);
+            });
+
+            test('thousands of drops that name nothing, beside thousands of items, are checked at once', () => {
+                const count = 3000;
+                const items = Array.from(
+                    { length: count },
+                    (_, index) => `Item${index}:\n  Id: STONE\n`
+                );
+                const drops = Array.from({ length: count }, (_, index) => `  - Nope${index} 1\n`);
+                // The Composed Enums list the Nodes of this store, as of the extension's.
+                setNodesInFiles(store);
+                try {
+                    store.replaceDocument(b, nodeFileType('item'), items.join(''));
+                    assertQuick(() =>
+                        store.replaceDocument(
+                            a,
+                            shipped('mob'),
+                            `Dropper:\n  Drops:\n${drops.join('')}`
+                        )
+                    );
+                    assert.strictEqual(warnings(a).length, count);
+                } finally {
+                    setNodesInFiles(new NodeStore());
+                }
             });
         });
     });

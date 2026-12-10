@@ -5,8 +5,9 @@ import { URI } from 'vscode-uri';
 
 import { splitCursor } from '../cursorMarker';
 import { defaultSettings } from '../defaultSettings';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { shippedDatasets, useShippedFileTypes } from '../shippedDatasets';
 import { completionsAt } from '../../../src/core/completions';
+import { addComposedEnums, readComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { setConditionActions } from '../../../src/core/datasets/conditionActions';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -391,6 +392,15 @@ suite('Completions', () => {
     suite('Conditions', () => {
         const OPERATORS = [again('&&', '&& $0'), again('||', '|| $0')];
         const ACTIONS = [again('cast', 'cast $0'), again('true', 'true $0')];
+
+        // `cast` takes a `metaskill`, which draws from every metaskill while the Datasets say so.
+        suiteSetup(() =>
+            addComposedEnums(
+                getScribeEnumHandler(),
+                readComposedEnums(shippedDatasets()).filter(({ name }) => name === 'metaskill')
+            )
+        );
+        suiteTeardown(() => getScribeEnumHandler().enums.delete('metaskill'));
 
         test('after the dash, the conditions and a bracket', () => {
             const expected = [again('(', '( $0 )'), ...CONDITIONS];

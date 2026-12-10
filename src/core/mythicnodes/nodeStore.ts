@@ -352,7 +352,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     private checkLinks(document: StoredDocument): void {
         document.brokenLinks = document.nodes.flatMap((node) =>
             this.linksOf(node)
-                .filter(({ link }) => !isNamed(link, (type, name) => this.hasNode(type, name)))
+                .filter(({ link }) => !isNamed(link, this))
                 .map(({ link, range }) => ({
                     check: 'missing-node' as const,
                     range,

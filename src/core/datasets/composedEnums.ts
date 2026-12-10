@@ -32,7 +32,7 @@ interface NodeOfFile {
 }
 
 /** Finds a Node by its kind and name, such as the document store. */
-interface NodeLookup {
+export interface NodeLookup {
     getNode(type: NodeKind, name: string): NodeOfFile | undefined;
 }
 
@@ -76,7 +76,7 @@ class ComposedScribeEnum extends AbstractScribeEnum {
     constructor(
         identifier: string,
         readonly parts: ComposedEnumPart[],
-        private readonly handler: ScribeEnumHandlerImpl
+        readonly handler: ScribeEnumHandlerImpl
     ) {
         super({ identifier, path: '' });
     }
@@ -199,25 +199,31 @@ export interface NodeSource {
     prefix: string;
 }
 
+/** A kind of Node that an Enum draws from, and whether it holds every Node of the kind. */
+interface DrawnKind extends NodeSource {
+    /** Its `nodes` part has no `where`. */
+    every: boolean;
+}
+
 /**
- * The kinds of Node whose names an Enum of the Enums in use holds, each with its prefix, in the
- * order of its parts: those of its `nodes` parts, and those of the Enums its `enum` parts name.
- * An Enum that is not composed holds names of the kind of Node it is named after, if any: the
- * Enum `enchantment` lists the Built-in names of the kind `enchantment`.
+ * The kinds of Node that an Enum of the Enums in use draws from, in the order of its parts: those
+ * of its `nodes` parts, and those of the Enums its `enum` parts name, each after the prefixes on
+ * the way. One rule is not in the data: an Enum that is not composed holds names of the kind of
+ * Node it is named after, if any, as Paper's `enchantment` holds the Built-in names of the kind
+ * `enchantment`. It stays until the data has a Composed Enum of the enchantment Nodes under a
+ * name of its own. A name that no Enum has draws from nothing.
  */
-export function nodeSourcesOf(identifier: string): NodeSource[] {
-    const sources: NodeSource[] = [];
-    const add = (kind: NodeKind, prefix: string) => {
-        if (!sources.some((source) => source.kind === kind && source.prefix === prefix)) {
-            sources.push({ kind, prefix });
-        }
-    };
+function drawnKindsOf(identifier: string): DrawnKind[] {
+    const drawn: DrawnKind[] = [];
     const visit = (name: string, prefix: string, seen: Set<string>) => {
         const key = name.toLowerCase();
         const found = getScribeEnumHandler().getEnum(key);
+        if (!found) {
+            return;
+        }
         if (!(found instanceof ComposedScribeEnum)) {
             if (isNodeKind(key)) {
-                add(key, prefix);
+                drawn.push({ kind: key, prefix, every: true });
             }
             return;
         }
@@ -228,14 +234,38 @@ export function nodeSourcesOf(identifier: string): NodeSource[] {
         for (const part of found.parts) {
             const before = prefix + (part.prefix ?? '');
             if (part.source === 'nodes' && isNodeKind(part.fileType)) {
-                add(part.fileType, before);
+                drawn.push({ kind: part.fileType, prefix: before, every: !part.where });
             } else if (part.source === 'enum') {
                 visit(part.enum, before, seen);
             }
         }
     };
     visit(identifier, '', new Set());
+    return drawn;
+}
+
+/**
+ * The kinds of Node whose names an Enum of the Enums in use holds, each with its prefix, in the
+ * order of its parts (see {@link drawnKindsOf}).
+ */
+export function nodeSourcesOf(identifier: string): NodeSource[] {
+    const sources: NodeSource[] = [];
+    for (const { kind, prefix } of drawnKindsOf(identifier)) {
+        if (!sources.some((source) => source.kind === kind && source.prefix === prefix)) {
+            sources.push({ kind, prefix });
+        }
+    }
     return sources;
+}
+
+/**
+ * Whether an Enum of the Enums in use holds every Node of the kind, with nothing before its name:
+ * `metaskill` holds every metaskill, `spell` only those with `Spell: true`.
+ */
+export function drawsFromEveryNodeOf(identifier: string, kind: NodeKind): boolean {
+    return drawnKindsOf(identifier).some(
+        (drawn) => drawn.kind === kind && drawn.prefix === '' && drawn.every
+    );
 }
 
 /** Each `nodes` part of the Composed Enums in use, with the name of its Enum. */
@@ -267,8 +297,67 @@ export function optionsAskedOf(kind: NodeKind): string[] {
 export function composedEnumHolds(enumName: string, node: NodeOfFile, nodes: NodeLookup): boolean {
     return nodesParts().some(
         ({ enumName: name, part }) =>
-            name === enumName.toLowerCase() &&
-            part.fileType === node.type &&
-            (!part.where || meets(node, part.where, nodes))
+            name === enumName.toLowerCase() && partHoldsNode(part, node, nodes)
     );
+}
+
+/** Whether a `nodes` part holds the Node: one of its File type, with the option it asks for. */
+function partHoldsNode(part: NodesPart, node: NodeOfFile, nodes: NodeLookup): boolean {
+    return part.fileType === node.type && (!part.where || meets(node, part.where, nodes));
+}
+
+/**
+ * Whether the Composed Enum of the name holds the word, its prefix and all, with the Nodes that
+ * `nodes` finds: a Node by its name as written, any other value whatever its capital letters.
+ * Undefined when no Composed Enum has the name. Only the parts that the word can be in are
+ * read, and a Node is looked up by its name, so asking it of each word of a file costs no more
+ * as the files hold more Nodes.
+ */
+export function composedEnumHoldsWord(
+    identifier: string,
+    word: string,
+    nodes: NodeLookup
+): boolean | undefined {
+    const found = getScribeEnumHandler().getEnum(identifier);
+    return found instanceof ComposedScribeEnum ? holdsWord(found, word, nodes) : undefined;
+}
+
+/** The Composed Enums whose words are being looked for: one that names itself holds no more. */
+const looking = new Set<ComposedScribeEnum>();
+
+function holdsWord(composed: ComposedScribeEnum, word: string, nodes: NodeLookup): boolean {
+    if (looking.has(composed)) {
+        return false;
+    }
+    looking.add(composed);
+    try {
+        return composed.parts.some((part) => {
+            const prefix = part.prefix ?? '';
+            if (!word.startsWith(prefix)) {
+                return false;
+            }
+            const value = word.substring(prefix.length);
+            if (part.source === 'nodes') {
+                const node = isNodeKind(part.fileType)
+                    ? nodes.getNode(part.fileType, value)
+                    : undefined;
+                return !!node && partHoldsNode(part, node, nodes);
+            }
+            if (part.source === 'enum') {
+                const other = composed.handler.getEnum(part.enum);
+                return other instanceof ComposedScribeEnum
+                    ? holdsWord(other, value, nodes)
+                    : !!other?.has(value, true);
+            }
+            return holdsInAnyCase(valuesOf(part, composed.handler), value);
+        });
+    } finally {
+        looking.delete(composed);
+    }
+}
+
+/** Whether the values hold the word, whatever its capital letters. */
+function holdsInAnyCase(values: Map<string, EnumDatasetValue>, word: string): boolean {
+    const lower = word.toLowerCase();
+    return values.has(word) || [...values.keys()].some((value) => value.toLowerCase() === lower);
 }
