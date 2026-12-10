@@ -3,13 +3,14 @@ import * as assert from 'assert';
 import { URI } from 'vscode-uri';
 
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import type { ShownFinding } from '../../../src/core/checks';
 import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import type { CheckLevel } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
-import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
+import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
 const b = 'untitled:b.yml';
@@ -270,7 +271,9 @@ suite('The document store', () => {
         /** The Links of the Node of a document. */
         function links(uri: string): string[] {
             const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
-            return store.linksOf(node).map(({ link }) => `${link.registry} ${link.name}`);
+            return store
+                .linksOf(node)
+                .map(({ link }) => `${link.registries.join('|')} ${link.name}`);
         }
 
         test('a reagent or enchantment name that only a list knows is no Link', () => {
@@ -296,17 +299,12 @@ suite('The document store', () => {
             ]);
         });
 
-        suite('of items', () => {
-            const dropper = nodeFileType('mob', {
-                Drops: {
-                    type: 'list',
-                    description,
-                    parts: [
-                        { type: 'enum', enum: 'item', description },
-                        { type: 'integer', description },
-                    ],
-                },
-            });
+        suite('of `Drops`, as the Bundled copy writes their Schemas', () => {
+            const shipped = (registry: 'mob' | 'item') =>
+                nodeFileType(
+                    registry,
+                    shippedDatasets().object<SchemaDataset>(`schemas/${registry}.json`)
+                );
             const drops = 'Dropper:\n  Drops:\n  - DIAMOND 1\n';
 
             suiteSetup(() => {
@@ -315,18 +313,44 @@ suite('The document store', () => {
             });
 
             test('a material name that no item defines is no Link, and warns of nothing', () => {
-                store.replaceDocument(a, dropper, drops);
+                store.replaceDocument(a, shipped('mob'), drops);
 
                 assert.deepStrictEqual(links(a), []);
                 assert.deepStrictEqual(warnings(a), []);
             });
 
             test('a material name is a Link once an item file defines it', () => {
-                store.replaceDocument(a, dropper, drops);
+                store.replaceDocument(a, shipped('mob'), drops);
                 store.replaceDocument(b, nodeFileType('item'), 'DIAMOND:\n  Id: STONE\n');
 
-                assert.deepStrictEqual(links(a), ['item DIAMOND']);
+                assert.deepStrictEqual(links(a), ['item|droptable DIAMOND']);
                 assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a drop type or a droptable warns of nothing, and a name of nothing once', () => {
+                store.replaceDocument(b, nodeFileType('droptable'), 'MyTable:\n  Display: x\n');
+                store.replaceDocument(
+                    a,
+                    shipped('mob'),
+                    'Dropper:\n  Drops:\n  - exp 10\n  - MyTable 1\n  - Nope 1\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved item or droptable at Dropper -> Nope',
+                ]);
+            });
+
+            test('so do the `Drops` of a furniture', () => {
+                store.replaceDocument(b, nodeFileType('droptable'), 'MyTable:\n  Display: x\n');
+                store.replaceDocument(
+                    a,
+                    shipped('item'),
+                    'Chair:\n  Furniture:\n    Drops:\n    - exp 10\n    - MyTable 1\n    - Nope 1\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved item or droptable at Chair -> Nope',
+                ]);
             });
         });
     });

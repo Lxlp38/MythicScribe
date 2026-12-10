@@ -3,7 +3,6 @@ import { getLogger } from '@common/providers/loggerProvider';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { composedEnumHolds } from '@core/datasets/composedEnums';
 import { type NodeKind, nodeKinds } from '@core/fileType';
-import { kindsOf } from '@core/links';
 import { fromVsUri, toVsPosition, toVsRange, toVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
@@ -426,7 +425,8 @@ function processMessage(
                         .linksOf(targetNode)
                         .find(
                             ({ link }) =>
-                                link.name === source.name && kindsOf(link).includes(source.registry)
+                                link.name === source.name &&
+                                link.registries.includes(source.registry)
                         );
                     if (link) {
                         vscode.window.showTextDocument(toVsUri(targetNode.uri), {

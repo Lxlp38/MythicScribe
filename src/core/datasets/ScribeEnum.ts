@@ -37,11 +37,13 @@ export abstract class AbstractScribeEnum {
     getDataset(): Map<string, EnumDatasetValue> {
         return this.dataset;
     }
+    /** Whether it holds the value now: an Enum whose values change, such as a Composed one, too. */
     has(key: string, caseInsensitive = false): boolean {
+        const dataset = this.getDataset();
         return (
-            this.dataset.has(key) ||
+            dataset.has(key) ||
             (caseInsensitive &&
-                Array.from(this.dataset.keys()).some((k) => k.toLowerCase() === key.toLowerCase()))
+                Array.from(dataset.keys()).some((k) => k.toLowerCase() === key.toLowerCase()))
         );
     }
     getAttributes(): Attribute[] {

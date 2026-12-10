@@ -22,6 +22,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | Which names do the Mechanic lines of a text give an Object type?                              | `objectsOfMechanicLines` in `mechanicLine.ts`        |
 | What does this name point to? Is a name a Built-in name?                                      | `links.ts`                                           |
 | Which Enum names which kinds of Node, after which prefix? (its Composed Enum's `nodes` parts) | `nodeSourcesOf` in `datasets/composedEnums.ts`       |
+| Does a Link name something? (a Node, a Built-in name, or a word its Enum holds, as `exp`)     | `isNamed` in `links.ts`                              |
 | What are the values of a Composed Enum, and which Nodes does it hold?                         | `datasets/composedEnums.ts`                          |
 | Which Options name templates, and which must not repeat a name? (their `template`, `unique`)  | `findLinks` in `links.ts`                            |
 | Where is each segment of a written placeholder, and what completes after its `<` or a `.`?    | `datasets/ScribePlaceholder.ts`                      |

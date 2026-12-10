@@ -566,7 +566,7 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(namesOf('widget'), ['Cog', 'Gear']);
             const zed = store.getNode('mob', 'Zed')!;
             assert.deepStrictEqual(
-                store.linksOf(zed).map(({ link }) => `${link.registry} ${link.name}`),
+                store.linksOf(zed).map(({ link }) => `${link.registries.join('|')} ${link.name}`),
                 ['widget Gear']
             );
             assert.deepStrictEqual(store.findingsOf(mobFile('m.yml')), []);

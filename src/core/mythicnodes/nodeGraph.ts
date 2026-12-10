@@ -3,7 +3,6 @@
  * their templates and their Links. It returns plain data; `src/common/mythicnodes/nodeView.ts`
  * draws it.
  */
-import { kindsOf } from '@core/links';
 import type { NodeKind } from '@core/fileType';
 
 import { MockMythicNode, MythicNode } from './MythicNode';
@@ -70,8 +69,8 @@ export function nodeGraph(
         }
 
         for (const { link } of lookup.linksOf(node)) {
-            // A drop may name a droptable too: the graph shows whichever a file defines.
-            for (const kind of kindsOf(link).filter(shown)) {
+            // A drop may name an item or a droptable: the graph shows whichever a file defines.
+            for (const kind of link.registries.filter(shown)) {
                 const linked = lookup.getNode(kind, link.name);
                 if (linked) {
                     buckets.linked.set(linked.hash, linked);

@@ -11,7 +11,7 @@ import { URI } from 'vscode-uri';
 import { type Finding, ShownFinding, shownFindings, type SilencedRows } from '@core/checks';
 import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
-import { isLink, isNamed, kindsOf } from '@core/links';
+import { isLink, isNamed } from '@core/links';
 import type { NodeKind } from '@core/fileType';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
@@ -356,7 +356,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
                 .map(({ link, range }) => ({
                     check: 'missing-node' as const,
                     range,
-                    message: `Unresolved ${link.registry} at ${node.name.text} -> ${link.name}`,
+                    message: `Unresolved ${link.registries.join(' or ')} at ${node.name.text} -> ${link.name}`,
                 }))
         );
     }
@@ -373,7 +373,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
             }
             const linksToName = document.nodes.some((node) =>
                 node.links.some(({ link }) =>
-                    kindsOf(link).some((type) => names.has(nameKey(type, link.name)))
+                    link.registries.some((type) => names.has(nameKey(type, link.name)))
                 )
             );
             if (linksToName) {

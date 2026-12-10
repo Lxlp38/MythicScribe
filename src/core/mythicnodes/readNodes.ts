@@ -163,7 +163,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
 function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
     const seen = new Set<string>();
     for (const link of links) {
-        const { kind, registry, name, option, unique, start, end } = link;
+        const { kind, registries, name, option, unique, start, end } = link;
         const place = range(start, end);
         if (kind === 'template') {
             if (node.templates.has(name)) {
@@ -181,7 +181,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
             reading.findings.push({
                 check: 'duplicate-entry',
                 range: place,
-                message: `Duplicate ${registry} ${name} found in ${option} of ${node.type} ${node.name.text}`,
+                message: `Duplicate ${registries.join(' or ')} ${name} found in ${option} of ${node.type} ${node.name.text}`,
             });
         }
         seen.add(id);

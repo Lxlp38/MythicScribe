@@ -201,7 +201,7 @@ suite('Composed Enums', () => {
 
         const links = findLinks('a:\n  Gadget: g:Zed\nb:\n  Gadget: none\n', gadgets);
         assert.deepStrictEqual(
-            links.map(({ registry, name }) => `${registry} ${name}`),
+            links.map(({ registries, name }) => `${registries.join('|')} ${name}`),
             ['mob Zed']
         );
     });

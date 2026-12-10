@@ -17,11 +17,10 @@ import {
     isBuiltInName,
     isLink,
     isNamed,
-    kindsOf,
     Link,
     LinkFileType,
 } from '../../../src/core/links';
-import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
+import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -41,23 +40,26 @@ function fileType(key: string, data: SchemaDataset = {}): LinkFileType {
     };
 }
 
-/** Each Link as `<kind> <registry> <name>`, after checking that its place holds the name. */
+/**
+ * Each Link as `<kind> <registries> <name>`, its kinds joined by `|`, after checking that its place
+ * holds the name.
+ */
 function links(type: LinkFileType, ...lines: string[]): string[] {
     const text = lines.join('\n');
-    return findLinks(text, type).map(({ kind, registry, name, start, end }) => {
+    return findLinks(text, type).map(({ kind, registries, name, start, end }) => {
         assert.strictEqual(text.substring(start, end), name);
-        return `${kind} ${registry} ${name}`;
+        return `${kind} ${registries.join('|')} ${name}`;
     });
 }
 
-/** The Link at the `|` in the text, as `<registry> <name>`. */
+/** The Link at the `|` in the text, as `<registries> <name>`. */
 function linkAt(type: LinkFileType, textWithCursor: string): string | undefined {
     const { text, offset } = splitCursor(textWithCursor);
     const link = findLinkAt(text, offset, type);
     if (link) {
         assert.strictEqual(text.substring(link.start, link.end), link.name);
     }
-    return link && `${link.registry} ${link.name}`;
+    return link && `${link.registries.join('|')} ${link.name}`;
 }
 
 // The module reads plain text: no document, no editor.
@@ -82,14 +84,6 @@ suite('Links', () => {
             Type: { type: 'csv', of: 'mob', description },
             Stats: { type: 'list', of: 'stat', description },
             Color: { type: 'enum', enum: 'color', description },
-            Drops: {
-                type: 'list',
-                description,
-                parts: [
-                    { type: 'enum', enum: 'item', description },
-                    { type: 'integer', description },
-                ],
-            },
             Pairs: {
                 type: 'list',
                 description,
@@ -131,13 +125,6 @@ suite('Links', () => {
         test('a reagent name is found, whether or not a file defines it', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Cost:', '  - HEALTH 5'), [
                 'option reagent HEALTH',
-            ]);
-        });
-
-        test('the first word of a drop', () => {
-            assert.deepStrictEqual(links(mob, 'a:', '  Drops:', '  - exp 10', '  - Sword 1'), [
-                'drop item exp',
-                'drop item Sword',
             ]);
         });
 
@@ -220,58 +207,51 @@ suite('Links', () => {
                 'option mob A',
             ]);
         });
+    });
 
-        test('options whose values hold more than a name', () => {
-            assert.deepStrictEqual(links(fileType('reagent'), 'Mana:', '  MaxValue: stat.MAX'), [
-                'option stat MAX',
-            ]);
-            const archetype = fileType('archetype');
+    suite('Options, as the Bundled copy writes their Schemas', () => {
+        const shipped = (key: string) =>
+            fileType(key, shippedDatasets().object<SchemaDataset>(`schemas/${key}.json`));
+
+        test('the first word of an entry of `Drops` names an item or a droptable', () => {
+            const drops = ['option item|droptable exp', 'option item|droptable MyTable'];
             assert.deepStrictEqual(
-                links(
-                    archetype,
-                    'Mage:',
-                    '  Bindings:',
-                    '  - 1 Fireball',
-                    '  - 2 Frost',
-                    '  Other: x'
-                ),
-                ['option metaskill Fireball', 'option metaskill Frost']
+                links(shipped('mob'), 'a:', '  Drops:', '  - exp 10', '  - MyTable 1'),
+                drops
+            );
+            assert.deepStrictEqual(
+                links(shipped('droptable'), 'a:', '  Drops:', '  - exp 10', '  - MyTable 1'),
+                drops
             );
         });
 
-        test('the list of Bindings holds blank rows and entries at any indent, and nothing else', () => {
-            const archetype = fileType('archetype');
-            // A blank row, a comment row and an entry at a lesser indent stay in the list.
+        test('so do the `Drops` of a furniture, a custom block and an achievement', () => {
+            const drops = (key: string, section: string) =>
+                links(shipped(key), 'a:', `  ${section}:`, '    Drops:', '    - MyTable 1');
+            assert.deepStrictEqual(drops('item', 'Furniture'), ['option item|droptable MyTable']);
+            assert.deepStrictEqual(drops('item', 'CustomBlock'), ['option item|droptable MyTable']);
+            assert.deepStrictEqual(drops('achievement', 'Reward'), [
+                'option item|droptable MyTable',
+            ]);
+        });
+
+        test('a reagent bound names a stat after `stat.`, and a number names nothing', () => {
+            assert.deepStrictEqual(
+                links(shipped('reagent'), 'Mana:', '  MinValue: stat.Strength', '  MaxValue: 12'),
+                ['option stat Strength']
+            );
+        });
+
+        test('an entry of `Bindings` names a slot, then a spell', () => {
             assert.deepStrictEqual(
                 links(
-                    archetype,
+                    shipped('archetype'),
                     'Mage:',
-                    '  Bindings: # the spells',
+                    '  Bindings:',
                     '  - 1 Fireball',
-                    ' \t',
-                    '- 2 Outer',
-                    '  # - 3 Hidden',
-                    '  - 4 AfterComment'
+                    '  - 2 Frost'
                 ),
-                [
-                    'option metaskill Fireball',
-                    'option metaskill Outer',
-                    'option metaskill AfterComment',
-                ]
-            );
-            // A deeper row that is not an entry ends it.
-            assert.deepStrictEqual(
-                links(archetype, 'Mage:', '  Bindings:', '  - 1 Fireball', '    a: b', '  - 2 X'),
-                ['option metaskill Fireball']
-            );
-            // The key row holds nothing else, and an indented key just after a list opens none.
-            assert.deepStrictEqual(
-                links(archetype, 'Mage:', '  Bindings: x', '  - 1 Fireball'),
-                []
-            );
-            assert.deepStrictEqual(
-                links(archetype, 'a:', '  Bindings:', '  - 1 F', '  Bindings:', '  - 2 G'),
-                ['option metaskill F']
+                ['option metaskill Fireball', 'option metaskill Frost']
             );
         });
     });
@@ -519,23 +499,23 @@ suite('Links', () => {
             assert.ok(!isBuiltInName('mob', 'Zed'));
         });
 
-        test('a drop may name an item, a droptable or a drop type', () => {
+        test('a word of `drop` names something when the Enum holds it: an item, a droptable, a material or a drop type', () => {
+            getScribeEnumHandler().addLambdaEnum('material', ['STONE']);
             getScribeEnumHandler().addLambdaEnum('droptype', ['EXPERIENCE', 'EXP']);
+            const mob = fileType(
+                'mob',
+                shippedDatasets().object<SchemaDataset>('schemas/mob.json')
+            );
             const isDefined = (registry: string, name: string) =>
                 registry === 'droptable' && name === 'MyTable';
-            const drop = (name: string): Link => ({
-                kind: 'drop',
-                registry: 'item',
-                name,
-                start: 0,
-                end: name.length,
-            });
-            assert.deepStrictEqual(kindsOf(drop('MyTable')), ['item', 'droptable']);
-            assert.ok(isNamed(drop('exp'), isDefined));
-            assert.ok(isNamed(drop('MyTable'), isDefined));
-            assert.ok(isNamed(drop('stone'), isDefined));
-            assert.ok(!isNamed(drop('Nope'), isDefined));
-            assert.ok(!isNamed({ ...drop('exp'), kind: 'option' }, isDefined));
+            const named = (word: string) =>
+                findLinks(`a:\n  Drops:\n  - ${word} 1\n`, mob).map((link) =>
+                    isNamed(link, isDefined)
+                );
+            assert.deepStrictEqual(named('exp'), [true]);
+            assert.deepStrictEqual(named('MyTable'), [true]);
+            assert.deepStrictEqual(named('stone'), [true]);
+            assert.deepStrictEqual(named('Nope'), [false]);
         });
 
         test('a kind whose list is not loaded gives no warnings (B17)', () => {
@@ -546,7 +526,7 @@ suite('Links', () => {
         test('a Built-in reagent or enchantment name is a Link only when a file defines it', () => {
             getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
             const named = (registry: 'enchantment' | 'mob', name: string, defined = false) =>
-                isLink({ registry, name }, () => defined);
+                isLink({ registries: [registry], name }, () => defined);
             assert.ok(!named('enchantment', 'SHARPNESS'));
             assert.ok(named('enchantment', 'SHARPNESS', true));
             assert.ok(named('enchantment', 'DAMAGE_ALL'));
@@ -560,9 +540,9 @@ suite('Links', () => {
             getScribeEnumHandler().addLambdaEnum('ward', ['NORTH']);
             try {
                 assert.ok(isBuiltInName('ward', 'north'));
-                assert.ok(!isLink({ registry: 'ward', name: 'NORTH' }, () => false));
-                assert.ok(isLink({ registry: 'ward', name: 'NORTH' }, () => true));
-                assert.ok(isLink({ registry: 'ward', name: 'SOUTH' }, () => false));
+                assert.ok(!isLink({ registries: ['ward'], name: 'NORTH' }, () => false));
+                assert.ok(isLink({ registries: ['ward'], name: 'NORTH' }, () => true));
+                assert.ok(isLink({ registries: ['ward'], name: 'SOUTH' }, () => false));
             } finally {
                 useShippedFileTypes();
             }
