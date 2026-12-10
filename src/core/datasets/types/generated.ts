@@ -44,6 +44,10 @@ export type MetaDataset =
     | {
           [k: string]: string[];
       };
+/**
+ * Where some of the values of a Composed Enum come from.
+ */
+export type ComposedEnumPart = NodesPart | EnumPart | ObjectsPart | OptionsPart | ValuesPart;
 
 /**
  * The one file that holds every Dataset, which MythicScribe downloads.
@@ -74,6 +78,7 @@ export interface DatasetsByPath {
         | FileTypeDataset
         | MetaDataset
         | SchemaDataset
+        | ComposedEnum
         | Enum;
 }
 /**
@@ -252,6 +257,17 @@ export interface FileType {
      * The Schema is that of the file, not of each of its top-level keys.
      */
     wholeFile?: boolean;
+    /**
+     * Its top-level keys are Nodes: the names of config objects, such as mobs, that
+     * other config files can name. Without it, they are not.
+     */
+    nodes?: boolean;
+    /**
+     * The Enum of its Built-in names: the names that a Plugin or Minecraft already
+     * knows, so that no file of this type has to define them, such as `material` for
+     * items.
+     */
+    builtInNames?: string;
 }
 /**
  * The options that one type of config file, or one section of it, can have.
@@ -317,6 +333,137 @@ export interface SchemaElement {
      * The Trigger types that the lines of a `list` of mechanics run on.
      */
     triggers?: string[];
+    /**
+     * Its values name Nodes of the same File type, which this Node builds on.
+     */
+    template?: boolean;
+    /**
+     * Its values must not repeat a name.
+     */
+    unique?: boolean;
+}
+/**
+ * A Composed Enum: an Enum that MythicScribe composes from its parts, the names
+ * that the user's files define, the names of Mechanics or options, and the values of
+ * other Enums, under the name of its file.
+ *
+ * This interface was referenced by `DatasetsByPath`'s JSON-Schema definition
+ * via the `patternProperty` "^composed/[^/]+$".
+ */
+export interface ComposedEnum {
+    /**
+     * What its values are.
+     */
+    description?: string;
+    /**
+     * Where its values come from: each part adds its names.
+     *
+     * @minItems 1
+     */
+    parts: [ComposedEnumPart, ...ComposedEnumPart[]];
+}
+/**
+ * The names of the Nodes of a File type: the top-level keys of its files.
+ */
+export interface NodesPart {
+    /**
+     * What comes before each of its names, such as `@` before the name of a targeter.
+     */
+    prefix?: string;
+    /**
+     * Its names are those of Nodes.
+     */
+    source: 'nodes';
+    /**
+     * The File type, by its key in `meta/filetypes.json`, one with `nodes`.
+     */
+    fileType: string;
+    /**
+     * Only the Nodes whose option has this value.
+     */
+    where?: NodesWhere;
+}
+/**
+ * Which Nodes a `nodes` part takes: those whose top-level option has a value, in
+ * the Node itself or in a template it extends.
+ */
+export interface NodesWhere {
+    /**
+     * A top-level option of the Schema of the File type, such as `Type`.
+     */
+    option: string;
+    /**
+     * The value it has, as YAML reads it, such as `FURNITURE` or `true`.
+     */
+    value: string | boolean;
+}
+/**
+ * The values of another Enum.
+ */
+export interface EnumPart {
+    /**
+     * What comes before each of its names, such as `@` before the name of a targeter.
+     */
+    prefix?: string;
+    /**
+     * Its names are the values of an Enum.
+     */
+    source: 'enum';
+    /**
+     * The Enum: one with a Dataset, or another Composed Enum.
+     */
+    enum: string;
+}
+/**
+ * The names of the Mechanics of an Object type, of every Plugin.
+ */
+export interface ObjectsPart {
+    /**
+     * What comes before each of its names, such as `@` before the name of a targeter.
+     */
+    prefix?: string;
+    /**
+     * Its names are those of Mechanics.
+     */
+    source: 'objects';
+    /**
+     * The Object type, by its folder under the Dataset root, such as `targeters`.
+     */
+    objectType: string;
+}
+/**
+ * The names of the top-level options of a Schema.
+ */
+export interface OptionsPart {
+    /**
+     * What comes before each of its names, such as `@` before the name of a targeter.
+     */
+    prefix?: string;
+    /**
+     * Its names are those of options.
+     */
+    source: 'options';
+    /**
+     * The Schema: the path below `schemas/`.
+     */
+    schema: string;
+}
+/**
+ * Values written out.
+ */
+export interface ValuesPart {
+    /**
+     * What comes before each of its names, such as `@` before the name of a targeter.
+     */
+    prefix?: string;
+    /**
+     * Its names are the values it lists.
+     */
+    source: 'values';
+    /**
+     * The values: strings, and Ranges of numbers.
+     */
+    values: (string | Range)[];
 }
 /**
  * The values of an Enum, by their keys.

@@ -142,6 +142,50 @@
             "title": "Attribute",
             "type": "object"
         },
+        "ComposedEnum": {
+            "additionalProperties": false,
+            "description": "A Composed Enum: an Enum that MythicScribe composes from its parts, the names\nthat the user's files define, the names of Mechanics or options, and the values of\nother Enums, under the name of its file.",
+            "properties": {
+                "description": {
+                    "description": "What its values are.",
+                    "type": "string"
+                },
+                "parts": {
+                    "description": "Where its values come from: each part adds its names.",
+                    "items": {
+                        "$ref": "#/$defs/ComposedEnumPart"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                }
+            },
+            "required": [
+                "parts"
+            ],
+            "title": "ComposedEnum",
+            "type": "object"
+        },
+        "ComposedEnumPart": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/NodesPart"
+                },
+                {
+                    "$ref": "#/$defs/EnumPart"
+                },
+                {
+                    "$ref": "#/$defs/ObjectsPart"
+                },
+                {
+                    "$ref": "#/$defs/OptionsPart"
+                },
+                {
+                    "$ref": "#/$defs/ValuesPart"
+                }
+            ],
+            "description": "Where some of the values of a Composed Enum come from.",
+            "title": "ComposedEnumPart"
+        },
         "DatasetsByPath": {
             "description": "Each Dataset, by its path under the Dataset root, with the type of the Datasets of that path.",
             "type": "object",
@@ -166,6 +210,9 @@
                 },
                 "^schemas/.+$": {
                     "$ref": "#/$defs/SchemaDataset"
+                },
+                "^composed/[^/]+$": {
+                    "$ref": "#/$defs/ComposedEnum"
                 },
                 "^(mythic/.+|versions/[^/]+/(?!minecraft/sound\\.json$).+)$": {
                     "$ref": "#/$defs/Enum"
@@ -213,6 +260,32 @@
             "title": "EnumDatasetValue",
             "type": "object"
         },
+        "EnumPart": {
+            "additionalProperties": false,
+            "description": "The values of another Enum.",
+            "properties": {
+                "prefix": {
+                    "description": "What comes before each of its names, such as `@` before the name of a targeter.",
+                    "type": "string"
+                },
+                "source": {
+                    "const": "enum",
+                    "description": "Its names are the values of an Enum.",
+                    "type": "string"
+                },
+                "enum": {
+                    "description": "The Enum: one with a Dataset, or another Composed Enum.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "source",
+                "enum"
+            ],
+            "title": "EnumPart",
+            "type": "object"
+        },
         "FileType": {
             "additionalProperties": false,
             "description": "A type of config file: where its files are, and which Schema they have.",
@@ -253,6 +326,15 @@
                 "wholeFile": {
                     "description": "The Schema is that of the file, not of each of its top-level keys.",
                     "type": "boolean"
+                },
+                "nodes": {
+                    "description": "Its top-level keys are Nodes: the names of config objects, such as mobs, that\nother config files can name. Without it, they are not.",
+                    "type": "boolean"
+                },
+                "builtInNames": {
+                    "description": "The Enum of its Built-in names: the names that a Plugin or Minecraft already\nknows, so that no file of this type has to define them, such as `material` for\nitems.",
+                    "pattern": "^[^A-Z]+$",
+                    "type": "string"
                 }
             },
             "required": [
@@ -399,6 +481,117 @@
             },
             "type": "array",
             "title": "MetaKeywordDataset"
+        },
+        "NodesPart": {
+            "additionalProperties": false,
+            "description": "The names of the Nodes of a File type: the top-level keys of its files.",
+            "properties": {
+                "prefix": {
+                    "description": "What comes before each of its names, such as `@` before the name of a targeter.",
+                    "type": "string"
+                },
+                "source": {
+                    "const": "nodes",
+                    "description": "Its names are those of Nodes.",
+                    "type": "string"
+                },
+                "fileType": {
+                    "description": "The File type, by its key in `meta/filetypes.json`, one with `nodes`.",
+                    "type": "string"
+                },
+                "where": {
+                    "allOf": [
+                        {
+                            "$ref": "#/$defs/NodesWhere"
+                        }
+                    ],
+                    "description": "Only the Nodes whose option has this value."
+                }
+            },
+            "required": [
+                "source",
+                "fileType"
+            ],
+            "title": "NodesPart",
+            "type": "object"
+        },
+        "NodesWhere": {
+            "additionalProperties": false,
+            "description": "Which Nodes a `nodes` part takes: those whose top-level option has a value, in\nthe Node itself or in a template it extends.",
+            "properties": {
+                "option": {
+                    "description": "A top-level option of the Schema of the File type, such as `Type`.",
+                    "type": "string"
+                },
+                "value": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "boolean"
+                        }
+                    ],
+                    "description": "The value it has, as YAML reads it, such as `FURNITURE` or `true`."
+                }
+            },
+            "required": [
+                "option",
+                "value"
+            ],
+            "title": "NodesWhere",
+            "type": "object"
+        },
+        "ObjectsPart": {
+            "additionalProperties": false,
+            "description": "The names of the Mechanics of an Object type, of every Plugin.",
+            "properties": {
+                "prefix": {
+                    "description": "What comes before each of its names, such as `@` before the name of a targeter.",
+                    "type": "string"
+                },
+                "source": {
+                    "const": "objects",
+                    "description": "Its names are those of Mechanics.",
+                    "type": "string"
+                },
+                "objectType": {
+                    "description": "The Object type, by its folder under the Dataset root, such as `targeters`.",
+                    "pattern": "^(aigoals|aitargets|auracomponents|conditions|consumeeffects|mechanics|targeters|triggers)$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "source",
+                "objectType"
+            ],
+            "title": "ObjectsPart",
+            "type": "object"
+        },
+        "OptionsPart": {
+            "additionalProperties": false,
+            "description": "The names of the top-level options of a Schema.",
+            "properties": {
+                "prefix": {
+                    "description": "What comes before each of its names, such as `@` before the name of a targeter.",
+                    "type": "string"
+                },
+                "source": {
+                    "const": "options",
+                    "description": "Its names are those of options.",
+                    "type": "string"
+                },
+                "schema": {
+                    "description": "The Schema: the path below `schemas/`.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "source",
+                "schema"
+            ],
+            "title": "OptionsPart",
+            "type": "object"
         },
         "Placeholder": {
             "additionalProperties": false,
@@ -578,6 +771,14 @@
                         "type": "string"
                     },
                     "type": "array"
+                },
+                "template": {
+                    "description": "Its values name Nodes of the same File type, which this Node builds on.",
+                    "type": "boolean"
+                },
+                "unique": {
+                    "description": "Its values must not repeat a name.",
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -654,6 +855,41 @@
             ],
             "type": "string",
             "title": "TypeWord"
+        },
+        "ValuesPart": {
+            "additionalProperties": false,
+            "description": "Values written out.",
+            "properties": {
+                "prefix": {
+                    "description": "What comes before each of its names, such as `@` before the name of a targeter.",
+                    "type": "string"
+                },
+                "source": {
+                    "const": "values",
+                    "description": "Its names are the values it lists.",
+                    "type": "string"
+                },
+                "values": {
+                    "description": "The values: strings, and Ranges of numbers.",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/Range"
+                            }
+                        ]
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "source",
+                "values"
+            ],
+            "title": "ValuesPart",
+            "type": "object"
         }
     }
 }
