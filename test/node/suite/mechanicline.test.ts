@@ -3,8 +3,10 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { splitCursor } from '../../core/cursorMarker';
-import { useShippedFileTypes } from '../../core/shippedDatasets';
+import { shippedDatasets, useShippedFileTypes } from '../../core/shippedDatasets';
+import { addComposedEnums, readComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';
 import {
@@ -325,6 +327,15 @@ suite('Reading a mechanic line', () => {
     });
 
     suite('Lists in a value', () => {
+        // `ontick` takes a `metaskill`, which draws from every metaskill while the Datasets say so.
+        suiteSetup(() =>
+            addComposedEnums(
+                getScribeEnumHandler(),
+                readComposedEnums(shippedDatasets()).filter(({ name }) => name === 'metaskill')
+            )
+        );
+        suiteTeardown(() => getScribeEnumHandler().enums.delete('metaskill'));
+
         test('a list of conditions holds conditions', () => {
             assert.strictEqual(
                 read('Skills:\n- skill{conditions=[\n  - incom|bat true\n  - health{h=1}\n]}'),
