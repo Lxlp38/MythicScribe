@@ -418,10 +418,6 @@
 ### Path: `dye`
 ### Type: `Volatile`
 
-# `enchantment`
-### Path: `enchantment`
-### Type: `Volatile`
-
 # `enderdragonphase`
 ### Path: `enderdragonphase`
 ### Type: `Volatile`
@@ -518,6 +514,10 @@
 ### Path: `trimpattern`
 ### Type: `Volatile`
 
+# `vanillaenchantment`
+### Path: `vanillaenchantment`
+### Type: `Volatile`
+
 # `villagerprofession`
 ### Path: `villagerprofession`
 ### Type: `Volatile`
@@ -572,6 +572,10 @@
 
 # `droptableschema`
 ### Path: `composed/droptableschema.json`
+### Type: `Composed`
+
+# `enchantment`
+### Path: `composed/enchantment.json`
 ### Type: `Composed`
 
 # `equipmentset`

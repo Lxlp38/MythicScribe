@@ -103,7 +103,6 @@ damagecause
 damagetype
 dragonbattlerespawnphase
 dye
-enchantment
 enderdragonphase
 entitypose
 entitytype
@@ -128,6 +127,7 @@ textalignment
 treetype
 trimmaterial
 trimpattern
+vanillaenchantment
 villagerprofession
 villagertype
 weathertype
@@ -142,6 +142,7 @@ customplaceholder
 drop
 droptable
 droptableschema
+enchantment
 equipmentset
 equipmentsetschema
 furniture

@@ -525,11 +525,6 @@
     "type": "Volatile"
   },
   {
-    "id": "enchantment",
-    "path": "enchantment",
-    "type": "Volatile"
-  },
-  {
     "id": "enderdragonphase",
     "path": "enderdragonphase",
     "type": "Volatile"
@@ -650,6 +645,11 @@
     "type": "Volatile"
   },
   {
+    "id": "vanillaenchantment",
+    "path": "vanillaenchantment",
+    "type": "Volatile"
+  },
+  {
     "id": "villagerprofession",
     "path": "villagerprofession",
     "type": "Volatile"
@@ -717,6 +717,11 @@
   {
     "id": "droptableschema",
     "path": "composed/droptableschema.json",
+    "type": "Composed"
+  },
+  {
+    "id": "enchantment",
+    "path": "composed/enchantment.json",
     "type": "Composed"
   },
   {
