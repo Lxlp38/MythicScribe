@@ -237,7 +237,7 @@
                         "1": {
                             "patterns": [
                                 {
-                                    "match": "@(?:metaskill|mob|item|dataset|stat)s?\\b(:(.+)?)?",
+                                    "match": "(?<=^|^[ \\t])@\\w+\\b(:(.+)?)?",
                                     "name": "keyword.control.mythicscript",
                                     "captures": {
                                         "1": {
