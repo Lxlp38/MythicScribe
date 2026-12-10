@@ -19,7 +19,7 @@ export interface FileTypeInfo {
     key: string;
     schema?: Schema;
     /** The kind of its Nodes, if its top-level keys are Nodes. */
-    registry?: NodeKind;
+    kind?: NodeKind;
     /** The keys of its Schema that hold lines of an Object type, such as `Conditions`. */
     lineKeys(lines: LineObjectType): string[];
     /** The keys whose lines run on Triggers -> the types of those. */
@@ -45,7 +45,7 @@ export function setFileTypes(types: Record<string, FileType>): void {
                 {
                     key,
                     schema: getFileSchema(key, fileType),
-                    registry: fileType.nodes ? key : undefined,
+                    kind: fileType.nodes ? key : undefined,
                     lineKeys: (lines: LineObjectType) => getLineKeys(name, lines),
                     triggerTypes: getTriggerTypes(name),
                 },
@@ -104,9 +104,9 @@ export function getFileType(uri: string): FileTypeInfo | undefined {
 }
 
 /** The file type of a document whose Nodes are read: one whose type is a kind of Node. */
-export function getNodeFileType(uri: string): (FileTypeInfo & { registry: NodeKind }) | undefined {
+export function getNodeFileType(uri: string): (FileTypeInfo & { kind: NodeKind }) | undefined {
     const fileType = getFileType(uri);
-    return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;
+    return fileType?.kind ? { ...fileType, kind: fileType.kind } : undefined;
 }
 
 /** The patterns that say where a MythicMobs file is, and which file type it has. */

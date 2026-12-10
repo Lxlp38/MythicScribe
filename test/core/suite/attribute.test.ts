@@ -34,7 +34,7 @@ suite('Attribute', () => {
     setup(() => {
         const handler = getScribeEnumHandler();
         handler.emptyDatasets();
-        handler.initializeScriptedEnums();
+        handler.initializeFormatEnums();
         handler.addLambdaEnum('material', ['STONE', 'DIRT']);
     });
 

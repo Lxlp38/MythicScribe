@@ -188,7 +188,7 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
             getLogger().error(error, `Couldn't load the Enum ${identifier} from ${path}`);
         }
     }
-    enums.initializeScriptedEnums();
+    enums.initializeFormatEnums();
     addComposedEnums(enums, builtIn.composedEnums);
     addCustomEnums(enums, custom);
     setScribeEnumHandler(enums);

@@ -26,7 +26,7 @@ suite('Mechanics with the names of an Enum', () => {
         ScribeMechanicHandler.emptyDatasets();
         const handler = getScribeEnumHandler();
         handler.emptyDatasets();
-        handler.initializeScriptedEnums();
+        handler.initializeFormatEnums();
         await registry.addMechanic(
             effect({ class: 'SOUND', name: ['sound'], description: 'Plays it' }),
             effect({

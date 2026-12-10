@@ -65,7 +65,7 @@ suite('Reading Nodes', () => {
         assert.deepStrictEqual(a.links, []);
         assert.deepStrictEqual(
             b.links.map(
-                ({ link, range }) => `${link.registries.join('|')} ${link.name} ${at(range)}`
+                ({ link, range }) => `${link.nodeKinds.join('|')} ${link.name} ${at(range)}`
             ),
             ['mob Zed 2:8']
         );
@@ -110,7 +110,7 @@ suite('Reading Nodes', () => {
             assert.deepStrictEqual(
                 a.links.map(
                     ({ link, range }) =>
-                        `${link.kind} ${link.registries.join('|')} ${link.name} ${at(range)}`
+                        `${link.kind} ${link.nodeKinds.join('|')} ${link.name} ${at(range)}`
                 ),
                 ['option stat P 2:4', 'option stat Q 3:4']
             );

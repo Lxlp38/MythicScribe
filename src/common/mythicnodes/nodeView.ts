@@ -121,7 +121,7 @@ type EdgeAdditionalData = {
 };
 
 /** The look of each kind of Node, by its File type. A kind with none has `defaultLook`. */
-const NodeTypeToAdditionalData: Partial<Record<NodeKind, NodeData>> = {
+const looksOfKinds: Partial<Record<NodeKind, NodeData>> = {
     mob: {
         shape: 'rectangle',
         color: '#007acc',
@@ -155,7 +155,7 @@ const defaultLook: NodeData = { shape: 'round-octagon', color: '#a0a0a0', image:
 
 /** The look of a kind of Node. */
 function lookOf(kind: NodeKind): NodeData {
-    return NodeTypeToAdditionalData[kind] ?? defaultLook;
+    return looksOfKinds[kind] ?? defaultLook;
 }
 
 /** The image of a Node that a Composed Enum holds, by the name of that Enum, in place of its kind's. */
@@ -426,7 +426,7 @@ function processMessage(
                         .find(
                             ({ link }) =>
                                 link.name === source.name &&
-                                link.registries.includes(source.registry)
+                                link.nodeKinds.includes(source.registry)
                         );
                     if (link) {
                         vscode.window.showTextDocument(toVsUri(targetNode.uri), {

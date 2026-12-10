@@ -857,26 +857,26 @@
   {
     "id": "color",
     "path": null,
-    "type": "Scripted"
+    "type": "Format"
   },
   {
     "id": "rgbcolor",
     "path": null,
-    "type": "Scripted"
+    "type": "Format"
   },
   {
     "id": "boolean",
     "path": null,
-    "type": "Scripted"
+    "type": "Format"
   },
   {
     "id": "conditions",
     "path": null,
-    "type": "Scripted"
+    "type": "SpecialValue"
   },
   {
     "id": "auracomponents",
     "path": null,
-    "type": "Scripted"
+    "type": "SpecialValue"
   }
 ]

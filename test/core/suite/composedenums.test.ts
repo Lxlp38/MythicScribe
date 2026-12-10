@@ -28,7 +28,7 @@ function testFileType(key: string, data: SchemaDataset): FileTypeInfo {
     return {
         ...nodeFileType('mob', data),
         key,
-        registry: undefined,
+        kind: undefined,
         triggerTypes: new Map(),
     };
 }
@@ -201,7 +201,7 @@ suite('Composed Enums', () => {
 
         const links = findLinks('a:\n  Gadget: g:Zed\nb:\n  Gadget: none\n', gadgets);
         assert.deepStrictEqual(
-            links.map(({ registries, name }) => `${registries.join('|')} ${name}`),
+            links.map(({ nodeKinds, name }) => `${nodeKinds.join('|')} ${name}`),
             ['mob Zed']
         );
     });

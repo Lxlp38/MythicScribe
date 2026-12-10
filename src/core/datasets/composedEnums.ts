@@ -166,11 +166,11 @@ function meets(node: NodeOfFile, where: NodesWhere, nodes: NodeLookup): boolean 
     return value !== undefined && value.toLowerCase() === String(where.value).toLowerCase();
 }
 
-/** Every name of every Mechanic of the Object type of the folder. */
-function mechanicNamesOf(objectType: string): Map<string, EnumDatasetValue> {
+/** Every name of every Mechanic of the Object type whose Mechanics are in the folder. */
+function mechanicNamesOf(folder: string): Map<string, EnumDatasetValue> {
     const values = new Map<string, EnumDatasetValue>();
     const registry = Object.values(ScribeMechanicHandler.registry).find(
-        ({ folder }) => folder === objectType
+        (candidate) => candidate.folder === folder
     );
     for (const mechanic of registry?.getMechanics() ?? []) {
         for (const name of mechanic.name) {

@@ -50,7 +50,7 @@ export interface Link {
      * The kinds of Node it may name: one, or each that its Enum draws from after the same
      * prefix, in the order of its parts (`drop`: an item, then a droptable).
      */
-    registries: NodeKind[];
+    nodeKinds: NodeKind[];
     name: string;
     /**
      * The Enum whose word names it, and the word as written, its prefix and all: the Link names
@@ -66,13 +66,18 @@ export interface Link {
     unique?: true;
 }
 
+/** The kinds of Node that a Link may name, as a message writes them: `item or droptable`. */
+export function kindsInWords(link: Pick<Link, 'nodeKinds'>): string {
+    return link.nodeKinds.join(' or ');
+}
+
 /** What the Links of a text depend on in its file type. */
 export type LinkFileType = Pick<FileTypeInfo, 'key' | 'schema' | 'lineKeys'>;
 
 // --- The Enums of Nodes ---
 
 /** A word that names a Node: the kinds it may name, the name, and the Enum it is a word of. */
-type NamedWord = Pick<Link, 'registries' | 'fromEnum'> & { word: Word };
+type NamedWord = Pick<Link, 'nodeKinds' | 'fromEnum'> & { word: Word };
 
 /** A word of an Enum that draws from Nodes: the kinds it may name, and the name. */
 type EnumName = Required<NamedWord>;
@@ -97,15 +102,15 @@ function nameInEnum(identifier: string | undefined, word: Word): EnumName | unde
         return undefined;
     }
     return {
-        registries: sources.filter((source) => source.prefix === prefix).map(({ kind }) => kind),
+        nodeKinds: sources.filter((source) => source.prefix === prefix).map(({ kind }) => kind),
         word: { text: word.text.substring(prefix.length), start: word.start + prefix.length },
         fromEnum: { identifier, word: word.text },
     };
 }
 
 /** The Link of a word that names a Node. */
-function enumLink(kind: LinkKind, { registries, word, fromEnum }: NamedWord): Link {
-    return { ...newLink(kind, registries, word.text, word.start), ...(fromEnum && { fromEnum }) };
+function enumLink(kind: LinkKind, { nodeKinds, word, fromEnum }: NamedWord): Link {
+    return { ...newLink(kind, nodeKinds, word.text, word.start), ...(fromEnum && { fromEnum }) };
 }
 
 /** Whether an Enum draws from Nodes. */
@@ -118,8 +123,8 @@ function namesNodes(identifier: string | undefined): boolean {
  * names, whatever its capital letters. A kind whose Enum is not loaded gives no warnings, so its
  * names count too.
  */
-export function isBuiltInName(registry: NodeKind, name: string): boolean {
-    const list = builtInNamesOf(registry);
+export function isBuiltInName(kind: NodeKind, name: string): boolean {
+    const list = builtInNamesOf(kind);
     return list !== undefined && isInList(list, name);
 }
 
@@ -135,12 +140,12 @@ function isInList(list: string, name: string): boolean {
  * and no warning. A kind whose Enum is not loaded counts as listing it.
  */
 export function isLink(
-    link: Pick<Link, 'registries' | 'name'>,
-    isDefined: (registry: NodeKind, name: string) => boolean
+    link: Pick<Link, 'nodeKinds' | 'name'>,
+    isDefined: (kind: NodeKind, name: string) => boolean
 ): boolean {
     return (
-        link.registries.some((registry) => isDefined(registry, link.name)) ||
-        !link.registries.some((registry) => isBuiltInName(registry, link.name))
+        link.nodeKinds.some((kind) => isDefined(kind, link.name)) ||
+        !link.nodeKinds.some((kind) => isBuiltInName(kind, link.name))
     );
 }
 
@@ -151,7 +156,7 @@ export function isLink(
  * one of them, or a word that its Enum holds.
  */
 export function isNamed(
-    link: Pick<Link, 'registries' | 'name' | 'fromEnum'>,
+    link: Pick<Link, 'nodeKinds' | 'name' | 'fromEnum'>,
     nodes: NodeLookup
 ): boolean {
     const held =
@@ -160,10 +165,8 @@ export function isNamed(
         return held;
     }
     return (
-        link.registries.some(
-            (registry) =>
-                nodes.getNode(registry, link.name) !== undefined ||
-                isBuiltInName(registry, link.name)
+        link.nodeKinds.some(
+            (kind) => nodes.getNode(kind, link.name) !== undefined || isBuiltInName(kind, link.name)
         ) ||
         (link.fromEnum !== undefined && isInList(link.fromEnum.identifier, link.fromEnum.word))
     );
@@ -212,8 +215,8 @@ export function findLinkAt(text: string, offset: number, fileType: LinkFileType)
 const NAME = /^[\w-]+$/;
 
 /** A Link of the kind to the name that starts at `start`. */
-function newLink(kind: LinkKind, registries: NodeKind[], name: string, start: number): Link {
-    return { kind, registries, name, start, end: start + name.length };
+function newLink(kind: LinkKind, nodeKinds: NodeKind[], name: string, start: number): Link {
+    return { kind, nodeKinds, name, start, end: start + name.length };
 }
 
 // --- Options ---
@@ -264,7 +267,7 @@ function findSchemaLinks(
             if (!element.template) {
                 return nameInEnum(identifier, word);
             }
-            return ownKind === undefined ? undefined : { registries: [ownKind], word };
+            return ownKind === undefined ? undefined : { nodeKinds: [ownKind], word };
         };
         const add = (found: EnumWord[], at: number) => {
             for (const named of found.map(nameOf)) {
@@ -466,15 +469,15 @@ function findCommentLinks(text: string): Link[] {
     // key below the comment). Each part starts with a different character, so no text is read
     // twice: a long run of blank rows or letters takes no longer than its length.
     for (const match of text.matchAll(/@(\w+)(?:-[\w-]*\s*|\s+(?:[\w-]+\s*)?)?:(.+)/g)) {
-        const registry = match[1];
-        if (!isNodeKind(registry) || !opensCommentRow(text, match.index)) {
+        const kind = match[1];
+        if (!isNodeKind(kind) || !opensCommentRow(text, match.index)) {
             continue;
         }
         const namesStart = match.index + match[0].length - match[2].length;
         for (const name of match[2].matchAll(/[^,\s][^,]*/g)) {
             const text = name[0].trimEnd();
             const start = namesStart + name.index;
-            links.push(newLink('comment', [registry], text, start));
+            links.push(newLink('comment', [kind], text, start));
         }
     }
     return links;

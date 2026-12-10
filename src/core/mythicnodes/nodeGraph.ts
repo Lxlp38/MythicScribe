@@ -69,8 +69,9 @@ export function nodeGraph(
         }
 
         for (const { link } of lookup.linksOf(node)) {
-            // A drop may name an item or a droptable: the graph shows whichever a file defines.
-            for (const kind of link.registries.filter(shown)) {
+            // A Link may name several kinds, as a drop an item or a droptable: the graph shows
+            // each that a file defines.
+            for (const kind of link.nodeKinds.filter(shown)) {
                 const linked = lookup.getNode(kind, link.name);
                 if (linked) {
                     buckets.linked.set(linked.hash, linked);

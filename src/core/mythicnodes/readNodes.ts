@@ -10,7 +10,7 @@ import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
-import { findLinks, Link, LinkFileType } from '@core/links';
+import { findLinks, kindsInWords, Link, LinkFileType } from '@core/links';
 import { type LineObjectKind, linesOfKeys, objectsOfMechanicLines } from '@core/mechanicLine';
 import type { NodeKind } from '@core/fileType';
 import {
@@ -31,7 +31,7 @@ import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';
 
 /** What a file type needs for its Nodes to be read: its kind of Node, and its Links. */
-export type NodeFileType = LinkFileType & { registry: NodeKind };
+export type NodeFileType = LinkFileType & { kind: NodeKind };
 
 /** A kind of mark, named as in the setting that turns it on (`decorationOptions`). */
 export type MarkKind =
@@ -123,12 +123,12 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
     const range = rangesOf(text);
     readUnknownNames(text, fileType, range, reading);
     const links = findLinks(text, fileType);
-    const askedOptions = optionsAskedOf(fileType.registry);
+    const askedOptions = optionsAskedOf(fileType.kind);
     for (const { start, key, end } of nodePlaces(text)) {
         const keyEnd = key.start + key.text.length;
         const bodyStart = keyEnd + 1;
-        const node = new (fileType.registry === 'mob' ? MobMythicNode : MythicNode)(
-            fileType.registry,
+        const node = new (fileType.kind === 'mob' ? MobMythicNode : MythicNode)(
+            fileType.kind,
             uri,
             range(start, end),
             {
@@ -163,7 +163,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
 function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
     const seen = new Set<string>();
     for (const link of links) {
-        const { kind, registries, name, option, unique, start, end } = link;
+        const { kind, name, option, unique, start, end } = link;
         const place = range(start, end);
         if (kind === 'template') {
             if (node.templates.has(name)) {
@@ -181,7 +181,7 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
             reading.findings.push({
                 check: 'duplicate-entry',
                 range: place,
-                message: `Duplicate ${registries.join(' or ')} ${name} found in ${option} of ${node.type} ${node.name.text}`,
+                message: `Duplicate ${kindsInWords(link)} ${name} found in ${option} of ${node.type} ${node.name.text}`,
             });
         }
         seen.add(id);

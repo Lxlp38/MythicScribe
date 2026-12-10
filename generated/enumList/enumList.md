@@ -684,20 +684,20 @@
 
 # `color`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `rgbcolor`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `boolean`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `conditions`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `SpecialValue`
 
 # `auracomponents`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `SpecialValue`

@@ -6,11 +6,11 @@ import type { NodeKind } from '../../src/core/fileType';
 const description = '';
 
 /** A file type with only the Schema given: `Skills` holds mechanic lines. */
-export function nodeFileType(registry: NodeKind, data: SchemaDataset = {}): NodeFileType {
+export function nodeFileType(kind: NodeKind, data: SchemaDataset = {}): NodeFileType {
     return {
-        key: registry,
-        registry,
-        schema: convertSchema(registry, data, {
+        key: kind,
+        kind,
+        schema: convertSchema(kind, data, {
             getSchema: () => ({}),
             getEnum: () => undefined,
             getMobVariables: () => ({}),

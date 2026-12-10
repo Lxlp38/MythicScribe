@@ -322,7 +322,7 @@ suite('The document store', () => {
             const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
             return store
                 .linksOf(node)
-                .map(({ link }) => `${link.registries.join('|')} ${link.name}`);
+                .map(({ link }) => `${link.nodeKinds.join('|')} ${link.name}`);
         }
 
         test('a reagent or enchantment name that only a list knows is no Link', () => {
@@ -349,11 +349,8 @@ suite('The document store', () => {
         });
 
         suite('of `Drops`, as the Bundled copy writes their Schemas', () => {
-            const shipped = (registry: 'mob' | 'item') =>
-                nodeFileType(
-                    registry,
-                    shippedDatasets().object<SchemaDataset>(`schemas/${registry}.json`)
-                );
+            const shipped = (kind: 'mob' | 'item') =>
+                nodeFileType(kind, shippedDatasets().object<SchemaDataset>(`schemas/${kind}.json`));
             const drops = 'Dropper:\n  Drops:\n  - DIAMOND 1\n';
 
             suiteSetup(() => {

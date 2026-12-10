@@ -41,7 +41,7 @@ function mobInDocument(
     fileTypeOf: (uri: string) => NodeFileType | undefined
 ): MythicNode | undefined {
     const fileType = document && fileTypeOf(document.uri);
-    if (!document || fileType?.registry !== 'mob') {
+    if (!document || fileType?.kind !== 'mob') {
         return undefined;
     }
     return readNodes(document.text, fileType, document.uri).nodes.find(

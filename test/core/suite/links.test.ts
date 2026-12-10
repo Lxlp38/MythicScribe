@@ -43,25 +43,25 @@ function fileType(key: string, data: SchemaDataset = {}): LinkFileType {
 }
 
 /**
- * Each Link as `<kind> <registries> <name>`, its kinds joined by `|`, after checking that its place
+ * Each Link as `<where> <kinds of Node> <name>`, its kinds joined by `|`, after checking that its place
  * holds the name.
  */
 function links(type: LinkFileType, ...lines: string[]): string[] {
     const text = lines.join('\n');
-    return findLinks(text, type).map(({ kind, registries, name, start, end }) => {
+    return findLinks(text, type).map(({ kind, nodeKinds, name, start, end }) => {
         assert.strictEqual(text.substring(start, end), name);
-        return `${kind} ${registries.join('|')} ${name}`;
+        return `${kind} ${nodeKinds.join('|')} ${name}`;
     });
 }
 
-/** The Link at the `|` in the text, as `<registries> <name>`. */
+/** The Link at the `|` in the text, as `<kinds of Node> <name>`. */
 function linkAt(type: LinkFileType, textWithCursor: string): string | undefined {
     const { text, offset } = splitCursor(textWithCursor);
     const link = findLinkAt(text, offset, type);
     if (link) {
         assert.strictEqual(text.substring(link.start, link.end), link.name);
     }
-    return link && `${link.registries.join('|')} ${link.name}`;
+    return link && `${link.nodeKinds.join('|')} ${link.name}`;
 }
 
 // The module reads plain text: no document, no editor.
@@ -577,8 +577,8 @@ suite('Links', () => {
 
         test('a Built-in reagent or enchantment name is a Link only when a file defines it', () => {
             getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
-            const named = (registry: 'enchantment' | 'mob', name: string, defined = false) =>
-                isLink({ registries: [registry], name }, () => defined);
+            const named = (kind: 'enchantment' | 'mob', name: string, defined = false) =>
+                isLink({ nodeKinds: [kind], name }, () => defined);
             assert.ok(!named('enchantment', 'SHARPNESS'));
             assert.ok(named('enchantment', 'SHARPNESS', true));
             assert.ok(named('enchantment', 'DAMAGE_ALL'));
@@ -592,9 +592,9 @@ suite('Links', () => {
             getScribeEnumHandler().addLambdaEnum('ward', ['NORTH']);
             try {
                 assert.ok(isBuiltInName('ward', 'north'));
-                assert.ok(!isLink({ registries: ['ward'], name: 'NORTH' }, () => false));
-                assert.ok(isLink({ registries: ['ward'], name: 'NORTH' }, () => true));
-                assert.ok(isLink({ registries: ['ward'], name: 'SOUTH' }, () => false));
+                assert.ok(!isLink({ nodeKinds: ['ward'], name: 'NORTH' }, () => false));
+                assert.ok(isLink({ nodeKinds: ['ward'], name: 'NORTH' }, () => true));
+                assert.ok(isLink({ nodeKinds: ['ward'], name: 'SOUTH' }, () => false));
             } finally {
                 useShippedFileTypes();
             }
