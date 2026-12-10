@@ -551,7 +551,7 @@
             "parseOnStartup": {
               "title": "Parse on Startup",
               "type": "boolean",
-              "description": "Whether to parse all files on startup or when the datasets are reloaded."
+              "description": "Whether to parse all files on startup. Reloading the datasets does not parse the files again: the files already parsed are read again with the new datasets."
             },
             "parseOnSave": {
               "title": "Parse on Save",
@@ -577,7 +577,7 @@
               "title": "Parallel Parsing Limit",
               "type": "integer",
               "minimum": 1,
-              "description": "The maximum number of files to parse in parallel on startup or after the datasets are reloaded. Will decrease performance if set too high when a *very* large amount of files is present."
+              "description": "The maximum number of files to parse in parallel on startup. Will decrease performance if set too high when a *very* large amount of files is present."
             }
           },
           "default": {

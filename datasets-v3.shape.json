@@ -526,7 +526,7 @@
                     "type": "string"
                 },
                 "aliases": {
-                    "description": "Its other names in the same section, which the code also reads or the `Aliases`\ncolumn of its table gives, written as the code writes them (`Armour` for `Armor`).",
+                    "description": "Its other names in the same section, which the code also reads or the `Aliases`\ncolumn of its table gives, written as the code writes them (`Armour` for `Armor`).\nA name that is another option of the same section, in any case, is never one.",
                     "items": {
                         "type": "string"
                     },

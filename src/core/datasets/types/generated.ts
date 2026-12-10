@@ -280,6 +280,7 @@ export interface SchemaElement {
     /**
      * Its other names in the same section, which the code also reads or the `Aliases`
      * column of its table gives, written as the code writes them (`Armour` for `Armor`).
+     * A name that is another option of the same section, in any case, is never one.
      */
     aliases?: string[];
     /**

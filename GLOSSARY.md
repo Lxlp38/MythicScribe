@@ -9,7 +9,7 @@ The kind of config file a document is, such as mob or metaskill. A document has 
 _Avoid_: document type, schema type
 
 **Node**:
-One named entry in a config file, such as a mob or a metaskill. Two files can each define a Node with the same name.
+One named entry in a config file, such as a mob or a metaskill. Its kind is the **File type** of the file that defines it; some File types, such as the plugins' own config files, hold no Nodes. Two files can each define a Node with the same name.
 _Avoid_: entry, object
 
 **Option**:
@@ -45,12 +45,24 @@ A mechanic that a metaskill defines itself, through an `@mechanic` tag in the co
 _Avoid_: custom mechanic, comment mechanic
 
 **Dataset**:
-Data that the extension reads about the names that a plugin or Minecraft knows, such as the mechanics of one **Object type** or the values of an enum. A built-in one comes from MythicChecker; a **Custom dataset** comes from the user.
+Data that the extension reads about the names that a plugin or Minecraft knows, such as the mechanics of one **Object type** or the values of an enum. A built-in one comes from MythicChecker; one in a **Custom dataset** comes from the user.
 _Avoid_: data file
 
+**Composed Enum**:
+An enum whose values the extension gathers from the user's files and the other **Datasets**, such as the spells (the metaskills that are spells) or the items (the Mythic items and the materials). A **Dataset** says what goes into it; the values change as the files do.
+_Avoid_: scripted enum, special enum
+
 **Custom dataset**:
-A **Dataset** that the user adds, from a file or a link. Where it and a built-in **Dataset** of the same name both define a name or value, its own is used.
-_Avoid_: user dataset
+A file or URL that the user adds, which holds one or more **Datasets** in the **Dataset shape**. Where it and a built-in **Dataset** at the same place both define a name or value, its own is used.
+_Avoid_: user dataset, link (a **Link** is a place in a config file)
+
+**Bundle**:
+A **Custom dataset** that lists other **Custom datasets**, so that one file or URL adds them all. The files it lists are found from its own folder or URL.
+_Avoid_: pack, collection
+
+**Dataset catalog**:
+The public list of **Custom datasets** and **Bundles** that others publish and host, which the extension offers to add. An entry is reviewed when it is added; its data can change afterwards.
+_Avoid_: registry, marketplace, community datasets
 
 **Dataset shape**:
 The fields and types that each kind of built-in **Dataset** may have. MythicChecker decides it, and each shape has a number; a new shape gets a new **Published datasets** file.
@@ -69,7 +81,7 @@ The **Published datasets** that the extension downloaded after it was installed,
 _Avoid_: EDCS, cloned storage, GitHub data
 
 **Built-in name**:
-A name that a plugin or Minecraft already knows, so no **Node** has to define it. A Built-in name of a reagent or an enchantment is a **Link** only while a file defines the **Node**.
+A name that a plugin or Minecraft already knows, so no **Node** has to define it. A Built-in name is a **Link** only while a file defines the **Node**.
 _Avoid_: vanilla name, hardcoded name
 
 **Shared name**:
