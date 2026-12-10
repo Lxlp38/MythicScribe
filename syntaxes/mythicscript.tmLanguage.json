@@ -237,7 +237,7 @@
                         "1": {
                             "patterns": [
                                 {
-                                    "match": "(?<=^|^[ \\t])@\\w+\\b(:(.+)?)?",
+                                    "match": "(?<=#|#[ \\t])(?<!##|##[ \\t])@\\w+\\b(:(.+)?)?",
                                     "name": "keyword.control.mythicscript",
                                     "captures": {
                                         "1": {
