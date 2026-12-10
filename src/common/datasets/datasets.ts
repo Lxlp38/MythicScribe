@@ -24,7 +24,7 @@ import { datasetHostOf } from './extensionDatasetHost';
 
 /**
  * Loads the Datasets ({@link readAndUseDatasets}), which has the store read its documents again
- * (`nodeStoreProvider.ts`), then draws the marks and updates the enabled Plugins: what changing
+ * (on `onDidPutInUse`, in `NodeEvents.ts`), then draws the marks and updates the enabled Plugins: what changing
  * the Custom datasets or the enabled plugins runs. A load that a later one replaces stops there.
  */
 async function loadDatasets(context: vscode.ExtensionContext) {
