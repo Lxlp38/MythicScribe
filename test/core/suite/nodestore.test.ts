@@ -220,6 +220,46 @@ suite('The document store', () => {
                     'Unresolved metaskill at Caster -> Run',
                 ]);
             });
+
+            const caster = 'Caster:\n  Skills:\n  - teach{spell=Fire}\n';
+
+            test('another file warns of a `spell` word when its metaskill loses `Spell: true`, and stops when it gets it back', () => {
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: false\n');
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n');
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('the same when the metaskill gets `Spell: true` only from a template, and the template’s file is edited or forgotten', () => {
+                const c = 'untitled:c.yml';
+                store.replaceDocument(c, skills, 'Base:\n  Spell: true\n');
+                store.replaceDocument(b, skills, 'Fire:\n  Template: Base\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.replaceDocument(c, skills, 'Base:\n  Spell: false\n');
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(c, skills, 'Base:\n  Spell: true\n');
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.forgetDocument(c);
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+            });
+
+            test('an edit of an option that no `where` reads checks no other file again', () => {
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n  Skills: []\n');
+                store.replaceDocument(a, skills, caster);
+                reported.clear();
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n  Skills:\n  - delay 1\n');
+                assert.deepStrictEqual([...reported.keys()], [b]);
+            });
         });
 
         test('include the findings of the reading', () => {

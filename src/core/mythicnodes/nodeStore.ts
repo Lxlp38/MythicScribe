@@ -9,6 +9,7 @@
 import type { Range } from 'vscode-languageserver-types';
 import { URI } from 'vscode-uri';
 import { type Finding, ShownFinding, shownFindings, type SilencedRows } from '@core/checks';
+import { optionsAskedOf } from '@core/datasets/composedEnums';
 import type { LambdaMechanicLookup } from '@core/datasets/ScribeMechanic';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
 import { isLink, isNamed, kindsInWords } from '@core/links';
@@ -119,17 +120,21 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
             .map(([, { uri }]) => uri);
     }
 
-    /** Reads the text of a document and keeps it in place of what was read before. */
+    /**
+     * Reads the text of a document and keeps it in place of what was read before. The other
+     * documents are checked again where they link to a name that it changed (`namesChangedBy`).
+     */
     replaceDocument(uri: string, fileType: NodeFileType, text: string): void {
-        const before = this.namesIn(uri);
-        const stored = this.remove(uri);
-        if (stored && stored.uri !== uri) {
-            this.options.findings?.forget(stored.uri);
-        }
-        const document = this.add(uri, fileType, text);
-        this.checkLinks(document);
-        this.publish(document.uri);
-        this.recheckLinksTo(this.changedNames(before, this.namesIn(uri)), uri);
+        const changed = this.namesChangedBy(uri, () => {
+            const stored = this.remove(uri);
+            if (stored && stored.uri !== uri) {
+                this.options.findings?.forget(stored.uri);
+            }
+            const document = this.add(uri, fileType, text);
+            this.checkLinks(document);
+            this.publish(document.uri);
+        });
+        this.recheckLinksTo(changed, uri);
     }
 
     /** Forgets everything and reads each document, checking the Links once all are read. */
@@ -159,12 +164,16 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         this.replaceAll(documents);
     }
 
-    /** Forgets a document: its Nodes, marks, CodeLenses and warnings together. */
+    /**
+     * Forgets a document: its Nodes, marks, CodeLenses and warnings together. The other documents
+     * are checked again where they link to a name that it changed (`namesChangedBy`).
+     */
     forgetDocument(uri: string): void {
-        const before = this.namesIn(uri);
-        const stored = this.remove(uri);
-        this.options.findings?.forget(stored?.uri ?? uri);
-        this.recheckLinksTo(before, uri);
+        const changed = this.namesChangedBy(uri, () => {
+            const stored = this.remove(uri);
+            this.options.findings?.forget(stored?.uri ?? uri);
+        });
+        this.recheckLinksTo(changed, uri);
     }
 
     forgetAll(): void {
@@ -345,6 +354,56 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         const changed = new Set<string>();
         before.forEach((name) => !after.has(name) && changed.add(name));
         after.forEach((name) => !before.has(name) && changed.add(name));
+        return changed;
+    }
+
+    /**
+     * Makes a change of a document, and gives the names that came or went with it, and those
+     * whose value of an option that a Composed Enum asks (`where`) changed, whether the
+     * document defines the Node or one of its templates: whether the Enum holds them can change.
+     */
+    private namesChangedBy(uri: string, change: () => void): Set<string> {
+        const names = this.namesIn(uri);
+        const values = this.askedValues(uri);
+        change();
+        const changed = this.changedNames(names, this.namesIn(uri));
+        this.changedValues(values, this.askedValues(uri)).forEach((name) => changed.add(name));
+        return changed;
+    }
+
+    /**
+     * The values of the options that the Composed Enums in use ask of each name (`where`), as
+     * `templatedOption` gives them, of the Nodes whose values a new reading of the document can
+     * change: its own, and every Node that builds on a template, which it may define.
+     */
+    private askedValues(uri: string): Map<string, string> {
+        const documentKey = this.keyOf(uri);
+        const askedOf = new Map<NodeKind, string[]>();
+        const values = new Map<string, string>();
+        for (const [key, { nodes }] of this.documents) {
+            for (const node of nodes) {
+                if (key !== documentKey && node.templates.size === 0) {
+                    continue;
+                }
+                const asked = askedOf.get(node.type) ?? optionsAskedOf(node.type);
+                askedOf.set(node.type, asked);
+                if (asked.length > 0) {
+                    const name = nameKey(node.type, node.name.text);
+                    const value = JSON.stringify(
+                        asked.map((option) => node.templatedOption(option, this) ?? null)
+                    );
+                    values.set(name, (values.get(name) ?? '') + value);
+                }
+            }
+        }
+        return values;
+    }
+
+    /** The names whose values differ between the two. */
+    private changedValues(before: Map<string, string>, after: Map<string, string>): Set<string> {
+        const changed = new Set<string>();
+        before.forEach((value, name) => after.get(name) !== value && changed.add(name));
+        after.forEach((value, name) => before.get(name) !== value && changed.add(name));
         return changed;
     }
 
