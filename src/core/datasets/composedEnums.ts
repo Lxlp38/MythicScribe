@@ -208,10 +208,7 @@ interface DrawnKind extends NodeSource {
 /**
  * The kinds of Node that an Enum of the Enums in use draws from, in the order of its parts: those
  * of its `nodes` parts, and those of the Enums its `enum` parts name, each after the prefixes on
- * the way. One rule is not in the data: an Enum that is not composed holds names of the kind of
- * Node it is named after, if any, as Paper's `enchantment` holds the Built-in names of the kind
- * `enchantment`. It stays until the data has a Composed Enum of the enchantment Nodes under a
- * name of its own. A name that no Enum has draws from nothing.
+ * the way. An Enum that is not composed, and a name that no Enum has, draw from nothing.
  */
 function drawnKindsOf(identifier: string): DrawnKind[] {
     const drawn: DrawnKind[] = [];
@@ -221,13 +218,7 @@ function drawnKindsOf(identifier: string): DrawnKind[] {
         if (!found) {
             return;
         }
-        if (!(found instanceof ComposedScribeEnum)) {
-            if (isNodeKind(key)) {
-                drawn.push({ kind: key, prefix, every: true });
-            }
-            return;
-        }
-        if (seen.has(key)) {
+        if (!(found instanceof ComposedScribeEnum) || seen.has(key)) {
             return;
         }
         seen.add(key);
