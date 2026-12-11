@@ -41,6 +41,16 @@
   "main": "dist/node/MythicScribe.js",
   "browser": "dist/web/MythicScribe.js",
   "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "*.mythicdatasets.json",
+        "url": "./custom-datasets-v3.schema.json"
+      },
+      {
+        "fileMatch": "*.mythicbundle.json",
+        "url": "./custom-datasets-bundle.schema.json"
+      }
+    ],
     "configurationDefaults": {
       "[mythicscript]": {
         "editor.defaultFormatter": "Lxlp.mythicscribe",

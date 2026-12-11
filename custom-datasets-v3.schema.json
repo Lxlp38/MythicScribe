@@ -1,0 +1,26 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Custom dataset",
+    "description": "A Custom dataset of MythicScribe, in the Dataset shape 3: each Dataset under its path, as in MythicScribe's own data.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "shape": {
+            "const": 3,
+            "description": "The number of the Dataset shape."
+        },
+        "datasets": {
+            "description": "Each Dataset, by its path under the Dataset root. The loader leaves out the lists of meta/.",
+            "$comment": "The $ref stands alone in allOf: beside other keywords, VS Code resolves the shape's own $refs against this file.",
+            "allOf": [{ "$ref": "datasets-v3.shape.json#/$defs/DatasetsByPath" }],
+            "type": "object",
+            "patternProperties": {
+                "^meta/(?!filetypes\\.json$)": false
+            }
+        }
+    },
+    "required": ["shape", "datasets"],
+    "additionalProperties": false
+}

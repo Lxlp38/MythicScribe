@@ -1,0 +1,11 @@
+[
+    {
+        "source": "File",
+        "pathOrUrl": "./readme-example.mythicdatasets.json"
+    },
+    {
+        "elementType": "Mechanic",
+        "source": "Link",
+        "pathOrUrl": "https://example.com/mechanics.json"
+    }
+]

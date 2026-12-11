@@ -128,7 +128,7 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
       }
     ],
     "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
-    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } },
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "", "sounds": [] } },
     "placeholders/MyPlugin.json": {
       "caster.mystat": { "aliases": ["caster.ms"], "description": "What it returns", "returnType": "Integer" }
     },
@@ -145,6 +145,7 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - Placeholders are in `placeholders/`, by their names, a file per plugin (`placeholders/MyPlugin.json`), and meta keywords in the list of `placeholders/metakeywords.json`. A meta keyword follows the placeholders whose `returnType` is its `originType`, or every one with `ALL`. The placeholders of a plugin turned off in `MythicScribe.enabledPlugins` are hidden, built-in ones too: the file's name is the plugin's, written as the setting writes it (`MythicMobs`).
 - `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types and composed enums are not read yet. The logs say so, and the rest of the file loads.
 - In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
+- Name such a file `<name>.mythicdatasets.json`, and a bundle `<name>.mythicbundle.json`, and VS Code warns of mistakes as you write them: each dataset has the fields of MythicScribe's own data, where an empty value (`""`, `null`, `[]`) is fine. The warnings change nothing the extension loads: it reads what it can, and the logs say what it left out.
 
 A file of the old format holds one dataset, and its entry names its `elementType`:
 

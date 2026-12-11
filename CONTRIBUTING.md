@@ -62,6 +62,8 @@ If you change the setting definitions, or newer data changes the lists in them, 
 
 The Dataset types in `src/core/datasets/types/` are generated from `datasets-v3.shape.json`, the Dataset shape, which MythicChecker writes at the root of this checkout. CI fails if the types are out of date. `pnpm run scripts` also checks `datasets-v3.json` against the shape, and fails when it does not fit, naming the first places that do not: MythicChecker has changed the shape and this repo has not taken it yet. When MythicChecker changes the shape, run `pixi run shape` there, then `pnpm run scripts` here, and commit both files. `pnpm run scripts` checks the data before it generates the types, so if your `datasets-v3.json` is older than the new shape, first run `pnpm run data` for the newest one, or MythicChecker's `pixi run start` for data you made yourself.
 
+The schemas for those who write Custom datasets by hand, `custom-datasets-v3.schema.json` and `custom-datasets-bundle.schema.json`, are written by hand beside the shape; `package.json` contributes them through `jsonValidation`, and the first takes every Dataset rule from the shape by `$ref`. `pnpm run scripts` checks the samples in `test/fixtures/datasets/`: each in `good/` must fit the schema of its file ending, and each in `bad/` must not. A new shape number gets a new Custom dataset schema, written by hand.
+
 Follow [CODING_STANDARDS.md](CODING_STANDARDS.md), which also says when a change needs a line in `CHANGELOG.md`.
 
 ## Release
