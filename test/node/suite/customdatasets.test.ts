@@ -210,7 +210,12 @@ suite('Custom Datasets', () => {
             has: () => true,
         } as unknown as vscode.WorkspaceConfiguration);
         // As the loader adds them, after the built-in Datasets.
-        const files = await readCustomDatasets({ files: extensionFiles, fetch });
+        const files = await readCustomDatasets({
+            files: extensionFiles,
+            fetch,
+            storageFolder: vscode.Uri.file(path.join(folder, 'storage')).toString(),
+            runtime: 'desktop',
+        });
         addCustomEnums(getScribeEnumHandler(), files);
         addCustomMechanics(files);
     }

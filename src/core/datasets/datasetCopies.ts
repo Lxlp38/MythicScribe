@@ -26,7 +26,7 @@ function usesDownloads(host: DatasetHost): boolean {
 }
 
 /** The URI of a file in a folder. */
-function inFolder(folder: string, name: string): string {
+export function inFolder(folder: string, name: string): string {
     return Utils.joinPath(URI.parse(folder), name).toString();
 }
 
@@ -140,27 +140,35 @@ function conditionalHeaders(
     return { 'If-None-Match': last.etag };
 }
 
-/** The name of a download being written: these, around its time and a random text. */
-const PART_PREFIX = `${PUBLISHED_DATASETS_FILE}.`;
+/** The name of a file being written: its own name and a dot, then its time and a random text. */
 const PART_SUFFIX = '.part';
 
 /** A part older than this was left by a crash: no window still writes it. */
 const PART_LIFETIME_MS = 60 * 60 * 1000;
 
+function writeDownloadedCopy(host: DatasetHost, text: string): Promise<void> {
+    return writeWhole(host.files, host.storageFolder, PUBLISHED_DATASETS_FILE, text);
+}
+
 /**
- * Writes the file under another name, then moves it into place: several windows can download
- * at once, and none reads half a file.
+ * Writes a file of a folder under another name, then moves it into place: several windows can
+ * download at once, and none reads half a file. {@link deleteLeftoverParts} deletes the parts
+ * that a crash left.
  */
-async function writeDownloadedCopy(host: DatasetHost, text: string): Promise<void> {
-    const { files, storageFolder } = host;
-    await files.createDirectory(storageFolder);
+export async function writeWhole(
+    files: CoreFileSystem,
+    folder: string,
+    name: string,
+    text: string
+): Promise<void> {
+    await files.createDirectory(folder);
     const part = inFolder(
-        storageFolder,
-        `${PART_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
+        folder,
+        `${name}.${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
     );
     await files.writeFile(part, text);
     try {
-        await files.rename(part, downloadedCopyUri(host));
+        await files.rename(part, inFolder(folder, name));
     } catch (error) {
         await files.delete(part).catch(() => undefined);
         throw error;
@@ -182,7 +190,7 @@ const EARLIER_KEYS = [
 export async function deleteLeftoverStorage(host: DatasetHost): Promise<void> {
     const { files, kept, storageFolder } = host;
     await Promise.all([
-        deleteLeftoverParts(files, storageFolder),
+        deleteLeftoverParts(files, storageFolder, `${PUBLISHED_DATASETS_FILE}.`),
         ...EARLIER_KEYS.filter((key) => kept.get(key) !== undefined).map((key) =>
             kept.update(key, undefined)
         ),
@@ -190,9 +198,17 @@ export async function deleteLeftoverStorage(host: DatasetHost): Promise<void> {
     ]);
 }
 
-/** A part that another window moves into place meanwhile is no longer there: that is no error. */
-async function deleteLeftoverParts(files: CoreFileSystem, storage: string): Promise<void> {
-    const names = await files.readDirectory(storage);
+/**
+ * Deletes the parts that {@link writeWhole} left in a folder, of the files whose names start with
+ * `prefix`, when a crash stopped it. A part that another window moves into place meanwhile is no
+ * longer there: that is no error.
+ */
+export async function deleteLeftoverParts(
+    files: CoreFileSystem,
+    folder: string,
+    prefix: string
+): Promise<void> {
+    const names = await files.readDirectory(folder);
     const before = Date.now() - PART_LIFETIME_MS;
     const deleteIfLeft = async (part: string) => {
         const modified = await files.modified(part);
@@ -202,7 +218,7 @@ async function deleteLeftoverParts(files: CoreFileSystem, storage: string): Prom
     };
     await Promise.all(
         names
-            .filter((name) => name.startsWith(PART_PREFIX) && name.endsWith(PART_SUFFIX))
-            .map((name) => deleteIfLeft(inFolder(storage, name)))
+            .filter((name) => name.startsWith(prefix) && name.endsWith(PART_SUFFIX))
+            .map((name) => deleteIfLeft(inFolder(folder, name)))
     );
 }

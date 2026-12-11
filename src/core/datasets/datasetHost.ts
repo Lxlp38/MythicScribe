@@ -32,7 +32,10 @@ interface KeptValues {
 export interface DatasetHost {
     /** The folder that holds the Bundled copy. */
     bundledFolder: string;
-    /** The folder of the Downloaded copy, which also holds what earlier versions stored. */
+    /**
+     * The folder of the Downloaded copy, which also holds the stored copies of the Custom datasets
+     * of links and what earlier versions stored. Every window and workspace shares it.
+     */
     storageFolder: string;
     /** The values kept from one run to the next, such as the ETag of the last download. */
     kept: KeptValues;

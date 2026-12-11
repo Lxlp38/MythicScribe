@@ -71,6 +71,7 @@ ExampleMetaskill:
 - In a Custom Dataset of the new format, an attribute is a boolean, with `true` and `false` as completions, only when its `type` says so: its Java class alone no longer makes it one. Custom Datasets of the old format still take the type from the Java class
 - Which suggestions list the names that your files define, such as the spells, the furniture, the custom blocks, or the items with the materials, now comes with the datasets: a new such list needs no extension update.
 - The `achievement` attribute of `grantachievement`, `incrementachievement` and `hasachievement`, and an achievement's `Parent`, now suggest the achievements that your files define. Before, they suggested none
+- A Custom Dataset at a link, and each link that a bundle lists, keeps the last copy that could be read: offline, or when the link answers with an error or a broken file, that copy loads and the logs say so. Before, the dataset was left out. A link that has not changed sends no new copy, except in VS Code for the Web. A copy that no window has used for 30 days is deleted
 
 ### Removed
 - Deprecated `MythicScribe.enableFileSpecificSuggestions` configuration.

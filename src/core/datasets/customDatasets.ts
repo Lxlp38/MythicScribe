@@ -3,6 +3,7 @@ import { URI, Utils } from 'vscode-uri';
 import { type AbstractScribeMechanicRegistry, ScribeMechanicHandler } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
 import { parseCustomEnum, parseCustomMechanics } from './customDatasetParser';
+import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
 import { getLogger } from '../log';
 import { type CustomDatasetElementType, type CustomDatasetSource } from '../packageData';
@@ -11,8 +12,11 @@ import { datasetName } from './publishedDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
-/** The host's `files` read the Custom datasets of paths, and its `fetch` those of links. */
-type CustomDatasetReading = Pick<DatasetHost, 'files' | 'fetch'>;
+/**
+ * The host's `files` read the Custom datasets of paths, and its `fetch` those of links, whose
+ * stored copies are in its `storageFolder`.
+ */
+type CustomDatasetReading = Pick<DatasetHost, 'files'> & UrlDatasetReading;
 
 type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
 
@@ -25,7 +29,8 @@ type MechanicFile = Exclude<CustomDatasetFile, EnumFile>;
 
 /**
  * The files of the Custom datasets of the settings, in their order, those of a Bundle in its
- * place. A file that cannot be read is left out, and its error goes to the log.
+ * place. A file that cannot be read is left out, and its error goes to the log. Then it deletes
+ * the stored copies of links that no load has used for 30 days.
  */
 export async function readCustomDatasets(
     reading: CustomDatasetReading
@@ -34,6 +39,7 @@ export async function readCustomDatasets(
     const files = await Promise.all(
         customDatasets.map((entry) => readCustomDatasetEntry(reading, entry))
     );
+    await deleteUnusedCopies(reading);
     return files.flat();
 }
 
@@ -46,38 +52,38 @@ async function readCustomDatasetEntry(
     if (entry.elementType === 'Bundle') {
         return readBundleDataset(reading, entry, stack);
     }
+    const { elementType, pathOrUrl: source } = entry;
     try {
-        const content = await readCustomDatasetJson(reading, entry);
-        if (entry.elementType === 'Enum') {
-            const identifier = datasetName(entry.pathOrUrl);
-            const values = parseCustomEnum(content);
-            return [{ elementType: 'Enum', source: entry.pathOrUrl, identifier, values }];
+        if (elementType === 'Enum') {
+            const identifier = datasetName(source);
+            const values = await readCustomDatasetJson(reading, entry, parseCustomEnum);
+            return [{ elementType, source, identifier, values }];
         }
-        const mechanics = parseCustomMechanics(content);
-        return [{ elementType: entry.elementType, source: entry.pathOrUrl, mechanics }];
+        const mechanics = await readCustomDatasetJson(reading, entry, parseCustomMechanics);
+        return [{ elementType, source, mechanics }];
     } catch (error) {
         getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
         return [];
     }
 }
 
-/** The JSON of a Custom dataset's file. It throws when it cannot read it. */
-async function readCustomDatasetJson(
-    { files, fetch }: CustomDatasetReading,
-    entry: CustomDataset
-): Promise<unknown> {
+/**
+ * What `read` makes of the JSON of a Custom dataset's file. It throws when it cannot read it.
+ * The file at a link is downloaded through its stored copy: `read` decides what can be read.
+ */
+async function readCustomDatasetJson<T>(
+    reading: CustomDatasetReading,
+    entry: CustomDataset,
+    read: (content: unknown) => T
+): Promise<T> {
     if (isFileSource(entry.source)) {
-        const content = await files.readFile(entry.pathOrUrl);
+        const content = await reading.files.readFile(entry.pathOrUrl);
         if (content === undefined) {
             throw new Error(`There is no file at ${entry.pathOrUrl}`);
         }
-        return JSON.parse(content);
+        return read(JSON.parse(content));
     }
-    const response = await fetch(entry.pathOrUrl);
-    if (!response.ok) {
-        throw new Error(`The link answered ${response.status} ${response.statusText}`);
-    }
-    return response.json();
+    return readUrlDataset(reading, entry.pathOrUrl, (text) => read(JSON.parse(text)));
 }
 
 /**
@@ -150,8 +156,7 @@ async function readBundleDataset(
 
     try {
         const bundleFolder = Utils.dirname(URI.parse(dataset.pathOrUrl));
-        const entries =
-            ((await readCustomDatasetJson(reading, dataset)) as CustomDataset[] | null) ?? [];
+        const entries = await readCustomDatasetJson(reading, dataset, bundleEntries);
         const files: CustomDatasetFile[] = [];
         for (const entry of entries) {
             if (isRelativePath(entry.pathOrUrl)) {
@@ -166,6 +171,17 @@ async function readBundleDataset(
         getLogger().error(error, `Error loading bundle dataset: ${dataset.pathOrUrl}`);
         return [];
     }
+}
+
+/** The entries of a Bundle: a list, or none for `null`. It throws for anything else. */
+function bundleEntries(content: unknown): CustomDataset[] {
+    if (content === null) {
+        return [];
+    }
+    if (!Array.isArray(content)) {
+        throw new Error('A Bundle is a list of Custom datasets');
+    }
+    return content as CustomDataset[];
 }
 
 function isFileSource(source?: CustomDatasetSource) {
