@@ -168,7 +168,7 @@ A custom dataset wins over a built-in one, and at a path of its own, a dataset i
 - So to change a built-in option or file type, copy every field of the built-in entry and change what you need: a field you leave out is gone.
 - A placeholder with the name of a built-in one replaces it, whatever its plugin, and a built-in placeholder that has that name as an alias loses it. A meta keyword replaces the built-in one of its keyword.
 
-A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
+A dataset that cannot be read is left out, and its error goes to the logs. A custom dataset online, and each online file of a bundle, keeps the last copy that could be read whole: when the URL cannot be reached, or answers with an error, a broken file or a dataset that cannot be read, that copy is used, and the logs say so. With no copy yet, the datasets that can be read are used. A copy that no window has used for 30 days is deleted.
 
 In `MythicScribe.customDatasets`, an entry is `{ "source": "File", "pathOrUrl": "file:///C:/datasets/mine.mythicdatasets.json" }`, or `"source": "Link"` with a URL. A file that holds a list is read as a bundle, an object with `shape` as a custom dataset. A bundle lists entries as the configuration does, and a path in it that starts with `.` is relative to the bundle, such as `"./mine.mythicdatasets.json"`. The `Create Bundle Dataset` command writes a bundle of the entries you pick, and can put it in their place.
 

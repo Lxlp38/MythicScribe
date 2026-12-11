@@ -20,18 +20,30 @@ interface StoredCopy {
     text: string;
 }
 
+/** A part of a text that a reader could not read, such as a Dataset at a path, and why. */
+export interface UnreadPart {
+    part: string;
+    error: unknown;
+}
+
+/** What a reader made of a text, and the parts it could not read: none when it read it whole. */
+export interface ReadText<T> {
+    content: T;
+    unread: UnreadPart[];
+}
+
 /**
- * What `read` makes of the text at a URL. The last text it could read is the URL's stored copy,
+ * What `read` makes of the text at a URL. The last text it read whole is the URL's stored copy,
  * with its ETag, in the storage that every window shares. Off the web, the download asks for the
  * text only if it changed since: `304` reads the stored copy. When the download fails, or `read`
- * cannot read what it brings, the stored copy is read instead, and a warning names the URL. With
- * no stored copy, it throws.
+ * cannot read what it brings, or only in part, the stored copy is read instead, and a warning
+ * names the URL. With no stored copy, it throws, or gives what `read` read of a part-read text.
  */
 export async function readUrlDataset<T>(
     host: UrlDatasetReading,
     url: string,
-    read: (text: string) => T
-): Promise<T> {
+    read: (text: string) => ReadText<T>
+): Promise<ReadText<T>> {
     const name = await copyName(url);
     const stored = await readStoredCopy(host, name, url);
     let downloaded: Downloaded<T>;
@@ -42,7 +54,7 @@ export async function readUrlDataset<T>(
             throw error;
         }
         getLogger().warn(
-            `Couldn't download the custom dataset ${url} (${String(error)}): the stored copy is used`,
+            `Couldn't read the custom dataset ${url} (${String(error)}): the stored copy is used`,
             { silent: true }
         );
         return readStored(host, name, stored, read);
@@ -51,19 +63,22 @@ export async function readUrlDataset<T>(
         getLogger().debug('The custom dataset has not changed:', url);
         return readStored(host, name, downloaded.unchanged, read);
     }
-    return downloaded.content;
+    return downloaded.read;
 }
 
 /** What a download read, or the stored copy, when the host answered `304` to its ETag. */
-type Downloaded<T> = { content: T } | { unchanged: StoredCopy };
+type Downloaded<T> = { read: ReadText<T> } | { unchanged: StoredCopy };
 
-/** Downloads the text at a URL, reads it, and stores it as the URL's copy once it could. */
+/**
+ * Downloads the text at a URL, reads it, and stores it as the URL's copy once it read it whole.
+ * A text read in part throws when there is a stored copy to read instead.
+ */
 async function download<T>(
     host: UrlDatasetReading,
     name: string,
     url: string,
     stored: StoredCopy | undefined,
-    read: (text: string) => T
+    read: (text: string) => ReadText<T>
 ): Promise<Downloaded<T>> {
     const response = await host.fetch(url, { headers: conditionalHeaders(host, stored) });
     if (response.status === 304 && stored) {
@@ -74,9 +89,16 @@ async function download<T>(
     }
     const text = await response.text();
     const content = read(text);
+    if (content.unread.length > 0) {
+        if (stored) {
+            const unread = content.unread.map(({ part, error }) => `${part}: ${String(error)}`);
+            throw new Error(`Some of it cannot be read: ${unread.join('; ')}`);
+        }
+        return { read: content };
+    }
     const etag = response.headers.get('ETag') ?? undefined;
     await storeCopy(host, name, { url, etag, text });
-    return { content };
+    return { read: content };
 }
 
 /**
@@ -87,8 +109,8 @@ async function readStored<T>(
     host: UrlDatasetReading,
     name: string,
     stored: StoredCopy,
-    read: (text: string) => T
-): Promise<T> {
+    read: (text: string) => ReadText<T>
+): Promise<ReadText<T>> {
     const content = read(stored.text);
     const modified = await host.files
         .modified(inFolder(copiesFolder(host), name))

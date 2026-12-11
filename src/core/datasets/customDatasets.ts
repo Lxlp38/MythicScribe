@@ -15,7 +15,13 @@ import {
     readMetaKeywordDataset,
     readPlaceholderDataset,
 } from './customDatasetParser';
-import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
+import {
+    deleteUnusedCopies,
+    type ReadText,
+    readUrlDataset,
+    type UnreadPart,
+    type UrlDatasetReading,
+} from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
 import { getLogger } from '../log';
 import { type CustomDatasetElementType, type CustomDatasetSource } from '../packageData';
@@ -123,34 +129,62 @@ async function readCustomDatasetEntry(
     if (elementType === undefined || elementType === 'Bundle') {
         return readEntryByContent(reading, entry, stack);
     }
+    if (elementType === 'Enum') {
+        const identifier = datasetName(source);
+        return loadEntry(reading, entry, readWhole(parseCustomEnum), (values) => [
+            { kind: 'enum', source, identifier, values },
+        ]);
+    }
+    const registry = registryOfElementType[elementType];
+    return loadEntry(reading, entry, readWhole(parseCustomMechanics), (mechanics) => [
+        { kind: 'mechanics', source, registry, mechanics },
+    ]);
+}
+
+/**
+ * The Datasets of an entry: `read` reads its JSON, and `datasetsOf` makes them of what it read.
+ * When either throws, there are none, and the error goes to the log; so does the error of each
+ * Dataset that `read` could not read.
+ */
+async function loadEntry<T>(
+    reading: CustomDatasetReading,
+    entry: CustomDataset,
+    read: (content: unknown) => ReadText<T>,
+    datasetsOf: (content: T) => CustomDatasetFile[] | Promise<CustomDatasetFile[]>
+): Promise<CustomDatasetFile[]> {
+    const source = entry.pathOrUrl;
     try {
-        if (elementType === 'Enum') {
-            const identifier = datasetName(source);
-            const values = await readCustomDatasetJson(reading, entry, parseCustomEnum);
-            return [{ kind: 'enum', source, identifier, values }];
+        const { content, unread } = await readCustomDatasetJson(reading, entry, read);
+        for (const { part, error } of unread) {
+            getLogger().error(error, `Couldn't load ${part} of the custom dataset ${source}`);
         }
-        const mechanics = await readCustomDatasetJson(reading, entry, parseCustomMechanics);
-        const registry = registryOfElementType[elementType];
-        return [{ kind: 'mechanics', source, registry, mechanics }];
+        return await datasetsOf(content);
     } catch (error) {
-        getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
+        getLogger().error(error, `Couldn't load the custom dataset ${source}`);
         return [];
     }
 }
 
+/** A reader that reads its content whole, or throws. */
+function readWhole<T>(read: (content: unknown) => T): (content: unknown) => ReadText<T> {
+    return (content) => ({ content: read(content), unread: [] });
+}
+
 /** What a file without `elementType` holds: a Bundle, or the Datasets of a Custom dataset. */
-type EntryContent = { bundle: CustomDataset[] } | { datasets: Record<string, unknown> };
+type EntryContent = { bundle: CustomDataset[] } | { datasets: CustomDatasetFile[] };
 
 /**
  * A Bundle, or a file of the Dataset shape, which an entry without `elementType` can be: a list
- * is a Bundle, an object with `shape` a Custom dataset. It throws for anything else.
+ * is a Bundle, an object with `shape` a Custom dataset, with each of its Datasets read. It throws
+ * for anything else.
  */
-function readContent(content: unknown): EntryContent {
+function readContent(source: string, content: unknown): ReadText<EntryContent> {
     if (Array.isArray(content)) {
-        return { bundle: content as CustomDataset[] };
+        return { content: { bundle: content as CustomDataset[] }, unread: [] };
     }
     if (typeof content === 'object' && content !== null && 'shape' in content) {
-        return { datasets: parseCustomDatasets(content) };
+        const { content: datasets, unread } = datasetsOfFile(source, parseCustomDatasets(content));
+        return { content: { datasets }, unread };
     }
     throw new Error(
         'It is neither a Bundle (a list) nor a Custom dataset (an object with a shape): a file of the old format needs its elementType'
@@ -174,27 +208,28 @@ async function readEntryByContent(
     }
     const read =
         entry.elementType === 'Bundle'
-            ? (json: unknown): EntryContent => ({ bundle: bundleEntries(json) })
-            : readContent;
-    try {
-        const content = await readCustomDatasetJson(reading, entry, read);
+            ? readWhole((json): EntryContent => ({ bundle: bundleEntries(json) }))
+            : (json: unknown) => readContent(entry.pathOrUrl, json);
+    return loadEntry(reading, entry, read, (content) => {
         if ('bundle' in content) {
             const inside = [...stack, entry.pathOrUrl];
-            return await readBundleEntries(reading, entry, content.bundle, inside);
+            return readBundleEntries(reading, entry, content.bundle, inside);
         }
-        return datasetsOfFile(entry.pathOrUrl, content.datasets);
-    } catch (error) {
-        getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
-        return [];
-    }
+        return content.datasets;
+    });
 }
 
 /**
  * The Datasets of a file of the Dataset shape, by the kind of their paths. A Dataset that cannot
- * be read, or that the loader leaves out, is not among them, and the log says why.
+ * be read is among the unread parts, at its path; one that the loader leaves out is not, and the
+ * log says why.
  */
-function datasetsOfFile(source: string, datasets: Record<string, unknown>): CustomDatasetFile[] {
-    return Object.entries(datasets).flatMap(([path, dataset]): CustomDatasetFile[] => {
+function datasetsOfFile(
+    source: string,
+    datasets: Record<string, unknown>
+): ReadText<CustomDatasetFile[]> {
+    const unread: UnreadPart[] = [];
+    const content = Object.entries(datasets).flatMap(([path, dataset]): CustomDatasetFile[] => {
         const kind = customDatasetKindOf(path);
         try {
             switch (kind.kind) {
@@ -239,21 +274,22 @@ function datasetsOfFile(source: string, datasets: Record<string, unknown>): Cust
                     return [];
             }
         } catch (error) {
-            getLogger().error(error, `Couldn't load ${path} of the custom dataset ${source}`);
+            unread.push({ part: path, error });
             return [];
         }
     });
+    return { content, unread };
 }
 
 /**
  * What `read` makes of the JSON of a Custom dataset's file. It throws when it cannot read it.
- * The file at a link is downloaded through its stored copy: `read` decides what can be read.
+ * The file at a URL is downloaded through its stored copy: `read` decides what can be read.
  */
 async function readCustomDatasetJson<T>(
     reading: CustomDatasetReading,
     entry: CustomDataset,
-    read: (content: unknown) => T
-): Promise<T> {
+    read: (content: unknown) => ReadText<T>
+): Promise<ReadText<T>> {
     if (isFileSource(entry.source)) {
         const content = await reading.files.readFile(entry.pathOrUrl);
         if (content === undefined) {

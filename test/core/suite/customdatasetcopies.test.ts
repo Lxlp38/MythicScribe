@@ -29,6 +29,16 @@ function mechanicFile(name: string): string {
     ]);
 }
 
+/** A Custom dataset of the Dataset shape, with these Datasets by path. */
+function datasetsFile(datasets: Record<string, unknown>): string {
+    return JSON.stringify({ shape: 3, datasets });
+}
+
+/** A Custom dataset of the Dataset shape of one Mechanic. */
+function datasetsOf(name: string): string {
+    return datasetsFile({ 'mechanics/Custom.json': JSON.parse(mechanicFile(name)) });
+}
+
 /** The names of the Mechanics that the files hold, in order. */
 function mechanicNames(files: CustomDatasetFile[]): string[] {
     return files.flatMap((file) =>
@@ -184,11 +194,6 @@ suite('The stored copies of Custom datasets at a URL', () => {
         ['neither a Bundle nor a Custom dataset', JSON.stringify({ datasets: {} })],
     ] as const) {
         test(`a Custom dataset of the Dataset shape whose new answer is of ${title} keeps the stored copy`, async () => {
-            const datasetsOf = (name: string) =>
-                JSON.stringify({
-                    shape: 3,
-                    datasets: { 'mechanics/Custom.json': JSON.parse(mechanicFile(name)) },
-                });
             customDatasets = [{ source: 'Link', pathOrUrl: url }];
             answer(url, datasetsOf('first'), 200, '"first"');
             await readCustomDatasets(host());
@@ -201,6 +206,76 @@ suite('The stored copies of Custom datasets at a URL', () => {
             assert.deepStrictEqual(errors, []);
         });
     }
+
+    test('a Custom dataset of the Dataset shape whose new answer has a Dataset that cannot be read keeps the stored copy', async () => {
+        customDatasets = [{ source: 'Link', pathOrUrl: url }];
+        answer(url, datasetsOf('first'), 200, '"first"');
+        await readCustomDatasets(host());
+        answer(
+            url,
+            datasetsFile({
+                'mechanics/Custom.json': JSON.parse(mechanicFile('second')),
+                'mechanics/Broken.json': 'oops',
+            }),
+            200,
+            '"broken"'
+        );
+
+        const files = await readCustomDatasets(host());
+        answers.clear();
+        const offline = await readCustomDatasets(host());
+
+        assert.deepStrictEqual(mechanicNames(files), ['first']);
+        assert.deepStrictEqual(mechanicNames(offline), ['first']);
+        assert.ok(warnings[0].includes(url), warnings[0]);
+        assert.ok(warnings[0].includes('mechanics/Broken.json'), warnings[0]);
+        assert.deepStrictEqual(errors, []);
+    });
+
+    test('with no stored copy, an answer with a Dataset that cannot be read loads the Datasets that can, and is not stored', async () => {
+        customDatasets = [{ source: 'Link', pathOrUrl: url }];
+        answer(
+            url,
+            datasetsFile({
+                'mechanics/Custom.json': JSON.parse(mechanicFile('first')),
+                'mechanics/Broken.json': 'oops',
+            })
+        );
+
+        const files = await readCustomDatasets(host());
+        const loadErrors = [...errors];
+        answers.clear();
+        const offline = await readCustomDatasets(host());
+
+        assert.deepStrictEqual(mechanicNames(files), ['first']);
+        assert.strictEqual(loadErrors.length, 1);
+        assert.ok(loadErrors[0].includes('mechanics/Broken.json'), loadErrors[0]);
+        assert.ok(loadErrors[0].includes(url), loadErrors[0]);
+        assert.deepStrictEqual(mechanicNames(offline), []);
+    });
+
+    test('a new answer with a path that the loader leaves out replaces the stored copy', async () => {
+        customDatasets = [{ source: 'Link', pathOrUrl: url }];
+        answer(url, datasetsOf('first'), 200, '"first"');
+        await readCustomDatasets(host());
+        answer(
+            url,
+            datasetsFile({
+                'mechanics/Custom.json': JSON.parse(mechanicFile('second')),
+                'meta/plugins.json': ['MythicMobs'],
+                'nowhere/Custom.json': {},
+            }),
+            200,
+            '"second"'
+        );
+        await readCustomDatasets(host());
+        answers.clear();
+
+        const offline = await readCustomDatasets(host());
+
+        assert.deepStrictEqual(mechanicNames(offline), ['second']);
+        assert.deepStrictEqual(errors, []);
+    });
 
     test('with no stored copy, a Custom dataset that cannot be downloaded is left out, and its error names it', async () => {
         const files = await readCustomDatasets(host());
