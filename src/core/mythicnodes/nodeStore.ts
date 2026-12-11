@@ -1,8 +1,8 @@
 /**
  * The document store: the text of each document and what was read of it, its Nodes, Findings
- * and marks, and the text alone of a document whose file type is out of use. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
- * warnings, the graph, the lists of names and the registry of mechanics, for the Lambda
- * Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
+ * and marks, and the text alone of a document whose file type is out of use. It is the only
+ * place that replaces or forgets a document. Drawing, CodeLenses, warnings, the graph, the lists
+ * of names and the registry of mechanics, for the Lambda Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
  * Problems panel in `src/common/providers/nodeStoreProvider.ts`, and has it read its documents
  * again when a new set of Datasets is put in use, in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
