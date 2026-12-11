@@ -37,7 +37,7 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What follows from a new set of Datasets?                                                      | `datasetsPutInUse` in `mythicnodes/workspaceSync.ts` |
 | Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`                           |
 
-`nodeSourcesOf` reads only the `nodes` parts of Composed Enums: an Enum that is not composed, or that no Enum has, draws from no kind.
+`nodeSourcesOf` reads only the `nodes` parts of Composed Enums: an Enum that is not composed, and a name that no Enum has, draw from nothing.
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 
