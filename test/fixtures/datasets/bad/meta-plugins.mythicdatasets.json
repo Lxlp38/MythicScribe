@@ -1,0 +1,6 @@
+{
+    "shape": 3,
+    "datasets": {
+        "meta/plugins.json": ["MyPlugin"]
+    }
+}
