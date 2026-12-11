@@ -12,7 +12,12 @@ import { getArgumentEnum, getConditionActions } from '@core/datasets/conditionAc
 import { parseWrittenPlaceholder, PlaceholderNode } from '@core/datasets/ScribePlaceholder';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import { builtInNamesOf, type FileTypeInfo, isNodeKind, type NodeKind } from '@core/fileType';
-import { linesOfKeys, LinesOfKey, readMechanicLines } from '@core/mechanicLine';
+import {
+    linesOfKeys,
+    LinesOfKey,
+    objectsOfMechanicLines,
+    readMechanicLines,
+} from '@core/mechanicLine';
 import { Schema, SchemaElement, SchemaElementTypes } from '@core/objectInfos';
 import { findKeys } from '@core/schemas/schemaElement';
 import {
@@ -406,18 +411,9 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
  * inline skill list.
  */
 function findSkillLinks(text: string, linesOf: LinesOfKey): Link[] {
-    const matches = [...text.matchAll(/(?<=-\s)skill:([\w-]+)/g)];
-    const places = readMechanicLines(
-        text,
-        matches.map((match) => match.index),
-        linesOf
+    return objectsOfMechanicLines(text, linesOf).flatMap(({ metaskill, end }) =>
+        metaskill ? [newLink('skill', ['metaskill'], metaskill, end - metaskill.length)] : []
     );
-    return matches.flatMap((match, index) => {
-        const here = places[index];
-        return here?.on === 'object' && here.object?.metaskill !== undefined
-            ? [newLink('skill', ['metaskill'], match[1], match.index + 'skill:'.length)]
-            : [];
-    });
 }
 
 /** `- incombat true cast Name`, on the lines of a key of conditions. The action is a whole word. */

@@ -29,7 +29,7 @@ interface LineObject {
     type?: LineObjectKind;
     /** What the dataset says about it, if it knows the name. */
     mechanic?: MythicMechanic;
-    /** The metaskill that a `skill:Name` names. */
+    /** The metaskill that a `skill:Name` names: the end of its name. */
     metaskill?: string;
     /** Where the name starts and ends in the text. */
     start: number;
