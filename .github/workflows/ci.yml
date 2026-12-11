@@ -179,7 +179,17 @@ jobs:
           git fetch --force origin "refs/tags/dev:refs/tags/dev"
           dev="$(git rev-parse "refs/tags/dev^{commit}")"
           echo "tag=exists" >> "$GITHUB_OUTPUT"
-          if [ "$dev" != "$(git rev-parse HEAD)" ] && git merge-base --is-ancestor HEAD "$dev"; then
+          if [ "$dev" = "$(git rev-parse HEAD)" ]; then
+            ancestor=1
+          else
+            ancestor=0
+            git merge-base --is-ancestor HEAD "$dev" || ancestor=$?
+            if [ "$ancestor" -gt 1 ]; then
+              echo "::error::Could not compare this commit with the dev tag"
+              exit 1
+            fi
+          fi
+          if [ "$ancestor" -eq 0 ]; then
             echo "dev already points at ${dev:0:7}, a newer commit than this one; leaving it there."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
@@ -219,7 +229,7 @@ jobs:
           } > "$RUNNER_TEMP/release-body.md"
 
       # The action deletes the release's mythicscribe-dev.vsix before it uploads the new one, so the
-      # link releases/download/dev/mythicscribe-dev.vsix always gets the newest build.
+      # URL releases/download/dev/mythicscribe-dev.vsix always gets the newest build.
       - name: Update the Dev Build release
         if: steps.order.outputs.publish == 'true'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5

@@ -54,7 +54,7 @@ This builds, then downloads VS Code for the Web into `.vscode-test-web/` the fir
 
 ## Check before you push
 
-The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml](.github/workflows/ci.yml). Each of their commands also runs locally.
+The list of checks is the steps of the `checks` job in [.github/workflows/ci.yml](.github/workflows/ci.yml) up to `Upload the coverage report`; the steps after it build the dev build ([docs/releasing.md](docs/releasing.md)). Each command of a check also runs locally.
 
 CI also runs on `master` once a day, and on demand from the Actions tab, because each run tests the newest `datasets-v3.json`: a new build can break `master` with no push to show it. GitHub mails a failed scheduled run to whoever last changed the `cron` line, and turns the schedule off after 60 days with no activity in the repo. When that happens, turn it back on from the workflow's page in the Actions tab.
 

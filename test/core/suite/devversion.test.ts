@@ -12,7 +12,6 @@ suite('The version of a dev build', () => {
         assert.strictEqual(devVersion('1.7.9', 701), '1.7.9-dev.701');
     });
 
-    // The merge commit of a pull request can have the commit number of a later build of master.
     test('a pull request build gets the number of the pull request last', () => {
         assert.strictEqual(devVersion('1.7.9-dev', 701, 57), '1.7.9-dev.701.pr57');
     });

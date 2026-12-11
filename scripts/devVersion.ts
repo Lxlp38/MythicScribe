@@ -7,6 +7,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { messageOf } from './messageOf';
+
 function checkWholeNumber(value: number, what: string): void {
     if (!Number.isInteger(value) || value < 1) {
         throw new Error(`The ${what} must be a whole number above 0, not ${value}`);
@@ -16,7 +18,7 @@ function checkWholeNumber(value: number, what: string): void {
 /**
  * The version of a dev build: `version` with the commit number after it, as a part of its
  * prerelease part, which a release version gets as `-dev`. A pull request build adds
- * `.pr<number>` last, as its merge commit can have the commit number of a later build of master.
+ * `.pr<number>` last (docs/releasing.md, "Dev builds").
  */
 export function devVersion(version: string, commitNumber: number, pullRequest?: number): string {
     checkWholeNumber(commitNumber, 'commit number');
@@ -41,7 +43,7 @@ if (require.main === module) {
             )
         );
     } catch (error) {
-        console.error((error as Error).message);
+        console.error(messageOf(error));
         process.exit(1);
     }
 }
