@@ -9,7 +9,7 @@ import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { completionsAt } from '../../../src/core/completions';
 import { type FileTypeInfo, getNodeFileType } from '../../../src/core/fileType';
-import { findLinks } from '../../../src/core/links';
+import { findLinks, isNamed } from '../../../src/core/links';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
@@ -224,6 +224,79 @@ suite('Composed Enums', () => {
             links.map(({ nodeKinds, name }) => `${nodeKinds.join('|')} ${name}`),
             ['mob Zed']
         );
+    });
+
+    /**
+     * The Links of each value, written in an option whose Enum is the one named, as
+     * `<word> <kinds> <name> named|missing`.
+     */
+    function linksOfEnum(identifier: string, ...values: string[]): string[] {
+        const type = testFileType('gadgets', {
+            Gadget: { type: 'enum', enum: identifier, description },
+        });
+        const text = values.map((value, index) => `n${index}:\n  Gadget: ${value}\n`).join('');
+        return findLinks(text, type).map((link) => {
+            const named = isNamed(link, store) ? 'named' : 'missing';
+            return `${link.fromEnum?.word} ${link.nodeKinds.join('|')} ${link.name} ${named}`;
+        });
+    }
+
+    test('an Enum named twice, after two prefixes, gives a Link after each', () => {
+        addComposedEnums(getScribeEnumHandler(), [
+            {
+                name: 'Twice',
+                recipe: {
+                    parts: [
+                        { source: 'enum', enum: 'mob', prefix: 'a:' },
+                        { source: 'enum', enum: 'mob', prefix: 'b:' },
+                    ],
+                },
+            },
+        ]);
+        write('MythicMobs/Mobs/a.yml', 'Zed:\n  Health: 1\n');
+
+        assert.deepStrictEqual(linksOfEnum('twice', 'a:Zed', 'b:Zed', 'a:Nope', 'b:Nope'), [
+            'a:Zed mob Zed named',
+            'b:Zed mob Zed named',
+            'a:Nope mob Nope missing',
+            'b:Nope mob Nope missing',
+        ]);
+    });
+
+    test('two Composed Enums that name each other give their Links, and end', () => {
+        addComposedEnums(getScribeEnumHandler(), [
+            {
+                name: 'Ping',
+                recipe: {
+                    parts: [
+                        { source: 'nodes', fileType: 'mob', prefix: 'p:' },
+                        { source: 'enum', enum: 'pong' },
+                    ],
+                },
+            },
+            {
+                name: 'Pong',
+                recipe: {
+                    parts: [
+                        { source: 'nodes', fileType: 'metaskill' },
+                        { source: 'enum', enum: 'ping', prefix: 'x:' },
+                    ],
+                },
+            },
+        ]);
+        write('MythicMobs/Mobs/a.yml', 'Zed:\n  Health: 1\n');
+        write('MythicMobs/Skills/a.yml', 'Fire:\n  Skills: []\n');
+
+        assert.deepStrictEqual(linksOfEnum('ping', 'p:Zed', 'Fire', 'p:Nope'), [
+            'p:Zed mob Zed named',
+            'Fire metaskill Fire named',
+            'p:Nope mob Nope missing',
+        ]);
+        assert.deepStrictEqual(linksOfEnum('pong', 'Fire', 'x:p:Zed', 'x:p:Nope'), [
+            'Fire metaskill Fire named',
+            'x:p:Zed mob Zed named',
+            'x:p:Nope mob Nope missing',
+        ]);
     });
 
     test("a Custom dataset's parts add to a built-in Composed Enum", () => {

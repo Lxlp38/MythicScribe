@@ -208,30 +208,31 @@ interface DrawnKind extends NodeSource {
 /**
  * The kinds of Node that an Enum of the Enums in use draws from, in the order of its parts: those
  * of its `nodes` parts, and those of the Enums its `enum` parts name, each after the prefixes on
- * the way. An Enum that is not composed, and a name that no Enum has, draw from nothing.
+ * the way. An Enum that is not composed, and a name that no Enum has, draw from nothing. Each
+ * path through the `enum` parts is read, so an Enum named twice draws after both prefixes; a path
+ * stops at an Enum that is already on it, so Enums that name each other end.
  */
 function drawnKindsOf(identifier: string): DrawnKind[] {
     const drawn: DrawnKind[] = [];
-    const visit = (name: string, prefix: string, seen: Set<string>) => {
+    const onPath = new Set<string>();
+    const visit = (name: string, prefix: string) => {
         const key = name.toLowerCase();
         const found = getScribeEnumHandler().getEnum(key);
-        if (!found) {
+        if (!(found instanceof ComposedScribeEnum) || onPath.has(key)) {
             return;
         }
-        if (!(found instanceof ComposedScribeEnum) || seen.has(key)) {
-            return;
-        }
-        seen.add(key);
+        onPath.add(key);
         for (const part of found.parts) {
             const before = prefix + (part.prefix ?? '');
             if (part.source === 'nodes' && isNodeKind(part.fileType)) {
                 drawn.push({ kind: part.fileType, prefix: before, every: !part.where });
             } else if (part.source === 'enum') {
-                visit(part.enum, before, seen);
+                visit(part.enum, before);
             }
         }
+        onPath.delete(key);
     };
-    visit(identifier, '', new Set());
+    visit(identifier, '');
     return drawn;
 }
 
