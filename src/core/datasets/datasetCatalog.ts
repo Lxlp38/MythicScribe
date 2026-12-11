@@ -25,7 +25,7 @@ export interface CatalogEntry {
     /** Any text: an SPDX id, or NOASSERTION. */
     license: string;
     homepage?: string;
-    /** The Custom dataset or Bundle, an https URL, which the setting adds as a Link. */
+    /** The Custom dataset or Bundle, an https URL, which the setting adds as source `Link`. */
     url: string;
 }
 

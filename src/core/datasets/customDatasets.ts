@@ -41,7 +41,7 @@ import { type SchemaDataset } from './types/Schema';
 import { type MetaKeyword, type PlaceholderDataset } from './types/Placeholder';
 
 /**
- * The host's `files` read the Custom datasets of paths, and its `fetch` those of links, whose
+ * The host's `files` read the Custom datasets of paths, and its `fetch` those of URLs, whose
  * stored copies are in its `storageFolder`.
  */
 type CustomDatasetReading = Pick<DatasetHost, 'files'> & UrlDatasetReading;
@@ -49,7 +49,7 @@ type CustomDatasetReading = Pick<DatasetHost, 'files'> & UrlDatasetReading;
 type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
 
 /**
- * A Dataset of a Custom dataset, read. `source` is the path or link of its file; `path` is its
+ * A Dataset of a Custom dataset, read. `source` is the path or URL of its file; `path` is its
  * path in a file of the Dataset shape, and none in a file of the old format, which holds one
  * Dataset.
  */
@@ -101,7 +101,7 @@ const registryOfElementType: Record<MechanicElementType, MechanicFolderRegistry>
 /**
  * The Datasets of the Custom datasets of the settings, in their order, those of a Bundle in its
  * place. A file that cannot be read is left out, and its error goes to the log. Then it deletes
- * the stored copies of links that no load has used for 30 days.
+ * the stored copies of URLs that no load has used for 30 days.
  */
 export async function readCustomDatasets(
     reading: CustomDatasetReading

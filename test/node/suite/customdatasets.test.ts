@@ -506,7 +506,7 @@ suite('Custom Datasets', () => {
             return Promise.resolve(new Response(null, { status }));
         }
 
-        test('picking an entry adds its url as a Link without elementType, which loads', async () => {
+        test('picking an entry adds its url, with the source `Link` and without elementType, which loads', async () => {
             const saved = globalSetting([]);
             pick(['From the Dataset catalog'], ['Catalogued mobs']);
 

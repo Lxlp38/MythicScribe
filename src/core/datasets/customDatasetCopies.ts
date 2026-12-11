@@ -85,7 +85,7 @@ async function download<T>(
         return { unchanged: stored };
     }
     if (!response.ok) {
-        throw new Error(`The link answered ${response.status} ${response.statusText}`);
+        throw new Error(`The URL answered ${response.status} ${response.statusText}`);
     }
     const text = await response.text();
     const content = read(text);

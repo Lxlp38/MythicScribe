@@ -189,7 +189,7 @@ export async function removeCustomDataset() {
 
 /**
  * An entry as the pickers show it: by its file name, after its `elementType` if it has one, and
- * where it is. An entry without `source` is read as a link.
+ * where it is. An entry without `source` is read as a URL.
  */
 function pickerItem(mapping: CustomDataset) {
     const uri = vscode.Uri.parse(mapping.pathOrUrl);
@@ -325,8 +325,8 @@ async function addCustomDatasetFromLink(scope: vscode.ConfigurationTarget) {
 }
 
 /**
- * Downloads the Dataset catalog, only now, and adds the `url` of the entry the user picks as a
- * Link. The catalog's entries are reviewed when they are added, not when their data changes, as
+ * Downloads the Dataset catalog, only now, and adds the `url` of the entry the user picks, with
+ * the source `Link`. The catalog's entries are reviewed when they are added, not when their data changes, as
  * the list says (docs/adr/0003-the-dataset-catalog-links-to-custom-datasets-its-publishers-host.md).
  */
 async function addCustomDatasetFromCatalog(scope: vscode.ConfigurationTarget) {

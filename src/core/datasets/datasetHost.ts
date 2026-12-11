@@ -34,7 +34,7 @@ export interface DatasetHost {
     bundledFolder: string;
     /**
      * The folder of the Downloaded copy, which also holds the stored copies of the Custom datasets
-     * of links and what earlier versions stored. Every window and workspace shares it.
+     * of URLs and what earlier versions stored. Every window and workspace shares it.
      */
     storageFolder: string;
     /** The values kept from one run to the next, such as the ETag of the last download. */
@@ -44,6 +44,6 @@ export interface DatasetHost {
     /** Where the extension runs: on the desktop, or in the browser (VS Code for the Web). */
     runtime: 'desktop' | 'web';
     files: CoreFileSystem;
-    /** Downloads the Published datasets, and the Custom datasets of links. */
+    /** Downloads the Published datasets, and the Custom datasets at URLs. */
     fetch: typeof fetch;
 }
