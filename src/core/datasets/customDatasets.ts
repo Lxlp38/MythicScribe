@@ -24,12 +24,13 @@ import {
 } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
 import { getLogger } from '../log';
-import { type CustomDatasetElementType, type CustomDatasetSource } from '../packageData';
+import { CustomDatasetElementType, CustomDatasetSource } from '../packageData';
 import { type CustomDataset, getSettings } from '../settings';
 import {
     CONDITION_ACTIONS_DATASET,
     customDatasetKindOf,
     datasetName,
+    isObject,
     type MechanicFolderRegistry,
     parseCustomDatasets,
 } from './publishedDatasets';
@@ -180,7 +181,7 @@ type EntryContent = { bundle: CustomDataset[] } | { datasets: DatasetOfCustom[] 
  */
 function readContent(source: string, content: unknown): ReadText<EntryContent> {
     if (Array.isArray(content)) {
-        return { content: { bundle: content as CustomDataset[] }, unread: [] };
+        return { content: { bundle: bundleEntries(content) }, unread: [] };
     }
     if (typeof content === 'object' && content !== null && 'shape' in content) {
         const { content: datasets, unread } = datasetsOfFile(source, parseCustomDatasets(content));
@@ -435,7 +436,11 @@ async function readBundleEntries(
     return files;
 }
 
-/** The entries of a Bundle: a list, or none for `null`. It throws for anything else. */
+/**
+ * The entries of a Bundle: a list, or none for `null`. It throws for anything else, and for an
+ * entry that is not as the setting's entries are: an object with its `pathOrUrl`, and a `source`
+ * and an `elementType` of the setting's values, if it has them.
+ */
 function bundleEntries(content: unknown): CustomDataset[] {
     if (content === null) {
         return [];
@@ -443,7 +448,25 @@ function bundleEntries(content: unknown): CustomDataset[] {
     if (!Array.isArray(content)) {
         throw new Error('A Bundle is a list of Custom datasets');
     }
+    for (const entry of content) {
+        if (!isBundleEntry(entry)) {
+            throw new Error(
+                `The Bundle lists ${JSON.stringify(entry)}, which is no Custom dataset`
+            );
+        }
+    }
     return content as CustomDataset[];
+}
+
+function isBundleEntry(entry: unknown): entry is CustomDataset {
+    const isOneOf = (values: readonly string[], value: unknown) =>
+        value === undefined || values.includes(value as string);
+    return (
+        isObject(entry) &&
+        typeof entry.pathOrUrl === 'string' &&
+        isOneOf(CustomDatasetSource, entry.source) &&
+        isOneOf(CustomDatasetElementType, entry.elementType)
+    );
 }
 
 function isFileSource(source?: CustomDatasetSource) {
