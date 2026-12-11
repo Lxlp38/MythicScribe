@@ -797,6 +797,118 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(store.nodesOf('zzzwidget'), []);
         });
 
+        // With no scan, a document whose File type goes out of use is read again, when its File
+        // type comes back, from the text the store kept: the disk is not read.
+        suite('With no scan, a File type out of use and back', () => {
+            /** Turns a Plugin off, and waits for the sync. */
+            async function turnOff(plugin: string): Promise<void> {
+                setSettings(defaultSettings({ isPluginEnabled: (named) => named !== plugin }));
+                assert.ok(await readAndUseDatasets(nodeDatasetHost(storage)));
+                await readingAgain;
+            }
+
+            /** A Custom dataset that adds the File type `zzzwidget`, with nodes. */
+            function widgetDataset(): CustomDataset {
+                const file = path.join(storage, 'keptwidgets.json');
+                fs.writeFileSync(
+                    file,
+                    JSON.stringify({
+                        shape: 3,
+                        datasets: {
+                            'meta/filetypes.json': {
+                                zzzwidget: {
+                                    title: 'ZzzWidget',
+                                    plugin: 'MythicMobs',
+                                    folder: 'ZzzWidgets',
+                                    nodes: true,
+                                },
+                            },
+                        },
+                    })
+                );
+                return { source: 'File', pathOrUrl: URI.file(file).toString() };
+            }
+
+            test('a saved file whose Plugin is turned off and on again has its Nodes again, with no disk read', async function () {
+                this.timeout(60000);
+                const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+                const file = `file:///w/MythicMobs/${folder}/x.yml`;
+                const nodesOfKind = () => store.nodesOf(kind).map(({ name }) => name.text);
+                assert.strictEqual(
+                    sync.documentSaved(file, () => 'Gear:\n  Size: 1\n'),
+                    true
+                );
+                assert.deepStrictEqual(nodesOfKind(), ['Gear']);
+
+                await turnOff(plugin);
+
+                assert.deepStrictEqual(nodesOfKind(), []);
+                assert.deepStrictEqual(store.findingsOf(file), []);
+
+                await load();
+
+                assert.deepStrictEqual(nodesOfKind(), ['Gear']);
+                assert.deepStrictEqual(workspace.diskUse, { searches: 0, reads: 0 });
+            });
+
+            test('a saved file of a Custom File type that a set takes out and a later set brings back has its Nodes again, with no disk read', async function () {
+                this.timeout(60000);
+                const widgets = 'file:///w/MythicMobs/ZzzWidgets/w.yml';
+                const entry = widgetDataset();
+                await load(entry);
+                assert.strictEqual(
+                    sync.documentSaved(widgets, () => 'Gear:\n  Size: 1\n'),
+                    true
+                );
+
+                await load();
+
+                assert.deepStrictEqual(store.nodesOf('zzzwidget'), []);
+
+                await load(entry);
+
+                assert.deepStrictEqual(
+                    store.nodesOf('zzzwidget').map(({ name, uri }) => `${name.text} ${uri}`),
+                    [`Gear ${widgets}`]
+                );
+                assert.deepStrictEqual(workspace.diskUse, { searches: 0, reads: 0 });
+            });
+
+            test('a file saved while its File type is out of use comes back with the text saved last', async function () {
+                this.timeout(60000);
+                const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+                const file = `file:///w/MythicMobs/${folder}/x.yml`;
+                sync.documentSaved(file, () => 'Gear:\n  Size: 1\n');
+                await turnOff(plugin);
+
+                sync.documentSaved(file, () => 'Cog:\n  Size: 2\n');
+                await load();
+
+                assert.deepStrictEqual(
+                    store.nodesOf(kind).map(({ name }) => name.text),
+                    ['Cog']
+                );
+            });
+
+            test('a file deleted, or under a folder deleted, while its File type is out of use is not read back when it returns', async function () {
+                this.timeout(60000);
+                const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+                const under = `file:///w/MythicMobs/${folder}`;
+                sync.documentSaved(`${under}/gone.yml`, () => 'Gone:\n  Size: 1\n');
+                sync.documentSaved(`${under}/Sub/deep.yml`, () => 'Deep:\n  Size: 1\n');
+                sync.documentSaved(`${under}/kept.yml`, () => 'Kept:\n  Size: 1\n');
+                await turnOff(plugin);
+
+                assert.strictEqual(sync.filesDeleted([`${under}/gone.yml`, `${under}/Sub`]), true);
+                await load();
+
+                assert.deepStrictEqual(
+                    store.nodesOf(kind).map(({ name }) => name.text),
+                    ['Kept']
+                );
+            });
+        });
+
         test('reads an open document with unsaved changes from the editor, with its marks', async function () {
             this.timeout(60000);
             const skills = 'file:///w/MythicMobs/Skills/s.yml';

@@ -226,10 +226,14 @@ export class WorkspaceSync {
         return added;
     }
 
-    /** Reads a document's text into the store, if it is a file of Nodes. */
+    /**
+     * Reads a document's text into the store, if it is a file of Nodes. If it is one whose file
+     * type is out of use, the store keeps the text for when it returns: no marks change.
+     */
     private readText(uri: string, text: () => string): boolean {
         const fileType = getNodeFileType(uri);
         if (!fileType) {
+            this.store.keepText(uri, text);
             return false;
         }
         this.store.replaceDocument(uri, fileType, text());

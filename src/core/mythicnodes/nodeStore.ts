@@ -1,6 +1,6 @@
 /**
  * The document store: the text of each document and what was read of it, its Nodes, Findings
- * and marks. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
+ * and marks, and the text alone of a document whose file type is out of use. It is the only place that replaces or forgets a document. Drawing, CodeLenses,
  * warnings, the graph, the lists of names and the registry of mechanics, for the Lambda
  * Mechanics, read from it. The extension keeps the one it uses, shows its Findings in the
  * Problems panel in `src/common/providers/nodeStoreProvider.ts`, and has it read its documents
@@ -22,6 +22,12 @@ import { type FileReading, lambdaMechanicOf, NodeFileType, NodeMark, readNodes }
 export interface NodeFile {
     uri: string;
     fileType: NodeFileType;
+    text: string;
+}
+
+/** A document whose file type is out of use: the store keeps its text alone, to read it again. */
+interface KeptDocument {
+    uri: string;
     text: string;
 }
 
@@ -117,6 +123,11 @@ function sameValues(
 export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     /** The documents, by {@link keyOf} their URI. */
     private documents = new Map<string, StoredDocument>();
+    /**
+     * The documents whose file type is out of use, by {@link keyOf} their URI: no Nodes, marks or
+     * Findings, only the text that {@link readAllAgain} reads once their file type is back.
+     */
+    private kept = new Map<string, KeptDocument>();
     /** The Nodes of each name: two files can define the same one. */
     private named = new Map<string, MythicNode[]>();
     /** The definitions of the Lambda Mechanics of each name, in lower case, one per Node. */
@@ -148,10 +159,13 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return parsed.with({ path: parsed.path.toLowerCase() }).toString();
     }
 
-    /** The URIs of the documents at a URI or under it, as a folder. */
+    /**
+     * The URIs of the documents at a URI or under it, as a folder: those whose file type is out of
+     * use too.
+     */
     urisUnder(folderUri: string): string[] {
         const folder = this.keyOf(folderUri).replace(/\/$/, '');
-        return [...this.documents]
+        return [...this.documents, ...this.kept]
             .filter(([key]) => key === folder || key.startsWith(`${folder}/`))
             .map(([, { uri }]) => uri);
     }
@@ -174,7 +188,24 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         this.recheckLinksTo(changed, uri);
     }
 
-    /** Forgets everything and reads each document, checking the Links once all are read. */
+    /**
+     * Keeps the text of a document whose file type is out of use, in place of the text kept before,
+     * so that its file type brings back the newest. A document the store does not keep so is left
+     * as it is, and its text is not asked. It says whether the store keeps the document.
+     */
+    keepText(uri: string, text: () => string): boolean {
+        const key = this.keyOf(uri);
+        if (!this.kept.has(key)) {
+            return false;
+        }
+        this.kept.set(key, { uri, text: text() });
+        return true;
+    }
+
+    /**
+     * Forgets everything, the documents kept included, and reads each document, checking the Links
+     * once all are read.
+     */
     replaceAll(documents: NodeFile[]): void {
         this.forgetAll();
         const added = documents.map(({ uri, fileType, text }) =>
@@ -190,17 +221,27 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
      * Reads every document again, with the file type that its URI has now, and checks the Links
      * once all are read: what a new set of Datasets asks. A document open in the editor is read
      * from the text that `openText` gives, else from the text the store keeps: no disk is read. A
-     * document whose URI has no file type of Nodes now is forgotten.
+     * document whose URI has no file type of Nodes now keeps its text alone, with no Nodes, marks
+     * or Findings, and is read again from it, as the others, once a file type is back.
      */
     readAllAgain(
         fileTypeOf: (uri: string) => NodeFileType | undefined,
         openText: (uri: string) => string | undefined = () => undefined
     ): void {
-        const documents = [...this.documents.values()].flatMap(({ uri, text }) => {
+        const documents: NodeFile[] = [];
+        const kept: KeptDocument[] = [];
+        for (const { uri, text } of [...this.documents.values(), ...this.kept.values()]) {
             const fileType = fileTypeOf(uri);
-            return fileType ? [{ uri, fileType, text: openText(uri) ?? text }] : [];
-        });
+            if (fileType) {
+                documents.push({ uri, fileType, text: openText(uri) ?? text });
+            } else {
+                kept.push({ uri, text });
+            }
+        }
         this.replaceAll(documents);
+        for (const document of kept) {
+            this.kept.set(this.keyOf(document.uri), document);
+        }
     }
 
     /**
@@ -219,6 +260,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         for (const { uri } of this.documents.values()) {
             this.remove(uri);
         }
+        this.kept.clear();
         this.options.findings?.forgetAll();
     }
 
@@ -365,9 +407,13 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return document;
     }
 
-    /** Takes a document out of the store, and gives what it kept of it. */
+    /**
+     * Takes a document out of the store, and gives what it kept of it: nothing for one whose file
+     * type is out of use, whose text it forgets.
+     */
     private remove(uri: string): StoredDocument | undefined {
         const key = this.keyOf(uri);
+        this.kept.delete(key);
         const document = this.documents.get(key);
         if (!document) {
             return undefined;

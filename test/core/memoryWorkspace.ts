@@ -38,6 +38,8 @@ export class MemoryWorkspace implements WorkspacePort {
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
     /** Each step that the sync reported, with its count. */
     readonly steps: [ScanStep, number][] = [];
+    /** How many times the sync searched the disk and read a file: a held search counts twice. */
+    readonly diskUse = { searches: 0, reads: 0 };
 
     /** Saves a file: its text as UTF-8, or its bytes. */
     save(uri: string, content: string | Uint8Array): void {
@@ -108,6 +110,7 @@ export class MemoryWorkspace implements WorkspacePort {
     }
 
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
+        this.diskUse.searches++;
         if (folder !== undefined && this.unsearchable.has(folder)) {
             return Promise.reject(new Error(`Cannot search ${folder}`));
         }
@@ -134,6 +137,7 @@ export class MemoryWorkspace implements WorkspacePort {
     }
 
     async readFile(uri: string): Promise<Uint8Array> {
+        this.diskUse.reads++;
         await this.duringReads.get(uri)?.();
         const bytes = this.files.get(uri);
         if (!bytes || this.unreadable.has(uri)) {
