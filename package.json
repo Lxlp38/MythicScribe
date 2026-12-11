@@ -322,7 +322,7 @@
               },
               "pathOrUrl": {
                 "type": "string",
-                "description": "The local file path or URL of the Custom Dataset."
+                "description": "A `file://` URI, an absolute path, or a URL."
               }
             },
             "required": [

@@ -293,7 +293,7 @@ async function readCustomDatasetJson<T>(
     read: (content: unknown) => ReadText<T>
 ): Promise<ReadText<T>> {
     if (isFileSource(entry.source)) {
-        const content = await reading.files.readFile(entry.pathOrUrl);
+        const content = await reading.files.readFile(customDatasetUri(entry.pathOrUrl));
         if (content === undefined) {
             throw new Error(`There is no file at ${entry.pathOrUrl}`);
         }
@@ -423,7 +423,7 @@ async function readBundleEntries(
     stack: string[]
 ): Promise<DatasetOfCustom[]> {
     getLogger().debug('Loading bundle dataset:', bundle.pathOrUrl);
-    const bundleFolder = Utils.dirname(URI.parse(bundle.pathOrUrl));
+    const bundleFolder = Utils.dirname(URI.parse(customDatasetUri(bundle.pathOrUrl)));
     const files: DatasetOfCustom[] = [];
     for (const entry of entries) {
         if (isRelativePath(entry.pathOrUrl)) {
@@ -475,4 +475,18 @@ function isFileSource(source?: CustomDatasetSource) {
 
 function isRelativePath(path: string) {
     return path.startsWith('.');
+}
+
+/** A Windows path from its drive, such as `C:/datasets` or `C:\datasets`. */
+const WINDOWS_DRIVE_PATH = /^[a-z]:[\\/]/i;
+
+/**
+ * The URI of the `pathOrUrl` of a Custom dataset, on every system: a Windows drive path is a file
+ * path, with `\` or `/`, and anything else a URI, a POSIX absolute path among them.
+ */
+export function customDatasetUri(pathOrUrl: string): string {
+    if (WINDOWS_DRIVE_PATH.test(pathOrUrl)) {
+        return URI.file(pathOrUrl.replaceAll('\\', '/')).toString();
+    }
+    return URI.parse(pathOrUrl).toString();
 }
