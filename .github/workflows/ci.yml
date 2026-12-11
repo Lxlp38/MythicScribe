@@ -6,6 +6,11 @@ on:
     branches:
       - master
   workflow_call:
+  # Once a day on master (a scheduled run checks only the default branch), and on demand: why, and
+  # who hears of a failure, in CONTRIBUTING.md.
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -91,7 +96,8 @@ jobs:
     # Pushes to master and pull requests from this repo only. GitHub gives fork pull requests no
     # OIDC token, and no source says secretless analysis works for Dependabot's. A release run (the
     # workflow_call from main.yml) is a push of a tag, and skips this job so that releases never
-    # get a SonarQube Cloud token.
+    # get a SonarQube Cloud token. A scheduled or on-demand run skips it too: it has no pull request
+    # to report on, and master's analysis already comes from its last push.
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'pull_request' &&
