@@ -1,0 +1,27 @@
+{
+    "$schema": "../../../../custom-datasets-v3.schema.json",
+    "shape": 3,
+    "datasets": {
+        "mechanics/MyPlugin.json": [
+            {
+                "plugin": "MyPlugin",
+                "class": "MyMechanic",
+                "name": ["mymechanic", "mm"],
+                "description": "What it does",
+                "link": "https://example.com",
+                "attributes": [
+                    {
+                        "name": ["amount", "a"],
+                        "type": "integer",
+                        "description": "How many",
+                        "default_value": "1"
+                    }
+                ]
+            }
+        ],
+        "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
+        "versions/26.4/minecraft/sound.json": {
+            "my.custom.sound": { "description": "", "sounds": [] }
+        }
+    }
+}

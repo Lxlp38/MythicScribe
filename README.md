@@ -128,7 +128,7 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
       }
     ],
     "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
-    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } }
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "", "sounds": [] } }
   }
 }
 ```
@@ -138,6 +138,7 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - `mythic/conditionaction.json` adds condition actions.
 - `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types, composed enums and placeholders are not read yet. The logs say so, and the rest of the file loads.
 - In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
+- Name such a file `<name>.mythicdatasets.json`, and a bundle `<name>.mythicbundle.json`, and VS Code warns of mistakes as you write them: each dataset has the fields of MythicScribe's own data, where an empty value (`""`, `null`, `[]`) is fine. The warnings change nothing the extension loads: it reads what it can, and the logs say what it left out.
 
 A file of the old format holds one dataset, and its entry names its `elementType`:
 

@@ -1,0 +1,35 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Bundle of Custom datasets",
+    "description": "A Bundle of MythicScribe: a list of Custom datasets, each loaded in its place.",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "pathOrUrl": {
+                "type": "string",
+                "description": "The local file path or URL of the Custom dataset. A path that starts with `.` is relative to the Bundle, and takes its source."
+            },
+            "source": {
+                "enum": ["File", "Link"],
+                "description": "Whether `pathOrUrl` is a file or a link. Without it, a path that does not start with `.` is read as a link."
+            },
+            "elementType": {
+                "enum": [
+                    "Bundle",
+                    "Enum",
+                    "Mechanic",
+                    "Condition",
+                    "Trigger",
+                    "Targeter",
+                    "AIGoal",
+                    "AITarget",
+                    "ConsumeEffect"
+                ],
+                "description": "The type of element of a file of the old format, or Bundle. Leave it out for a file in the Dataset shape, or a Bundle: such an entry is read by its content."
+            }
+        },
+        "required": ["pathOrUrl"],
+        "additionalProperties": false
+    }
+}
