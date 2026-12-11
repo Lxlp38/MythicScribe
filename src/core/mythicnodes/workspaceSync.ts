@@ -187,6 +187,8 @@ export class WorkspaceSync {
      * document's text, else the text the store keeps. Then, when the set adds a kind of Node since
      * the scan, and since the set before, it reads the files of the new kinds that the scan would
      * read, as the scan reads them: the disk is read for those alone, and only once a scan ran.
+     * A new kind counts as read once the search for its files succeeded, so that the next set
+     * tries again when it fails.
      */
     async datasetsPutInUse(): Promise<boolean> {
         const openDocuments = this.openDocumentsNow();
@@ -197,6 +199,9 @@ export class WorkspaceSync {
         if (added.size > 0) {
             const { include, exclude } = filePatterns();
             const files = await this.port.findFiles(include, exclude);
+            for (const kind of added) {
+                this.kindsRead?.add(kind);
+            }
             await this.readIntoStore(nodeFilesOf(files, added));
         }
         return true;
@@ -204,7 +209,8 @@ export class WorkspaceSync {
 
     /**
      * The kinds of Node of the Datasets in use that the files were not read for: none before the
-     * scan. From now on, the files were read for every kind in use.
+     * scan. From now on, the files were read for the other kinds in use, and for no kind out of
+     * use.
      */
     private kindsAdded(): Set<NodeKind> {
         if (!this.kindsRead) {
@@ -212,7 +218,7 @@ export class WorkspaceSync {
         }
         const kinds = nodeKinds();
         const added = new Set(kinds.filter((kind) => !this.kindsRead!.has(kind)));
-        this.kindsRead = new Set(kinds);
+        this.kindsRead = new Set(kinds.filter((kind) => !added.has(kind)));
         return added;
     }
 

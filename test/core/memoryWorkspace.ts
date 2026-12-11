@@ -30,6 +30,8 @@ export class MemoryWorkspace implements WorkspacePort {
     private readonly unreadable = new Set<string>();
     /** The folders whose searches fail. */
     private readonly unsearchable = new Set<string>();
+    /** Whether the next search of the whole workspace fails. */
+    private nextSearchFails = false;
     /** What runs while a file is read, before its bytes come. */
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
     /** Each step that the sync reported, with its count. */
@@ -81,6 +83,11 @@ export class MemoryWorkspace implements WorkspacePort {
         this.unsearchable.add(folder);
     }
 
+    /** Makes the next search of the whole workspace fail, and the ones after it work. */
+    failNextSearch(): void {
+        this.nextSearchFails = true;
+    }
+
     /** Runs `during` while the file is read, before its bytes come. */
     whileReading(uri: string, during: () => void | Promise<void>): void {
         this.duringReads.set(uri, during);
@@ -89,6 +96,10 @@ export class MemoryWorkspace implements WorkspacePort {
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
         if (folder !== undefined && this.unsearchable.has(folder)) {
             return Promise.reject(new Error(`Cannot search ${folder}`));
+        }
+        if (folder === undefined && this.nextSearchFails) {
+            this.nextSearchFails = false;
+            return Promise.reject(new Error('Cannot search the workspace'));
         }
         const found = [...this.files.keys()].filter((file) => {
             if (!isUnder(file, this.root) || (folder !== undefined && !isUnder(file, folder))) {

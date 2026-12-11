@@ -667,6 +667,44 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['AMob']);
         });
 
+        test('a set that adds a File type with nodes, whose search fails, has the next set read the closed files of that type', async function () {
+            this.timeout(60000);
+            const widgets = 'file:///w/MythicMobs/ZzzWidgets/w.yml';
+            workspace.save(widgets, 'Gear:\n  Size: 1\n');
+            await sync.scan();
+            const file = path.join(storage, 'searchfails.json');
+            fs.writeFileSync(
+                file,
+                JSON.stringify({
+                    shape: 3,
+                    datasets: {
+                        'meta/filetypes.json': {
+                            zzzwidget: {
+                                title: 'ZzzWidget',
+                                plugin: 'MythicMobs',
+                                folder: 'ZzzWidgets',
+                                nodes: true,
+                            },
+                        },
+                    },
+                })
+            );
+            const entry: CustomDataset = { source: 'File', pathOrUrl: URI.file(file).toString() };
+            workspace.failNextSearch();
+            customDatasets = [entry];
+            setSettings(defaultSettings({ customDatasets: () => Promise.resolve(customDatasets) }));
+            assert.ok(await readAndUseDatasets(nodeDatasetHost(storage)));
+            await assert.rejects(readingAgain!, /Cannot search the workspace/);
+            assert.deepStrictEqual(store.nodesOf('zzzwidget'), []);
+
+            await load(entry);
+
+            assert.deepStrictEqual(
+                store.nodesOf('zzzwidget').map(({ name, uri }) => `${name.text} ${uri}`),
+                [`Gear ${widgets}`]
+            );
+        });
+
         test('a set that adds a File type with nodes reads no disk when no scan ran', async function () {
             this.timeout(60000);
             workspace.save('file:///w/MythicMobs/ZzzWidgets/w.yml', 'Gear:\n  Size: 1\n');
