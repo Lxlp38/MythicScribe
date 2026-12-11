@@ -13,7 +13,12 @@ import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
 import { assertQuick } from '../quick';
-import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
+import {
+    shippedBuiltInNames,
+    shippedDatasets,
+    useShippedComposedEnums,
+    useShippedFileTypes,
+} from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
 const b = 'untitled:b.yml';
@@ -412,8 +417,8 @@ suite('The document store', () => {
             'Caster:\n  Cost:\n  - HEALTH 5\n  - NOPE 1\n  Enchantments:\n  - sharpness 1\n';
 
         suiteSetup(() => {
-            getScribeEnumHandler().addLambdaEnum('builtinreagent', ['HEALTH']);
-            getScribeEnumHandler().addLambdaEnum('enchantment', ['SHARPNESS']);
+            getScribeEnumHandler().addLambdaEnum(shippedBuiltInNames('reagent'), ['HEALTH']);
+            getScribeEnumHandler().addLambdaEnum(shippedBuiltInNames('enchantment'), ['SHARPNESS']);
         });
         suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 

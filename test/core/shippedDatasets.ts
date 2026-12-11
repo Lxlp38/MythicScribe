@@ -1,3 +1,4 @@
+import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -13,7 +14,7 @@ import {
     PUBLISHED_DATASETS_FILE,
 } from '../../src/core/datasets/publishedDatasets';
 import { getScribeEnumHandler } from '../../src/core/datasets/ScribeEnum';
-import { setFileTypes } from '../../src/core/fileType';
+import { builtInNamesOf, type NodeKind, setFileTypes } from '../../src/core/fileType';
 import { type FileType } from '../../src/core/fileTypes';
 
 /**
@@ -58,6 +59,16 @@ export function shippedFileTypes(): Record<string, FileType> {
  */
 export function useShippedFileTypes(): void {
     setFileTypes(shippedFileTypes());
+}
+
+/**
+ * The Enum of a kind's Built-in names, as the code finds it: through `builtInNamesOf`, so after
+ * `useShippedFileTypes`. A test names that Enum through this, as the data can rename it.
+ */
+export function shippedBuiltInNames(kind: NodeKind): string {
+    const names = builtInNamesOf(kind);
+    assert.ok(names, `the shipped File type ${kind} has Built-in names`);
+    return names;
 }
 
 let shippedComposedEnums: ComposedEnumFile[] | undefined;
