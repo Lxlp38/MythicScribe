@@ -221,6 +221,36 @@ suite('The document store', () => {
                 ]);
             });
 
+            test('a quoted `Spell: "true"` or `Type: "FURNITURE"` counts as written without its quotes', () => {
+                store.replaceDocument(
+                    b,
+                    skills,
+                    'Fire:\n  Spell: "true"\nIce:\n  Spell: \'true\'\n'
+                );
+                store.replaceDocument(
+                    a,
+                    skills,
+                    'Caster:\n  Skills:\n  - teach{spell=Fire}\n  - teach{spell=Ice}\n'
+                );
+                assert.deepStrictEqual(warnings(a), []);
+
+                const c = 'untitled:c.yml';
+                const d = 'untitled:d.yml';
+                store.replaceDocument(
+                    c,
+                    nodeFileType('item'),
+                    'Chair:\n  Type: "FURNITURE"\nStool:\n  Type: \'FURNITURE\'\nOre:\n  Type: "BLOCK"\n'
+                );
+                store.replaceDocument(
+                    d,
+                    nodeFileType('mob', {
+                        Seat: { type: 'enum', enum: 'furniture', description: '' },
+                    }),
+                    'Rider:\n  Seat: Chair\nSitter:\n  Seat: Stool\nMiner:\n  Seat: Ore\n'
+                );
+                assert.deepStrictEqual(warnings(d), ['Unresolved item at Miner -> Ore']);
+            });
+
             const caster = 'Caster:\n  Skills:\n  - teach{spell=Fire}\n';
 
             test('another file gets a Finding at its Link to a spell when the metaskill loses `Spell: true`, and loses the Finding when the metaskill gets it back', () => {

@@ -263,12 +263,29 @@ function readBody(reader: NodeReader): void {
     }
 }
 
-/** The value of the first `Key: value` of the body. */
+/**
+ * The value of the first `Key: value` of the body, as YAML reads it: `"FURNITURE"`,
+ * `'FURNITURE'` and `FURNITURE` all give `FURNITURE`.
+ */
 function firstEntry(body: string, key: string): string | undefined {
     const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return body
+    const entry = body
         .match(new RegExp(`^${indentPattern}${escaped}:\\s*(?<entry>.*)`, 'm'))
         ?.groups?.entry.trim();
+    return entry === undefined ? undefined : unquoted(entry);
+}
+
+/**
+ * A scalar without the quotes around it, if it has them. A `''` in single quotes is one `'`; the
+ * escapes of double quotes are kept as written.
+ */
+function unquoted(scalar: string): string {
+    const quote = scalar[0];
+    if ((quote !== '"' && quote !== "'") || scalar.length < 2 || !scalar.endsWith(quote)) {
+        return scalar;
+    }
+    const inner = scalar.slice(1, -1);
+    return quote === "'" ? inner.replace(/''/g, "'") : inner;
 }
 
 /**

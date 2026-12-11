@@ -139,6 +139,26 @@ suite('Composed Enums', () => {
             );
             assert.deepStrictEqual(values('spell'), ['Base', 'Fire']);
         });
+
+        test('a quoted value of the option is the value without its quotes', () => {
+            write(
+                'MythicMobs/Items/a.yml',
+                [
+                    'Chair:\n  Type: "FURNITURE"',
+                    "Stool:\n  Type: 'FURNITURE'",
+                    'Ore:\n  Type: "BLOCK"',
+                    'Odd:\n  Type: "FURNITURE',
+                ].join('\n')
+            );
+            assert.deepStrictEqual(values('furniture'), ['Chair', 'Stool']);
+            assert.deepStrictEqual(values('customblock'), ['Ore']);
+            store.replaceDocument(
+                fileAt('MythicMobs/Skills/a.yml'),
+                nodeFileType('metaskill', { Spell: { type: 'boolean', description } }),
+                'Fire:\n  Spell: "true"\nIce:\n  Spell: \'true\'\nWalk:\n  Spell: "false"\n'
+            );
+            assert.deepStrictEqual(values('spell'), ['Fire', 'Ice']);
+        });
     });
 
     test('`enum`: the values of another Enum, Composed Enums included', () => {
