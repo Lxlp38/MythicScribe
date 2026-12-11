@@ -2,11 +2,14 @@ import { URI, Utils } from 'vscode-uri';
 
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
+import { type CustomPlaceholderFiles } from './ScribePlaceholder';
 import {
     parseCustomEnum,
     parseCustomMechanics,
     readEnumDataset,
     readMechanicDataset,
+    readMetaKeywordDataset,
+    readPlaceholderDataset,
 } from './customDatasetParser';
 import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
@@ -22,6 +25,7 @@ import {
 } from './publishedDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
+import { type MetaKeyword, type PlaceholderDataset } from './types/Placeholder';
 
 /**
  * The host's `files` read the Custom datasets of paths, and its `fetch` those of links, whose
@@ -52,6 +56,14 @@ export type CustomDatasetFile =
           values: Enum;
           /** The Minecraft version it is used with alone: none for every version. */
           minecraftVersion?: string;
+      }
+    | { kind: 'metakeywords'; source: string; path: string; metaKeywords: MetaKeyword[] }
+    | {
+          kind: 'placeholders';
+          source: string;
+          path: string;
+          plugin: string;
+          placeholders: PlaceholderDataset;
       };
 type EnumFile = Extract<CustomDatasetFile, { kind: 'enum' }>;
 type MechanicFile = Extract<CustomDatasetFile, { kind: 'mechanics' }>;
@@ -185,6 +197,15 @@ function datasetsOfFile(source: string, datasets: Record<string, unknown>): Cust
                     const identifier = datasetName(path);
                     return [{ kind: 'enum', source, path, identifier, values, minecraftVersion }];
                 }
+                case 'metakeywords': {
+                    const metaKeywords = readMetaKeywordDataset(dataset);
+                    return [{ kind: 'metakeywords', source, path, metaKeywords }];
+                }
+                case 'placeholders': {
+                    const placeholders = readPlaceholderDataset(dataset);
+                    const { plugin } = kind;
+                    return [{ kind: 'placeholders', source, path, plugin, placeholders }];
+                }
                 case 'left out':
                     getLogger().warn(
                         `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`
@@ -257,6 +278,23 @@ export function addCustomMechanics(files: CustomDatasetFile[]) {
         files.filter((file): file is MechanicFile => file.kind === 'mechanics'),
         (file) => ScribeMechanicHandler.registry[file.registry].addCustomMechanic(...file.mechanics)
     );
+}
+
+/**
+ * The Placeholder Datasets and the Meta keywords of the Custom datasets, in their order: the
+ * placeholders use them after the built-in ones, so that theirs win.
+ */
+export function customPlaceholders(files: CustomDatasetFile[]): CustomPlaceholderFiles {
+    return {
+        datasets: files.flatMap((file) =>
+            file.kind === 'placeholders'
+                ? [{ plugin: file.plugin, dataset: file.placeholders }]
+                : []
+        ),
+        metaKeywords: files.flatMap((file) =>
+            file.kind === 'metakeywords' ? file.metaKeywords : []
+        ),
+    };
 }
 
 /**

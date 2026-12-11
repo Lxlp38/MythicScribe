@@ -82,6 +82,8 @@ export type MechanicFolderRegistry = keyof typeof MECHANIC_FOLDERS;
 export type CustomDatasetKind =
     | { kind: 'mechanics'; registry: MechanicFolderRegistry }
     | { kind: 'enum'; minecraftVersion?: string }
+    | { kind: 'metakeywords' }
+    | { kind: 'placeholders'; plugin: string }
     | { kind: 'left out'; why: string };
 
 const NOT_READ_YET: CustomDatasetKind = {
@@ -134,8 +136,8 @@ const CUSTOM_DATASET_KINDS: KindRule[] = [
         why: 'a Custom dataset cannot add to the lists of meta/',
     }),
 
-    // The meta keywords too, which are in this folder.
-    at(PLACEHOLDERS_FOLDER, NOT_READ_YET),
+    at(META_KEYWORDS_DATASET, { kind: 'metakeywords' }),
+    placeholdersRule,
 ];
 
 /** What the Dataset at this path of a Custom dataset is: left out at a path of no kind. */
@@ -147,6 +149,25 @@ export function customDatasetKindOf(path: string): CustomDatasetKind {
         }
     }
     return { kind: 'left out', why: 'no kind of Dataset is at this path' };
+}
+
+/** The Placeholders of a Plugin are in a file of the folder, with no folder below. */
+function placeholdersRule(path: string): CustomDatasetKind | undefined {
+    const [folder, file, ...below] = path.split('/');
+    return folder === PLACEHOLDERS_FOLDER && file && below.length === 0
+        ? { kind: 'placeholders', plugin: placeholdersPlugin(path) }
+        : undefined;
+}
+
+/**
+ * The Plugin of a Placeholder Dataset: the name of its file as written, `MythicMobs`, as
+ * `MythicScribe.enabledPlugins` names it, where {@link datasetName} gives `mythicmobs`.
+ */
+export function placeholdersPlugin(path: string): string {
+    return path
+        .split('/')
+        .pop()!
+        .replace(/\.json$/, '');
 }
 
 /** Each Dataset under its path below the Dataset root, `.json` included. */

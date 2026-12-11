@@ -109,7 +109,7 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 # Custom Datasets
 
-You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components, enums, placeholders and meta keywords with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
 
 ```json
 {
@@ -128,7 +128,13 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
       }
     ],
     "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
-    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } }
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } },
+    "placeholders/MyPlugin.json": {
+      "caster.mystat": { "aliases": ["caster.ms"], "description": "What it returns", "returnType": "Integer" }
+    },
+    "placeholders/metakeywords.json": [
+      { "keyword": "twice", "originType": "INTEGER", "returnType": "INTEGER", "returnValue": "The value times two" }
+    ]
   }
 }
 ```
@@ -136,7 +142,8 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - `shape` is 3, the shape of MythicScribe's data. A file of another shape is left out, and the logs name it and its shape.
 - The path says what a dataset is. Mechanics are in `mechanics/`, `targeters/`, `conditions/`, `triggers/`, `aitargets/`, `aigoals/`, `consumeeffects/` and `auracomponents/`, a list per plugin (`mechanics/MyPlugin.json`). Enums are in `mythic/`, for every Minecraft version, or in `versions/<version>/`, for that Minecraft version alone, as are the sounds of `versions/<version>/minecraft/sound.json`. An enum's name is that of its file.
 - `mythic/conditionaction.json` adds condition actions.
-- `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types, composed enums and placeholders are not read yet. The logs say so, and the rest of the file loads.
+- Placeholders are in `placeholders/`, by their names, a file per plugin (`placeholders/MyPlugin.json`), and meta keywords in the list of `placeholders/metakeywords.json`. A meta keyword follows the placeholders whose `returnType` is its `originType`, or every one with `ALL`. The placeholders of a plugin turned off in `MythicScribe.enabledPlugins` are hidden, built-in ones too: the file's name is the plugin's, written as the setting writes it (`MythicMobs`).
+- `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types and composed enums are not read yet. The logs say so, and the rest of the file loads.
 - In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
 
 A file of the old format holds one dataset, and its entry names its `elementType`:
@@ -172,7 +179,7 @@ A file of the old format holds one dataset, and its entry names its `elementType
 
 Files of the old format without a `version` are read in the oldest format, so datasets you already have still work.
 
-A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. At a path of its own, a dataset is added. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
+A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. A placeholder with the name of a built-in one replaces it, whatever its plugin, and a built-in placeholder that has that name as an alias loses it. A meta keyword replaces the built-in one of its keyword. At a path of its own, a dataset is added. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
 
 Earlier versions of MythicScribe cannot read files with a `version`.
 
