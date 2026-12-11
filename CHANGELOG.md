@@ -117,6 +117,7 @@ ExampleMetaskill:
 - The variables offered below a mob's `Variables` coming from the file open in the editor instead of the one being asked about
 - The variables offered below a mob's `Variables` coming from another file that defines a mob of the same name, and leaving out the changes not yet saved
 - With two editors side by side, the one not in focus getting the completions and hovers of the other one's file type
+- With two editors side by side, the colours of one file being drawn on the rows of the other, and an editor not in focus keeping old colours or having none
 - A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
 - Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `nodeGraph` and `decorationOptions` settings needing a restart
 - Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files

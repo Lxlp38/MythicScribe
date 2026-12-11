@@ -10,9 +10,6 @@ class ScribeColorProvider
         // eslint-disable-next-line no-restricted-syntax -- a `#RRGGBB` colour, not a comment
         /(?<=\S)#[A-Fa-f0-9]{6}(?![A-Fa-f0-9])|(?<=Color: )(\d{1,3}),(\d{1,3}),(\d{1,3})/g;
 
-    // protected onDidChangeActiveTextEditorRetCondition: () => boolean = () =>
-    //     ConfigProvider.registry.colorProviderOptions.get('alwaysEnabled') as boolean;
-
     private configChangeCallbackSymbol: symbol;
 
     registry = {
@@ -177,15 +174,7 @@ class ScribeColorProvider
                 }
             }
         }
-        const activeEditor = vscode.window.activeTextEditor;
-        if (activeEditor) {
-            this.updateDecorations(decorations, activeEditor);
-        }
-        if (decorations.size === 0) {
-            this.decorationCache.delete(document.uri.toString());
-        } else {
-            this.decorationCache.set(document.uri.toString(), decorations);
-        }
+        this.setDecorations(document, decorations);
 
         return colors;
     }
