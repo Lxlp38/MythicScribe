@@ -48,6 +48,7 @@ ExampleMetaskill:
 
 ### Changed
 - Placeholders follow `MythicScribe.enabledPlugins`: turning a plugin off, such as MythicCrucible, hides its placeholders in completions, as it hides its mechanics. Before, every built-in placeholder was offered whatever the setting
+- File types follow `MythicScribe.enabledPlugins`: with a plugin turned off, such as MythicRPG, a file of one of its file types, such as an archetype, has no file type, so no schema and no Nodes; it is still a MythicMobs file, and no other file type takes it. Turning the plugin back on gives the file its file type and Nodes again. A file type of a Custom Dataset follows its `plugin` the same way. Before, every file type was used whatever the setting
 - An entry of the Problems panel has the severity of its Check's level, and the name of the Check as its code. Before, every one was a warning
 - `decorationOptions.soundPlayback` now only handles the sound playback decoration on top of metaskills, and not those on top of sound mechanics
 - With the `GitHub` dataset source, the datasets come as one file, downloaded in the background at startup and when you run "Load datasets": only when it changed, and never with `Local`. Newer datasets are used from the next start, or at once with "Reload now", file types and Minecraft versions included. A download that fails or is broken never replaces the datasets you have, and an extension update with newer built-in datasets uses those. The datasets that earlier versions downloaded, file by file, are deleted

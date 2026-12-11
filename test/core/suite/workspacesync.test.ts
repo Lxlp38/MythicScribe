@@ -705,6 +705,30 @@ suite('The sync of the store with the workspace', () => {
             );
         });
 
+        test("turning a File type's Plugin off forgets the Nodes of its files, and turning it back on reads its closed files again", async function () {
+            this.timeout(60000);
+            const [kind, { plugin, folder }] = Object.entries(shippedFileTypes()).find(
+                ([, type]) => type.nodes && type.plugin !== 'MythicMobs' && type.folder
+            )!;
+            const file = `file:///w/MythicMobs/${folder!}/x.yml`;
+            workspace.save(file, 'Gear:\n  Size: 1\n');
+            workspace.save(mobFile('m.yml'), mob('AMob'));
+            await sync.scan();
+            const nodesOfKind = () => store.nodesOf(kind).map(({ name }) => name.text);
+            assert.deepStrictEqual(nodesOfKind(), ['Gear']);
+
+            setSettings(defaultSettings({ isPluginEnabled: (named) => named !== plugin }));
+            assert.ok(await readAndUseDatasets(nodeDatasetHost(storage)));
+            await readingAgain;
+
+            assert.deepStrictEqual(nodesOfKind(), []);
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+
+            await load();
+
+            assert.deepStrictEqual(nodesOfKind(), ['Gear']);
+        });
+
         test('a set that adds a File type with nodes reads no disk when no scan ran', async function () {
             this.timeout(60000);
             workspace.save('file:///w/MythicMobs/ZzzWidgets/w.yml', 'Gear:\n  Size: 1\n');

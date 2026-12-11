@@ -16,7 +16,13 @@ import { type ComposedEnum } from '../../../src/core/datasets/types/Enum';
 import { type SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { VERSIONLESS_ENUMS_FOLDER } from '../../../src/core/datasets/publishedDatasets';
 import { getSchema } from '../../../src/core/datasets/schemaDatasets';
-import { getFileType, getNodeFileType } from '../../../src/core/fileType';
+import {
+    getFileType,
+    getNodeFileType,
+    isMythicFile,
+    isNodeKind,
+    nodeKinds,
+} from '../../../src/core/fileType';
 import { findLinks } from '../../../src/core/links';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { type CoreLogger, setLogger } from '../../../src/core/log';
@@ -352,6 +358,92 @@ suite('Custom Schemas, File types and Composed Enums', () => {
 
             assert.strictEqual(getFileType(mobFile())?.key, 'mob');
             assert.strictEqual(getNodeFileType(mobFile()), undefined);
+            assert.deepStrictEqual(errors, []);
+        });
+    });
+
+    suite('File types follow MythicScribe.enabledPlugins', () => {
+        /** A File type of widgets, with nodes, of a Plugin of its own. */
+        const widgets = {
+            'meta/filetypes.json': {
+                zzzwidget: {
+                    title: 'ZzzWidget',
+                    plugin: 'ZzzPlugin',
+                    folder: 'ZzzWidgets',
+                    nodes: true,
+                },
+            },
+        };
+
+        teardown(() =>
+            setSettings(defaultSettings({ customDatasets: () => Promise.resolve(customDatasets) }))
+        );
+
+        /** Loads these Datasets with the Plugins `off` turned off, and every other one on. */
+        async function loadWithPluginsOff(datasets: Record<string, unknown>, ...off: string[]) {
+            setSettings(
+                defaultSettings({
+                    customDatasets: () => Promise.resolve(customDatasets),
+                    isPluginEnabled: (plugin) => plugin === undefined || !off.includes(plugin),
+                })
+            );
+            await load(datasets);
+        }
+
+        test('a file of a built-in File type whose Plugin is off is a MythicMobs file with no File type, and its kind is no kind of Node, until the Plugin is turned back on', async function () {
+            this.timeout(60000);
+            const [kind, { plugin, folder }] = Object.entries(shippedFileTypes()).find(
+                ([, type]) => type.nodes && type.plugin !== 'MythicMobs' && type.folder
+            )!;
+            const file = fileIn(folder!);
+
+            await loadWithPluginsOff({}, plugin);
+
+            assert.ok(isMythicFile(file));
+            assert.strictEqual(getFileType(file), undefined);
+            assert.strictEqual(getNodeFileType(file), undefined);
+            assert.ok(!isNodeKind(kind));
+            assert.ok(!nodeKinds().includes(kind));
+
+            await loadWithPluginsOff({});
+
+            assert.strictEqual(getNodeFileType(file)?.kind, kind);
+            assert.ok(nodeKinds().includes(kind));
+            assert.deepStrictEqual(errors, []);
+        });
+
+        test('a Custom File type with nodes whose Plugin is off makes no Nodes, until the Plugin is turned back on', async function () {
+            this.timeout(60000);
+            const file = fileIn('ZzzWidgets');
+
+            await loadWithPluginsOff(widgets, 'ZzzPlugin');
+
+            assert.ok(isMythicFile(file));
+            assert.strictEqual(getFileType(file), undefined);
+            assert.strictEqual(getNodeFileType(file), undefined);
+            assert.ok(!isNodeKind('zzzwidget'));
+
+            await loadWithPluginsOff(widgets);
+
+            const fileType = getNodeFileType(file);
+            assert.strictEqual(fileType?.kind, 'zzzwidget');
+            const store = new NodeStore();
+            store.replaceDocument(file, fileType, 'Gear:\n  Size: 1\n');
+            assert.deepStrictEqual(
+                store.nodesOf('zzzwidget').map(({ name }) => name.text),
+                ['Gear']
+            );
+            assert.deepStrictEqual(errors, []);
+        });
+
+        test('a File type whose Plugin is off keeps its files from a File type that matches later in their path', async function () {
+            this.timeout(60000);
+            const file = fileIn(`ZzzWidgets/${shippedFileTypes().mob.folder!}`);
+
+            await loadWithPluginsOff(widgets, 'ZzzPlugin');
+
+            assert.ok(isMythicFile(file));
+            assert.strictEqual(getFileType(file), undefined);
             assert.deepStrictEqual(errors, []);
         });
     });
