@@ -259,7 +259,8 @@ suite('Links in the editor', () => {
         });
 
         test('turning a plugin off and on again brings the Finding of its name and takes it away', async function () {
-            this.timeout(60000);
+            // Well over its waits: the two of `open`, 5 s each, and three of 30 s.
+            this.timeout(150000);
             const checks = { 'unknown-name': 'warning', 'disabled-plugin-name': 'warning' };
             await settings().update('checks', checks, global);
             const plugins = settings().inspect('enabledPlugins')?.globalValue;
@@ -325,7 +326,7 @@ suite('Links in the editor', () => {
         async function warningsOf(file: string, text: string): Promise<string[]> {
             const document = await open(file, text);
             return waitFor(
-                'the warning of `NoSuchNode`',
+                'the Finding of `NoSuchNode`',
                 () => warnings(document),
                 (messages) => messages.some((message) => message.includes('NoSuchNode'))
             );
@@ -334,7 +335,7 @@ suite('Links in the editor', () => {
         test('deleting a file takes its warnings away (B10)', async () => {
             const uri = await createFile('mobs/deletedmob.yml', 'a:\n  Mount: NoSuchNode\n');
             const shown = await waitFor(
-                'the warning of the new file',
+                'the Finding of the new file',
                 async () => warnings(await vscode.workspace.openTextDocument(uri)),
                 (messages) => messages.length > 0
             );
@@ -342,7 +343,7 @@ suite('Links in the editor', () => {
 
             await deleteFile(uri);
             const left = await waitFor(
-                'the warnings of the deleted file to go',
+                'the Findings of the deleted file to go',
                 () => vscode.languages.getDiagnostics(uri).map(({ message }) => message),
                 (messages) => messages.length === 0
             );

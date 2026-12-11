@@ -8,6 +8,9 @@ import Mocha from 'mocha';
 import * as vscode from 'vscode';
 import * as sinon from 'sinon';
 
+/** How long a test or a hook may run, unless it says otherwise. */
+const TEST_TIMEOUT = 60000;
+
 /**
  * Runs once before the tests: from run() below, and from VS Code's Testing view,
  * which loads this file as a preload (see .vscode-test.mjs).
@@ -28,8 +31,9 @@ export async function run(): Promise<void> {
         color: true,
     });
 
-    // Set the timeout for tests (optional)
-    mocha.timeout(10000);
+    // Well over the waits that a test chains, so that a slow `waitFor` fails with its message
+    // before Mocha stops the test: up to six of 5 s. Keep `.vscode-test.mjs` in step.
+    mocha.timeout(TEST_TIMEOUT);
 
     // Get the path to the test files
     const testsRoot = path.resolve(__dirname, '../test/suite');
