@@ -2,6 +2,8 @@ import * as assert from 'assert';
 
 import * as vscode from 'vscode';
 
+import { waitFor } from '../waitFor';
+
 // VS Code for the Web checks the files whose names end as `jsonValidation` in package.json says,
 // with the schemas for authors that the extension ships: here they come from its URL, not a file.
 suite('The schemas for authors in the browser', () => {
@@ -15,12 +17,12 @@ suite('The schemas for authors in the browser', () => {
         );
         await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
         // VS Code checks the file in the background.
-        const deadline = Date.now() + 30000;
-        let warnings: string[] = [];
-        while (warnings.length === 0 && Date.now() < deadline) {
-            await new Promise((resolve) => setTimeout(resolve, 100));
-            warnings = vscode.languages.getDiagnostics(uri).map(({ message }) => message);
-        }
+        const warnings = await waitFor(
+            'the warnings of the schema for authors',
+            () => vscode.languages.getDiagnostics(uri).map(({ message }) => message),
+            (messages) => messages.length > 0,
+            30000
+        );
         assert.deepStrictEqual(warnings, ['Missing property "link".']);
     });
 });
