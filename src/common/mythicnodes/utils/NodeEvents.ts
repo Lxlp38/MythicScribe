@@ -1,8 +1,9 @@
 /**
  * The VS Code adapter of the sync of the store with the workspace
  * (`src/core/mythicnodes/workspaceSync.ts`): it wires VS Code's events to the sync, reads the
- * workspace for it, logs the steps of its scan, and draws the marks again when they changed. Each
- * new set of Datasets has the sync read the store again, and the files of a kind of Node it adds.
+ * workspace for it, logs the steps of its scan, and draws the marks again when they changed, or when
+ * the setting that turns them on does. Each new set of Datasets has the sync read the store again,
+ * and the files of a kind of Node it adds.
  */
 import * as vscode from 'vscode';
 import { onDidPutInUse } from '@core/datasets/datasetLoader';
@@ -10,7 +11,8 @@ import { logRejection } from '@core/log';
 import { type ScanStep, type WorkspacePort, WorkspaceSync } from '@core/mythicnodes/workspaceSync';
 import { getLogger } from '@common/providers/loggerProvider';
 import { fromVsRange, fromVsUri, toVsUri } from '@common/utils/vscodeValues';
-import { nodeStore } from '@common/providers/nodeStoreProvider';
+import { ConfigProvider } from '@common/providers/configProvider';
+import { heldFindings, nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { drawMarks } from './NodeDecorations';
 
@@ -90,13 +92,21 @@ const workspacePort: WorkspacePort = {
     timings: logStep,
 };
 
-const sync = new WorkspaceSync(workspacePort, nodeStore);
+const sync = new WorkspaceSync(workspacePort, nodeStore, heldFindings);
 
 /** Draws the marks again, if an event changed them. */
 function drawIfChanged(changed: boolean): void {
     if (changed) {
         drawMarks();
     }
+}
+
+/**
+ * Whether a document is a file that can be edited: not the old text of one in a diff (`git:`),
+ * whose path is the file's, an output channel, or a document that has no file yet.
+ */
+function isEditableFile({ uri }: vscode.TextDocument): boolean {
+    return vscode.workspace.fs.isWritableFileSystem(uri.scheme) === true;
 }
 
 let eventsLoaded = false;
@@ -127,14 +137,18 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     );
 
     vscode.workspace.onDidChangeTextDocument(
-        ({ document, contentChanges }) =>
+        ({ document, contentChanges }) => {
+            if (!isEditableFile(document)) {
+                return;
+            }
             drawIfChanged(
                 sync.documentChanged(
                     fromVsUri(document.uri),
                     () => document.getText(),
                     contentChanges.map(({ range, text }) => ({ range: fromVsRange(range), text }))
                 )
-            ),
+            );
+        },
         undefined,
         disposables
     );
@@ -166,6 +180,7 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     );
 
     vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
+    ConfigProvider.registry.decorationOptions.registerCallback('configChange', drawMarks);
 
     context.subscriptions.push(...disposables);
 }

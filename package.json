@@ -570,7 +570,7 @@
             "parseOnModification": {
               "title": "Parse on Modification",
               "type": "boolean",
-              "description": "Whether to parse the current file on modification."
+              "description": "Whether to parse the current file at each edit, so that decorations, completions and the Problems panel follow what you type. When off, they follow when you save."
             },
             "parsingGlobPattern": {
               "title": "Parsing Glob Pattern",
@@ -592,7 +592,7 @@
           "default": {
             "parseOnStartup": true,
             "parseOnSave": true,
-            "parseOnModification": false,
+            "parseOnModification": true,
             "parsingGlobPattern": "**/*.{yaml,yml}",
             "excludeGlobPattern": "",
             "parallelParsingLimit": 10

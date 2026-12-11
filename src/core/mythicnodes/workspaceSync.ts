@@ -1,7 +1,7 @@
 /**
  * Which text of which file the store holds, and when it is read again: the scan of the workspace,
- * the files created, deleted, renamed, saved and edited after it, and each new set of Datasets. It reads the workspace
- * through a `WorkspacePort`, which the extension makes over VS Code in
+ * the files created, deleted, renamed, saved and edited after it, and each new set of Datasets. It
+ * reads the workspace through a `WorkspacePort`, which the extension makes over VS Code in
  * `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
@@ -11,6 +11,7 @@ import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 
+import type { HeldFindings } from './heldFindings';
 import type { NodeFile, NodeStore, TextChange } from './nodeStore';
 
 /** A document open in the editor. */
@@ -95,7 +96,9 @@ export class WorkspaceSync {
 
     constructor(
         private readonly port: WorkspacePort,
-        private readonly store: NodeStore
+        private readonly store: NodeStore,
+        /** The Findings of the store, if they wait for a pause in the edits. */
+        private readonly findings?: Pick<HeldFindings, 'hold' | 'release'>
     ) {}
 
     /** Reads every file of the workspace into the store, in place of what it had. */
@@ -157,29 +160,30 @@ export class WorkspaceSync {
     }
 
     /**
-     * Reads a document again once saved, if the settings say so. Its text is asked only then.
+     * Reads a document again once saved, if the settings say so. Its text is asked only then. The
+     * Findings that waited for a pause in the edits show now.
      */
     documentSaved(uri: string, text: () => string): boolean {
-        if (!getSettings().parseOnSave()) {
-            return false;
-        }
-        return this.readText(uri, text);
+        const read = !!getSettings().parseOnSave() && this.readText(uri, text);
+        this.findings?.release();
+        return read;
     }
 
     /**
-     * Drops the marks that an edit made wrong, and reads the document again if the settings say
-     * so. Its text is asked only then: most edits drop at most a mark.
+     * Reads a document again once edited, its Findings held until the edits pause. If the settings
+     * turn that off, only drops the marks that the edit made wrong, and does not ask the text.
      */
     documentChanged(uri: string, text: () => string, changes: readonly TextChange[]): boolean {
         if (changes.length === 0) {
             return false;
         }
-        const dropped = this.store.edited(uri, changes);
-        if (getSettings().parseOnModification()) {
-            this.readText(uri, text);
-            return true;
+        if (!getSettings().parseOnModification()) {
+            return this.store.edited(uri, changes);
         }
-        return dropped;
+        if (getNodeFileType(uri)) {
+            this.findings?.hold();
+        }
+        return this.readText(uri, text);
     }
 
     /**

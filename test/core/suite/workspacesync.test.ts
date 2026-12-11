@@ -504,10 +504,9 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['OldMob']);
         });
 
-        test('an edited document is read again with parseOnModification', async () => {
+        test('an edited document is read again by default', async () => {
             workspace.save(mobFile('a.yml'), mob('OldMob'));
             await sync.scan();
-            setSettings(defaultSettings({ parseOnModification: () => true }));
 
             assert.strictEqual(
                 sync.documentChanged(mobFile('a.yml'), () => mob('NewMob'), [edit]),
@@ -522,6 +521,7 @@ suite('The sync of the store with the workspace', () => {
             const text = 'Skill:\n  Skills:\n  - delay 10\n  - delay 10\n';
             workspace.save(skills, text);
             await sync.scan();
+            setSettings(defaultSettings({ parseOnModification: () => false }));
             assert.strictEqual(store.marksOf(skills).length, 2);
             const typed = {
                 range: { start: { line: 3, character: 4 }, end: { line: 3, character: 4 } },
@@ -542,6 +542,45 @@ suite('The sync of the store with the workspace', () => {
                 store.nodesOf('metaskill').map(({ name }) => name.text),
                 ['Skill']
             );
+        });
+    });
+
+    suite('Documents edited, and the Findings held', () => {
+        const edit = {
+            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+            text: 'N',
+        };
+        /** What the sync asked of the Findings. */
+        let asked: string[];
+
+        setup(() => {
+            asked = [];
+            sync = new WorkspaceSync(workspace, store, {
+                hold: () => asked.push('hold'),
+                release: () => asked.push('release'),
+            });
+        });
+
+        test('an edit holds the Findings, and a save shows them', () => {
+            sync.documentChanged(mobFile('a.yml'), () => mob('A'), [edit]);
+            assert.deepStrictEqual(asked, ['hold']);
+
+            sync.documentSaved(mobFile('a.yml'), () => mob('A'));
+            assert.deepStrictEqual(asked, ['hold', 'release']);
+        });
+
+        test('a save shows the Findings without parseOnSave too', () => {
+            setSettings(defaultSettings({ parseOnSave: () => false }));
+            sync.documentSaved(mobFile('a.yml'), () => mob('A'));
+            assert.deepStrictEqual(asked, ['release']);
+        });
+
+        test('an edit of a document that is no file of Nodes changes no mark and holds nothing', () => {
+            assert.strictEqual(
+                sync.documentChanged('output:extension-output', () => mob('A'), [edit]),
+                false
+            );
+            assert.deepStrictEqual(asked, []);
         });
     });
 
