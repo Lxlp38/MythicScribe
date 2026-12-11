@@ -16,7 +16,7 @@ import { isLink, isNamed, kindsInWords } from '@core/links';
 import type { NodeKind } from '@core/fileType';
 
 import { MythicNode, NodeLink, NodeLookup } from './MythicNode';
-import { lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
+import { type FileReading, lambdaMechanicOf, NodeFileType, NodeMark, readNodes } from './readNodes';
 
 /** A document of Nodes, as the store reads it. */
 export interface NodeFile {
@@ -58,6 +58,20 @@ export interface FindingsReport {
     forgetAll(): void;
 }
 
+/** A kind of Node and a name. */
+interface NodeName {
+    type: NodeKind;
+    name: string;
+}
+
+/** A name of a kind that the Composed Enums in use ask options of (`where`), with those options. */
+interface AskedName extends NodeName {
+    options: string[];
+}
+
+/** The values of the options asked of a name, of the Node that `getNode` finds for it. */
+type AskedValues = Map<string, (string | undefined)[]>;
+
 /** A kind of Node and a name, as one key. */
 function nameKey(type: NodeKind, name: string): string {
     return `${type}:${name}`;
@@ -76,6 +90,28 @@ function takeFrom<T>(map: Map<string, T[]>, key: string, value: T): void {
     } else {
         map.delete(key);
     }
+}
+
+/** The names, by {@link nameKey}, of the Nodes of one list that the other has none of. */
+function namesInOneOf(one: readonly MythicNode[], other: readonly MythicNode[]): Set<string> {
+    const keysOf = (nodes: readonly MythicNode[]) =>
+        new Set(nodes.map((node) => nameKey(node.type, node.name.text)));
+    const [ones, others] = [keysOf(one), keysOf(other)];
+    return new Set([
+        ...[...ones].filter((name) => !others.has(name)),
+        ...[...others].filter((name) => !ones.has(name)),
+    ]);
+}
+
+/** Whether two lists of values, or two lacks of a Node, are the same. */
+function sameValues(
+    before: readonly (string | undefined)[] | undefined,
+    after: readonly (string | undefined)[] | undefined
+): boolean {
+    if (!before || !after) {
+        return before === after;
+    }
+    return before.length === after.length && before.every((value, i) => value === after[i]);
 }
 
 export class NodeStore implements NodeLookup, LambdaMechanicLookup {
@@ -125,12 +161,13 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
      * documents are checked again where they link to a name that it changed (`namesChangedBy`).
      */
     replaceDocument(uri: string, fileType: NodeFileType, text: string): void {
-        const changed = this.namesChangedBy(uri, () => {
+        const reading = readNodes(text, fileType, uri);
+        const changed = this.namesChangedBy(uri, reading.nodes, () => {
             const stored = this.remove(uri);
             if (stored && stored.uri !== uri) {
                 this.options.findings?.forget(stored.uri);
             }
-            const document = this.add(uri, fileType, text);
+            const document = this.add(uri, text, reading);
             this.checkLinks(document);
             this.publish(document.uri);
         });
@@ -140,7 +177,9 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     /** Forgets everything and reads each document, checking the Links once all are read. */
     replaceAll(documents: NodeFile[]): void {
         this.forgetAll();
-        const added = documents.map(({ uri, fileType, text }) => this.add(uri, fileType, text));
+        const added = documents.map(({ uri, fileType, text }) =>
+            this.add(uri, text, readNodes(text, fileType, uri))
+        );
         for (const document of added) {
             this.checkLinks(document);
             this.publish(document.uri);
@@ -169,7 +208,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
      * are checked again where they link to a name that it changed (`namesChangedBy`).
      */
     forgetDocument(uri: string): void {
-        const changed = this.namesChangedBy(uri, () => {
+        const changed = this.namesChangedBy(uri, [], () => {
             const stored = this.remove(uri);
             this.options.findings?.forget(stored?.uri ?? uri);
         });
@@ -315,8 +354,7 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         this.options.findings?.report(uri, this.findingsOf(uri));
     }
 
-    private add(uri: string, fileType: NodeFileType, text: string): StoredDocument {
-        const reading = readNodes(text, fileType, uri);
+    private add(uri: string, text: string, reading: FileReading): StoredDocument {
         const document: StoredDocument = { uri, text, ...reading, brokenLinks: [] };
         this.documents.set(this.keyOf(uri), document);
         for (const node of document.nodes) {
@@ -343,68 +381,86 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return document;
     }
 
-    /** The names that a document defines. */
-    private namesIn(uri: string): Set<string> {
-        const nodes = this.documents.get(this.keyOf(uri))?.nodes ?? [];
-        return new Set(nodes.map((node) => nameKey(node.type, node.name.text)));
-    }
-
-    /** The names in one set and not the other. */
-    private changedNames(before: Set<string>, after: Set<string>): Set<string> {
-        const changed = new Set<string>();
-        before.forEach((name) => !after.has(name) && changed.add(name));
-        after.forEach((name) => !before.has(name) && changed.add(name));
-        return changed;
-    }
-
     /**
-     * Makes a change of a document, and gives the names that came or went with it, and those
-     * whose value of an option that a Composed Enum asks (`where`) changed, whether the
-     * document defines the Node or one of its templates: whether the Enum holds them can change.
+     * Makes a change of a document that leaves it with the Nodes `after`, and gives the names
+     * that came or went with it, and those whose Node, as `getNode` finds it, has a new value of
+     * an option that a Composed Enum asks (`where`): whether the Enum holds them can change, as
+     * `isNamed` reads it. Only the names of the document can find another Node after the change,
+     * so only they, and the names whose templates lead to one of them, are compared.
      */
-    private namesChangedBy(uri: string, change: () => void): Set<string> {
-        const names = this.namesIn(uri);
-        const values = this.askedValues(uri);
+    private namesChangedBy(
+        uri: string,
+        after: readonly MythicNode[],
+        change: () => void
+    ): Set<string> {
+        const before = this.nodesIn([uri]);
+        const changed = namesInOneOf(before, after);
+        const asked = this.namesBuiltOn([...before, ...after]);
+        const valuesBefore = this.askedValues(asked);
         change();
-        const changed = this.changedNames(names, this.namesIn(uri));
-        this.changedValues(values, this.askedValues(uri)).forEach((name) => changed.add(name));
+        const valuesAfter = this.askedValues(asked);
+        for (const name of asked.keys()) {
+            if (!sameValues(valuesBefore.get(name), valuesAfter.get(name))) {
+                changed.add(name);
+            }
+        }
         return changed;
     }
 
     /**
-     * The values of the options that the Composed Enums in use ask of each name (`where`), as
-     * `templatedOption` gives them, of the Nodes whose values a new reading of the document can
-     * change: its own, and every Node that builds on a template, which it may define.
+     * The names of the Nodes, and the names whose Node builds on one of them through its
+     * templates, as `templatedOption` follows them: those of a kind that the Composed Enums in
+     * use ask options of, by {@link nameKey}. None when the Nodes are of no such kind.
      */
-    private askedValues(uri: string): Map<string, string> {
-        const documentKey = this.keyOf(uri);
+    private namesBuiltOn(nodes: readonly MythicNode[]): Map<string, AskedName> {
         const askedOf = new Map<NodeKind, string[]>();
-        const values = new Map<string, string>();
-        for (const [key, { nodes }] of this.documents) {
-            for (const node of nodes) {
-                if (key !== documentKey && node.templates.size === 0) {
-                    continue;
-                }
-                const asked = askedOf.get(node.type) ?? optionsAskedOf(node.type);
-                askedOf.set(node.type, asked);
-                if (asked.length > 0) {
-                    const name = nameKey(node.type, node.name.text);
-                    const value = JSON.stringify(
-                        asked.map((option) => node.templatedOption(option, this) ?? null)
-                    );
-                    values.set(name, (values.get(name) ?? '') + value);
+        const optionsOf = (type: NodeKind): string[] => {
+            const options = askedOf.get(type) ?? optionsAskedOf(type);
+            askedOf.set(type, options);
+            return options;
+        };
+        const queue: NodeName[] = nodes
+            .filter((node) => optionsOf(node.type).length > 0)
+            .map((node) => ({ type: node.type, name: node.name.text }));
+        const found = new Map<string, AskedName>();
+        if (queue.length === 0) {
+            return found;
+        }
+        // The names whose Node names each template, of the kinds asked.
+        const builtOn = new Map<string, NodeName[]>();
+        for (const [held] of this.named.values()) {
+            if (held.templates.size > 0 && optionsOf(held.type).length > 0) {
+                for (const [template] of held.templates) {
+                    addTo(builtOn, nameKey(held.type, template), {
+                        type: held.type,
+                        name: held.name.text,
+                    });
                 }
             }
         }
-        return values;
+        for (let next = queue.pop(); next; next = queue.pop()) {
+            const key = nameKey(next.type, next.name);
+            if (!found.has(key)) {
+                found.set(key, { ...next, options: optionsOf(next.type) });
+                queue.push(...(builtOn.get(key) ?? []));
+            }
+        }
+        return found;
     }
 
-    /** The names whose values differ between the two. */
-    private changedValues(before: Map<string, string>, after: Map<string, string>): Set<string> {
-        const changed = new Set<string>();
-        before.forEach((value, name) => after.get(name) !== value && changed.add(name));
-        after.forEach((value, name) => before.get(name) !== value && changed.add(name));
-        return changed;
+    /** The values of the options asked of each name, of the Node that `getNode` finds now. */
+    private askedValues(names: Map<string, AskedName>): AskedValues {
+        const values: AskedValues = new Map();
+        for (const [key, { type, name, options }] of names) {
+            const node = this.getNode(type, name);
+            if (node) {
+                values.set(
+                    key,
+                    options.map((option) => node.templatedOption(option, this))
+                );
+            }
+        }
+        return values;
     }
 
     /** Warns of each Link to a Node that no file defines, unless it is a Built-in name. */
