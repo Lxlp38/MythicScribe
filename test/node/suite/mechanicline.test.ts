@@ -3,7 +3,10 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { splitCursor } from '../../core/cursorMarker';
+import { shippedDatasets, useShippedFileTypes } from '../../core/shippedDatasets';
+import { addComposedEnums, readComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
+import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 import { CursorLocationAction } from '../../../src/common/cursorLocationActions/cursorLocationAction';
 import {
@@ -12,8 +15,7 @@ import {
     MechanicLineHere,
     readMechanicLine,
 } from '../../../src/core/mechanicLine';
-import type { LineObjectType } from '../../../src/core/datasets/types/Schema';
-import { keyAliases } from '../../../src/core/objectInfos';
+import { lineObjectTypes, type LineObjectType } from '../../../src/core/datasets/types/Schema';
 
 type Registry = keyof typeof ScribeMechanicHandler.registry;
 
@@ -111,7 +113,12 @@ async function hoverAt(textWithCursor: string): Promise<string | null | undefine
 
 // The module reads plain text: no document, no editor.
 suite('Reading a mechanic line', () => {
-    suiteSetup(addObjects);
+    // An Enum named after a kind of Node, such as `metaskill`, names that kind while the
+    // Datasets in use say so.
+    suiteSetup(() => {
+        useShippedFileTypes();
+        return addObjects();
+    });
     suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
 
     suite('The key above decides what the first word is', () => {
@@ -320,6 +327,15 @@ suite('Reading a mechanic line', () => {
     });
 
     suite('Lists in a value', () => {
+        // `ontick` takes a `metaskill`, which draws from every metaskill while the Datasets say so.
+        suiteSetup(() =>
+            addComposedEnums(
+                getScribeEnumHandler(),
+                readComposedEnums(shippedDatasets()).filter(({ name }) => name === 'metaskill')
+            )
+        );
+        suiteTeardown(() => getScribeEnumHandler().enums.delete('metaskill'));
+
         test('a list of conditions holds conditions', () => {
             assert.strictEqual(
                 read('Skills:\n- skill{conditions=[\n  - incom|bat true\n  - health{h=1}\n]}'),
@@ -428,26 +444,26 @@ suite('Reading a mechanic line', () => {
     });
 });
 
-// A Schema of a file type and the global list of `meta/keyaliases.json` name different keys.
+// Only the Schema of a file type says which keys hold lines; the extension runs on its data here.
 suite('The keys that hold lines', () => {
-    /** A file type whose Schema has one key of mechanic lines, which the global list lacks. */
+    /** A file type whose Schema has one key of mechanic lines. */
     const typed = {
         lineKeys: (lines: LineObjectType) => (lines === 'mechanic' ? ['OnlySchema'] : []),
     };
-    suiteSetup(() => keyAliases.Skills.push('OnlyGlobal'));
-    suiteTeardown(() => keyAliases.Skills.splice(keyAliases.Skills.lastIndexOf('OnlyGlobal'), 1));
 
     test('in a file with a type, only its Schema counts', () => {
         assert.deepStrictEqual(keysOfLines(typed, 'mechanic'), ['OnlySchema']);
         assert.strictEqual(linesOfKeys(typed)('OnlySchema'), 'mechanic');
-        assert.strictEqual(linesOfKeys(typed)('OnlyGlobal'), undefined);
+        assert.strictEqual(linesOfKeys(typed)('Skills'), undefined);
     });
 
-    test('in a file with no type, the global list counts', () => {
-        assert.ok(keysOfLines(undefined, 'mechanic').includes('OnlyGlobal'));
-        assert.ok(!keysOfLines(undefined, 'mechanic').includes('OnlySchema'));
-        assert.strictEqual(linesOfKeys(undefined)('OnlyGlobal'), 'mechanic');
-        assert.strictEqual(linesOfKeys(undefined)('OnlySchema'), undefined);
+    test('in a file with no type, no key holds lines', () => {
+        for (const lines of lineObjectTypes) {
+            assert.deepStrictEqual(keysOfLines(undefined, lines), [], lines);
+        }
+        for (const key of ['Skills', 'Conditions', 'AIGoalSelectors', 'OnlySchema']) {
+            assert.strictEqual(linesOfKeys(undefined)(key), undefined, key);
+        }
     });
 });
 

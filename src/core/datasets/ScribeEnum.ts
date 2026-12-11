@@ -1,5 +1,5 @@
 import { getLogger, logRejection } from '../log';
-import { scriptedEnums } from './enumSources';
+import { formatEnums } from './enumSources';
 import { Attribute } from './types/Attribute';
 import { EnumDatasetValue, Enum } from './types/Enum';
 
@@ -37,11 +37,13 @@ export abstract class AbstractScribeEnum {
     getDataset(): Map<string, EnumDatasetValue> {
         return this.dataset;
     }
+    /** Whether it holds the value now: an Enum whose values change, such as a Composed one, too. */
     has(key: string, caseInsensitive = false): boolean {
+        const dataset = this.getDataset();
         return (
-            this.dataset.has(key) ||
+            dataset.has(key) ||
             (caseInsensitive &&
-                Array.from(this.dataset.keys()).some((k) => k.toLowerCase() === key.toLowerCase()))
+                Array.from(dataset.keys()).some((k) => k.toLowerCase() === key.toLowerCase()))
         );
     }
     getAttributes(): Attribute[] {
@@ -101,7 +103,8 @@ class LambdaScribeEnum extends AbstractScribeEnum {
     }
 }
 
-class ScriptedEnum extends AbstractScribeEnum {
+/** An Enum that the code builds to a format, such as `color`: asking for its values runs it. */
+class FormatEnum extends AbstractScribeEnum {
     private callback: () => Map<string, EnumDatasetValue> | void;
     constructor({
         identifier,
@@ -162,15 +165,15 @@ export class ScribeEnumHandlerImpl {
         return enumObject;
     }
 
-    addScriptedEnum(key: string, func: () => void) {
+    addFormatEnum(key: string, func: () => void) {
         const maybeEnum = this.enums.get(key.toLowerCase());
         if (maybeEnum) {
-            getLogger().debug(`Scripted Enum ${key} already exists`);
+            getLogger().debug(`Format Enum ${key} already exists`);
             return maybeEnum;
         }
-        const enumObject = new ScriptedEnum({ identifier: key.toLowerCase(), callback: func });
+        const enumObject = new FormatEnum({ identifier: key.toLowerCase(), callback: func });
         this.enums.set(key.toLowerCase(), enumObject);
-        getLogger().debug(`Registered Scripted Enum ${key}`);
+        getLogger().debug(`Registered Format Enum ${key}`);
         return enumObject;
     }
 
@@ -179,13 +182,13 @@ export class ScribeEnumHandlerImpl {
         getLogger().debug('Emptied Enum Datasets');
     }
 
-    initializeScriptedEnums(): void {
-        this.addLambdaEnum(scriptedEnums.Boolean, ['true', 'false']);
+    initializeFormatEnums(): void {
+        this.addLambdaEnum(formatEnums.Boolean, ['true', 'false']);
         // Asking for their values opens the colour picker; they have none to give.
-        this.addScriptedEnum(scriptedEnums.Color, () => {
+        this.addFormatEnum(formatEnums.Color, () => {
             logRejection(insertColor('#000000'), 'Error while inserting a colour');
         });
-        this.addScriptedEnum(scriptedEnums.RGBColor, () => {
+        this.addFormatEnum(formatEnums.RGBColor, () => {
             logRejection(insertColor('255,255,255'), 'Error while inserting a colour');
         });
     }

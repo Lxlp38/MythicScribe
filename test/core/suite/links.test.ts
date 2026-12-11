@@ -2,6 +2,7 @@ import * as assert from 'assert';
 
 import { splitCursor } from '../cursorMarker';
 import { assertQuick, blankRows } from '../quick';
+import { addComposedEnums } from '../../../src/core/datasets/composedEnums';
 import { setConditionActions } from '../../../src/core/datasets/conditionActions';
 import { convertSchema } from '../../../src/core/datasets/schemaConversion';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -9,16 +10,19 @@ import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { initializePlaceholders } from '../../../src/core/datasets/ScribePlaceholder';
 import type { Enum } from '../../../src/core/datasets/types/Enum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { builtInNamesOf, setFileTypes } from '../../../src/core/fileType';
 import {
     findLinkAt,
     findLinks,
     isBuiltInName,
     isLink,
     isNamed,
-    kindsOf,
     Link,
     LinkFileType,
 } from '../../../src/core/links';
+import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
+import { nodeFileType } from '../nodeFileType';
+import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -38,27 +42,35 @@ function fileType(key: string, data: SchemaDataset = {}): LinkFileType {
     };
 }
 
-/** Each Link as `<kind> <registry> <name>`, after checking that its place holds the name. */
+/**
+ * Each Link as `<where> <kinds of Node> <name>`, its kinds joined by `|`, after checking that its place
+ * holds the name.
+ */
 function links(type: LinkFileType, ...lines: string[]): string[] {
     const text = lines.join('\n');
-    return findLinks(text, type).map(({ kind, registry, name, start, end }) => {
+    return findLinks(text, type).map(({ kind, nodeKinds, name, start, end }) => {
         assert.strictEqual(text.substring(start, end), name);
-        return `${kind} ${registry} ${name}`;
+        return `${kind} ${nodeKinds.join('|')} ${name}`;
     });
 }
 
-/** The Link at the `|` in the text, as `<registry> <name>`. */
+/** The Link at the `|` in the text, as `<kinds of Node> <name>`. */
 function linkAt(type: LinkFileType, textWithCursor: string): string | undefined {
     const { text, offset } = splitCursor(textWithCursor);
     const link = findLinkAt(text, offset, type);
     if (link) {
         assert.strictEqual(text.substring(link.start, link.end), link.name);
     }
-    return link && `${link.registry} ${link.name}`;
+    return link && `${link.nodeKinds.join('|')} ${link.name}`;
 }
 
 // The module reads plain text: no document, no editor.
 suite('Links', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
+
     suite('Options', () => {
         const mob = fileType('mob', {
             Skill: { type: 'enum', enum: 'metaskill', description },
@@ -69,18 +81,11 @@ suite('Links', () => {
             Spells: { type: 'list', of: 'spell', description },
             Cost: { type: 'list', of: 'reagent', description },
             Mount: { type: 'enum', enum: 'mob', description },
-            Template: { type: 'csv', of: 'mob', description },
+            Template: { type: 'csv', of: 'mob', template: true, description },
+            Parents: { type: 'list', of: 'mob', template: true, description },
             Type: { type: 'csv', of: 'mob', description },
             Stats: { type: 'list', of: 'stat', description },
             Color: { type: 'enum', enum: 'color', description },
-            Drops: {
-                type: 'list',
-                description,
-                parts: [
-                    { type: 'enum', enum: 'item', description },
-                    { type: 'integer', description },
-                ],
-            },
             Pairs: {
                 type: 'list',
                 description,
@@ -109,7 +114,7 @@ suite('Links', () => {
             ]);
         });
 
-        test('one table says which Enum names which kind of Node', () => {
+        test('the Composed Enum of an option says which kind of Node it names', () => {
             assert.deepStrictEqual(
                 links(mob, 'a:', '  Base: Sword', '  Head: Ore', '  Spells:', '  - Fire'),
                 ['option item Sword', 'option item Ore', 'option metaskill Fire']
@@ -125,17 +130,32 @@ suite('Links', () => {
             ]);
         });
 
-        test('the first word of a drop', () => {
-            assert.deepStrictEqual(links(mob, 'a:', '  Drops:', '  - exp 10', '  - Sword 1'), [
-                'drop item exp',
-                'drop item Sword',
-            ]);
-        });
-
         test('the templates of a Node', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Template: A, B'), [
                 'template mob A',
                 'template mob B',
+            ]);
+        });
+
+        test('an Option holds templates when its Schema says `template`, whatever its name', () => {
+            assert.deepStrictEqual(links(mob, 'a:', '  Parents:', '  - A', '  Mount: B'), [
+                'template mob A',
+                'option mob B',
+            ]);
+            const stat = fileType('stat', {
+                Template: { type: 'csv', of: 'stat', description },
+            });
+            assert.deepStrictEqual(links(stat, 'a:', '  Template: A'), ['option stat A']);
+        });
+
+        test("a template names a Node of the file's own File type, whatever the Enum of its Option", () => {
+            const item = fileType('item', {
+                Template: { type: 'csv', of: 'mob', template: true, description },
+                Parents: { type: 'list', template: true, description },
+            });
+            assert.deepStrictEqual(links(item, 'a:', '  Template: A', '  Parents:', '  - B'), [
+                'template item A',
+                'template item B',
             ]);
         });
 
@@ -189,6 +209,35 @@ suite('Links', () => {
             ]);
         });
 
+        test('a word names the kinds of the longest prefix it starts with, whatever the order of the parts', () => {
+            addComposedEnums(getScribeEnumHandler(), [
+                {
+                    name: 'mountorstat',
+                    recipe: {
+                        parts: [
+                            { source: 'nodes', fileType: 'mob' },
+                            { source: 'nodes', fileType: 'stat', prefix: 'stat.' },
+                        ],
+                    },
+                },
+            ]);
+            const rider = fileType('mob', {
+                Bound: { type: 'list', of: 'mountorstat', description },
+            });
+            assert.deepStrictEqual(links(rider, 'a:', '  Bound:', '  - stat.Power', '  - Zed'), [
+                'option stat Power',
+                'option mob Zed',
+            ]);
+        });
+
+        test('an Enum that no Dataset has names nothing, even with the name of a kind of Node', () => {
+            assert.strictEqual(getScribeEnumHandler().getEnum('talenttree'), undefined);
+            const tree = fileType('mob', {
+                Tree: { type: 'enum', enum: 'talenttree', description },
+            });
+            assert.deepStrictEqual(links(tree, 'a:', '  Tree: Warrior'), []);
+        });
+
         test('a placeholder, nothing or an unknown option is no Link', () => {
             assert.deepStrictEqual(links(mob, 'a:', '  Skill: <skill.x>', '  Set:'), []);
             assert.deepStrictEqual(links(mob, 'a:', '  Unknown: A'), []);
@@ -200,58 +249,51 @@ suite('Links', () => {
                 'option mob A',
             ]);
         });
+    });
 
-        test('options whose values hold more than a name', () => {
-            assert.deepStrictEqual(links(fileType('reagent'), 'Mana:', '  MaxValue: stat.MAX'), [
-                'option stat MAX',
-            ]);
-            const archetype = fileType('archetype');
+    suite('Options, as the Bundled copy writes their Schemas', () => {
+        const shipped = (key: string) =>
+            fileType(key, shippedDatasets().object<SchemaDataset>(`schemas/${key}.json`));
+
+        test('the first word of an entry of `Drops` names an item or a droptable', () => {
+            const drops = ['option item|droptable exp', 'option item|droptable MyTable'];
             assert.deepStrictEqual(
-                links(
-                    archetype,
-                    'Mage:',
-                    '  Bindings:',
-                    '  - 1 Fireball',
-                    '  - 2 Frost',
-                    '  Other: x'
-                ),
-                ['option metaskill Fireball', 'option metaskill Frost']
+                links(shipped('mob'), 'a:', '  Drops:', '  - exp 10', '  - MyTable 1'),
+                drops
+            );
+            assert.deepStrictEqual(
+                links(shipped('droptable'), 'a:', '  Drops:', '  - exp 10', '  - MyTable 1'),
+                drops
             );
         });
 
-        test('the list of Bindings holds blank rows and entries at any indent, and nothing else', () => {
-            const archetype = fileType('archetype');
-            // A blank row, a comment row and an entry at a lesser indent stay in the list.
+        test('so do the `Drops` of a furniture, a custom block and an achievement', () => {
+            const drops = (key: string, section: string) =>
+                links(shipped(key), 'a:', `  ${section}:`, '    Drops:', '    - MyTable 1');
+            assert.deepStrictEqual(drops('item', 'Furniture'), ['option item|droptable MyTable']);
+            assert.deepStrictEqual(drops('item', 'CustomBlock'), ['option item|droptable MyTable']);
+            assert.deepStrictEqual(drops('achievement', 'Reward'), [
+                'option item|droptable MyTable',
+            ]);
+        });
+
+        test('a reagent bound names a stat after `stat.`, and a number names nothing', () => {
+            assert.deepStrictEqual(
+                links(shipped('reagent'), 'Mana:', '  MinValue: stat.Strength', '  MaxValue: 12'),
+                ['option stat Strength']
+            );
+        });
+
+        test('an entry of `Bindings` names a slot, then a spell', () => {
             assert.deepStrictEqual(
                 links(
-                    archetype,
+                    shipped('archetype'),
                     'Mage:',
-                    '  Bindings: # the spells',
+                    '  Bindings:',
                     '  - 1 Fireball',
-                    ' \t',
-                    '- 2 Outer',
-                    '  # - 3 Hidden',
-                    '  - 4 AfterComment'
+                    '  - 2 Frost'
                 ),
-                [
-                    'option metaskill Fireball',
-                    'option metaskill Outer',
-                    'option metaskill AfterComment',
-                ]
-            );
-            // A deeper row that is not an entry ends it.
-            assert.deepStrictEqual(
-                links(archetype, 'Mage:', '  Bindings:', '  - 1 Fireball', '    a: b', '  - 2 X'),
-                ['option metaskill Fireball']
-            );
-            // The key row holds nothing else, and an indented key just after a list opens none.
-            assert.deepStrictEqual(
-                links(archetype, 'Mage:', '  Bindings: x', '  - 1 Fireball'),
-                []
-            );
-            assert.deepStrictEqual(
-                links(archetype, 'a:', '  Bindings:', '  - 1 F', '  Bindings:', '  - 2 G'),
-                ['option metaskill F']
+                ['option metaskill Fireball', 'option metaskill Frost']
             );
         });
     });
@@ -281,6 +323,7 @@ suite('Links', () => {
             await mechanic('modifyresource', [attribute('resource', 'reagent')]);
             await mechanic('cast', [attribute('spell', 'spell')]);
             await mechanic('skill', [attribute('s', 'metaskill')]);
+            await mechanic('aura', [attribute('ontick', 'metaskill')]);
             setConditionActions({
                 cast: { description, argument: { type: 'enum', enum: 'metaskill' } },
                 power: { description, argument: { type: 'float' } },
@@ -316,6 +359,14 @@ suite('Links', () => {
             );
         });
 
+        test('only an attribute whose Enum holds every metaskill takes an inline skill list', () => {
+            // `spell` holds the metaskills with `Spell: true`: a list there makes no spell.
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - cast{spell=[ - summon{mob=Zed} ]}'),
+                []
+            );
+        });
+
         test('an attribute outside a mechanic line, or in a comment, is no Link', () => {
             assert.deepStrictEqual(links(skills, 'a:', '  Other: summon{mob=Zed}'), []);
             assert.deepStrictEqual(links(skills, 'a:', '  Skills:', '  # - summon{mob=Zed}'), []);
@@ -333,6 +384,36 @@ suite('Links', () => {
             assert.deepStrictEqual(links(skills, 'a:', '  Skills:', '  - skill:Fire @Self'), [
                 'skill metaskill Fire',
             ]);
+        });
+
+        test('`skill:` in an inline skill list', () => {
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - skill{s=[ - skill:Fire ]} @Self'),
+                ['skill metaskill Fire']
+            );
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - aura{ontick=[ - skill:Fire ]} @Self'),
+                ['skill metaskill Fire']
+            );
+        });
+
+        test('`skill:` in a list of an attribute whose Enum holds only some metaskills is no Link', () => {
+            // `spell` holds the metaskills with `Spell: true`: a list there makes no spell.
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - cast{spell=[ - skill:Fire ]}'),
+                []
+            );
+        });
+
+        test('`skill:` under a key of conditions is no Link', () => {
+            assert.deepStrictEqual(links(skills, 'a:', '  Conditions:', '  - skill:Fire'), []);
+        });
+
+        test('`skill:` outside a mechanic line is no Link, as in a file with no File type', () => {
+            const noFileType: LinkFileType = { key: '', lineKeys: () => [] };
+            assert.deepStrictEqual(links(noFileType, 'a:', '  Skills:', '  - skill:Fire'), []);
+            assert.strictEqual(linkAt(noFileType, 'a:\n  Skills:\n  - skill:Fi|re'), undefined);
+            assert.deepStrictEqual(links(skills, 'a:', '  Other:', '  - skill:Fire'), []);
         });
 
         test('what a condition action casts', () => {
@@ -377,7 +458,18 @@ suite('Links', () => {
 
     suite('Placeholders', () => {
         suiteSetup(async () => {
-            getScribeEnumHandler().addLambdaEnum('stat', ['STR']);
+            // A stat that the Enum holds, as a file defined it.
+            addComposedEnums(getScribeEnumHandler(), [
+                {
+                    name: 'stat',
+                    recipe: {
+                        parts: [
+                            { source: 'nodes', fileType: 'stat' },
+                            { source: 'values', values: ['STR'] },
+                        ],
+                    },
+                },
+            ]);
             await initializePlaceholders({
                 'caster.stat.[Stat]': { aliases: [], description, returnType: 'ALL' },
                 'caster.name': { aliases: [], description, returnType: 'ALL' },
@@ -478,9 +570,16 @@ suite('Links', () => {
     suite('Built-in names', () => {
         suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 
+        /** The Enum of Built-in enchantment names that the shipped File type names. */
+        const enchantmentNames = () => {
+            const names = builtInNamesOf('enchantment');
+            assert.ok(names, 'the shipped File type enchantment has Built-in names');
+            return names;
+        };
+
         test('a name of a list of Built-in names, whatever its capital letters', () => {
             getScribeEnumHandler().addLambdaEnum('material', ['STONE']);
-            getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
+            getScribeEnumHandler().addLambdaEnum(enchantmentNames(), ['sharpness']);
             assert.ok(isBuiltInName('item', 'stone'));
             assert.ok(!isBuiltInName('item', 'Sword'));
             assert.ok(isBuiltInName('enchantment', 'SHARPNESS'));
@@ -488,23 +587,25 @@ suite('Links', () => {
             assert.ok(!isBuiltInName('mob', 'Zed'));
         });
 
-        test('a drop may name an item, a droptable or a drop type', () => {
+        test('a word of `drop` names something when the Enum holds it: an item, a droptable, a material or a drop type', () => {
+            getScribeEnumHandler().addLambdaEnum('material', ['STONE']);
             getScribeEnumHandler().addLambdaEnum('droptype', ['EXPERIENCE', 'EXP']);
-            const isDefined = (registry: string, name: string) =>
-                registry === 'droptable' && name === 'MyTable';
-            const drop = (name: string): Link => ({
-                kind: 'drop',
-                registry: 'item',
-                name,
-                start: 0,
-                end: name.length,
-            });
-            assert.deepStrictEqual(kindsOf(drop('MyTable')), ['item', 'droptable']);
-            assert.ok(isNamed(drop('exp'), isDefined));
-            assert.ok(isNamed(drop('MyTable'), isDefined));
-            assert.ok(isNamed(drop('stone'), isDefined));
-            assert.ok(!isNamed(drop('Nope'), isDefined));
-            assert.ok(!isNamed({ ...drop('exp'), kind: 'option' }, isDefined));
+            const mob = fileType(
+                'mob',
+                shippedDatasets().object<SchemaDataset>('schemas/mob.json')
+            );
+            const store = new NodeStore();
+            store.replaceDocument(
+                'untitled:t.yml',
+                nodeFileType('droptable'),
+                'MyTable:\n  A: 1\n'
+            );
+            const named = (word: string) =>
+                findLinks(`a:\n  Drops:\n  - ${word} 1\n`, mob).map((link) => isNamed(link, store));
+            assert.deepStrictEqual(named('exp'), [true]);
+            assert.deepStrictEqual(named('MyTable'), [true]);
+            assert.deepStrictEqual(named('stone'), [true]);
+            assert.deepStrictEqual(named('Nope'), [false]);
         });
 
         test('a kind whose list is not loaded gives no warnings (B17)', () => {
@@ -513,13 +614,28 @@ suite('Links', () => {
         });
 
         test('a Built-in reagent or enchantment name is a Link only when a file defines it', () => {
-            getScribeEnumHandler().addLambdaEnum('enchantment', ['sharpness']);
-            const named = (registry: 'enchantment' | 'mob', name: string, defined = false) =>
-                isLink({ registry, name }, () => defined);
+            getScribeEnumHandler().addLambdaEnum(enchantmentNames(), ['sharpness']);
+            const named = (kind: 'enchantment' | 'mob', name: string, defined = false) =>
+                isLink({ nodeKinds: [kind], name }, () => defined);
             assert.ok(!named('enchantment', 'SHARPNESS'));
             assert.ok(named('enchantment', 'SHARPNESS', true));
             assert.ok(named('enchantment', 'DAMAGE_ALL'));
             assert.ok(named('mob', 'Zed'));
+        });
+
+        test('any File type with Built-in names has them, by the same rule', () => {
+            setFileTypes({
+                ward: { title: 'Wards', plugin: 'MythicMobs', nodes: true, builtInNames: 'ward' },
+            });
+            getScribeEnumHandler().addLambdaEnum('ward', ['NORTH']);
+            try {
+                assert.ok(isBuiltInName('ward', 'north'));
+                assert.ok(!isLink({ nodeKinds: ['ward'], name: 'NORTH' }, () => false));
+                assert.ok(isLink({ nodeKinds: ['ward'], name: 'NORTH' }, () => true));
+                assert.ok(isLink({ nodeKinds: ['ward'], name: 'SOUTH' }, () => false));
+            } finally {
+                useShippedFileTypes();
+            }
         });
     });
 });

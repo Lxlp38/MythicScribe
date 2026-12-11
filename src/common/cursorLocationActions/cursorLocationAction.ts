@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { findLinkAt, isLink, kindsOf, LinkFileType } from '@core/links';
+import { findLinkAt, isLink, LinkFileType } from '@core/links';
 import { fileTypeOf, fromVsUri } from '@common/utils/vscodeValues';
 import { nodeStore } from '@common/providers/nodeStoreProvider';
 
@@ -62,10 +62,10 @@ export namespace CursorLocationAction {
             found && isLink(found, (kind, name) => nodeStore.hasNode(kind, name))
                 ? found
                 : undefined;
-        // A drop names the Nodes of its first kind that a file defines.
+        // A Link of several kinds names the Nodes of its first kind that a file defines.
         const nodes =
             link &&
-            kindsOf(link)
+            link.nodeKinds
                 .map((kind) => nodeStore.getNodes(kind, link.name))
                 .find((found) => found.length > 0);
         if (!link || !nodes) {
@@ -79,5 +79,5 @@ export namespace CursorLocationAction {
     }
 }
 
-/** A file of MythicMobs with no file type: the global list says which keys hold lines. */
+/** A file of MythicMobs with no file type: no key holds lines. */
 const noFileType: LinkFileType = { key: '', lineKeys: (lines) => keysOfLines(undefined, lines) };

@@ -4,13 +4,14 @@ import * as os from 'os';
 import * as path from 'path';
 
 import { onDidPutInUse, readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
+import { getFileType, setFileTypes } from '../../../src/core/fileType';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { MemoryWorkspace } from '../memoryWorkspace';
 import { nodeDatasetHost } from '../nodeDatasetHost';
-import { useShippedFileTypes } from '../shippedDatasets';
+import { shippedFileTypes, useShippedFileTypes } from '../shippedDatasets';
 
 const mobs = 'file:///w/MythicMobs/Mobs';
 
@@ -535,6 +536,58 @@ suite('The sync of the store with the workspace', () => {
                 store.nodesOf('metaskill').map(({ name }) => name.text),
                 ['Skill']
             );
+        });
+    });
+
+    // A Node's kind is the File type of its file: the File types whose `nodes` is true.
+    suite('Kinds of Node', () => {
+        teardown(() => useShippedFileTypes());
+
+        /** The names of the Nodes of a kind in the store. */
+        function namesOf(kind: string): string[] {
+            return store
+                .nodesOf(kind)
+                .map(({ name }) => name.text)
+                .sort();
+        }
+
+        test('a File type with nodes that no code names gives Nodes, Links and missing-node Findings', async () => {
+            setSettings(defaultSettings({ checkLevel: () => 'warning' }));
+            setFileTypes({
+                ...shippedFileTypes(),
+                widget: { title: 'Widget', plugin: 'MythicMobs', folder: 'Widgets', nodes: true },
+            });
+            const widgets = 'file:///w/MythicMobs/Widgets/w.yml';
+            workspace.save(widgets, 'Gear:\n  Size: 1\nCog:\n  # @widget: Missing\n  Size: 2\n');
+            workspace.save(mobFile('m.yml'), 'Zed:\n  # @widget: Gear\n  Type: ZOMBIE\n');
+
+            await sync.scan();
+
+            assert.deepStrictEqual(namesOf('widget'), ['Cog', 'Gear']);
+            const zed = store.getNode('mob', 'Zed')!;
+            assert.deepStrictEqual(
+                store.linksOf(zed).map(({ link }) => `${link.nodeKinds.join('|')} ${link.name}`),
+                ['widget Gear']
+            );
+            assert.deepStrictEqual(store.findingsOf(mobFile('m.yml')), []);
+            assert.deepStrictEqual(
+                store.findingsOf(widgets).map(({ check, message }) => `${check}: ${message}`),
+                ['missing-node: Unresolved widget at Cog -> Missing']
+            );
+        });
+
+        test('a File type whose nodes is absent, or false, gives no Nodes', async () => {
+            const types = shippedFileTypes();
+            assert.strictEqual(types['config-mobs'].nodes, undefined);
+            setFileTypes({ ...types, mob: { ...types.mob, nodes: false } });
+            const config = 'file:///w/MythicMobs/config/config-mobs.yml';
+            workspace.save(config, 'Zed:\n  Type: ZOMBIE\n');
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+
+            await sync.scan();
+
+            assert.strictEqual(getFileType(config)?.key, 'config-mobs');
+            assert.strictEqual(store.nodeCount(), 0);
         });
     });
 

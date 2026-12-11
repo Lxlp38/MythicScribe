@@ -162,6 +162,14 @@ suite('Schemas of the real data', () => {
         await assertCompletions('files/any.mob.yml', 'a:\n  |', 'Health');
     });
 
+    test('a file with no file type has no mechanic lines, but keeps its placeholders', async () => {
+        const NONE = 'files/notype.yml';
+        const lines = await completions(NONE, 'a:\n  Skills:\n  - |');
+        assert.ok(!lines.includes('message'), lines.slice(0, 40).join());
+        assert.strictEqual(await hover(NONE, 'a:\n  Skills:\n  - mess|age{m=hi}'), '');
+        await assertCompletions(NONE, 'a:\n  Skills:\n  - message{m=<|', 'caster');
+    });
+
     /** A set with one bonus, whose fields are written where `fields` says. */
     function bonus(fields: string): string {
         return `Set:\n  Bonuses:\n  - ${fields}`;

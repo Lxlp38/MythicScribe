@@ -3,7 +3,8 @@
  * It reads plain text and says what the cursor is on: which object, of which Object type,
  * which attribute, and whether it is on a name or a value. It reads unfinished lines too.
  */
-import { attributeSpecialValues, scriptedEnums } from '@core/datasets/enumSources';
+import { drawsFromEveryNodeOf } from '@core/datasets/composedEnums';
+import { attributeSpecialValues } from '@core/datasets/enumSources';
 import {
     MythicAttribute,
     MythicMechanic,
@@ -11,7 +12,6 @@ import {
 } from '@core/datasets/ScribeMechanic';
 import { lineObjectTypes, type LineObjectType } from '@core/datasets/types/Schema';
 import type { FileTypeInfo } from '@core/fileType';
-import { keyAliases } from '@core/objectInfos';
 import { keyOfLine } from '@core/schemas/schemaElement';
 import { isCommentRow, rowEnd, rowStart, startsComment, type Word } from '@core/textPlaces';
 
@@ -29,7 +29,7 @@ interface LineObject {
     type?: LineObjectKind;
     /** What the dataset says about it, if it knows the name. */
     mechanic?: MythicMechanic;
-    /** The metaskill that a `skill:Name` names. */
+    /** The metaskill that a `skill:Name` names: the end of its name. */
     metaskill?: string;
     /** Where the name starts and ends in the text. */
     start: number;
@@ -69,27 +69,19 @@ export interface MechanicLineHere {
 
 /**
  * The keys that hold lines of an Object type in a file of the type: only what its Schema
- * says. In a file with no type, the global list of `meta/keyaliases.json` says it.
+ * says. A file with no type has none.
  */
 export function keysOfLines(
     type: Pick<FileTypeInfo, 'lineKeys'> | null | undefined,
     lines: LineObjectType
 ): string[] {
-    return type ? type.lineKeys(lines) : keyAliases[aliasesOf[lines]];
+    return type ? type.lineKeys(lines) : [];
 }
 
 /** What the lines under a key are in a file of the type. See `keysOfLines`. */
 export function linesOfKeys(type?: Pick<FileTypeInfo, 'lineKeys'> | null): LinesOfKey {
     return (key) => lineObjectTypes.find((lines) => keysOfLines(type, lines).includes(key));
 }
-
-const aliasesOf: Record<LineObjectType, keyof typeof keyAliases> = {
-    mechanic: 'Skills',
-    condition: 'Conditions',
-    aigoal: 'AIGoalSelectors',
-    aitarget: 'AITargetSelectors',
-    consumeeffect: 'ConsumeEffects',
-};
 
 /**
  * What is at `offset` of a mechanic line of the text. The line is read from the key above
@@ -559,7 +551,11 @@ class Reader {
             case attributeSpecialValues.auracomponents:
                 return 'auracomponent';
             default:
-                return attribute.enumName === scriptedEnums.Metaskill ? 'mechanic' : undefined;
+                // An inline skill is an anonymous metaskill: it goes where any metaskill does,
+                // not where only some do, such as a spell.
+                return attribute.enumName && drawsFromEveryNodeOf(attribute.enumName, 'metaskill')
+                    ? 'mechanic'
+                    : undefined;
         }
     }
 

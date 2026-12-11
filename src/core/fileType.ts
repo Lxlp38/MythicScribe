@@ -6,14 +6,20 @@ import { URI } from 'vscode-uri';
 import { getFileSchema, getLineKeys, getTriggerTypes } from '@core/datasets/schemaDatasets';
 import type { LineObjectType } from '@core/datasets/types/Schema';
 import { type FileType, getFileRegex } from '@core/fileTypes';
-import { isRegistryKey, Schema, registryKey } from '@core/objectInfos';
+import type { Schema } from '@core/objectInfos';
 import { getSettings, onSettingsChange } from '@core/settings';
+
+/**
+ * A kind of Node: the key of a File type whose top-level keys are Nodes (its `nodes`). Which
+ * names are kinds is in the Datasets in use: check a name that comes in with `isNodeKind`.
+ */
+export type NodeKind = string;
 
 export interface FileTypeInfo {
     key: string;
     schema?: Schema;
-    /** The registry of its nodes, if its files are scanned for them. */
-    registry?: registryKey;
+    /** The kind of its Nodes, if its top-level keys are Nodes. */
+    kind?: NodeKind;
     /** The keys of its Schema that hold lines of an Object type, such as `Conditions`. */
     lineKeys(lines: LineObjectType): string[];
     /** The keys whose lines run on Triggers -> the types of those. */
@@ -39,7 +45,7 @@ export function setFileTypes(types: Record<string, FileType>): void {
                 {
                     key,
                     schema: getFileSchema(key, fileType),
-                    registry: isRegistryKey(key) ? key : undefined,
+                    kind: fileType.nodes ? key : undefined,
                     lineKeys: (lines: LineObjectType) => getLineKeys(name, lines),
                     triggerTypes: getTriggerTypes(name),
                 },
@@ -49,6 +55,21 @@ export function setFileTypes(types: Record<string, FileType>): void {
     known.clear();
 }
 onSettingsChange(() => known.clear());
+
+/** Whether a name is a kind of Node in the Datasets in use: a File type with `nodes`. */
+export function isNodeKind(name: string): boolean {
+    return Object.hasOwn(fileTypes, name) && fileTypes[name].nodes === true;
+}
+
+/** The Enum of a kind's Built-in names: its File type's `builtInNames`, if it has one. */
+export function builtInNamesOf(kind: NodeKind): string | undefined {
+    return isNodeKind(kind) ? fileTypes[kind].builtInNames : undefined;
+}
+
+/** The kinds of Node of the Datasets in use, in the order of their list of File types. */
+export function nodeKinds(): NodeKind[] {
+    return Object.keys(fileTypes).filter(isNodeKind);
+}
 
 /** `null` for a MythicMobs file with no file type, `undefined` outside MythicMobs. */
 function lookUp(uri: string): FileTypeInfo | null | undefined {
@@ -83,11 +104,9 @@ export function getFileType(uri: string): FileTypeInfo | undefined {
 }
 
 /** The file type of a document whose Nodes are read: one whose type is a kind of Node. */
-export function getNodeFileType(
-    uri: string
-): (FileTypeInfo & { registry: registryKey }) | undefined {
+export function getNodeFileType(uri: string): (FileTypeInfo & { kind: NodeKind }) | undefined {
     const fileType = getFileType(uri);
-    return fileType?.registry ? { ...fileType, registry: fileType.registry } : undefined;
+    return fileType?.kind ? { ...fileType, kind: fileType.kind } : undefined;
 }
 
 /** The patterns that say where a MythicMobs file is, and which file type it has. */

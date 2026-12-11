@@ -10,7 +10,7 @@ suite('Colour Enums', () => {
     setup(() => {
         // The picker writes into the active editor: there is none.
         sinon.stub(vscode.window, 'activeTextEditor').value(undefined);
-        getScribeEnumHandler().initializeScriptedEnums();
+        getScribeEnumHandler().initializeFormatEnums();
     });
 
     teardown(() => sinon.restore());

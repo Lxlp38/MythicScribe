@@ -6,6 +6,7 @@ import {
     ScribeMechanicHandler,
 } from '../../../src/core/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import { readLegacyMechanics } from '../../../src/core/datasets/legacyDatasets';
 import { Attribute } from '../../../src/core/datasets/types/Attribute';
 import { Mechanic } from '../../../src/core/datasets/types/Mechanic';
 
@@ -33,7 +34,7 @@ suite('Attribute', () => {
     setup(() => {
         const handler = getScribeEnumHandler();
         handler.emptyDatasets();
-        handler.initializeScriptedEnums();
+        handler.initializeFormatEnums();
         handler.addLambdaEnum('material', ['STONE', 'DIRT']);
     });
 
@@ -132,15 +133,32 @@ suite('Attribute', () => {
                 'true',
                 'false',
             ]);
-            assert.deepStrictEqual(completions({ codeType: 'PlaceholderBoolean' }), [
-                'true',
-                'false',
-            ]);
         });
 
         test('other types give nothing', () => {
             assert.strictEqual(completions({ type: 'integer', codeType: 'Integer' }), undefined);
             assert.strictEqual(completions({}), undefined);
+        });
+
+        test('with no type, nothing, whatever its Java class', () => {
+            assert.strictEqual(completions({ codeType: 'Boolean' }), undefined);
+            assert.strictEqual(completions({ codeType: 'PlaceholderBoolean' }), undefined);
+        });
+
+        test('of the old Custom dataset format, a Java class of booleans gives true and false', () => {
+            const [{ attributes }] = readLegacyMechanics([
+                {
+                    plugin: 'MythicMobs',
+                    class: 'OldMechanic',
+                    name: ['old'],
+                    description: '',
+                    link: '',
+                    attributes: [
+                        { name: ['tested'], type: 'Boolean', description: '', default_value: '' },
+                    ],
+                },
+            ]);
+            assert.deepStrictEqual(completions(attributes[0]), ['true', 'false']);
         });
     });
 

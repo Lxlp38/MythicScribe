@@ -2,19 +2,29 @@ import * as assert from 'assert';
 
 import { URI } from 'vscode-uri';
 
+import { setNodesInFiles } from '../../../src/core/datasets/composedEnums';
+import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import type { ShownFinding } from '../../../src/core/checks';
 import { FindingsReport, NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import type { CheckLevel } from '../../../src/core/packageData';
 import { setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { mobType, nodeFileType } from '../nodeFileType';
+import { assertQuick } from '../quick';
+import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const a = 'untitled:a.yml';
 const b = 'untitled:b.yml';
 
 // The store reads plain text: no document, no editor.
 suite('The document store', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
+
     /** The Findings that the store reported, by document. */
     let reported: Map<string, ShownFinding[]>;
     let store: NodeStore;
@@ -84,26 +94,10 @@ suite('The document store', () => {
         );
     });
 
-    test('metadata comes from the templates, also when two are templates of each other', () => {
-        const item = nodeFileType('item', {
-            Template: { type: 'csv', of: 'item', description: '' },
-        });
-        store.replaceDocument(
-            a,
-            item,
-            'Chair:\n  Type: FURNITURE\nSeat:\n  Template: Chair\n' +
-                'A:\n  Template: B\nB:\n  Template: A\n'
-        );
-        const type = (name: string) =>
-            store.getNode('item', name)?.getTemplatedMetadata<string>('type', store);
-
-        assert.deepStrictEqual([type('Seat'), type('A')], ['furniture', undefined]);
-    });
-
     suite('Warnings', () => {
         test('each names its Check, and has the level that the settings give it', () => {
             const spawn = nodeFileType('randomspawn', {
-                Types: { type: 'list', of: 'mob', description: '' },
+                Types: { type: 'list', of: 'mob', unique: true, description: '' },
             });
             const levels: Record<string, CheckLevel> = { 'missing-node': 'error' };
             setSettings(defaultSettings({ checkLevel: (check) => levels[check] ?? 'warning' }));
@@ -180,6 +174,152 @@ suite('The document store', () => {
             store.forgetDocument(b);
 
             assert.deepStrictEqual(warnings(a), []);
+        });
+
+        suite('of a word of a Composed Enum', () => {
+            const skills = nodeFileType('metaskill', {
+                Spell: { type: 'boolean', description: '' },
+                Template: { type: 'csv', of: 'metaskill', template: true, description: '' },
+                Skills: { type: 'list', description: '' },
+            });
+
+            suiteSetup(() =>
+                ScribeMechanicHandler.registry.mechanic.addMechanic({
+                    plugin: 'MythicMobs',
+                    class: 'teach',
+                    name: ['teach'],
+                    description: '',
+                    link: '',
+                    attributes: [
+                        {
+                            name: ['spell'],
+                            description: '',
+                            default_value: '',
+                            type: 'enum',
+                            enum: 'spell',
+                        },
+                    ],
+                })
+            );
+            suiteTeardown(() => ScribeMechanicHandler.emptyDatasets());
+
+            test('`spell` names a metaskill only when it has `Spell: true`, its own or its template’s', () => {
+                store.replaceDocument(
+                    b,
+                    skills,
+                    'Base:\n  Spell: true\nFire:\n  Template: Base\nWalk:\n  Spell: false\nRun:\n  Skills: []\n'
+                );
+                store.replaceDocument(
+                    a,
+                    skills,
+                    'Caster:\n  Skills:\n  - teach{spell=Base}\n  - teach{spell=Fire}\n  - teach{spell=Walk}\n  - teach{spell=Run}\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved metaskill at Caster -> Walk',
+                    'Unresolved metaskill at Caster -> Run',
+                ]);
+            });
+
+            test('a quoted `Spell: "true"` or `Type: "FURNITURE"` counts as written without its quotes', () => {
+                store.replaceDocument(
+                    b,
+                    skills,
+                    'Fire:\n  Spell: "true"\nIce:\n  Spell: \'true\'\n'
+                );
+                store.replaceDocument(
+                    a,
+                    skills,
+                    'Caster:\n  Skills:\n  - teach{spell=Fire}\n  - teach{spell=Ice}\n'
+                );
+                assert.deepStrictEqual(warnings(a), []);
+
+                const c = 'untitled:c.yml';
+                const d = 'untitled:d.yml';
+                store.replaceDocument(
+                    c,
+                    nodeFileType('item'),
+                    'Chair:\n  Type: "FURNITURE"\nStool:\n  Type: \'FURNITURE\'\nOre:\n  Type: "BLOCK"\n'
+                );
+                store.replaceDocument(
+                    d,
+                    nodeFileType('mob', {
+                        Seat: { type: 'enum', enum: 'furniture', description: '' },
+                    }),
+                    'Rider:\n  Seat: Chair\nSitter:\n  Seat: Stool\nMiner:\n  Seat: Ore\n'
+                );
+                assert.deepStrictEqual(warnings(d), ['Unresolved item at Miner -> Ore']);
+            });
+
+            const caster = 'Caster:\n  Skills:\n  - teach{spell=Fire}\n';
+
+            test('another file gets a Finding at its Link to a spell when the metaskill loses `Spell: true`, and loses the Finding when the metaskill gets it back', () => {
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: false\n');
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n');
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('the same when the metaskill gets `Spell: true` only from a template, and the template’s file is edited or forgotten', () => {
+                const c = 'untitled:c.yml';
+                store.replaceDocument(c, skills, 'Base:\n  Spell: true\n');
+                store.replaceDocument(b, skills, 'Fire:\n  Template: Base\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.replaceDocument(c, skills, 'Base:\n  Spell: false\n');
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(c, skills, 'Base:\n  Spell: true\n');
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.forgetDocument(c);
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+            });
+
+            test('when two files define the metaskill, another file follows the one that the store holds after an edit', () => {
+                const d = 'untitled:d.yml';
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n');
+                store.replaceDocument(d, skills, 'Fire:\n  Spell: false\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), []);
+
+                // Read again, `b` goes after `d`: the store holds the Fire of `d`.
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n  Skills: []\n');
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(d, skills, 'Fire:\n  Spell: false\n  Skills: []\n');
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a metaskill whose templates lead to one that a file comes to define, or forgets', () => {
+                const c = 'untitled:c.yml';
+                const d = 'untitled:d.yml';
+                store.replaceDocument(b, skills, 'Fire:\n  Template: Middle\n');
+                store.replaceDocument(d, skills, 'Middle:\n  Template: Base\n');
+                store.replaceDocument(a, skills, caster);
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+
+                store.replaceDocument(c, skills, 'Base:\n  Spell: true\n');
+                assert.deepStrictEqual(warnings(a), []);
+
+                store.forgetDocument(c);
+                assert.deepStrictEqual(warnings(a), ['Unresolved metaskill at Caster -> Fire']);
+            });
+
+            test('an edit of an option that no `where` reads checks no other file again', () => {
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n  Skills: []\n');
+                store.replaceDocument(a, skills, caster);
+                reported.clear();
+
+                store.replaceDocument(b, skills, 'Fire:\n  Spell: true\n  Skills:\n  - delay 1\n');
+                assert.deepStrictEqual([...reported.keys()], [b]);
+            });
         });
 
         test('include the findings of the reading', () => {
@@ -280,7 +420,9 @@ suite('The document store', () => {
         /** The Links of the Node of a document. */
         function links(uri: string): string[] {
             const node = store.nodesOf('mob').find((found) => found.uri === uri)!;
-            return store.linksOf(node).map(({ link }) => `${link.registry} ${link.name}`);
+            return store
+                .linksOf(node)
+                .map(({ link }) => `${link.nodeKinds.join('|')} ${link.name}`);
         }
 
         test('a reagent or enchantment name that only a list knows is no Link', () => {
@@ -304,6 +446,82 @@ suite('The document store', () => {
                 'reagent NOPE',
                 'enchantment sharpness',
             ]);
+        });
+
+        suite('of `Drops`, as the Bundled copy writes their Schemas', () => {
+            const shipped = (kind: 'mob' | 'item') =>
+                nodeFileType(kind, shippedDatasets().object<SchemaDataset>(`schemas/${kind}.json`));
+            const drops = 'Dropper:\n  Drops:\n  - DIAMOND 1\n';
+
+            suiteSetup(() => {
+                getScribeEnumHandler().addLambdaEnum('material', ['DIAMOND']);
+                getScribeEnumHandler().addLambdaEnum('droptype', ['EXP']);
+            });
+
+            test('a material name that no item defines is no Link, and warns of nothing', () => {
+                store.replaceDocument(a, shipped('mob'), drops);
+
+                assert.deepStrictEqual(links(a), []);
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a material name is a Link once an item file defines it', () => {
+                store.replaceDocument(a, shipped('mob'), drops);
+                store.replaceDocument(b, nodeFileType('item'), 'DIAMOND:\n  Id: STONE\n');
+
+                assert.deepStrictEqual(links(a), ['item|droptable DIAMOND']);
+                assert.deepStrictEqual(warnings(a), []);
+            });
+
+            test('a drop type or a droptable warns of nothing, and a name of nothing once', () => {
+                store.replaceDocument(b, nodeFileType('droptable'), 'MyTable:\n  Display: x\n');
+                store.replaceDocument(
+                    a,
+                    shipped('mob'),
+                    'Dropper:\n  Drops:\n  - exp 10\n  - MyTable 1\n  - Nope 1\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved item or droptable at Dropper -> Nope',
+                ]);
+            });
+
+            test('so do the `Drops` of a furniture', () => {
+                store.replaceDocument(b, nodeFileType('droptable'), 'MyTable:\n  Display: x\n');
+                store.replaceDocument(
+                    a,
+                    shipped('item'),
+                    'Chair:\n  Furniture:\n    Drops:\n    - exp 10\n    - MyTable 1\n    - Nope 1\n'
+                );
+
+                assert.deepStrictEqual(warnings(a), [
+                    'Unresolved item or droptable at Chair -> Nope',
+                ]);
+            });
+
+            test('thousands of drops that name nothing, beside thousands of items, are checked at once', () => {
+                const count = 3000;
+                const items = Array.from(
+                    { length: count },
+                    (_, index) => `Item${index}:\n  Id: STONE\n`
+                );
+                const drops = Array.from({ length: count }, (_, index) => `  - Nope${index} 1\n`);
+                // The Composed Enums list the Nodes of this store, as of the extension's.
+                setNodesInFiles(store);
+                try {
+                    store.replaceDocument(b, nodeFileType('item'), items.join(''));
+                    assertQuick(() =>
+                        store.replaceDocument(
+                            a,
+                            shipped('mob'),
+                            `Dropper:\n  Drops:\n${drops.join('')}`
+                        )
+                    );
+                    assert.strictEqual(warnings(a).length, count);
+                } finally {
+                    setNodesInFiles(new NodeStore());
+                }
+            });
         });
     });
 

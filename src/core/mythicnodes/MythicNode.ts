@@ -1,6 +1,6 @@
 import { Range } from 'vscode-languageserver-types';
 import type { Link } from '@core/links';
-import type { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 
 /** The places of the templates of a Node, by name. */
 type NodeTemplates = Map<string, Range[]>;
@@ -13,7 +13,7 @@ export interface NodeLink {
 
 /** Finds a Node by its kind and name, such as the document store. */
 export interface NodeLookup {
-    getNode(type: registryKey, name: string): MythicNode | undefined;
+    getNode(type: NodeKind, name: string): MythicNode | undefined;
 }
 
 /** A part of a Node: its text and its place in the file. */
@@ -29,9 +29,14 @@ export class MythicNode {
     /** Its Links to other Nodes, in the order of the text. Templates are in `templates` instead. */
     links: NodeLink[] = [];
     metadata = new Map<string, unknown>();
+    /**
+     * The values of its top-level options that the Composed Enums ask about (`where`), as
+     * written, such as `Spell: true`.
+     */
+    options = new Map<string, string>();
 
     constructor(
-        public type: registryKey,
+        public type: NodeKind,
         public uri: string,
         public range: Range,
         /** The comment lines above it, without their `#`. */
@@ -43,23 +48,24 @@ export class MythicNode {
         return `${this.uri}#${this.range.start.line}`;
     }
 
-    /** Its own metadata, or else that of its nearest template that has it. */
-    public getTemplatedMetadata<T>(
-        target: string,
+    /** The value of one of its `options`, or else that of its nearest template that sets it. */
+    public templatedOption(
+        option: string,
         nodes: NodeLookup,
         seen = new Set<MythicNode>()
-    ): T | undefined {
-        if (this.metadata.has(target)) {
-            return this.metadata.get(target) as T;
+    ): string | undefined {
+        const own = this.options.get(option);
+        if (own !== undefined) {
+            return own;
         }
         // Two Nodes can be templates of each other.
         seen.add(this);
         for (const [name] of Array.from(this.templates).reverse()) {
             const template = nodes.getNode(this.type, name);
             if (template && !seen.has(template)) {
-                const metadata = template.getTemplatedMetadata<T>(target, nodes, seen);
-                if (metadata) {
-                    return metadata;
+                const value = template.templatedOption(option, nodes, seen);
+                if (value !== undefined) {
+                    return value;
                 }
             }
         }
@@ -106,7 +112,7 @@ export class MobMythicNode extends MythicNode {
 
 /** A template that no file defines, for the graph. */
 export class MockMythicNode extends MythicNode {
-    constructor(type: registryKey, name: string, creator: MythicNode) {
+    constructor(type: NodeKind, name: string, creator: MythicNode) {
         const nowhere = Range.create(0, 0, 0, 0);
         super(
             type,

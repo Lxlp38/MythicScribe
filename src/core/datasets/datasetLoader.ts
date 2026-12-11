@@ -3,6 +3,7 @@ import { type FileType } from '../fileTypes';
 import { getLogger } from '../log';
 import { getSettings } from '../settings';
 import { timeCounter } from '../utils/timeUtils';
+import { addComposedEnums, type ComposedEnumFile, readComposedEnums } from './composedEnums';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {
     addCustomEnums,
@@ -22,14 +23,7 @@ import {
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
-import {
-    readKeyAliases,
-    readSchemaDatasets,
-    type SchemaFile,
-    setKeyAliases,
-    setSchemaDatasets,
-} from './schemaDatasets';
-import { addScriptedEnums } from './ScriptedEnums';
+import { readSchemaDatasets, type SchemaFile, setSchemaDatasets } from './schemaDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -40,9 +34,9 @@ interface BuiltInFiles {
     /** The build number of the Published datasets: none when they cannot be read. */
     build: number | undefined;
     enums: { identifier: string; path: string; values: Enum }[];
+    composedEnums: ComposedEnumFile[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
     schemas: SchemaFile[];
-    keyAliases: Record<string, string[]>;
     conditionActions: Enum;
     placeholders: PlaceholderFiles;
     fileTypes: Record<string, FileType>;
@@ -131,9 +125,9 @@ function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFile
     return {
         build: published?.build,
         enums: readEnums(datasets, getSettings().minecraftVersion(versions)),
+        composedEnums: readComposedEnums(datasets),
         mechanics: readMechanics(datasets),
         schemas: readSchemaDatasets(datasets),
-        keyAliases: readKeyAliases(datasets),
         conditionActions: readConditionActions(datasets),
         placeholders: readPlaceholders(datasets),
         fileTypes: datasets.object(META_DATASETS.fileTypes),
@@ -194,8 +188,8 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
             getLogger().error(error, `Couldn't load the Enum ${identifier} from ${path}`);
         }
     }
-    enums.initializeScriptedEnums();
-    addScriptedEnums(enums, ScribeMechanicHandler);
+    enums.initializeFormatEnums();
+    addComposedEnums(enums, builtIn.composedEnums);
     addCustomEnums(enums, custom);
     setScribeEnumHandler(enums);
 
@@ -211,7 +205,6 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     ScribeMechanicHandler.finalize();
 
     setSchemaDatasets(builtIn.schemas);
-    setKeyAliases(builtIn.keyAliases);
     setConditionActions(builtIn.conditionActions);
     try {
         setPlaceholders(builtIn.placeholders);

@@ -3,11 +3,12 @@ import * as assert from 'assert';
 import { nodeGraph } from '../../../src/core/mythicnodes/nodeGraph';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { nodeFileType } from '../nodeFileType';
+import { useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 /** Mobs that name mobs in `Template`, `Mount` and `Escort`, and an item in `Weapon`. */
 const mobs = nodeFileType('mob', {
-    Template: { type: 'csv', of: 'mob', description },
+    Template: { type: 'csv', of: 'mob', template: true, description },
     Mount: { type: 'enum', enum: 'mob', description },
     Escort: { type: 'enum', enum: 'mob', description },
     Weapon: { type: 'enum', enum: 'item', description },
@@ -18,6 +19,11 @@ const b = 'untitled:b.yml';
 
 // The graph reads a store filled from plain text: no webview, no editor.
 suite('The graph of Nodes', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
+
     let store: NodeStore;
 
     setup(() => {

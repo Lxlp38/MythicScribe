@@ -22,8 +22,6 @@ export const META_DATASETS = {
     fileTypes: 'meta/filetypes.json',
     /** The Plugins, in the order the old data merges their placeholders in. */
     plugins: 'meta/plugins.json',
-    /** The keys that hold lines of each Object type. */
-    keyAliases: 'meta/keyaliases.json',
 } as const;
 
 /** The folder of the Mechanics of each registry that has its own. */
@@ -48,6 +46,9 @@ export const META_KEYWORDS_DATASET = `${PLACEHOLDERS_FOLDER}/metakeywords.json`;
 /** The folder of the Enums that are the same in every Minecraft version. */
 export const VERSIONLESS_ENUMS_FOLDER = 'mythic';
 export const CONDITION_ACTIONS_DATASET = `${VERSIONLESS_ENUMS_FOLDER}/conditionaction.json`;
+
+/** The folder of the Composed Enums: what each is made of, under its name. */
+export const COMPOSED_ENUMS_FOLDER = 'composed';
 
 /** The folder of the Enums of one Minecraft version. */
 export function versionEnumsFolder(minecraftVersion: string): string {

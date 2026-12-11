@@ -1,27 +1,12 @@
 import { getLogger } from '../log';
-import { Attribute, Range, TypeWord } from './types/Attribute';
-
-/** The Java classes that say clearly what a value is. The same as in MythicChecker. */
-const classesOfTypes: Partial<Record<TypeWord, string[]>> = {
-    boolean: ['Boolean', 'PlaceholderBoolean'],
-    string: ['String', 'PlaceholderString', 'VariableScopedName'],
-    integer: ['Integer', 'Long', 'PlaceholderInteger', 'PlaceholderLong'],
-    float: ['Float', 'Double', 'PlaceholderFloat', 'PlaceholderDouble'],
-    vector: ['PlaceholderVector'],
-    list: ['StringList', 'LocationList'],
-};
-export const typeOfClass = new Map(
-    Object.entries(classesOfTypes).flatMap(([type, classes]) =>
-        classes.map((name) => [name, type as TypeWord])
-    )
-);
+import { Attribute, Range } from './types/Attribute';
 
 /** A range with more values than this is not written out. */
 const MAX_VALUES = 20000;
 
-/** Whether an Attribute is a boolean, by its type or by its Java class. */
+/** Whether an Attribute is a boolean: its type says so, whatever its Java class. */
 export function isBoolean(attribute: Attribute): boolean {
-    return attribute.type === 'boolean' || typeOfClass.get(attribute.codeType ?? '') === 'boolean';
+    return attribute.type === 'boolean';
 }
 
 /** The values that an Attribute or an option lists itself, with each range written out. */

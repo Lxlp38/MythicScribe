@@ -6,9 +6,11 @@ import type { Range } from 'vscode-languageserver-types';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import type { AbstractScribeEnum } from '../../../src/core/datasets/ScribeEnum';
+import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
 import { readNodes } from '../../../src/core/mythicnodes/readNodes';
 import { mobType, nodeFileType } from '../nodeFileType';
 import { assertQuick, blankRows } from '../quick';
+import { shippedDatasets, useShippedComposedEnums, useShippedFileTypes } from '../shippedDatasets';
 
 const description = '';
 
@@ -26,6 +28,11 @@ function span(range: Range): string {
 
 // The reader takes plain text: no document, no editor, no scan of the workspace.
 suite('Reading Nodes', () => {
+    // A name is a kind of Node while the Datasets in use say so.
+    suiteSetup(() => useShippedFileTypes());
+    // An Enum draws from Nodes while the Datasets in use say so.
+    useShippedComposedEnums();
+
     test("a file's text gives its Nodes, counted from the start of the file", () => {
         const text = '# A mob\nZed:\n  Health: 1\n\nRider:\n  Mount: Zed\n';
         const { nodes } = readNodes(text, mobType, uri);
@@ -57,14 +64,16 @@ suite('Reading Nodes', () => {
 
         assert.deepStrictEqual(a.links, []);
         assert.deepStrictEqual(
-            b.links.map(({ link, range }) => `${link.registry} ${link.name} ${at(range)}`),
+            b.links.map(
+                ({ link, range }) => `${link.nodeKinds.join('|')} ${link.name} ${at(range)}`
+            ),
             ['mob Zed 2:8']
         );
     });
 
     test('a template named twice is a finding on its own line, in any Node (B9)', () => {
         const stat = nodeFileType('stat', {
-            ParentStats: { type: 'list', of: 'stat', description },
+            ParentStats: { type: 'list', of: 'stat', template: true, description },
         });
         const text = 'A:\n  Type: STATIC\nB:\n  ParentStats:\n  - P\n  - P\n';
         const { findings } = readNodes(text, stat, uri);
@@ -75,9 +84,62 @@ suite('Reading Nodes', () => {
         );
     });
 
+    test('an Option whose Schema says `unique` gives a finding for a name it repeats', () => {
+        const mob = nodeFileType('mob', {
+            Guards: { type: 'list', of: 'mob', unique: true, description },
+            Allies: { type: 'list', of: 'mob', description },
+        });
+        const text = 'A:\n  Guards:\n  - Zed\n  - Zed\n  Allies:\n  - Zed\n  - Zed\n';
+        const { findings } = readNodes(text, mob, uri);
+
+        assert.deepStrictEqual(
+            findings.map(({ check, message, range }) => `${check} ${message} ${at(range)}`),
+            ['duplicate-entry Duplicate mob Zed found in Guards of mob A 3:4']
+        );
+    });
+
+    suite('Stats, as the Bundled copy writes their Schema', () => {
+        const stat = () =>
+            nodeFileType('stat', shippedDatasets().object<SchemaDataset>('schemas/stat.json'));
+
+        test('`ParentStats` is no template: a plain Link to each stat', () => {
+            const text = 'A:\n  ParentStats:\n  - P\n  - Q\n';
+            const [a] = readNodes(text, stat(), uri).nodes;
+
+            assert.deepStrictEqual(a.templates, new Map());
+            assert.deepStrictEqual(
+                a.links.map(
+                    ({ link, range }) =>
+                        `${link.kind} ${link.nodeKinds.join('|')} ${link.name} ${at(range)}`
+                ),
+                ['option stat P 2:4', 'option stat Q 3:4']
+            );
+        });
+
+        test('a stat named twice in `ParentStats` is a duplicate entry', () => {
+            const text = 'A:\n  ParentStats:\n  - P\n  - P\n';
+            const { findings } = readNodes(text, stat(), uri);
+
+            assert.deepStrictEqual(
+                findings.map(({ check, message, range }) => `${check} ${message} ${at(range)}`),
+                ['duplicate-entry Duplicate stat P found in ParentStats of stat A 3:4']
+            );
+        });
+
+        test('two `TriggerStats` lines of one stat are a duplicate entry, whatever their FormulaKey', () => {
+            const text = 'A:\n  TriggerStats:\n  - P x\n  - Q x\n  - P y\n';
+            const { findings } = readNodes(text, stat(), uri);
+
+            assert.deepStrictEqual(
+                findings.map(({ check, message, range }) => `${check} ${message} ${at(range)}`),
+                ['duplicate-entry Duplicate stat P found in TriggerStats of stat A 4:4']
+            );
+        });
+    });
+
     test('a type of a random spawn named twice is a finding on its own line', () => {
         const spawn = nodeFileType('randomspawn', {
-            Types: { type: 'list', of: 'mob', description },
+            Types: { type: 'list', of: 'mob', unique: true, description },
         });
         const text = 'A:\n  Chance: 1\nB:\n  Types:\n  - Zed\n  - Zed\n';
         const { findings } = readNodes(text, spawn, uri);

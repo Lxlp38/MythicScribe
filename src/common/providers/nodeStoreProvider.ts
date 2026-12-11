@@ -1,5 +1,5 @@
 import { setLambdaMechanics } from '@core/datasets/ScribeMechanic';
-import { setNodesInFiles } from '@core/datasets/ScriptedEnums';
+import { setNodesInFiles } from '@core/datasets/composedEnums';
 import { setNodesForCompletions } from '@core/mechanicLineCompletions';
 import { NodeStore } from '@core/mythicnodes/nodeStore';
 

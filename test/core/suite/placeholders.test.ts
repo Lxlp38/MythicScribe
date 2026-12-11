@@ -296,4 +296,30 @@ suite('Meta keywords', () => {
             assert.strictEqual(labelsAt('<caster.var.x.clamp{min=1.|'), undefined);
         });
     });
+
+    suite('after the name of a variable', () => {
+        suiteSetup(() => {
+            initializePlaceholders({
+                'newscope.var.[VariableName]': placeholder({ returnType: 'STRING' }),
+                'caster.furniture.var.[VariableName]': placeholder({ returnType: 'STRING' }),
+                'caster.name': placeholder({ returnType: 'STRING' }),
+            });
+            initializeMetaKeywords([
+                { keyword: 'round', originType: 'DOUBLE', returnType: 'INTEGER', returnValue: '' },
+                { keyword: 'size', originType: 'LIST', returnType: 'INTEGER', returnValue: '' },
+            ]);
+        });
+
+        test('of any scope, every Meta keyword', () => {
+            assert.deepStrictEqual(labelsAt('<newscope.var.x.|'), ['round', 'size']);
+        });
+
+        test('of a scope two deep, every Meta keyword', () => {
+            assert.deepStrictEqual(labelsAt('<caster.furniture.var.x.|'), ['round', 'size']);
+        });
+
+        test('after another placeholder, only those of its type', () => {
+            assert.deepStrictEqual(labelsAt('<caster.name.|'), []);
+        });
+    });
 });

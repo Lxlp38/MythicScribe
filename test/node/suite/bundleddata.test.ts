@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 import type { MythicScribeApi } from '../../../src/MythicScribe';
-import { waitForMythicScript } from '..';
+import { waitFor, waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with.
 suite('Attributes of the real data', () => {
@@ -89,12 +89,11 @@ suite('Attributes of the real data', () => {
 
     /** The completions of a line once they include `label`: the placeholders load last. */
     async function completionsWith(line: string, label: string): Promise<string[]> {
-        let labels: string[] = [];
-        for (let i = 0; i < 50 && !labels.includes(label); i++) {
-            labels = await completionsOf(line);
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-        return labels;
+        return waitFor(
+            `\`${label}\` among the completions of \`${line.trim()}\``,
+            () => completionsOf(line),
+            (labels) => labels.includes(label)
+        );
     }
 
     test('a placeholder completes from the Placeholder Datasets', async () => {

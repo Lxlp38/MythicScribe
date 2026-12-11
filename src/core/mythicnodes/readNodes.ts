@@ -5,13 +5,14 @@
  */
 import type { Command, Range } from 'vscode-languageserver-types';
 import { type Finding, silencedRows, type SilencedRows } from '@core/checks';
+import { optionsAskedOf } from '@core/datasets/composedEnums';
 import { getScribeEnumHandler } from '@core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '@core/datasets/ScribeMechanic';
 import { isSoundValue } from '@core/datasets/types/Enum';
 import type { Mechanic } from '@core/datasets/types/Mechanic';
-import { findLinks, Link, LinkFileType } from '@core/links';
+import { findLinks, kindsInWords, Link, LinkFileType } from '@core/links';
 import { type LineObjectKind, linesOfKeys, objectsOfMechanicLines } from '@core/mechanicLine';
-import { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 import {
     blankComments,
     indentPattern,
@@ -30,7 +31,7 @@ import { getMechanicFromComment } from './comment-parser/comment-parser';
 import { MobMythicNode, MythicNode } from './MythicNode';
 
 /** What a file type needs for its Nodes to be read: its kind of Node, and its Links. */
-export type NodeFileType = LinkFileType & { registry: registryKey };
+export type NodeFileType = LinkFileType & { kind: NodeKind };
 
 /** A kind of mark, named as in the setting that turns it on (`decorationOptions`). */
 export type MarkKind =
@@ -97,12 +98,6 @@ function endOfRowBefore(text: string, start: number): number {
     return text[start - 2] === '\r' ? start - 2 : start - 1;
 }
 
-/** The options of a kind of Node that should not name the same thing twice. */
-const uniqueOptions: Partial<Record<registryKey, string[]>> = {
-    stat: ['TriggerStats'],
-    randomspawn: ['Type', 'Types'],
-};
-
 /** What reads a Node: its body without comments, and where that body starts in the file. */
 interface NodeReader {
     node: MythicNode;
@@ -110,6 +105,8 @@ interface NodeReader {
     bodyStart: number;
     range: (start: number, end: number) => Range;
     reading: FileReading;
+    /** The top-level options that the Composed Enums ask of a Node of its kind. */
+    askedOptions: string[];
 }
 
 /** Reads a file of a file type into its Nodes, Links, findings and marks. */
@@ -126,11 +123,12 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
     const range = rangesOf(text);
     readUnknownNames(text, fileType, range, reading);
     const links = findLinks(text, fileType);
+    const askedOptions = optionsAskedOf(fileType.kind);
     for (const { start, key, end } of nodePlaces(text)) {
         const keyEnd = key.start + key.text.length;
         const bodyStart = keyEnd + 1;
-        const node = new (fileType.registry === 'mob' ? MobMythicNode : MythicNode)(
-            fileType.registry,
+        const node = new (fileType.kind === 'mob' ? MobMythicNode : MythicNode)(
+            fileType.kind,
             uri,
             range(start, end),
             {
@@ -145,6 +143,7 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
             bodyStart,
             range,
             reading,
+            askedOptions,
         };
         readLinks(
             reader,
@@ -156,11 +155,15 @@ export function readNodes(text: string, fileType: NodeFileType, uri: string): Fi
     return reading;
 }
 
+/**
+ * Puts each Link in its Node: a template in its templates, any other in its Links. A template
+ * named twice, and a name that an option whose Schema says `unique` names twice, are Findings.
+ * A Link holds one name, so a line such as `- Stat FormulaKey` counts by its stat alone.
+ */
 function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
     const seen = new Set<string>();
-    const unique = uniqueOptions[node.type] ?? [];
     for (const link of links) {
-        const { kind, registry, name, option, start, end } = link;
+        const { kind, name, option, unique, start, end } = link;
         const place = range(start, end);
         if (kind === 'template') {
             if (node.templates.has(name)) {
@@ -174,11 +177,11 @@ function readLinks({ node, range, reading }: NodeReader, links: Link[]): void {
             continue;
         }
         const id = `${option}:${name}`;
-        if (option && unique.includes(option) && seen.has(id)) {
+        if (unique && seen.has(id)) {
             reading.findings.push({
                 check: 'duplicate-entry',
                 range: place,
-                message: `Duplicate ${registry} ${name} found in ${option} of ${node.type} ${node.name.text}`,
+                message: `Duplicate ${kindsInWords(link)} ${name} found in ${option} of ${node.type} ${node.name.text}`,
             });
         }
         seen.add(id);
@@ -239,11 +242,14 @@ function readBody(reader: NodeReader): void {
         return;
     }
     readSounds(reader);
+    for (const option of reader.askedOptions) {
+        const value = firstEntry(body, option);
+        if (value !== undefined) {
+            node.options.set(option, value);
+        }
+    }
     switch (node.type) {
         case 'metaskill':
-            if (firstEntry(body, 'Spell')?.toLowerCase() === 'true') {
-                node.metadata.set('spell', true);
-            }
             readDelays(reader);
             readSkillParameters(reader);
             break;
@@ -254,21 +260,32 @@ function readBody(reader: NodeReader): void {
             }
             break;
         }
-        case 'item': {
-            const type = firstEntry(body, 'Type')?.toLowerCase();
-            if (type === 'block' || type === 'furniture') {
-                node.metadata.set('type', type);
-            }
-            break;
-        }
     }
 }
 
-/** The value of the first `Key: value` of the body. */
+/**
+ * The value of the first `Key: value` of the body, without the quotes around it (see
+ * `unquoted`): `"FURNITURE"`, `'FURNITURE'` and `FURNITURE` all give `FURNITURE`.
+ */
 function firstEntry(body: string, key: string): string | undefined {
-    return body
-        .match(new RegExp(`^${indentPattern}${key}:\\s*(?<entry>.*)`, 'm'))
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const entry = body
+        .match(new RegExp(`^${indentPattern}${escaped}:\\s*(?<entry>.*)`, 'm'))
         ?.groups?.entry.trim();
+    return entry === undefined ? undefined : unquoted(entry);
+}
+
+/**
+ * A scalar without the quotes around it, if it has them. A `''` in single quotes is one `'`; the
+ * escapes of double quotes are kept as written.
+ */
+function unquoted(scalar: string): string {
+    const quote = scalar[0];
+    if ((quote !== '"' && quote !== "'") || scalar.length < 2 || !scalar.endsWith(quote)) {
+        return scalar;
+    }
+    const inner = scalar.slice(1, -1);
+    return quote === "'" ? inner.replace(/''/g, "'") : inner;
 }
 
 /**

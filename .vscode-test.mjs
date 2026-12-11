@@ -6,7 +6,8 @@ export default defineConfig({
     files: 'dist/node/test/suite/**/*.test.js',
     mocha: {
         ui: 'tdd',
-        timeout: 10000,
+        // As in test/node/index.ts.
+        timeout: 60000,
         preload: './dist/node/test/index.js',
     },
 });

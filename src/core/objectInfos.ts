@@ -45,6 +45,10 @@ type BaseSchemaElement = {
     aliases?: string[];
     /** In the element of an Alias: the option that it is another name of. */
     aliasOf?: string;
+    /** Its values name Nodes of the same File type, which this Node builds on. */
+    template?: true;
+    /** Its values must not repeat a name. */
+    unique?: true;
 };
 
 type EntrySchemaElement = {
@@ -121,45 +125,6 @@ export interface SchemaContext {
 
 /** The options of a section: a Schema, or one that depends on where it is asked for. */
 export type SchemaKeys = Schema | ((context?: SchemaContext) => Schema);
-
-/** The keys that hold lines of each Object type. Filled from `meta/keyaliases.json`. */
-export const keyAliases = {
-    Skills: [] as string[],
-    Conditions: [] as string[],
-    AITargetSelectors: [] as string[],
-    AIGoalSelectors: [] as string[],
-    ConsumeEffects: [] as string[],
-};
-
-export const registryKey = [
-    'metaskill',
-    'mob',
-    'item',
-    'droptable',
-    'stat',
-    'pin',
-    'placeholder',
-    'randomspawn',
-    'equipmentset',
-    'archetype',
-    'talenttree',
-    'reagent',
-    'experiencecurve',
-    'experiencesource',
-    'point',
-    'menu',
-    'achievement',
-    'enchantment',
-] as const;
-export type registryKey = (typeof registryKey)[number];
-
-/** Whether a name is a kind of Node. */
-export function isRegistryKey(name: string): name is registryKey {
-    return (registryKey as readonly string[]).includes(name);
-}
-
-export const extendedRegistryKey = [...registryKey, 'furniture', 'block', 'spell'] as const;
-export type extendedRegistryKey = (typeof extendedRegistryKey)[number];
 
 export function getKeySchema(maybeSchema: SchemaKeys, context?: SchemaContext): Schema {
     if (typeof maybeSchema === 'function') {

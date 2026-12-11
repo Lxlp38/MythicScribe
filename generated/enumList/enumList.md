@@ -418,10 +418,6 @@
 ### Path: `dye`
 ### Type: `Volatile`
 
-# `enchantment`
-### Path: `enchantment`
-### Type: `Volatile`
-
 # `enderdragonphase`
 ### Path: `enderdragonphase`
 ### Type: `Volatile`
@@ -518,6 +514,10 @@
 ### Path: `trimpattern`
 ### Type: `Volatile`
 
+# `vanillaenchantment`
+### Path: `vanillaenchantment`
+### Type: `Volatile`
+
 # `villagerprofession`
 ### Path: `villagerprofession`
 ### Type: `Volatile`
@@ -534,166 +534,174 @@
 ### Path: `worldenvironment`
 ### Type: `Volatile`
 
+# `achievement`
+### Path: `composed/achievement.json`
+### Type: `Composed`
+
+# `achievementschema`
+### Path: `composed/achievementschema.json`
+### Type: `Composed`
+
+# `archetype`
+### Path: `composed/archetype.json`
+### Type: `Composed`
+
+# `block`
+### Path: `composed/block.json`
+### Type: `Composed`
+
+# `conditionlist`
+### Path: `composed/conditionlist.json`
+### Type: `Composed`
+
+# `customblock`
+### Path: `composed/customblock.json`
+### Type: `Composed`
+
+# `customplaceholder`
+### Path: `composed/customplaceholder.json`
+### Type: `Composed`
+
+# `drop`
+### Path: `composed/drop.json`
+### Type: `Composed`
+
+# `droptable`
+### Path: `composed/droptable.json`
+### Type: `Composed`
+
+# `droptableschema`
+### Path: `composed/droptableschema.json`
+### Type: `Composed`
+
+# `enchantment`
+### Path: `composed/enchantment.json`
+### Type: `Composed`
+
+# `equipmentset`
+### Path: `composed/equipmentset.json`
+### Type: `Composed`
+
+# `equipmentsetschema`
+### Path: `composed/equipmentsetschema.json`
+### Type: `Composed`
+
+# `furniture`
+### Path: `composed/furniture.json`
+### Type: `Composed`
+
+# `item`
+### Path: `composed/item.json`
+### Type: `Composed`
+
+# `itemschema`
+### Path: `composed/itemschema.json`
+### Type: `Composed`
+
+# `mechaniclist`
+### Path: `composed/mechaniclist.json`
+### Type: `Composed`
+
+# `menu`
+### Path: `composed/menu.json`
+### Type: `Composed`
+
+# `menuschema`
+### Path: `composed/menuschema.json`
+### Type: `Composed`
+
+# `metaskill`
+### Path: `composed/metaskill.json`
+### Type: `Composed`
+
+# `metaskillschema`
+### Path: `composed/metaskillschema.json`
+### Type: `Composed`
+
+# `mob`
+### Path: `composed/mob.json`
+### Type: `Composed`
+
+# `mobschema`
+### Path: `composed/mobschema.json`
+### Type: `Composed`
+
+# `mythicitem`
+### Path: `composed/mythicitem.json`
+### Type: `Composed`
+
+# `pin`
+### Path: `composed/pin.json`
+### Type: `Composed`
+
+# `placeholderschema`
+### Path: `composed/placeholderschema.json`
+### Type: `Composed`
+
+# `randomspawn`
+### Path: `composed/randomspawn.json`
+### Type: `Composed`
+
+# `randomspawnschema`
+### Path: `composed/randomspawnschema.json`
+### Type: `Composed`
+
+# `reagent`
+### Path: `composed/reagent.json`
+### Type: `Composed`
+
+# `reagentschema`
+### Path: `composed/reagentschema.json`
+### Type: `Composed`
+
+# `reagentvalue`
+### Path: `composed/reagentvalue.json`
+### Type: `Composed`
+
+# `spell`
+### Path: `composed/spell.json`
+### Type: `Composed`
+
+# `stat`
+### Path: `composed/stat.json`
+### Type: `Composed`
+
+# `statschema`
+### Path: `composed/statschema.json`
+### Type: `Composed`
+
+# `targeter`
+### Path: `composed/targeter.json`
+### Type: `Composed`
+
+# `targeterlist`
+### Path: `composed/targeterlist.json`
+### Type: `Composed`
+
+# `trigger`
+### Path: `composed/trigger.json`
+### Type: `Composed`
+
+# `triggerlist`
+### Path: `composed/triggerlist.json`
+### Type: `Composed`
+
 # `color`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `rgbcolor`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `boolean`
 ### Path: `null`
-### Type: `Scripted`
-
-# `mechaniclist`
-### Path: `null`
-### Type: `Scripted`
-
-# `targeterlist`
-### Path: `null`
-### Type: `Scripted`
-
-# `triggerlist`
-### Path: `null`
-### Type: `Scripted`
-
-# `conditionlist`
-### Path: `null`
-### Type: `Scripted`
-
-# `mob`
-### Path: `null`
-### Type: `Scripted`
-
-# `metaskill`
-### Path: `null`
-### Type: `Scripted`
-
-# `droptable`
-### Path: `null`
-### Type: `Scripted`
-
-# `stat`
-### Path: `null`
-### Type: `Scripted`
-
-# `pin`
-### Path: `null`
-### Type: `Scripted`
-
-# `customplaceholder`
-### Path: `null`
-### Type: `Scripted`
-
-# `randomspawn`
-### Path: `null`
-### Type: `Scripted`
-
-# `equipmentset`
-### Path: `null`
-### Type: `Scripted`
-
-# `mythicitem`
-### Path: `null`
-### Type: `Scripted`
-
-# `archetype`
-### Path: `null`
-### Type: `Scripted`
-
-# `reagent`
-### Path: `null`
-### Type: `Scripted`
-
-# `menu`
-### Path: `null`
-### Type: `Scripted`
-
-# `achievement`
-### Path: `null`
-### Type: `Scripted`
-
-# `item`
-### Path: `null`
-### Type: `Scripted`
-
-# `targeter`
-### Path: `null`
-### Type: `Scripted`
-
-# `trigger`
-### Path: `null`
-### Type: `Scripted`
-
-# `reagentvalue`
-### Path: `null`
-### Type: `Scripted`
-
-# `spell`
-### Path: `null`
-### Type: `Scripted`
-
-# `furniture`
-### Path: `null`
-### Type: `Scripted`
-
-# `customblock`
-### Path: `null`
-### Type: `Scripted`
-
-# `block`
-### Path: `null`
-### Type: `Scripted`
-
-# `mobschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `itemschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `metaskillschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `droptableschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `statschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `randomspawnschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `placeholderschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `equipmentsetschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `reagentschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `menuschema`
-### Path: `null`
-### Type: `Scripted`
-
-# `achievementschema`
-### Path: `null`
-### Type: `Scripted`
+### Type: `Format`
 
 # `conditions`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `SpecialValue`
 
 # `auracomponents`
 ### Path: `null`
-### Type: `Scripted`
+### Type: `SpecialValue`

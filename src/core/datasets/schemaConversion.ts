@@ -100,6 +100,8 @@ function convertOption(
         display: option.display,
         ...(option.default !== undefined ? { default: option.default } : {}),
         ...(option.triggers ? { triggers: option.triggers } : {}),
+        ...(option.template ? { template: true } : {}),
+        ...(option.unique ? { unique: true } : {}),
         ...(values.length > 0 ? { values } : {}),
     };
     return { ...base, ...typeOf(schema, option, sources) } as SchemaElement;

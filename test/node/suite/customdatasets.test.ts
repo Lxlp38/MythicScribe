@@ -183,7 +183,7 @@ suite('Custom Datasets', () => {
         ScribeMechanicHandler.emptyDatasets();
         const handler = getScribeEnumHandler();
         handler.emptyDatasets();
-        handler.initializeScriptedEnums();
+        handler.initializeFormatEnums();
         handler.addLambdaEnum('material', ['STONE', 'DIRT']);
         errors = sinon.stub(getLogger(), 'error');
     });

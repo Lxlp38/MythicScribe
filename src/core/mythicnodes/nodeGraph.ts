@@ -3,8 +3,7 @@
  * their templates and their Links. It returns plain data; `src/common/mythicnodes/nodeView.ts`
  * draws it.
  */
-import { kindsOf } from '@core/links';
-import { registryKey } from '@core/objectInfos';
+import type { NodeKind } from '@core/fileType';
 
 import { MockMythicNode, MythicNode } from './MythicNode';
 import type { NodeStore } from './nodeStore';
@@ -43,9 +42,9 @@ export type GraphLookup = Pick<NodeStore, 'getNode' | 'linksOf'>;
 export function nodeGraph(
     lookup: GraphLookup,
     startNodes: MythicNode[],
-    hiddenTypes: registryKey[]
+    hiddenTypes: NodeKind[]
 ): NodeGraph {
-    const shown = (type: registryKey) => !hiddenTypes.includes(type);
+    const shown = (type: NodeKind) => !hiddenTypes.includes(type);
     const buckets: Record<NodeBucket, Map<string, MythicNode>> = {
         inScope: new Map(),
         linked: new Map(),
@@ -70,8 +69,9 @@ export function nodeGraph(
         }
 
         for (const { link } of lookup.linksOf(node)) {
-            // A drop may name a droptable too: the graph shows whichever a file defines.
-            for (const kind of kindsOf(link).filter(shown)) {
+            // A Link may name several kinds, as a drop an item or a droptable: the graph shows
+            // each that a file defines.
+            for (const kind of link.nodeKinds.filter(shown)) {
                 const linked = lookup.getNode(kind, link.name);
                 if (linked) {
                     buckets.linked.set(linked.hash, linked);

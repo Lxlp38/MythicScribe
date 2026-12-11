@@ -2,12 +2,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import {
-    scriptedEnums,
+    formatEnums,
     attributeSpecialValues,
     versionEnumPaths,
     versionlessEnumPaths,
 } from '../../src/core/datasets/enumSources';
-import { datasetName, META_DATASETS } from '../../src/core/datasets/publishedDatasets';
+import {
+    COMPOSED_ENUMS_FOLDER,
+    datasetName,
+    META_DATASETS,
+} from '../../src/core/datasets/publishedDatasets';
 import { readBundledCopy } from './publishedDatasets';
 
 interface enumInfo {
@@ -19,8 +23,15 @@ interface enumInfo {
 enum EnumType {
     Static = 'Static',
     Volatile = 'Volatile',
-    Scripted = 'Scripted',
+    Composed = 'Composed',
+    /** Built in code to a format: `boolean`, `color`, `rgbcolor`. */
+    Format = 'Format',
+    /** An attribute's special value, such as `conditions`: no Enum of values. */
+    SpecialValue = 'SpecialValue',
 }
+
+/** The types of Enum that no Dataset holds, so they have no path. */
+const builtInCode: string[] = [EnumType.Format, EnumType.SpecialValue];
 
 export function generateEnumList() {
     console.log('Generating enum list...');
@@ -33,8 +44,9 @@ export function generateEnumList() {
         versionEnumPaths(datasets, latestVersion).map(datasetName),
         EnumType.Volatile
     );
-    iterateOverEnum(enums, Object.keys(scriptedEnums), EnumType.Scripted);
-    iterateOverEnum(enums, Object.keys(attributeSpecialValues), EnumType.Scripted);
+    iterateOverEnum(enums, datasets.pathsIn(COMPOSED_ENUMS_FOLDER), EnumType.Composed);
+    iterateOverEnum(enums, Object.values(formatEnums), EnumType.Format);
+    iterateOverEnum(enums, Object.keys(attributeSpecialValues), EnumType.SpecialValue);
 
     const outputPath = path.join(__dirname, '../../generated/enumList/enumList');
     const outputPath_md = outputPath + '.md';
@@ -44,7 +56,7 @@ export function generateEnumList() {
     const mdFileContent = enums
         .map(
             (value) =>
-                `# \`${value.id}\`\n### Path: \`${value.type === EnumType.Scripted ? 'null' : value.path}\`\n### Type: \`${value.type}\``
+                `# \`${value.id}\`\n### Path: \`${builtInCode.includes(value.type) ? 'null' : value.path}\`\n### Type: \`${value.type}\``
         )
         .join('\n\n');
 
@@ -62,7 +74,7 @@ function iterateOverEnum(list: enumInfo[], source: string[], type: string) {
         identifier = identifier ? identifier.split('.')[0] : item;
         list.push({
             id: identifier.toLowerCase(),
-            path: type === EnumType.Scripted ? null : item,
+            path: builtInCode.includes(type) ? null : item,
             type: type,
         });
     });

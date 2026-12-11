@@ -103,7 +103,7 @@ export function lineCommentCompletionsAt(
     offset: number,
     fileType: FileTypeInfo | undefined
 ): CompletionItem[] | undefined {
-    if (!fileType?.registry) {
+    if (!fileType?.kind) {
         return undefined;
     }
     const start = rowStart(text, offset);
