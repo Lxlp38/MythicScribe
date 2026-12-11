@@ -30,13 +30,14 @@ Paths start at `src/core/`, where the core is. Those of the extension are writte
 | What is in this file: its Nodes, Links, findings and marks?                                   | `mythicnodes/readNodes.ts`                           |
 | What does a Finding of a name that no Dataset knows say, and which name does it suggest?      | `unknownNames.ts`                                    |
 | What is known of every document, and when is it replaced or forgotten?                        | `mythicnodes/nodeStore.ts`                           |
+| When are the Links of other documents checked again? (a name or a `where` Option changes)     | `namesChangedBy` in `mythicnodes/nodeStore.ts`       |
 | Which Checks are there, at which level, and which does a line comment silence?                | `checks.ts`                                          |
 | Which marks does an edit make wrong?                                                          | `edited` in `mythicnodes/nodeStore.ts`               |
 | Which text of which file does the store hold, and when is it read again?                      | `mythicnodes/workspaceSync.ts`                       |
 | What follows from a new set of Datasets?                                                      | `datasetsPutInUse` in `mythicnodes/workspaceSync.ts` |
 | Which Nodes does a graph show, and how is each reached?                                       | `mythicnodes/nodeGraph.ts`                           |
 
-`nodeSourcesOf` keeps one rule in code: an Enum that is not composed, at the name of a kind of Node, holds names of that kind. Only Paper's `enchantment` is one, which item and menu `Enchantments` and an achievement's `Enchantment` name. The rule stays until the data has a Composed Enum of the enchantment Nodes under a name of its own: one at `composed/enchantment.json` would be left out, as any Composed Enum at the name of another Enum is. A name that no Enum has draws from no kind.
+`nodeSourcesOf` reads only the `nodes` parts of Composed Enums: an Enum that is not composed, or that no Enum has, draws from no kind.
 
 ESLint rejects a regex that finds a comment (`#`) or a row break anywhere in `src/` but `textPlaces.ts`: such a lint error means "ask `textPlaces.ts`, or move the rule there".
 

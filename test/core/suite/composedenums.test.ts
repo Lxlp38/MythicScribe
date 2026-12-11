@@ -216,4 +216,21 @@ suite('Composed Enums', () => {
         assert.ok(item.includes('DIAMOND'));
         assert.strictEqual(item[item.length - 1], 'ADDON_GEM');
     });
+
+    test('a plain Enum named after a kind of Node draws from no Nodes', () => {
+        const handler = getScribeEnumHandler();
+        handler.enums.delete('enchantment');
+        handler.addEnum('enchantment', '', { SHARPNESS: { description } });
+        store.replaceDocument(
+            'untitled:t.yml',
+            nodeFileType('enchantment'),
+            'Zing:\n  Enchantment: x\n'
+        );
+        const gadgets = testFileType('gadgets', {
+            Enchantment: { type: 'enum', enum: 'enchantment', description },
+        });
+
+        const links = findLinks('a:\n  Enchantment: Zing\n', gadgets);
+        assert.deepStrictEqual(links, []);
+    });
 });
