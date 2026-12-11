@@ -5,7 +5,8 @@ import {
     readCustomDatasets,
 } from '../../../src/core/datasets/customDatasets';
 import { type CoreFileSystem } from '../../../src/core/datasets/datasetHost';
-import { type CoreLogger, setLogger } from '../../../src/core/log';
+import { setLogger } from '../../../src/core/log';
+import { quiet } from '../quietLogger';
 import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 
@@ -29,14 +30,6 @@ function mechanicNames(files: DatasetOfCustom[]): string[] {
         'mechanics' in file ? file.mechanics.map((m) => m.name[0]) : []
     );
 }
-
-const quiet: CoreLogger = {
-    trace: () => undefined,
-    debug: () => undefined,
-    info: () => undefined,
-    warn: () => undefined,
-    error: () => undefined,
-};
 
 // A File entry of MythicScribe.customDatasets is a file:// URI or an absolute path, on every
 // system: a Windows drive path is not a URI of scheme `C`.

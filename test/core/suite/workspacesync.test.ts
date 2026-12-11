@@ -13,7 +13,11 @@ import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { MemoryWorkspace } from '../memoryWorkspace';
 import { nodeDatasetHost } from '../nodeDatasetHost';
-import { shippedFileTypes, useShippedFileTypes } from '../shippedDatasets';
+import {
+    shippedFileTypes,
+    shippedNodeFileTypeOfOtherPlugin,
+    useShippedFileTypes,
+} from '../shippedDatasets';
 
 const mobs = 'file:///w/MythicMobs/Mobs';
 
@@ -707,10 +711,8 @@ suite('The sync of the store with the workspace', () => {
 
         test("turning a File type's Plugin off forgets the Nodes of its files, and turning it back on reads its closed files again", async function () {
             this.timeout(60000);
-            const [kind, { plugin, folder }] = Object.entries(shippedFileTypes()).find(
-                ([, type]) => type.nodes && type.plugin !== 'MythicMobs' && type.folder
-            )!;
-            const file = `file:///w/MythicMobs/${folder!}/x.yml`;
+            const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+            const file = `file:///w/MythicMobs/${folder}/x.yml`;
             workspace.save(file, 'Gear:\n  Size: 1\n');
             workspace.save(mobFile('m.yml'), mob('AMob'));
             await sync.scan();

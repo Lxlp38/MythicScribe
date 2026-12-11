@@ -89,3 +89,21 @@ export function useShippedComposedEnums(): void {
     });
     suiteTeardown(() => getScribeEnumHandler().emptyDatasets());
 }
+
+/**
+ * A shipped File type with `nodes` and a folder, of a Plugin other than MythicMobs, with its key:
+ * a test turns off its Plugin without turning off the mobs, whose Nodes it checks too.
+ */
+export function shippedNodeFileTypeOfOtherPlugin(): [
+    kind: string,
+    type: FileType & { folder: string },
+] {
+    const found = Object.entries(shippedFileTypes()).find(
+        ([, type]) => type.nodes && type.plugin !== 'MythicMobs' && type.folder
+    );
+    assert.ok(
+        found,
+        'a shipped File type with nodes and a folder, of another Plugin than MythicMobs'
+    );
+    return found as [string, FileType & { folder: string }];
+}

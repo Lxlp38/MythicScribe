@@ -8,7 +8,12 @@ import { URI } from 'vscode-uri';
 import { splitCursor } from '../cursorMarker';
 import { defaultSettings } from '../defaultSettings';
 import { nodeDatasetHost } from '../nodeDatasetHost';
-import { shippedDatasets, shippedFileTypes } from '../shippedDatasets';
+import { quiet } from '../quietLogger';
+import {
+    shippedDatasets,
+    shippedFileTypes,
+    shippedNodeFileTypeOfOtherPlugin,
+} from '../shippedDatasets';
 import { completionsAt } from '../../../src/core/completions';
 import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
@@ -25,19 +30,10 @@ import {
 } from '../../../src/core/fileType';
 import { findLinks } from '../../../src/core/links';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
-import { type CoreLogger, setLogger } from '../../../src/core/log';
+import { setLogger } from '../../../src/core/log';
 import { type CustomDataset, setSettings } from '../../../src/core/settings';
 
 const description = '';
-
-const nothing = () => undefined;
-const quiet: CoreLogger = {
-    trace: nothing,
-    debug: nothing,
-    info: nothing,
-    warn: nothing,
-    error: nothing,
-};
 
 /** A file of the folder of the File type, below `MythicMobs/`. */
 function fileIn(folder: string, name = 'custom.yml'): string {
@@ -392,10 +388,8 @@ suite('Custom Schemas, File types and Composed Enums', () => {
 
         test('a file of a built-in File type whose Plugin is off is a MythicMobs file with no File type, and its kind is no kind of Node, until the Plugin is turned back on', async function () {
             this.timeout(60000);
-            const [kind, { plugin, folder }] = Object.entries(shippedFileTypes()).find(
-                ([, type]) => type.nodes && type.plugin !== 'MythicMobs' && type.folder
-            )!;
-            const file = fileIn(folder!);
+            const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+            const file = fileIn(folder);
 
             await loadWithPluginsOff({}, plugin);
 
@@ -422,23 +416,30 @@ suite('Custom Schemas, File types and Composed Enums', () => {
             assert.strictEqual(getFileType(file), undefined);
             assert.strictEqual(getNodeFileType(file), undefined);
             assert.ok(!isNodeKind('zzzwidget'));
+            const store = new NodeStore();
+            /** Reads the file into the store as the workspace sync does: a file with no kind of Node is skipped. */
+            const read = () => {
+                const found = getNodeFileType(file);
+                if (found) {
+                    store.replaceDocument(file, found, 'Gear:\n  Size: 1\n');
+                }
+            };
+            const gears = () => store.nodesOf('zzzwidget').map(({ name }) => name.text);
+            read();
+            assert.deepStrictEqual(gears(), []);
 
             await loadWithPluginsOff(widgets);
 
-            const fileType = getNodeFileType(file);
-            assert.strictEqual(fileType?.kind, 'zzzwidget');
-            const store = new NodeStore();
-            store.replaceDocument(file, fileType, 'Gear:\n  Size: 1\n');
-            assert.deepStrictEqual(
-                store.nodesOf('zzzwidget').map(({ name }) => name.text),
-                ['Gear']
-            );
+            assert.strictEqual(getNodeFileType(file)?.kind, 'zzzwidget');
+            read();
+            assert.deepStrictEqual(gears(), ['Gear']);
             assert.deepStrictEqual(errors, []);
         });
 
         test('a File type whose Plugin is off keeps its files from a File type that matches later in their path', async function () {
             this.timeout(60000);
-            const file = fileIn(`ZzzWidgets/${shippedFileTypes().mob.folder!}`);
+            const [, { folder }] = shippedNodeFileTypeOfOtherPlugin();
+            const file = fileIn(`ZzzWidgets/${folder}`);
 
             await loadWithPluginsOff(widgets, 'ZzzPlugin');
 

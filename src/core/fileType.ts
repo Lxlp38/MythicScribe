@@ -32,7 +32,7 @@ export interface FileTypeInfo {
  */
 let fileTypes: Record<string, FileType> = {};
 /** Each file type whose Plugin is on, in the order of the list of file types. */
-let fileTypeInfos: Record<string, FileTypeInfo> = {};
+let enabledFileTypeInfos: Record<string, FileTypeInfo> = {};
 
 /** The file type of each document asked about, or `null` for a MythicMobs file with none. */
 const known = new Map<string, FileTypeInfo | null | undefined>();
@@ -45,7 +45,7 @@ const known = new Map<string, FileTypeInfo | null | undefined>();
 export function setFileTypes(types: Record<string, FileType>): void {
     fileTypes = types;
     const settings = getSettings();
-    fileTypeInfos = Object.fromEntries(
+    enabledFileTypeInfos = Object.fromEntries(
         Object.entries(types)
             .filter(([, fileType]) => settings.isPluginEnabled(fileType.plugin))
             .map(([key, fileType]) => {
@@ -71,7 +71,9 @@ onSettingsChange(() => known.clear());
  * is on.
  */
 export function isNodeKind(name: string): boolean {
-    return Object.hasOwn(fileTypeInfos, name) && fileTypeInfos[name].kind !== undefined;
+    return (
+        Object.hasOwn(enabledFileTypeInfos, name) && enabledFileTypeInfos[name].kind !== undefined
+    );
 }
 
 /** The Enum of a kind's Built-in names: its File type's `builtInNames`, if it has one. */
@@ -108,7 +110,9 @@ function lookUp(uri: string): FileTypeInfo | null | undefined {
 
 /** The file type of this key, or `null` for none: no key, or a file type whose Plugin is off. */
 function infoOf(key: string | undefined): FileTypeInfo | null {
-    return key !== undefined && Object.hasOwn(fileTypeInfos, key) ? fileTypeInfos[key] : null;
+    return key !== undefined && Object.hasOwn(enabledFileTypeInfos, key)
+        ? enabledFileTypeInfos[key]
+        : null;
 }
 
 /** Whether a document is a MythicMobs file, with a file type or not. */

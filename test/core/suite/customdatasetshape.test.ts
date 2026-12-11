@@ -19,7 +19,8 @@ import {
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
 import { placeholderCompletionsAt } from '../../../src/core/datasets/ScribePlaceholder';
-import { type CoreLogger, setLogger } from '../../../src/core/log';
+import { setLogger } from '../../../src/core/log';
+import { quiet } from '../quietLogger';
 import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { nodeDatasetHost } from '../nodeDatasetHost';
@@ -98,15 +99,6 @@ function enumKeys(name: string): string[] | undefined {
     const found = getScribeEnumHandler().getEnum(name);
     return found && [...found.getDataset().keys()];
 }
-
-const nothing = () => undefined;
-const quiet: CoreLogger = {
-    trace: nothing,
-    debug: nothing,
-    info: nothing,
-    warn: nothing,
-    error: nothing,
-};
 
 // Custom datasets written as the Published datasets are, `{ "shape": 3, "datasets": { … } }`, read
 // by the loader on top of the Datasets that the extension ships.
