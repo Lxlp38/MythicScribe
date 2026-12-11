@@ -16,8 +16,6 @@ import { ObjectType } from './types/ObjectType';
 import { MECHANIC_FOLDERS } from './publishedDatasets';
 import { retriggerCompletionsCommand } from '../completionCommands';
 
-export type MechanicDataset = Mechanic[];
-
 class MechanicContainer {
     values: MythicMechanic[] = [];
     nameMap: Map<string, MythicMechanic> = new Map();
