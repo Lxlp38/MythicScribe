@@ -6,6 +6,7 @@ import path from 'path';
 
 import * as vscode from 'vscode';
 
+import { customDatasetUri } from '../../core/datasets/customDatasets';
 import { type CatalogEntry, downloadDatasetCatalog } from '../../core/datasets/datasetCatalog';
 import { startedCustomDataset } from '../../core/datasets/publishedDatasets';
 import { getLogger } from '../../core/log';
@@ -191,7 +192,7 @@ export async function removeCustomDataset() {
  * where it is. An entry without `source` is read as a URL.
  */
 function pickerItem(mapping: CustomDataset) {
-    const uri = vscode.Uri.parse(mapping.pathOrUrl);
+    const uri = vscode.Uri.parse(customDatasetUri(mapping.pathOrUrl));
     const name = uri.path.split('/').pop();
     const where = mapping.source === 'File' ? uri.fsPath : mapping.pathOrUrl;
     return {
@@ -294,7 +295,7 @@ function inBundleAt(bundle: vscode.Uri, entry: CustomDataset): CustomDataset {
     }
     const relative = path.relative(
         path.dirname(bundle.fsPath),
-        vscode.Uri.parse(entry.pathOrUrl).fsPath
+        vscode.Uri.parse(customDatasetUri(entry.pathOrUrl)).fsPath
     );
     if (path.isAbsolute(relative)) {
         return entry;

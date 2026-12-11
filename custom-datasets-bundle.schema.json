@@ -8,7 +8,7 @@
         "properties": {
             "pathOrUrl": {
                 "type": "string",
-                "description": "The local file path or URL of the Custom dataset. A path that starts with `.` is relative to the Bundle, and takes its source."
+                "description": "A `file://` URI, an absolute path, or a URL. A path that starts with `.` is relative to the Bundle, and takes its source."
             },
             "source": {
                 "enum": ["File", "Link"],
