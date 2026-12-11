@@ -5,7 +5,7 @@
  * `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
-import { getNodeFileType } from '@core/fileType';
+import { getNodeFileType, type NodeKind, nodeKinds } from '@core/fileType';
 import { getLogger } from '@core/log';
 import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
@@ -90,6 +90,9 @@ function parallelParsingLimit(unset: number): number {
  * {@link NodeStore.keyOf} says which URIs name one document.
  */
 export class WorkspaceSync {
+    /** The kinds of Node whose files the scan read, and the sets of Datasets after it: none before. */
+    private kindsRead: Set<NodeKind> | undefined;
+
     constructor(
         private readonly port: WorkspacePort,
         private readonly store: NodeStore
@@ -109,9 +112,11 @@ export class WorkspaceSync {
         if (limitAmount <= 0) {
             getLogger().warn('File Parsing disabled because parallelParsingLimit is below 1');
             this.store.forgetAll();
+            this.kindsRead = undefined;
             return true;
         }
 
+        this.kindsRead = new Set(nodeKinds());
         const { nodeFiles, failures } = nodeFilesOf(files);
         this.port.timings?.('filter', time.step(), nodeFiles.length);
 
@@ -178,15 +183,37 @@ export class WorkspaceSync {
     }
 
     /**
-     * Reads every document of the store again, as a new set of Datasets asks: an open document's
-     * text, else the text the store keeps. No disk is read.
+     * Reads every document of the store again at once, as a new set of Datasets asks: an open
+     * document's text, else the text the store keeps. Then, when the set adds a kind of Node since
+     * the scan, and since the set before, it reads the files of the new kinds that the scan would
+     * read, as the scan reads them: the disk is read for those alone, and only once a scan ran.
      */
-    datasetsPutInUse(): boolean {
+    async datasetsPutInUse(): Promise<boolean> {
         const openDocuments = this.openDocumentsNow();
         this.store.readAllAgain(getNodeFileType, (uri) =>
             openDocuments.get(this.store.keyOf(uri))?.text()
         );
+        const added = this.kindsAdded();
+        if (added.size > 0) {
+            const { include, exclude } = filePatterns();
+            const files = await this.port.findFiles(include, exclude);
+            await this.readIntoStore(nodeFilesOf(files, added));
+        }
         return true;
+    }
+
+    /**
+     * The kinds of Node of the Datasets in use that the files were not read for: none before the
+     * scan. From now on, the files were read for every kind in use.
+     */
+    private kindsAdded(): Set<NodeKind> {
+        if (!this.kindsRead) {
+            return new Set();
+        }
+        const kinds = nodeKinds();
+        const added = new Set(kinds.filter((kind) => !this.kindsRead!.has(kind)));
+        this.kindsRead = new Set(kinds);
+        return added;
     }
 
     /** Reads a document's text into the store, if it is a file of Nodes. */
@@ -216,9 +243,26 @@ export class WorkspaceSync {
             search.status === 'fulfilled' ? search.value : []
         );
         const { nodeFiles, failures } = nodeFilesOf(found);
+        return this.readIntoStore({
+            nodeFiles,
+            failures: [...rejectionsOf(searches), ...failures],
+        });
+    }
+
+    /**
+     * Reads the files of Nodes into the store, each in place of what it had, and logs why some
+     * could not be read, with the `failures` of finding them. It says whether it read any.
+     */
+    private async readIntoStore({
+        nodeFiles,
+        failures,
+    }: {
+        nodeFiles: readonly string[];
+        failures: readonly unknown[];
+    }): Promise<boolean> {
         const { documents } = await this.readFiles(
             nodeFiles,
-            [...rejectionsOf(searches), ...failures],
+            failures,
             Math.max(1, parallelParsingLimit(1))
         );
         for (const { uri, fileType, text } of documents) {
@@ -288,15 +332,20 @@ export class WorkspaceSync {
 }
 
 /**
- * The files of Nodes among the files found: those with a file type of Nodes. The others are not
- * read. A file whose file type cannot be told is not read either: why is among the failures.
+ * The files of Nodes among the files found: those with a file type of Nodes, of these `kinds`
+ * alone when it is given. The others are not read. A file whose file type cannot be told is not
+ * read either: why is among the failures.
  */
-function nodeFilesOf(files: readonly string[]): { nodeFiles: string[]; failures: unknown[] } {
+function nodeFilesOf(
+    files: readonly string[],
+    kinds?: ReadonlySet<NodeKind>
+): { nodeFiles: string[]; failures: unknown[] } {
     const nodeFiles: string[] = [];
     const failures: unknown[] = [];
     for (const uri of files) {
         try {
-            if (getNodeFileType(uri)) {
+            const fileType = getNodeFileType(uri);
+            if (fileType && (!kinds || kinds.has(fileType.kind))) {
                 nodeFiles.push(uri);
             }
         } catch (error) {

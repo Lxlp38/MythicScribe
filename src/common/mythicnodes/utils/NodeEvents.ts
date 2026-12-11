@@ -2,10 +2,11 @@
  * The VS Code adapter of the sync of the store with the workspace
  * (`src/core/mythicnodes/workspaceSync.ts`): it wires VS Code's events to the sync, reads the
  * workspace for it, logs the steps of its scan, and draws the marks again when they changed. Each
- * new set of Datasets has the sync read the store again.
+ * new set of Datasets has the sync read the store again, and the files of a kind of Node it adds.
  */
 import * as vscode from 'vscode';
 import { onDidPutInUse } from '@core/datasets/datasetLoader';
+import { logRejection } from '@core/log';
 import { type ScanStep, type WorkspacePort, WorkspaceSync } from '@core/mythicnodes/workspaceSync';
 import { getLogger } from '@common/providers/loggerProvider';
 import { fromVsRange, fromVsUri, toVsUri } from '@common/utils/vscodeValues';
@@ -107,7 +108,12 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
         return;
     }
     eventsLoaded = true;
-    const stopReadingAgain = onDidPutInUse(() => drawIfChanged(sync.datasetsPutInUse()));
+    const stopReadingAgain = onDidPutInUse(() =>
+        logRejection(
+            sync.datasetsPutInUse().then(drawIfChanged),
+            'Error while reading the documents for a new set of Datasets'
+        )
+    );
     disposables.push({ dispose: stopReadingAgain });
     vscode.workspace.onDidSaveTextDocument(
         (document) => {

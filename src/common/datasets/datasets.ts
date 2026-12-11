@@ -64,7 +64,7 @@ let scanned = false;
 /**
  * {@link loadDatasets}, then, the first time only and with `parseOnStartup`, scans the
  * documents: at start-up. A later set of Datasets does not scan, as the store reads again what
- * it holds.
+ * it holds, and the sync reads the files of a kind of Node that the set adds.
  */
 export async function loadDatasetsAndScan(context: vscode.ExtensionContext) {
     await loadDatasets(context);

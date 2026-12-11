@@ -3,11 +3,13 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
+import { URI } from 'vscode-uri';
+
 import { onDidPutInUse, readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { getFileType, setFileTypes } from '../../../src/core/fileType';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
 import { WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
-import { setSettings } from '../../../src/core/settings';
+import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { MemoryWorkspace } from '../memoryWorkspace';
 import { nodeDatasetHost } from '../nodeDatasetHost';
@@ -602,12 +604,94 @@ suite('The sync of the store with the workspace', () => {
 
         suiteTeardown(() => fs.rmSync(storage, { recursive: true }));
 
+        /** What the sync does for the last set of Datasets put in use. */
+        let readingAgain: Promise<boolean> | undefined;
+        let customDatasets: CustomDataset[];
+
         // As the extension does: each new set of Datasets has the sync read the store again.
         setup(() => {
-            stopReadingAgain = onDidPutInUse(() => sync.datasetsPutInUse());
+            readingAgain = undefined;
+            customDatasets = [];
+            stopReadingAgain = onDidPutInUse(() => {
+                readingAgain = sync.datasetsPutInUse();
+            });
         });
 
-        teardown(() => stopReadingAgain());
+        teardown(async function () {
+            this.timeout(60000);
+            stopReadingAgain();
+            if (customDatasets.length > 0) {
+                customDatasets = [];
+                setSettings(defaultSettings());
+                await readAndUseDatasets(nodeDatasetHost(storage));
+            }
+        });
+
+        /** Loads the shipped Datasets, with these Custom datasets, and waits for the sync. */
+        async function load(...entries: CustomDataset[]): Promise<void> {
+            customDatasets = entries;
+            setSettings(defaultSettings({ customDatasets: () => Promise.resolve(customDatasets) }));
+            assert.ok(
+                await readAndUseDatasets(nodeDatasetHost(storage)),
+                'a later load replaced it'
+            );
+            assert.ok(readingAgain, 'the sync did not read the store again');
+            await readingAgain;
+        }
+
+        test('a set that adds a File type with nodes reads the closed files of that type, without a restart', async function () {
+            this.timeout(60000);
+            const widgets = 'file:///w/MythicMobs/ZzzWidgets/w.yml';
+            workspace.save(widgets, 'Gear:\n  Size: 1\n');
+            workspace.save(mobFile('m.yml'), mob('AMob'));
+            await sync.scan();
+            assert.deepStrictEqual(store.nodesOf('zzzwidget'), []);
+            const file = path.join(storage, 'widgets.json');
+            const zzzwidget = { title: 'ZzzWidget', plugin: 'MythicMobs', folder: 'ZzzWidgets' };
+            fs.writeFileSync(
+                file,
+                JSON.stringify({
+                    shape: 3,
+                    datasets: {
+                        'meta/filetypes.json': { zzzwidget: { ...zzzwidget, nodes: true } },
+                    },
+                })
+            );
+
+            await load({ source: 'File', pathOrUrl: URI.file(file).toString() });
+
+            assert.deepStrictEqual(
+                store.nodesOf('zzzwidget').map(({ name, uri }) => `${name.text} ${uri}`),
+                [`Gear ${widgets}`]
+            );
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('a set that adds a File type with nodes reads no disk when no scan ran', async function () {
+            this.timeout(60000);
+            workspace.save('file:///w/MythicMobs/ZzzWidgets/w.yml', 'Gear:\n  Size: 1\n');
+            const file = path.join(storage, 'unscanned.json');
+            fs.writeFileSync(
+                file,
+                JSON.stringify({
+                    shape: 3,
+                    datasets: {
+                        'meta/filetypes.json': {
+                            zzzwidget: {
+                                title: 'ZzzWidget',
+                                plugin: 'MythicMobs',
+                                folder: 'ZzzWidgets',
+                                nodes: true,
+                            },
+                        },
+                    },
+                })
+            );
+
+            await load({ source: 'File', pathOrUrl: URI.file(file).toString() });
+
+            assert.deepStrictEqual(store.nodesOf('zzzwidget'), []);
+        });
 
         test('reads an open document with unsaved changes from the editor, with its marks', async function () {
             this.timeout(60000);
