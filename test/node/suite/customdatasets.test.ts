@@ -13,6 +13,7 @@ import {
     addCustomMechanics,
     readCustomDatasets,
 } from '../../../src/core/datasets/customDatasets';
+import { composedEnumHoldsWord } from '../../../src/core/datasets/composedEnums';
 import { removeCustomDataset } from '../../../src/common/datasets/customDatasetCommands';
 import { extensionFiles } from '../../../src/common/datasets/extensionDatasetHost';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
@@ -20,6 +21,7 @@ import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datase
 import { getLogger } from '../../../src/core/log';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/core/settings';
+import { useShippedComposedEnums } from '../../core/shippedDatasets';
 import { removeTestFolder } from '../removeTestFolder';
 
 // Two Attributes in both shapes: one of an Enum, one with a Java class only.
@@ -466,5 +468,50 @@ suite('Custom Datasets', () => {
         assert.deepStrictEqual(Array.from(dataset.keys()), ['STONE', 'DIRT']);
         sinon.assert.calledOnce(errors);
         assert.match(String(errors.firstCall.args[1]), /material\.json/);
+    });
+
+    suite('an Enum at the name of a Composed Enum', () => {
+        useShippedComposedEnums();
+
+        /** The values of the Composed Enum `item` now, the built-in ones before a load. */
+        function itemValues() {
+            return getScribeEnumHandler().getEnum('item')!.getDataset();
+        }
+
+        for (const [shape, inShape] of [
+            ['old', (data: unknown) => data],
+            ['new', (data: unknown) => ({ version: 2, data })],
+        ] as const) {
+            test(`in the ${shape} shape, adds its values to it, with their descriptions`, async () => {
+                const builtIn = [...itemValues().keys()];
+                write('item.json', inShape({ MY_ITEM: { description: 'my item' } }));
+                await load({
+                    elementType: 'Enum',
+                    source: 'File',
+                    pathOrUrl: pathOrUrl('File', 'item.json'),
+                });
+                assert.deepStrictEqual([...itemValues().keys()], [...builtIn, 'MY_ITEM']);
+                assert.strictEqual(itemValues().get('MY_ITEM')?.description, 'my item');
+                assert.strictEqual(
+                    composedEnumHoldsWord('item', 'MY_ITEM', { getNode: () => undefined }),
+                    true
+                );
+                sinon.assert.notCalled(errors);
+            });
+        }
+
+        test('replaces a value that a built-in part gives', async () => {
+            const builtIn = [...itemValues().keys()];
+            const [shared] = builtIn;
+            write('item.json', { [shared]: { description: 'the custom one' } });
+            await load({
+                elementType: 'Enum',
+                source: 'File',
+                pathOrUrl: pathOrUrl('File', 'item.json'),
+            });
+            assert.deepStrictEqual([...itemValues().keys()], builtIn);
+            assert.strictEqual(itemValues().get(shared)?.description, 'the custom one');
+            sinon.assert.notCalled(errors);
+        });
     });
 });

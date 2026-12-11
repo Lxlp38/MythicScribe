@@ -90,13 +90,26 @@ function unlessOnPath<Item, Result>(
     }
 }
 
+/**
+ * A part of the code's own, which no Dataset writes: the values of a Custom dataset's Enum at the
+ * name of the Composed Enum, each with its description.
+ */
+interface CustomEnumPart {
+    source: 'custom';
+    values: Map<string, EnumDatasetValue>;
+    prefix?: undefined;
+}
+
+/** A part of a Composed Enum: one that a Dataset at `composed/` writes, or a Custom Enum. */
+type Part = ComposedEnumPart | CustomEnumPart;
+
 /** The Composed Enums whose values are being gathered: one that names itself gives no more. */
 const gathering = new Set<ComposedScribeEnum>();
 
 class ComposedScribeEnum extends AbstractScribeEnum {
     constructor(
         identifier: string,
-        readonly parts: ComposedEnumPart[],
+        readonly parts: Part[],
         readonly handler: ScribeEnumHandlerImpl
     ) {
         super({ identifier, path: '' });
@@ -113,6 +126,14 @@ class ComposedScribeEnum extends AbstractScribeEnum {
             }
             return values;
         });
+    }
+
+    /**
+     * Adds the values of a Custom dataset's Enum of its name, as `addEnum` does: they join it as a
+     * part after the parts it has, so they win over the values they share.
+     */
+    override expandDataset(values: Map<string, EnumDatasetValue>): void {
+        this.parts.push({ source: 'custom', values });
     }
 }
 
@@ -137,10 +158,7 @@ export function addComposedEnums(handler: ScribeEnumHandlerImpl, files: Composed
 }
 
 /** The values that a part gives, before its prefix. */
-function valuesOf(
-    part: ComposedEnumPart,
-    handler: ScribeEnumHandlerImpl
-): Map<string, EnumDatasetValue> {
+function valuesOf(part: Part, handler: ScribeEnumHandlerImpl): Map<string, EnumDatasetValue> {
     switch (part.source) {
         case 'nodes':
             return nodesOf(part.fileType, part.where);
@@ -157,6 +175,8 @@ function valuesOf(
                     { description: '' },
                 ])
             );
+        case 'custom':
+            return part.values;
         default:
             return new Map();
     }
