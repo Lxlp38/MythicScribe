@@ -3,6 +3,7 @@ import { type FileType } from '../fileTypes';
 import { ComposedEnum, Enum } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
 import { type SchemaDataset } from './types/Schema';
+import { type MetaKeyword, type Placeholder, type PlaceholderDataset } from './types/Placeholder';
 import { extendsKnownRegistry } from './ScribeMechanic';
 
 const VERSION = 2;
@@ -129,4 +130,53 @@ export function readComposedEnumDataset(data: unknown): ComposedEnum {
         throw new Error('It is not a Composed Enum: it has no list of parts');
     }
     return data as unknown as ComposedEnum;
+}
+
+/**
+ * The Placeholders of a Placeholder Dataset, by their names: one without aliases has none. It
+ * throws when it is no object of Placeholders.
+ */
+export function readPlaceholderDataset(data: unknown): PlaceholderDataset {
+    if (!isObject(data)) {
+        throw new Error('It is not a set of placeholders');
+    }
+    return Object.fromEntries(
+        Object.entries(data).map(([name, placeholder]) => {
+            if (!isObject(placeholder)) {
+                throw new Error(`The placeholder ${name} is not an object`);
+            }
+            const written = placeholder as Partial<Placeholder>;
+            const aliases = written.aliases ?? [];
+            if (!isListOfText(aliases)) {
+                throw new Error(`The aliases of the placeholder ${name} are not a list of names`);
+            }
+            return [name, { ...written, aliases } as Placeholder];
+        })
+    );
+}
+
+/**
+ * The Meta keywords of the Meta keyword Dataset. It throws when it is no list of them, each with
+ * its `keyword`, `originType` and `returnType`.
+ */
+export function readMetaKeywordDataset(data: unknown): MetaKeyword[] {
+    if (!Array.isArray(data)) {
+        throw new Error('It is not a list of meta keywords');
+    }
+    for (const metaKeyword of data) {
+        const fields = ['keyword', 'originType', 'returnType'] as const;
+        const missing = fields.filter(
+            (field) => !isObject(metaKeyword) || typeof metaKeyword[field] !== 'string'
+        );
+        if (missing.length > 0) {
+            throw new Error(
+                `The meta keyword ${JSON.stringify(metaKeyword)} has no ${missing.join(', ')}`
+            );
+        }
+    }
+    return data as MetaKeyword[];
+}
+
+function isListOfText(value: unknown): value is string[] {
+    return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }

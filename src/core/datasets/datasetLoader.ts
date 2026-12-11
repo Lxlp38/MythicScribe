@@ -13,6 +13,7 @@ import {
     type CustomDatasetFile,
     customFileTypes,
     customSchemas,
+    customPlaceholders,
     readCustomDatasets,
 } from './customDatasets';
 import { versionEnumPaths, versionlessEnumPaths } from './enumSources';
@@ -222,7 +223,7 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     setSchemaDatasets(withCustomSchemas(builtIn.schemas, customSchemas(custom)));
     setConditionActions({ ...builtIn.conditionActions, ...customConditionActions(customEnums) });
     try {
-        setPlaceholders(builtIn.placeholders);
+        setPlaceholders(builtIn.placeholders, customPlaceholders(custom));
     } catch (error) {
         getLogger().error(error, 'Error while loading placeholders');
     }

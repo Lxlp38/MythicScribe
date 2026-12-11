@@ -3,6 +3,7 @@ import { URI, Utils } from 'vscode-uri';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
 import { addComposedEnums } from './composedEnums';
+import { type CustomPlaceholderFiles } from './ScribePlaceholder';
 import {
     parseCustomEnum,
     parseCustomMechanics,
@@ -11,6 +12,8 @@ import {
     readFileTypeDataset,
     readMechanicDataset,
     readSchemaDataset,
+    readMetaKeywordDataset,
+    readPlaceholderDataset,
 } from './customDatasetParser';
 import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
@@ -29,6 +32,7 @@ import { type FileType } from '../fileTypes';
 import { type ComposedEnum, type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 import { type SchemaDataset } from './types/Schema';
+import { type MetaKeyword, type PlaceholderDataset } from './types/Placeholder';
 
 /**
  * The host's `files` read the Custom datasets of paths, and its `fetch` those of links, whose
@@ -62,7 +66,15 @@ export type CustomDatasetFile =
       }
     | { kind: 'schema'; source: string; path: string; name: string; data: SchemaDataset }
     | { kind: 'file types'; source: string; path: string; fileTypes: Record<string, FileType> }
-    | { kind: 'composed enum'; source: string; path: string; name: string; recipe: ComposedEnum };
+    | { kind: 'composed enum'; source: string; path: string; name: string; recipe: ComposedEnum }
+    | { kind: 'metakeywords'; source: string; path: string; metaKeywords: MetaKeyword[] }
+    | {
+          kind: 'placeholders';
+          source: string;
+          path: string;
+          plugin: string;
+          placeholders: PlaceholderDataset;
+      };
 type EnumFile = Extract<CustomDatasetFile, { kind: 'enum' }>;
 type MechanicFile = Extract<CustomDatasetFile, { kind: 'mechanics' }>;
 type SchemaFileOfCustom = Extract<CustomDatasetFile, { kind: 'schema' }>;
@@ -211,6 +223,15 @@ function datasetsOfFile(source: string, datasets: Record<string, unknown>): Cust
                     const name = datasetName(path);
                     return [{ kind: 'composed enum', source, path, name, recipe }];
                 }
+                case 'metakeywords': {
+                    const metaKeywords = readMetaKeywordDataset(dataset);
+                    return [{ kind: 'metakeywords', source, path, metaKeywords }];
+                }
+                case 'placeholders': {
+                    const placeholders = readPlaceholderDataset(dataset);
+                    const { plugin } = kind;
+                    return [{ kind: 'placeholders', source, path, plugin, placeholders }];
+                }
                 case 'left out':
                     getLogger().warn(
                         `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`
@@ -317,6 +338,23 @@ export function addCustomComposedEnums(
         files.filter((file): file is ComposedEnumFileOfCustom => file.kind === 'composed enum'),
         ({ name, recipe }) => addComposedEnums(handler, [{ name, recipe }])
     );
+}
+
+/**
+ * The Placeholder Datasets and the Meta keywords of the Custom datasets, in their order: the
+ * placeholders use them after the built-in ones, so that theirs win.
+ */
+export function customPlaceholders(files: CustomDatasetFile[]): CustomPlaceholderFiles {
+    return {
+        datasets: files.flatMap((file) =>
+            file.kind === 'placeholders'
+                ? [{ plugin: file.plugin, dataset: file.placeholders }]
+                : []
+        ),
+        metaKeywords: files.flatMap((file) =>
+            file.kind === 'metakeywords' ? file.metaKeywords : []
+        ),
+    };
 }
 
 /**

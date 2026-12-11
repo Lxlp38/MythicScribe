@@ -81,7 +81,8 @@ export type MechanicFolderRegistry = keyof typeof MECHANIC_FOLDERS;
 
 /**
  * What the Dataset at a path of a Custom dataset is, as `$defs.DatasetsByPath` of the Dataset
- * shape maps it: the Mechanics of a registry, an Enum (of one Minecraft version, or of all), or a
+ * shape maps it: the Mechanics of a registry, a Schema, the File types, a Composed Enum, an Enum
+ * (of one Minecraft version, or of all), the Meta keywords, the Placeholders of a Plugin, or a
  * Dataset that the loader leaves out, saying why.
  */
 export type CustomDatasetKind =
@@ -90,12 +91,9 @@ export type CustomDatasetKind =
     | { kind: 'file types' }
     | { kind: 'composed enum' }
     | { kind: 'enum'; minecraftVersion?: string }
+    | { kind: 'metakeywords' }
+    | { kind: 'placeholders'; plugin: string }
     | { kind: 'left out'; why: string };
-
-const NOT_READ_YET: CustomDatasetKind = {
-    kind: 'left out',
-    why: 'this version of MythicScribe does not read it in a Custom dataset yet',
-};
 
 /** The kind of a path, when the path is one of those the rule knows. */
 type KindRule = (path: string) => CustomDatasetKind | undefined;
@@ -136,9 +134,8 @@ const composedEnumRule: KindRule = (path) => {
 };
 
 /**
- * The kinds of the paths of a Custom dataset, the first that knows a path deciding. A kind that
- * the loader does not read yet is left out, and the log says so: reading one is changing its
- * rule here, and reading what it gives in `customDatasets.ts`.
+ * The kinds of the paths of a Custom dataset, the first that knows a path deciding. A new kind is
+ * a rule here, and the reading of what it gives in `customDatasets.ts`.
  */
 const CUSTOM_DATASET_KINDS: KindRule[] = [
     mechanicsRule,
@@ -162,8 +159,8 @@ const CUSTOM_DATASET_KINDS: KindRule[] = [
         why: 'a Custom dataset cannot add to the lists of meta/',
     }),
 
-    // The meta keywords too, which are in this folder.
-    at(PLACEHOLDERS_FOLDER, NOT_READ_YET),
+    at(META_KEYWORDS_DATASET, { kind: 'metakeywords' }),
+    placeholdersRule,
 ];
 
 /** What the Dataset at this path of a Custom dataset is: left out at a path of no kind. */
@@ -175,6 +172,25 @@ export function customDatasetKindOf(path: string): CustomDatasetKind {
         }
     }
     return { kind: 'left out', why: 'no kind of Dataset is at this path' };
+}
+
+/** The Placeholders of a Plugin are in a file of the folder, with no folder below. */
+function placeholdersRule(path: string): CustomDatasetKind | undefined {
+    const [folder, file, ...below] = path.split('/');
+    return folder === PLACEHOLDERS_FOLDER && file && below.length === 0
+        ? { kind: 'placeholders', plugin: placeholdersPlugin(path) }
+        : undefined;
+}
+
+/**
+ * The Plugin of a Placeholder Dataset: the name of its file as written, `MythicMobs`, as
+ * `MythicScribe.enabledPlugins` names it, where {@link datasetName} gives `mythicmobs`.
+ */
+export function placeholdersPlugin(path: string): string {
+    return path
+        .split('/')
+        .pop()!
+        .replace(/\.json$/, '');
 }
 
 /** Each Dataset under its path below the Dataset root, `.json` included. */

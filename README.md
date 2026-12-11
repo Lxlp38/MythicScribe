@@ -109,7 +109,7 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 # Custom Datasets
 
-You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components, enums, schemas, file types and composed enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components, enums, schemas, file types, composed enums, placeholders and meta keywords with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
 
 ```json
 {
@@ -128,7 +128,13 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
       }
     ],
     "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
-    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } }
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } },
+    "placeholders/MyPlugin.json": {
+      "caster.mystat": { "aliases": ["caster.ms"], "description": "What it returns", "returnType": "Integer" }
+    },
+    "placeholders/metakeywords.json": [
+      { "keyword": "twice", "originType": "INTEGER", "returnType": "INTEGER", "returnValue": "The value times two" }
+    ]
   }
 }
 ```
@@ -139,7 +145,8 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - A schema, at `schemas/<name>.json`, holds the options of a file type, or of a section, as MythicScribe's own schemas do. At the path of a built-in schema, such as `schemas/mob.json`, it merges into it by option: its options are offered beside the built-in ones, and one at the key of a built-in option replaces the whole option, so copy the built-in option's fields and change what you need. An option at the key of a built-in option's alias is an option of its own, and the built-in option loses that alias. `"template": true` makes an option name the templates of the Node, and `"triggers"` the trigger types its mechanic lines run on, which the triggers that `implements` them offer.
 - `meta/filetypes.json` holds file types by key, each replacing the whole built-in one of its key: `folder`, `file` or `identifiers` say where its files are, `schema` the path of its schema below `schemas/`. With `"nodes": true` the top-level keys of its files are Nodes, which Links, Go to Definition, the Checks and the node graph know, and `builtInNames` names the enum of the names that no file has to define. The files of a new kind of Node are read when the datasets load, without a restart.
 - A composed enum, at `composed/<name>.json`, is made of parts, such as `{ "source": "nodes", "fileType": "mywidget" }` for the Nodes of a file type, or `{ "source": "values", "values": ["A", "B"] }`. At the path of a built-in one, such as `composed/item.json`, its parts come after the built-in ones; at the name of an enum that is not composed, it is left out.
-- `meta/minecraftversions.json` and `meta/plugins.json` are left out, and so are `meta/keyaliases.json` and `meta/triggertypes.json`, which nothing reads. Placeholders are not read yet. The logs say so, and the rest of the file loads.
+- Placeholders are in `placeholders/`, by their names, a file per plugin (`placeholders/MyPlugin.json`), and meta keywords in the list of `placeholders/metakeywords.json`. A meta keyword follows the placeholders whose `returnType` is its `originType`, or every one with `ALL`. The placeholders of a plugin turned off in `MythicScribe.enabledPlugins` are hidden, built-in ones too: the file's name is the plugin's, written as the setting writes it (`MythicMobs`).
+- `meta/minecraftversions.json` and `meta/plugins.json` are left out, and so are `meta/keyaliases.json` and `meta/triggertypes.json`, which nothing reads. The logs say so, and the rest of the file loads.
 - In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
 
 A file of the old format holds one dataset, and its entry names its `elementType`:
@@ -175,7 +182,7 @@ A file of the old format holds one dataset, and its entry names its `elementType
 
 Files of the old format without a `version` are read in the oldest format, so datasets you already have still work.
 
-A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. At a path of its own, a dataset is added. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
+A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. A placeholder with the name of a built-in one replaces it, whatever its plugin, and a built-in placeholder that has that name as an alias loses it. A meta keyword replaces the built-in one of its keyword. At a path of its own, a dataset is added. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
 
 Earlier versions of MythicScribe cannot read files with a `version`.
 
