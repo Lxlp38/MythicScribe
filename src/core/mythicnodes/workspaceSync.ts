@@ -253,13 +253,7 @@ export class WorkspaceSync {
      * Reads the files of Nodes into the store, each in place of what it had, and logs why some
      * could not be read, with the `failures` of finding them. It says whether it read any.
      */
-    private async readIntoStore({
-        nodeFiles,
-        failures,
-    }: {
-        nodeFiles: readonly string[];
-        failures: readonly unknown[];
-    }): Promise<boolean> {
+    private async readIntoStore({ nodeFiles, failures }: NodeFilesFound): Promise<boolean> {
         const { documents } = await this.readFiles(
             nodeFiles,
             failures,
@@ -331,15 +325,18 @@ export class WorkspaceSync {
     }
 }
 
+/** The files of Nodes that a search found, and why some files could not be told. */
+interface NodeFilesFound {
+    nodeFiles: readonly string[];
+    failures: readonly unknown[];
+}
+
 /**
  * The files of Nodes among the files found: those with a file type of Nodes, of these `kinds`
  * alone when it is given. The others are not read. A file whose file type cannot be told is not
  * read either: why is among the failures.
  */
-function nodeFilesOf(
-    files: readonly string[],
-    kinds?: ReadonlySet<NodeKind>
-): { nodeFiles: string[]; failures: unknown[] } {
+function nodeFilesOf(files: readonly string[], kinds?: ReadonlySet<NodeKind>): NodeFilesFound {
     const nodeFiles: string[] = [];
     const failures: unknown[] = [];
     for (const uri of files) {
