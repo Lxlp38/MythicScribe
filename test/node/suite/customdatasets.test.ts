@@ -14,7 +14,11 @@ import {
     readCustomDatasets,
 } from '../../../src/core/datasets/customDatasets';
 import { composedEnumHoldsWord } from '../../../src/core/datasets/composedEnums';
-import { removeCustomDataset } from '../../../src/common/datasets/customDatasetCommands';
+import {
+    addCustomDataset,
+    createBundleDataset,
+    removeCustomDataset,
+} from '../../../src/common/datasets/customDatasetCommands';
 import { extensionFiles } from '../../../src/common/datasets/extensionDatasetHost';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -356,6 +360,159 @@ suite('Custom Datasets', () => {
 
         sinon.assert.notCalled(update);
     });
+
+    /**
+     * The Global entries of the setting are these, and the commands save it into the list it
+     * gives, the last save last.
+     */
+    function globalSetting(entries: unknown[]): unknown[][] {
+        const saved: unknown[][] = [];
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            get: () => entries,
+            inspect: () => ({ globalValue: entries }),
+            update: (_key: string, value: unknown[]) => {
+                saved.push(structuredClone(value));
+                return Promise.resolve();
+            },
+        } as unknown as vscode.WorkspaceConfiguration);
+        return saved;
+    }
+
+    /** Loads the setting as the commands saved it last, in place of the one they read. */
+    async function loadSaved(saved: unknown[][]) {
+        (vscode.workspace.getConfiguration as sinon.SinonStub).restore();
+        await load(...saved.at(-1)!);
+    }
+
+    /**
+     * The quick picks answer, in order, Global for the scope, then each the items whose labels are
+     * or start with its words.
+     */
+    function pick(...answers: string[][]) {
+        const quickPick = sinon.stub(vscode.window, 'showQuickPick') as sinon.SinonStub;
+        [['Global'], ...answers].forEach((answer, call) => {
+            quickPick.onCall(call).callsFake((items: readonly { label: string }[], options) => {
+                const picked = items.filter(({ label }) =>
+                    answer.some((words) => label === words || label.startsWith(`${words} `))
+                );
+                return Promise.resolve(
+                    (options as vscode.QuickPickOptions | undefined)?.canPickMany
+                        ? picked
+                        : picked[0]
+                );
+            });
+        });
+        return quickPick;
+    }
+
+    /** A Custom dataset of the Dataset shape, with a Mechanic of this name. */
+    function inDatasetShape(name: string) {
+        return {
+            shape: 3,
+            datasets: { 'mechanics/MyPlugin.json': mechanics(name, newAttributes) },
+        };
+    }
+
+    for (const [answer, source] of [
+        ['File', 'File'],
+        ['URL', 'Link'],
+    ] as const) {
+        test(`"Add Custom Dataset" adds a ${answer} without elementType, which loads`, async () => {
+            const name = `added${source}`;
+            write(`${name}.json`, inDatasetShape(name));
+            const saved = globalSetting([]);
+            pick([answer]);
+            sinon
+                .stub(vscode.window, 'showOpenDialog')
+                .resolves([vscode.Uri.file(path.join(folder, `${name}.json`))]);
+            sinon.stub(vscode.window, 'showInputBox').resolves(pathOrUrl(source, `${name}.json`));
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved.at(-1), [
+                { source, pathOrUrl: pathOrUrl(source, `${name}.json`) },
+            ]);
+            await loadSaved(saved);
+            assert.deepStrictEqual(loaded(name), expected);
+            sinon.assert.notCalled(errors);
+        });
+    }
+
+    test('"Add Custom Dataset" can start a new Custom dataset, which it adds and opens', async () => {
+        const saved = globalSetting([]);
+        pick(['New Custom Dataset']);
+        const started = vscode.Uri.file(path.join(folder, 'started.mythicdatasets.json'));
+        sinon.stub(vscode.window, 'showSaveDialog').resolves(started);
+        const shown = sinon.stub(vscode.window, 'showTextDocument').resolves();
+
+        await addCustomDataset();
+
+        assert.deepStrictEqual(saved.at(-1), [{ source: 'File', pathOrUrl: started.toString() }]);
+        assert.strictEqual((shown.firstCall.args[0] as vscode.Uri).toString(), started.toString());
+        await loadSaved(saved);
+        assert.deepStrictEqual(loaded('MyMechanic'), []);
+        sinon.assert.notCalled(errors);
+    });
+
+    // A Bundle beside the files it lists, and one in a folder of its own.
+    for (const [where, bundleFolder, relative] of [
+        ['beside them', '', './'],
+        ['in a folder of its own', 'bundles', '../'],
+    ]) {
+        test(`a Bundle made by "Create Bundle Dataset" ${where} of an old-format entry and a new one loads both`, async () => {
+            write('bundledOld.json', mechanics('bundledOld', oldAttributes));
+            write('bundledNew.json', inDatasetShape('bundledNew'));
+            write('unbundled.json', inDatasetShape('unbundled'));
+            const old = {
+                elementType: 'Mechanic',
+                source: 'File',
+                pathOrUrl: pathOrUrl('File', 'bundledOld.json'),
+            };
+            const unbundled = { source: 'File', pathOrUrl: pathOrUrl('File', 'unbundled.json') };
+            const bundledNew = { source: 'File', pathOrUrl: pathOrUrl('File', 'bundledNew.json') };
+            const saved = globalSetting([old, bundledNew, unbundled]);
+            fs.mkdirSync(path.join(folder, bundleFolder), { recursive: true });
+            const bundle = vscode.Uri.file(
+                path.join(folder, bundleFolder, 'made.mythicbundle.json')
+            );
+            pick(['Mechanic bundledOld.json', 'bundledNew.json'], ['Yes']);
+            sinon.stub(vscode.window, 'showSaveDialog').resolves(bundle);
+
+            await createBundleDataset();
+
+            const written = JSON.parse(fs.readFileSync(bundle.fsPath, 'utf8')) as unknown;
+            assert.deepStrictEqual(written, [
+                { ...old, pathOrUrl: `${relative}bundledOld.json` },
+                { ...bundledNew, pathOrUrl: `${relative}bundledNew.json` },
+            ]);
+            assert.deepStrictEqual(saved.at(-1), [
+                unbundled,
+                { source: 'File', pathOrUrl: bundle.toString() },
+            ]);
+            await loadSaved(saved);
+            assert.deepStrictEqual(loaded('bundledOld'), expected);
+            assert.deepStrictEqual(loaded('bundledNew'), expected);
+            sinon.assert.notCalled(errors);
+        });
+    }
+
+    for (const [title, command] of [
+        ['Remove Custom Dataset', removeCustomDataset],
+        ['Create Bundle Dataset', createBundleDataset],
+    ] as const) {
+        test(`the picker of "${title}" names an entry without elementType by its file`, async () => {
+            globalSetting([{ source: 'Link', pathOrUrl: 'https://example.com/mine.json' }]);
+            // It picks none, and saves no Bundle.
+            const quickPick = pick([]);
+            sinon.stub(vscode.window, 'showSaveDialog').resolves(undefined);
+
+            await command();
+
+            const [item] = quickPick.secondCall.args[0] as vscode.QuickPickItem[];
+            assert.match(item.label, /^mine\.json /);
+            assert.doesNotMatch(`${item.label} ${item.description}`, /undefined/);
+        });
+    }
 
     test('an old Enum can have a value called version', async () => {
         write('versions.json', { version: { description: '' }, data: { description: '' } });

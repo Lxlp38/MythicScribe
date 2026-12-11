@@ -5,6 +5,7 @@ import * as path from 'path';
 
 import bundleSchema from '../../../custom-datasets-bundle.schema.json';
 import packageJson from '../../../package.json';
+import { startedCustomDataset } from '../../../src/core/datasets/publishedDatasets';
 import {
     bundleErrors,
     customDatasetErrors,
@@ -77,6 +78,23 @@ suite('The schema of a Custom dataset', () => {
         ]);
     });
 
+    test('passes the Custom dataset that "Add Custom Dataset" starts, its empty fields written out', () => {
+        const started = startedCustomDataset();
+        assert.deepStrictEqual(customDatasetErrors(started), []);
+        assert.deepStrictEqual(started.datasets, {
+            'mechanics/MyPlugin.json': [
+                {
+                    plugin: 'MyPlugin',
+                    class: 'MyMechanic',
+                    name: ['mymechanic'],
+                    description: null,
+                    link: '',
+                    attributes: [],
+                },
+            ],
+        });
+    });
+
     test('fails a path that the Dataset shape does not know', () => {
         const errors = customDatasetErrors(customDataset({ 'mechanic/MyPlugin.json': [] }));
         assert.deepStrictEqual(errors, [
@@ -89,7 +107,7 @@ suite('The schema of a Custom dataset', () => {
 suite('The schema of a Bundle', () => {
     test('passes entries as the command writes them: a relative path, a link, a file of the old format', () => {
         const bundle = [
-            { source: 'File', pathOrUrl: 'mine.mythicdatasets.json' },
+            { source: 'File', pathOrUrl: './mine.mythicdatasets.json' },
             { source: 'Link', pathOrUrl: 'https://example.com/theirs.json' },
             { elementType: 'Mechanic', source: 'File', pathOrUrl: '../old/mechanics.json' },
             { elementType: 'Bundle', pathOrUrl: './more.mythicbundle.json' },

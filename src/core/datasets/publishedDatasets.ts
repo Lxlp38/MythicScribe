@@ -261,6 +261,28 @@ export function parseCustomDatasets(file: unknown): DatasetsByPath {
 }
 
 /**
+ * A new Custom dataset, as "Add Custom Dataset" starts one: of this shape, with one example
+ * Mechanic whose empty fields are written out, so that the author sees each field to fill in.
+ */
+export function startedCustomDataset(): { shape: number; datasets: DatasetsByPath } {
+    return {
+        shape: DATASET_SHAPE,
+        datasets: {
+            [`${MECHANIC_FOLDERS.mechanic}/MyPlugin.json`]: [
+                {
+                    plugin: 'MyPlugin',
+                    class: 'MyMechanic',
+                    name: ['mymechanic'],
+                    description: null,
+                    link: '',
+                    attributes: [],
+                },
+            ],
+        },
+    };
+}
+
+/**
  * Orders paths as the folders that MythicChecker writes: by name in each folder, a folder in the
  * place of its name.
  */
