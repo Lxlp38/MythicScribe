@@ -16,6 +16,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 Close it with three edits together: set `Status: resolved`, tick each acceptance box (with a note on any box met by reading rather than a test), and add a `## Comments` entry saying the branch, the commits and what was decided. Then `grep -n "Status" .scratch/<feature-slug>/issues/*.md` shows which tickets are still open.
 
+A branch reaches `master` only through a pull request on GitHub, an integration branch included; the maintainer merges it.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
