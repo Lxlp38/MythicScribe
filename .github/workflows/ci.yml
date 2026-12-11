@@ -18,12 +18,23 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      # A pull request and a push to master make a dev build: its version carries the commit
+      # number, and its .vsix is uploaded. The daily run and a release run (the workflow_call from
+      # main.yml, a push of a tag) only check that the extension packages. docs/releasing.md says
+      # how dev builds are published.
+      DEV_BUILD: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit-number: ${{ steps.version.outputs.commit-number }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit number counts every commit of the history.
+          fetch-depth: 0
 
       - name: Set up pnpm
         # Installs the version in package.json's packageManager field.
@@ -87,8 +98,150 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Stamp the commit number into the version
+        id: version
+        if: env.DEV_BUILD == 'true'
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          number="$(git rev-list --count HEAD)"
+          version="$(pnpm exec tsx ./scripts/devVersion.ts "$number" ${PULL_REQUEST:+"$PULL_REQUEST"})"
+          echo "Version $version"
+          echo "commit-number=$number" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Package the extension
-        run: pnpm exec vsce package --no-dependencies
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            # The version goes into the .vsix only: package.json stays as it is, and nothing is tagged.
+            pnpm exec vsce package --no-dependencies --no-update-package-json --out mythicscribe-dev.vsix "$VERSION"
+          else
+            pnpm exec vsce package --no-dependencies
+          fi
+
+      # Zipped, behind a GitHub login, for as long as the repository keeps artifacts (90 days).
+      - name: Upload the dev build
+        if: env.DEV_BUILD == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mythicscribe-${{ steps.version.outputs.version }}
+          path: mythicscribe-dev.vsix
+          if-no-files-found: error
+
+  dev-release:
+    name: Update the Dev Build release
+    needs: checks
+    # A push to master only, once its checks have passed: never a pull request, the daily run, or
+    # a release run (main.yml grants contents: write to its call of this workflow for this job).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # One dev release at a time, and a running one is never cancelled: an older build that
+    # queues behind a newer one would cancel it, then skip itself at the ordering check.
+    concurrency:
+      group: dev-release
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The ordering check looks for this commit in the history of the dev tag.
+          fetch-depth: 0
+
+      - name: Download the dev build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mythicscribe-${{ needs.checks.outputs.version }}
+          path: vsix
+
+      # Builds of consecutive commits can finish in either order. Skip this one if a newer
+      # commit's build has already published, so dev never moves back. Reading the tag needs no
+      # token, as the repository is public; only a tag that does not exist yet goes unread.
+      - name: Check no newer build has published
+        id: order
+        run: |
+          status=0
+          git ls-remote --exit-code origin refs/tags/dev > /dev/null || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "There is no dev tag yet: this build creates it."
+            echo "tag=missing" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::Could not read the dev tag of origin"
+            exit 1
+          fi
+          git fetch --force origin "refs/tags/dev:refs/tags/dev"
+          dev="$(git rev-parse "refs/tags/dev^{commit}")"
+          echo "tag=exists" >> "$GITHUB_OUTPUT"
+          if [ "$dev" = "$(git rev-parse HEAD)" ]; then
+            ancestor=1
+          else
+            ancestor=0
+            git merge-base --is-ancestor HEAD "$dev" || ancestor=$?
+            if [ "$ancestor" -gt 1 ]; then
+              echo "::error::Could not compare this commit with the dev tag"
+              exit 1
+            fi
+          fi
+          if [ "$ancestor" -eq 0 ]; then
+            echo "dev already points at ${dev:0:7}, a newer commit than this one; leaving it there."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Move the dev tag to this commit
+        if: steps.order.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.order.outputs.tag }}
+        run: |
+          if [ "$TAG" = missing ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref=refs/tags/dev -f sha="$GITHUB_SHA" --silent
+          else
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/dev" \
+              -f sha="$GITHUB_SHA" -F force=true --silent
+          fi
+
+      - name: Write the release notes
+        if: steps.order.outputs.publish == 'true'
+        env:
+          VERSION: ${{ needs.checks.outputs.version }}
+          COMMIT_NUMBER: ${{ needs.checks.outputs.commit-number }}
+        run: |
+          {
+            echo "The newest dev build: the newest commit on master whose checks passed."
+            echo
+            echo "Download mythicscribe-dev.vsix below. Every commit on master also has its build as an artifact of its CI run, for 90 days, behind a GitHub login."
+            echo
+            echo "**Build information:**"
+            echo "- Version: $VERSION"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Commit number: $COMMIT_NUMBER"
+            echo "- Build date: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          } > "$RUNNER_TEMP/release-body.md"
+
+      # The action deletes the release's mythicscribe-dev.vsix before it uploads the new one, so the
+      # URL releases/download/dev/mythicscribe-dev.vsix always gets the newest build.
+      - name: Update the Dev Build release
+        if: steps.order.outputs.publish == 'true'
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: dev
+          name: Dev Build
+          body_path: ${{ runner.temp }}/release-body.md
+          generate_release_notes: true
+          prerelease: true
+          files: vsix/mythicscribe-dev.vsix
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
 
   sonar:
     name: SonarQube Cloud analysis

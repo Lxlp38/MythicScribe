@@ -183,9 +183,11 @@ Files of the old format are still read, though nothing makes them any more: a fi
 
 # Dev Builds
 
-You can download Dev Builds from the [Github Repository](https://github.com/MythicScribe/MythicScribe) in the following ways
-- The latest dev build is available on the [Dev Build Release](https://github.com/MythicScribe/MythicScribe/releases/tag/dev), always updated to the latest commit on `master`.
-- A build is generated as an artifact and made public for each commit, for a duration of 90 days. You can download it from the commit's associated [Action](https://github.com/MythicScribe/MythicScribe/actions/workflows/commit-build-artifact.yml)
+A dev build is the extension as it is on `master`, or on a pull request, before a release. Install it with `Extensions: Install from VSIX...`.
+- The newest dev build is always [mythicscribe-dev.vsix](https://github.com/MythicScribe/MythicScribe/releases/download/dev/mythicscribe-dev.vsix), on the [Dev Build release](https://github.com/MythicScribe/MythicScribe/releases/tag/dev): the newest commit on `master` whose checks passed.
+- Each commit on `master` and each pull request also has its build as an artifact of its [CI run](https://github.com/MythicScribe/MythicScribe/actions/workflows/ci.yml). Downloading an artifact needs a GitHub login; it comes zipped, with the .vsix inside, and expires after 90 days.
+
+How dev builds are published: [docs/releasing.md](docs/releasing.md#dev-builds).
 
 
 # Credits and Acknowledgements
