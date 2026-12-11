@@ -48,3 +48,10 @@ export const checkDescriptions: Record<Check, string> = {
 /** The levels of a Check, from none to the highest. */
 export const CheckLevel = ['off', 'information', 'warning', 'error'] as const;
 export type CheckLevel = (typeof CheckLevel)[number];
+
+/**
+ * The endings of the files that VS Code checks against the schemas for authors, by `jsonValidation`
+ * in package.json: a Custom dataset's and a Bundle's.
+ */
+export const CUSTOM_DATASET_ENDING = '.mythicdatasets.json';
+export const BUNDLE_ENDING = '.mythicbundle.json';

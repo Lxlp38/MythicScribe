@@ -10,13 +10,12 @@ import { type CatalogEntry, downloadDatasetCatalog } from '../../core/datasets/d
 import { startedCustomDataset } from '../../core/datasets/publishedDatasets';
 import { getLogger } from '../../core/log';
 import { changeCustomDatasetsSource } from '../migration/migration';
-import { type CustomDatasetSource } from '../../core/packageData';
+import {
+    BUNDLE_ENDING,
+    CUSTOM_DATASET_ENDING,
+    type CustomDatasetSource,
+} from '../../core/packageData';
 import { type CustomDataset } from '../../core/settings';
-
-// The endings whose files VS Code checks against the schemas for authors: `jsonValidation` in
-// package.json.
-const CUSTOM_DATASET_ENDING = '.mythicdatasets.json';
-const BUNDLE_ENDING = '.mythicbundle.json';
 
 const validConfigurationTargets = [
     { label: 'Global', target: vscode.ConfigurationTarget.Global },

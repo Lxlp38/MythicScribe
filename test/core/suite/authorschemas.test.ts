@@ -6,6 +6,7 @@ import * as path from 'path';
 import bundleSchema from '../../../custom-datasets-bundle.schema.json';
 import packageJson from '../../../package.json';
 import { startedCustomDataset } from '../../../src/core/datasets/publishedDatasets';
+import { BUNDLE_ENDING, CUSTOM_DATASET_ENDING } from '../../../src/core/packageData';
 import {
     bundleErrors,
     customDatasetErrors,
@@ -24,6 +25,11 @@ function mechanic(name: string) {
     };
 }
 
+/** The files that VS Code checks against this schema, as `jsonValidation` in package.json says. */
+function fileMatchOf(schema: string): string | undefined {
+    return packageJson.contributes.jsonValidation.find(({ url }) => url === schema)?.fileMatch;
+}
+
 // `custom-datasets-v3.schema.json`: the editor's warnings for those who write a Custom dataset.
 suite('The schema of a Custom dataset', () => {
     function customDataset(datasets: Record<string, unknown>, more: object = {}) {
@@ -34,6 +40,13 @@ suite('The schema of a Custom dataset', () => {
             datasets: { 'mechanics/MyPlugin.json': [mechanic('MyMechanic')], ...datasets },
         };
     }
+
+    test('is for the files that "Add Custom Dataset" saves, by their ending', () => {
+        assert.strictEqual(
+            fileMatchOf('./custom-datasets-v3.schema.json'),
+            `*${CUSTOM_DATASET_ENDING}`
+        );
+    });
 
     test('passes one with `$schema` and no `build`', () => {
         assert.deepStrictEqual(customDatasetErrors(customDataset({})), []);
@@ -131,6 +144,13 @@ suite('The schema of a Bundle', () => {
 
     test('fails an object, which is not a list', () => {
         assert.deepStrictEqual(bundleErrors({ pathOrUrl: 'mine.json' }), ['/ must be array']);
+    });
+
+    test('is for the files that "Create Bundle Dataset" saves, by their ending', () => {
+        assert.strictEqual(
+            fileMatchOf('./custom-datasets-bundle.schema.json'),
+            `*${BUNDLE_ENDING}`
+        );
     });
 
     test("names the `elementType` and `source` of the setting's entries", () => {
