@@ -1,5 +1,5 @@
 import { getLogger } from '../log';
-import { deleteLeftoverParts, inFolder, writeWhole } from './datasetCopies';
+import { deleteLeftoverParts, ifNoneMatch, inFolder, writeWhole } from './datasetCopies';
 import { type DatasetHost } from './datasetHost';
 
 /** What reading a Custom dataset at a URL asks of the host: it downloads it and stores a copy. */
@@ -80,7 +80,7 @@ async function download<T>(
     stored: StoredCopy | undefined,
     read: (text: string) => ReadText<T>
 ): Promise<Downloaded<T>> {
-    const response = await host.fetch(url, { headers: conditionalHeaders(host, stored) });
+    const response = await host.fetch(url, { headers: ifNoneMatch(host, stored?.etag) });
     if (response.status === 304 && stored) {
         return { unchanged: stored };
     }
@@ -150,19 +150,6 @@ export async function deleteUnusedCopies(host: UrlDatasetReading): Promise<void>
             silent: true,
         });
     }
-}
-
-/** Asks for the text only if it changed since the stored copy came. */
-function conditionalHeaders(
-    host: UrlDatasetReading,
-    stored: StoredCopy | undefined
-): Record<string, string> {
-    // In the browser, a host can refuse the preflight request that If-None-Match causes, as GitHub
-    // does for the Published datasets; the browser's own cache does the same work.
-    if (host.runtime === 'web' || !stored?.etag) {
-        return {};
-    }
-    return { 'If-None-Match': stored.etag };
 }
 
 function copiesFolder(host: UrlDatasetReading): string {

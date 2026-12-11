@@ -128,16 +128,24 @@ function conditionalHeaders(
     host: DatasetHost,
     buildInUse: number | undefined
 ): Record<string, string> {
-    // In the browser, GitHub refuses the preflight request that If-None-Match causes; the
-    // browser's own cache does the same work.
-    if (host.runtime === 'web') {
-        return {};
-    }
     const last = host.kept.get<LastSent>(LAST_SENT);
-    if (!last || buildInUse === undefined || last.build > buildInUse) {
+    const noNewer = last !== undefined && buildInUse !== undefined && last.build <= buildInUse;
+    return ifNoneMatch(host, noNewer ? last.etag : undefined);
+}
+
+/**
+ * Asks for a file only if its ETag is no longer this one: off the web, `If-None-Match`. In the
+ * browser, a host can refuse the preflight request that it causes, as GitHub does; the browser's
+ * own cache does the same work.
+ */
+export function ifNoneMatch(
+    host: Pick<DatasetHost, 'runtime'>,
+    etag: string | undefined
+): Record<string, string> {
+    if (host.runtime === 'web' || !etag) {
         return {};
     }
-    return { 'If-None-Match': last.etag };
+    return { 'If-None-Match': etag };
 }
 
 /** The name of a file being written: its own name and a dot, then its time and a random text. */
