@@ -323,6 +323,7 @@ suite('Links', () => {
             await mechanic('modifyresource', [attribute('resource', 'reagent')]);
             await mechanic('cast', [attribute('spell', 'spell')]);
             await mechanic('skill', [attribute('s', 'metaskill')]);
+            await mechanic('aura', [attribute('ontick', 'metaskill')]);
             setConditionActions({
                 cast: { description, argument: { type: 'enum', enum: 'metaskill' } },
                 power: { description, argument: { type: 'float' } },
@@ -390,6 +391,22 @@ suite('Links', () => {
                 links(skills, 'a:', '  Skills:', '  - skill{s=[ - skill:Fire ]} @Self'),
                 ['skill metaskill Fire']
             );
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - aura{ontick=[ - skill:Fire ]} @Self'),
+                ['skill metaskill Fire']
+            );
+        });
+
+        test('`skill:` in a list of an attribute whose Enum holds only some metaskills is no Link', () => {
+            // `spell` holds the metaskills with `Spell: true`: a list there makes no spell.
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - cast{spell=[ - skill:Fire ]}'),
+                []
+            );
+        });
+
+        test('`skill:` under a key of conditions is no Link', () => {
+            assert.deepStrictEqual(links(skills, 'a:', '  Conditions:', '  - skill:Fire'), []);
         });
 
         test('`skill:` outside a mechanic line is no Link, as in a file with no File type', () => {
