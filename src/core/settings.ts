@@ -12,9 +12,13 @@ import type {
     DatasetSource,
 } from './packageData';
 
-/** A Custom dataset, as the settings list it: a file, a link, or a Bundle of others. */
+/**
+ * A Custom dataset, as the settings list it: a file, a URL, or a Bundle of others. One without
+ * `elementType` is read by its content, a Bundle or a file of the Dataset shape; one with it is a
+ * file of the old format, or a Bundle.
+ */
 export interface CustomDataset {
-    elementType: CustomDatasetElementType;
+    elementType?: CustomDatasetElementType;
     source?: CustomDatasetSource;
     pathOrUrl: string;
 }

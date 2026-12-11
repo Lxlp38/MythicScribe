@@ -6,9 +6,11 @@ import { type CoreFileSystem, type DatasetHost } from './datasetHost';
 import {
     parsePublishedDatasets,
     type PublishedDatasets,
+    PUBLISHED_DATASETS_FALLBACK_URL,
     PUBLISHED_DATASETS_FILE,
     PUBLISHED_DATASETS_URL,
 } from './publishedDatasets';
+import { fetchWithFallback } from './fetchWithFallback';
 
 /** The ETag and the build number of the Published datasets that GitHub sent last. */
 const LAST_SENT = 'publishedDatasetsLastSent';
@@ -24,7 +26,7 @@ function usesDownloads(host: DatasetHost): boolean {
 }
 
 /** The URI of a file in a folder. */
-function inFolder(folder: string, name: string): string {
+export function inFolder(folder: string, name: string): string {
     return Utils.joinPath(URI.parse(folder), name).toString();
 }
 
@@ -72,9 +74,9 @@ async function readCopy(
 }
 
 /**
- * Asks GitHub for Published datasets newer than those of this build, and makes them the
- * Downloaded copy. It is true when it got some. When anything fails, the earlier copy stays,
- * and the logs say why.
+ * Asks GitHub for Published datasets newer than those of this build, or jsDelivr when GitHub
+ * fails, and makes them the Downloaded copy. It is true when it got some. When anything fails, the
+ * earlier copy stays, and the logs say why.
  */
 export async function downloadNewerDatasets(
     host: DatasetHost,
@@ -84,15 +86,17 @@ export async function downloadNewerDatasets(
         return false;
     }
     try {
-        const response = await host.fetch(PUBLISHED_DATASETS_URL, {
-            headers: conditionalHeaders(host, buildInUse),
-        });
+        const { response, url } = await fetchWithFallback(
+            host.fetch,
+            { url: PUBLISHED_DATASETS_URL, fallbackUrl: PUBLISHED_DATASETS_FALLBACK_URL },
+            { headers: conditionalHeaders(host, buildInUse) }
+        );
         if (response.status === 304) {
             getLogger().debug('The Published datasets on GitHub have not changed');
             return false;
         }
         if (!response.ok) {
-            throw new Error(`GitHub answered ${response.status} ${response.statusText}`);
+            throw new Error(`${url} answered ${response.status} ${response.statusText}`);
         }
         const text = await response.text();
         const { build } = parsePublishedDatasets(text);
@@ -100,8 +104,9 @@ export async function downloadNewerDatasets(
         if (newer) {
             await writeDownloadedCopy(host, text);
         }
+        // The ETag of the fallback means nothing to raw: only raw's is kept.
         const etag = response.headers.get('ETag');
-        if (etag) {
+        if (etag && url === PUBLISHED_DATASETS_URL) {
             await host.kept.update(LAST_SENT, { etag, build } satisfies LastSent);
         }
         return newer;
@@ -123,39 +128,55 @@ function conditionalHeaders(
     host: DatasetHost,
     buildInUse: number | undefined
 ): Record<string, string> {
-    // In the browser, GitHub refuses the preflight request that If-None-Match causes; the
-    // browser's own cache does the same work.
-    if (host.runtime === 'web') {
-        return {};
-    }
     const last = host.kept.get<LastSent>(LAST_SENT);
-    if (!last || buildInUse === undefined || last.build > buildInUse) {
-        return {};
-    }
-    return { 'If-None-Match': last.etag };
+    const noNewer = last !== undefined && buildInUse !== undefined && last.build <= buildInUse;
+    return ifNoneMatch(host, noNewer ? last.etag : undefined);
 }
 
-/** The name of a download being written: these, around its time and a random text. */
-const PART_PREFIX = `${PUBLISHED_DATASETS_FILE}.`;
+/**
+ * Asks for a file only if its ETag is no longer this one: off the web, `If-None-Match`. In the
+ * browser, a host can refuse the preflight request that it causes, as GitHub does; the browser's
+ * own cache does the same work.
+ */
+export function ifNoneMatch(
+    host: Pick<DatasetHost, 'runtime'>,
+    etag: string | undefined
+): Record<string, string> {
+    if (host.runtime === 'web' || !etag) {
+        return {};
+    }
+    return { 'If-None-Match': etag };
+}
+
+/** The name of a file being written: its own name and a dot, then its time and a random text. */
 const PART_SUFFIX = '.part';
 
 /** A part older than this was left by a crash: no window still writes it. */
 const PART_LIFETIME_MS = 60 * 60 * 1000;
 
+function writeDownloadedCopy(host: DatasetHost, text: string): Promise<void> {
+    return writeWhole(host.files, host.storageFolder, PUBLISHED_DATASETS_FILE, text);
+}
+
 /**
- * Writes the file under another name, then moves it into place: several windows can download
- * at once, and none reads half a file.
+ * Writes a file of a folder under another name, then moves it into place: several windows can
+ * download at once, and none reads half a file. {@link deleteLeftoverParts} deletes the parts
+ * that a crash left.
  */
-async function writeDownloadedCopy(host: DatasetHost, text: string): Promise<void> {
-    const { files, storageFolder } = host;
-    await files.createDirectory(storageFolder);
+export async function writeWhole(
+    files: CoreFileSystem,
+    folder: string,
+    name: string,
+    text: string
+): Promise<void> {
+    await files.createDirectory(folder);
     const part = inFolder(
-        storageFolder,
-        `${PART_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
+        folder,
+        `${name}.${Date.now()}-${Math.random().toString(36).slice(2)}${PART_SUFFIX}`
     );
     await files.writeFile(part, text);
     try {
-        await files.rename(part, downloadedCopyUri(host));
+        await files.rename(part, inFolder(folder, name));
     } catch (error) {
         await files.delete(part).catch(() => undefined);
         throw error;
@@ -177,7 +198,7 @@ const EARLIER_KEYS = [
 export async function deleteLeftoverStorage(host: DatasetHost): Promise<void> {
     const { files, kept, storageFolder } = host;
     await Promise.all([
-        deleteLeftoverParts(files, storageFolder),
+        deleteLeftoverParts(files, storageFolder, `${PUBLISHED_DATASETS_FILE}.`),
         ...EARLIER_KEYS.filter((key) => kept.get(key) !== undefined).map((key) =>
             kept.update(key, undefined)
         ),
@@ -185,9 +206,17 @@ export async function deleteLeftoverStorage(host: DatasetHost): Promise<void> {
     ]);
 }
 
-/** A part that another window moves into place meanwhile is no longer there: that is no error. */
-async function deleteLeftoverParts(files: CoreFileSystem, storage: string): Promise<void> {
-    const names = await files.readDirectory(storage);
+/**
+ * Deletes the parts that {@link writeWhole} left in a folder, of the files whose names start with
+ * `prefix`, when a crash stopped it. A part that another window moves into place meanwhile is no
+ * longer there: that is no error.
+ */
+export async function deleteLeftoverParts(
+    files: CoreFileSystem,
+    folder: string,
+    prefix: string
+): Promise<void> {
+    const names = await files.readDirectory(folder);
     const before = Date.now() - PART_LIFETIME_MS;
     const deleteIfLeft = async (part: string) => {
         const modified = await files.modified(part);
@@ -197,7 +226,7 @@ async function deleteLeftoverParts(files: CoreFileSystem, storage: string): Prom
     };
     await Promise.all(
         names
-            .filter((name) => name.startsWith(PART_PREFIX) && name.endsWith(PART_SUFFIX))
-            .map((name) => deleteIfLeft(inFolder(storage, name)))
+            .filter((name) => name.startsWith(prefix) && name.endsWith(PART_SUFFIX))
+            .map((name) => deleteIfLeft(inFolder(folder, name)))
     );
 }

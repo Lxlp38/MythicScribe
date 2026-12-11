@@ -109,42 +109,71 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 # Custom Datasets
 
-You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. Each dataset is a JSON file, on your system or online:
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, consume effects, aura components, enums, schemas, file types, composed enums, placeholders and meta keywords. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
+
+The `Add Custom Dataset` command adds a file, a URL, an entry of the Dataset catalog, or a new custom dataset that it starts for you: a `.mythicdatasets.json` file with one example mechanic, which it opens. You can also list the files in the `MythicScribe.customDatasets` configuration.
+
+The Dataset catalog, [MythicScribe/Dataset-Catalog](https://github.com/MythicScribe/Dataset-Catalog), lists custom datasets and bundles that others publish and host. `Add Custom Dataset` downloads it when you pick "From the Dataset catalog", never at startup, and shows each entry with its plugins, license and description; the one you pick is added as a link, which `Remove Custom Dataset` removes. Each entry is reviewed when it is added to the catalog, and its data can change afterwards. To list your own, open a pull request there.
 
 ```json
 {
-  "version": 2,
-  "data": [
-    {
-      "plugin": "MyPlugin",
-      "class": "MyMechanic",
-      "name": ["mymechanic", "mm"],
-      "description": "What it does",
-      "link": "https://example.com",
-      "attributes": [
-        { "name": ["amount", "a"], "type": "integer", "description": "How many", "default_value": "1" },
-        { "name": ["block"], "type": "enum", "enum": "material", "description": "", "default_value": "" },
-        { "name": ["mobs"], "type": "list", "of": "mob", "description": "", "default_value": "" },
-        { "name": ["mode"], "type": "enum", "values": ["SET", "ADD"], "description": "", "default_value": "" },
-        { "name": ["level"], "type": "integer", "values": [{ "from": 1, "to": 10, "step": 1 }], "description": "", "default_value": "" }
-      ]
-    }
-  ]
+  "shape": 3,
+  "datasets": {
+    "mechanics/MyPlugin.json": [
+      {
+        "plugin": "MyPlugin",
+        "class": "MyMechanic",
+        "name": ["mymechanic", "mm"],
+        "description": "What it does",
+        "link": "https://example.com",
+        "attributes": [
+          { "name": ["amount", "a"], "type": "integer", "description": "How many", "default_value": "1" },
+          { "name": ["block"], "type": "enum", "enum": "material", "description": "", "default_value": "" },
+          { "name": ["mobs"], "type": "list", "of": "mob", "description": "", "default_value": "" },
+          { "name": ["mode"], "type": "enum", "values": ["SET", "ADD"], "description": "", "default_value": "" },
+          { "name": ["level"], "type": "integer", "values": [{ "from": 1, "to": 10, "step": 1 }], "description": "", "default_value": "" }
+        ]
+      }
+    ],
+    "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "", "sounds": [] } },
+    "placeholders/MyPlugin.json": {
+      "caster.mystat": { "aliases": ["caster.ms"], "description": "What it returns", "returnType": "Integer" }
+    },
+    "placeholders/metakeywords.json": [
+      { "keyword": "twice", "originType": "INTEGER", "returnType": "INTEGER", "returnValue": "The value times two" }
+    ]
+  }
 }
 ```
 
-- A mechanic needs `name` and `class`, and each attribute needs `name`.
-- `type` is `boolean`, `string`, `integer`, `float`, `vector`, `rgb`, `enum`, `list`, `section`, `map` or `tuple`.
-- `enum` and `of` hold the name of an enum, in lower case. `of` can also be a built-in type, such as `boolean`. `values` lists the values instead. It can hold ranges, where `decimals` sets how many decimals each number is written with.
-- `codeType` is optional: the Java class, which hovers show in place of the type.
-- For an enum, `data` is an object: `{ "VALUE": { "description": "What it is" } }`.
-- A bundle is a list of other datasets. It has no version of its own.
+- `shape` is 3, the shape of MythicScribe's data. A file of another shape is left out, and the logs name it and its shape.
+- The path says what a dataset is. Mechanics are in `mechanics/`, `targeters/`, `conditions/`, `triggers/`, `aitargets/`, `aigoals/`, `consumeeffects/` and `auracomponents/`, a list per plugin (`mechanics/MyPlugin.json`). Enums are in `mythic/`, for every Minecraft version, or in `versions/<version>/`, for that Minecraft version alone, as are the sounds of `versions/<version>/minecraft/sound.json`. An enum's name is that of its file, and its values are an object: `{ "VALUE": { "description": "What it is" } }`.
+- A mechanic needs `name` and `class`, and each attribute needs `name`. An attribute's `type` is `boolean`, `string`, `integer`, `float`, `vector`, `rgb`, `enum`, `list`, `section`, `map` or `tuple`. `enum` and `of` hold the name of an enum, in lower case; `of` can also be a built-in type, such as `boolean`. `values` lists the values instead, and can hold ranges, where `decimals` sets how many decimals each number is written with. `codeType`, the Java class, is optional: hovers show it in place of the type.
+- `mythic/conditionaction.json` adds condition actions.
+- A schema, at `schemas/<name>.json`, holds the options of a file type, or of a section, as MythicScribe's own schemas do. `"template": true` makes an option name the templates of the Node, and `"triggers"` the trigger types its mechanic lines run on, which the triggers that `implements` them offer.
+- `meta/filetypes.json` holds file types by key: `folder`, `file` or `identifiers` say where its files are, `schema` the path of its schema below `schemas/`. With `"nodes": true` the top-level keys of its files are Nodes, which Links, Go to Definition, the Checks and the node graph know, and `builtInNames` names the enum of the names that no file has to define. The files of a new kind of Node are read when the datasets load, without a restart. With its `plugin` turned off in `MythicScribe.enabledPlugins`, a file type gives its files no file type, built-in ones too: no schema and no Nodes.
+- A composed enum, at `composed/<name>.json`, is made of parts, such as `{ "source": "nodes", "fileType": "mywidget" }` for the Nodes of a file type, or `{ "source": "values", "values": ["A", "B"] }`. At the name of an enum that is not composed, it is left out.
+- Placeholders are in `placeholders/`, by their names, a file per plugin (`placeholders/MyPlugin.json`), and meta keywords in the list of `placeholders/metakeywords.json`. A meta keyword follows the placeholders whose `returnType` is its `originType`, or every one with `ALL`. The placeholders of a plugin turned off in `MythicScribe.enabledPlugins` are hidden, built-in ones too: the file's name is the plugin's, written as the setting writes it (`MythicMobs`).
+- Every list of `meta/` but `meta/filetypes.json` is left out: `meta/minecraftversions.json` and `meta/plugins.json`, which a custom dataset cannot add to, and `meta/keyaliases.json` and `meta/triggertypes.json`, which nothing reads. A path that no kind of dataset has is left out too. The logs say so, and the rest of the file loads.
+- Each dataset has the fields of MythicScribe's own data. Write an empty value (`""`, `null`, `[]`) for a field you have nothing for, as the example mechanic of `Add Custom Dataset` does with `"description": null`, `"link": ""` and `"attributes": []`.
+- Name a custom dataset `<name>.mythicdatasets.json`, and a bundle `<name>.mythicbundle.json`, and VS Code warns of mistakes as you write them: a missing field, a path that no dataset has, a `meta/` list that is left out. The warnings change nothing the extension loads: it reads what it can, and the logs say what it left out.
 
-Files without a `version` are read in the old format, so datasets you already have still work.
+A custom dataset wins over a built-in one, and at a path of its own, a dataset is added:
 
-A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. A dataset that cannot be read is left out, and its error goes to the logs.
+- A mechanic with the name of a built-in one replaces it.
+- An enum with the name of a built-in one adds its values to it, replacing those they share. At `composed/<name>.json`, a composed enum's parts come after those of the built-in one, such as more items for `composed/item.json`.
+- A schema at the path of a built-in one, such as `schemas/mob.json`, merges into it by option: its options are offered beside the built-in ones, and one at the key of a built-in option replaces the whole option. An option at the key of a built-in option's alias is an option of its own, and the built-in option loses that alias.
+- A file type at the key of a built-in one replaces the whole file type.
+- So to change a built-in option or file type, copy every field of the built-in entry and change what you need: a field you leave out is gone.
+- A placeholder with the name of a built-in one replaces it, whatever its plugin, and a built-in placeholder that has that name as an alias loses it. A meta keyword replaces the built-in one of its keyword.
+- Among custom datasets, the later one wins: a placeholder or a meta keyword replaces the one of an earlier custom dataset, whatever their plugins. The order is that of `MythicScribe.customDatasets`, with a bundle's entries in its place.
 
-Earlier versions of MythicScribe cannot read files with a `version`.
+A dataset that cannot be read is left out, and its error goes to the logs. A custom dataset online, and each online file of a bundle, keeps the last copy that could be read whole: when the URL cannot be reached, or answers with an error, a broken file or a dataset that cannot be read, such as a mechanic without its names, that copy is used, and the logs say so. With no copy yet, the datasets that can be read are used. A copy that no window has used for 30 days is deleted.
+
+In `MythicScribe.customDatasets`, an entry is `{ "source": "File", "pathOrUrl": "file:///C:/datasets/mine.mythicdatasets.json" }`, where an absolute path such as `C:/datasets/mine.mythicdatasets.json` or `/home/me/mine.mythicdatasets.json` works too, or `"source": "Link"` with a URL. A file that holds a list is read as a bundle, an object with `shape` as a custom dataset. A bundle lists entries as the configuration does, and a path in it that starts with `.` is relative to the bundle, such as `"./mine.mythicdatasets.json"`. The `Create Bundle Dataset` command writes a bundle of the entries you pick, and can put it in their place.
+
+Files of the old format are still read, though nothing makes them any more: a file holds one dataset, a list of mechanics or an enum's values, bare or as `{ "version": 2, "data": ... }`, and its entry names its `elementType` (`Mechanic`, `Condition`, `Targeter`, `Trigger`, `AIGoal`, `AITarget`, `ConsumeEffect` or `Enum`), which `Create Bundle Dataset` keeps. In a file without `version`, an attribute takes its type from its Java class. Earlier versions of MythicScribe read neither files with a `version` nor files with a `shape`.
 
 
 # Known Issues

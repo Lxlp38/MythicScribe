@@ -13,6 +13,10 @@ import {
     loadDatasetsAndDownloadNewer,
 } from '../../../src/common/datasets/datasets';
 import { deleteLeftoverStorage } from '../../../src/core/datasets/datasetCopies';
+import {
+    DATASET_CATALOG_FALLBACK_URL,
+    DATASET_CATALOG_URL,
+} from '../../../src/core/datasets/datasetCatalog';
 import { datasetHostOf } from '../../../src/common/datasets/extensionDatasetHost';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -516,6 +520,18 @@ suite('Loading the Datasets', () => {
             } as vscode.ExtensionContext);
             assert.strictEqual(fetching.callCount, 0);
             assert.ok(!offered(), 'Reload now is offered');
+        });
+
+        test('the load at startup asks nothing of the Dataset catalog', async function () {
+            this.timeout(60000);
+            fetching.resolves(sent(published(shipped.build + 1, downloaded)));
+            // As activate does.
+            await loadDatasetsAndDownloadNewer(github);
+            const asked = fetching.getCalls().map((call) => String(call.args[0]));
+            assert.ok(asked.includes(PUBLISHED_DATASETS_URL), `asked: ${asked.join(', ')}`);
+            for (const url of [DATASET_CATALOG_URL, DATASET_CATALOG_FALLBACK_URL]) {
+                assert.ok(!asked.includes(url), `${url} was asked at startup`);
+            }
         });
 
         test('a file that has not changed is not sent again', async function () {

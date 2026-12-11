@@ -30,10 +30,16 @@ export class MemoryWorkspace implements WorkspacePort {
     private readonly unreadable = new Set<string>();
     /** The folders whose searches fail. */
     private readonly unsearchable = new Set<string>();
+    /** Whether the next search of the whole workspace fails. */
+    private nextSearchFails = false;
+    /** What the next search of the whole workspace waits for, before it looks. */
+    private nextSearchWaitsFor: Promise<void> | undefined;
     /** What runs while a file is read, before its bytes come. */
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
     /** Each step that the sync reported, with its count. */
     readonly steps: [ScanStep, number][] = [];
+    /** How many times the sync searched the disk and read a file: a held search counts twice. */
+    readonly diskUse = { searches: 0, reads: 0 };
 
     /** Saves a file: its text as UTF-8, or its bytes. */
     save(uri: string, content: string | Uint8Array): void {
@@ -81,14 +87,41 @@ export class MemoryWorkspace implements WorkspacePort {
         this.unsearchable.add(folder);
     }
 
+    /** Makes the next search of the whole workspace fail, and the ones after it work. */
+    failNextSearch(): void {
+        this.nextSearchFails = true;
+    }
+
+    /**
+     * Holds the next search of the whole workspace, and the ones after it work at once. The
+     * search looks when the function returned is called, and finds the files saved by then.
+     */
+    holdNextSearch(): () => void {
+        let release!: () => void;
+        this.nextSearchWaitsFor = new Promise((resolve) => {
+            release = resolve;
+        });
+        return release;
+    }
+
     /** Runs `during` while the file is read, before its bytes come. */
     whileReading(uri: string, during: () => void | Promise<void>): void {
         this.duringReads.set(uri, during);
     }
 
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
+        this.diskUse.searches++;
         if (folder !== undefined && this.unsearchable.has(folder)) {
             return Promise.reject(new Error(`Cannot search ${folder}`));
+        }
+        if (folder === undefined && this.nextSearchFails) {
+            this.nextSearchFails = false;
+            return Promise.reject(new Error('Cannot search the workspace'));
+        }
+        const waitsFor = folder === undefined ? this.nextSearchWaitsFor : undefined;
+        if (waitsFor) {
+            this.nextSearchWaitsFor = undefined;
+            return waitsFor.then(() => this.findFiles(include, exclude));
         }
         const found = [...this.files.keys()].filter((file) => {
             if (!isUnder(file, this.root) || (folder !== undefined && !isUnder(file, folder))) {
@@ -104,6 +137,7 @@ export class MemoryWorkspace implements WorkspacePort {
     }
 
     async readFile(uri: string): Promise<Uint8Array> {
+        this.diskUse.reads++;
         await this.duringReads.get(uri)?.();
         const bytes = this.files.get(uri);
         if (!bytes || this.unreadable.has(uri)) {

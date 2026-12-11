@@ -559,6 +559,66 @@ suite('The document store', () => {
         });
     });
 
+    // A document whose file type goes out of use keeps its text, and nothing else, until it returns.
+    suite('A file type out of use and back', () => {
+        const skill = nodeFileType('metaskill', {});
+        const text = 'Fire:\n  Skills:\n  - skill:NoSuchSkill\n';
+        const outOfUse = () => undefined;
+        const inUse = () => skill;
+
+        test('while out of use, the document has no Nodes, marks or Findings; back in use, it has them from its text', () => {
+            store.replaceDocument(a, skill, text);
+            const before = warnings(a);
+            assert.ok(before.includes('Unresolved metaskill at Fire -> NoSuchSkill'));
+
+            store.readAllAgain(outOfUse);
+
+            assert.deepStrictEqual(store.nodesOf('metaskill'), []);
+            assert.strictEqual(store.getNode('metaskill', 'Fire'), undefined);
+            assert.deepStrictEqual(store.findingsOf(a), []);
+            assert.deepStrictEqual(warnings(a), []);
+            assert.strictEqual(store.nodeCount(), 0);
+
+            store.readAllAgain(inUse);
+
+            assert.strictEqual(store.getNode('metaskill', 'Fire')?.uri, a);
+            assert.deepStrictEqual(warnings(a), before);
+        });
+
+        test('back in use, an open document is read from the editor', () => {
+            store.replaceDocument(a, skill, text);
+            store.readAllAgain(outOfUse);
+
+            store.readAllAgain(inUse, () => 'Ice:\n  Skills: []\n');
+
+            assert.deepStrictEqual(
+                store.nodesOf('metaskill').map(({ name }) => name.text),
+                ['Ice']
+            );
+        });
+
+        test('a document out of use is among the documents under its folder, and is forgotten with it', () => {
+            store.replaceDocument(a, skill, text);
+            store.readAllAgain(outOfUse);
+
+            assert.deepStrictEqual(store.urisUnder(a), [a]);
+            store.forgetDocument(a);
+            store.readAllAgain(inUse);
+
+            assert.deepStrictEqual(store.nodesOf('metaskill'), []);
+        });
+
+        test('forgetting all forgets a document out of use too', () => {
+            store.replaceDocument(a, skill, text);
+            store.readAllAgain(outOfUse);
+
+            store.forgetAll();
+            store.readAllAgain(inUse);
+
+            assert.deepStrictEqual(store.nodesOf('metaskill'), []);
+        });
+    });
+
     suite('Marks an edit makes wrong', () => {
         const skill = nodeFileType('metaskill', { Skills: { type: 'list', description: '' } });
         // A delay on row 2, the CodeLens of B's parameter on row 3, a delay on row 5.

@@ -3,6 +3,7 @@ import './mochaSetup';
 // One bundle holds every test file: the web worker that runs the tests loads only this one.
 import './suite/bundledcopy.test';
 import './suite/downloads.test';
+import './suite/authorschemas.test';
 
 /** Called by VS Code for the Web, which @vscode/test-web runs (test/web/runTests.ts). */
 export function run(): Promise<void> {

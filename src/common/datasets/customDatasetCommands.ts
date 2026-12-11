@@ -1,15 +1,21 @@
 /**
- * The commands that add, remove and bundle Custom datasets, and the setting that lists them. The
+ * The commands that add, start, remove and bundle Custom datasets, and the setting that lists them. The
  * core reads the Custom datasets, in `customDatasets.ts`.
  */
 import path from 'path';
 
 import * as vscode from 'vscode';
 
-import { type MechanicDataset } from '../../core/datasets/ScribeMechanic';
+import { customDatasetUri } from '../../core/datasets/customDatasets';
+import { type CatalogEntry, downloadDatasetCatalog } from '../../core/datasets/datasetCatalog';
+import { startedCustomDataset } from '../../core/datasets/publishedDatasets';
 import { getLogger } from '../../core/log';
 import { changeCustomDatasetsSource } from '../migration/migration';
-import { CustomDatasetElementType, CustomDatasetSource } from '../../core/packageData';
+import {
+    BUNDLE_ENDING,
+    CUSTOM_DATASET_ENDING,
+    type CustomDatasetSource,
+} from '../../core/packageData';
 import { type CustomDataset } from '../../core/settings';
 
 const validConfigurationTargets = [
@@ -17,6 +23,36 @@ const validConfigurationTargets = [
     { label: 'Workspace', target: vscode.ConfigurationTarget.Workspace },
 ];
 
+/** What "Add Custom Dataset" can add, and how it adds each to the setting at that scope. */
+const sourceChoices: (vscode.QuickPickItem & {
+    add: (scope: vscode.ConfigurationTarget) => Promise<void>;
+})[] = [
+    {
+        label: 'File',
+        description: 'A Custom dataset or a Bundle on this computer',
+        add: addCustomDatasetFromFile,
+    },
+    {
+        label: 'URL',
+        description: 'A Custom dataset or a Bundle online',
+        add: addCustomDatasetFromLink,
+    },
+    {
+        label: 'From the Dataset catalog',
+        description: 'A Custom dataset or a Bundle that others publish',
+        add: addCustomDatasetFromCatalog,
+    },
+    {
+        label: 'New Custom Dataset',
+        description: `Start a ${CUSTOM_DATASET_ENDING} file with an example Mechanic, and add it`,
+        add: startCustomDataset,
+    },
+];
+
+/**
+ * Adds an entry without `elementType` to the setting: the loader reads the file by its content,
+ * a Custom dataset of the Dataset shape or a Bundle.
+ */
 export async function addCustomDataset() {
     getLogger().debug('addCustomDataset');
     const scope = await vscode.window
@@ -30,28 +66,19 @@ export async function addCustomDataset() {
     }
     getLogger().debug('addCustomDataset scope:', scope.toString());
 
-    const elementType = (await vscode.window.showQuickPick(CustomDatasetElementType, {
-        placeHolder: 'Select an element type',
-    })) as CustomDatasetElementType | undefined;
-
-    if (!elementType) {
-        return;
-    }
-    getLogger().debug('addCustomDataset elementType:', elementType);
-
-    const source = (await vscode.window.showQuickPick(CustomDatasetSource, {
+    const choice = await vscode.window.showQuickPick(sourceChoices, {
         placeHolder: 'Select a source',
-    })) as CustomDatasetSource | undefined;
+    });
 
-    if (!source) {
+    if (!choice) {
         return;
     }
-    getLogger().debug('addCustomDataset source:', source);
+    getLogger().debug('addCustomDataset source:', choice.label);
 
-    if (source === 'Link') {
-        return addCustomDatasetFromLink(elementType, scope);
-    }
+    await choice.add(scope);
+}
 
+async function addCustomDatasetFromFile(scope: vscode.ConfigurationTarget) {
     const fileUri = await vscode.window.showOpenDialog({
         canSelectMany: false,
         openLabel: 'Select a file',
@@ -67,33 +94,12 @@ export async function addCustomDataset() {
 
     getLogger().debug('addCustomDataset fileUri:', fileUri.join(', '));
 
-    //const mechanicDatasets : MechanicDataset[] = [];
     const validPaths: vscode.Uri[] = [];
 
     for (const uri of fileUri) {
         try {
             const fileContent = await vscode.workspace.fs.readFile(uri);
-            const data = Buffer.from(fileContent).toString('utf8');
-
-            if (elementType === 'Enum') {
-                const enumDataset = JSON.parse(data);
-                if (!enumDataset) {
-                    getLogger().error(
-                        'Dataset Enum data is empty or invalid',
-                        `Error parsing file content for ${uri}.`
-                    );
-                    continue;
-                }
-            } else {
-                const mechanicdataset = JSON.parse(data) as MechanicDataset;
-                if (!mechanicdataset) {
-                    getLogger().error(
-                        'Dataset Mechanic data is empty or invalid',
-                        `Error parsing file content for ${uri}.`
-                    );
-                    continue;
-                }
-            }
+            JSON.parse(Buffer.from(fileContent).toString('utf8'));
             getLogger().info(`File content loaded successfully.`);
             validPaths.push(uri);
         } catch (err) {
@@ -102,13 +108,41 @@ export async function addCustomDataset() {
     }
 
     for (const uri of validPaths) {
-        await finalizeCustomDatasetAddition(
-            elementType as CustomDatasetElementType,
-            source as CustomDatasetSource,
-            uri.toString(),
-            scope
-        );
+        await finalizeCustomDatasetAddition('File', uri.toString(), scope);
     }
+}
+
+/** Writes a new Custom dataset where the user says, adds it to the setting and opens it. */
+async function startCustomDataset(scope: vscode.ConfigurationTarget) {
+    const chosen = await vscode.window.showSaveDialog({
+        saveLabel: 'Start',
+        filters: { 'Custom Dataset': [CUSTOM_DATASET_ENDING.slice(1)] },
+    });
+
+    if (!chosen) {
+        return;
+    }
+
+    const file = withEnding(chosen, CUSTOM_DATASET_ENDING);
+    try {
+        const content = `${JSON.stringify(startedCustomDataset(), null, 2)}\n`;
+        await vscode.workspace.fs.writeFile(file, Buffer.from(content, 'utf8'));
+        getLogger().info(`Custom dataset started at: ${file.fsPath}`);
+    } catch (err) {
+        getLogger().error(err, `Error starting the custom dataset ${file.fsPath}`);
+        return;
+    }
+
+    await finalizeCustomDatasetAddition('File', file.toString(), scope);
+    await vscode.window.showTextDocument(file);
+}
+
+/** The file with this ending, as VS Code checks it: in place of `.json`, or after the name. */
+function withEnding(file: vscode.Uri, ending: string): vscode.Uri {
+    if (file.path.toLowerCase().endsWith(ending)) {
+        return file;
+    }
+    return file.with({ path: `${file.path.replace(/\.json$/i, '')}${ending}` });
 }
 
 export async function removeCustomDataset() {
@@ -126,17 +160,10 @@ export async function removeCustomDataset() {
     const [config, existingMappings] = getCustomDatasetConfiguration(scope?.target);
 
     const datasets = await vscode.window
-        .showQuickPick(
-            existingMappings.map((mapping) => ({
-                label: `${mapping.elementType} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
-                description: `Source: ${mapping.source}`,
-                mapping,
-            })),
-            {
-                placeHolder: 'Select a dataset to remove',
-                canPickMany: true,
-            }
-        )
+        .showQuickPick(existingMappings.map(pickerItem), {
+            placeHolder: 'Select a dataset to remove',
+            canPickMany: true,
+        })
         .then((selection) => selection?.map((item) => item.mapping));
 
     // Saving an unchanged list would give a Workspace without datasets of its own an empty one, hiding the Global ones.
@@ -156,10 +183,29 @@ export async function removeCustomDataset() {
     await config.update('customDatasets', existingMappings, scope.target);
 
     for (const dataset of datasets) {
-        getLogger().info(`Mapping removed: ${dataset.elementType} -> ${dataset.pathOrUrl}`);
+        getLogger().info(`Mapping removed: ${dataset.pathOrUrl}`);
     }
 }
 
+/**
+ * An entry as the pickers show it: by its file name, after its `elementType` if it has one, and
+ * where it is. An entry without `source` is read as a URL.
+ */
+function pickerItem(mapping: CustomDataset) {
+    const uri = vscode.Uri.parse(customDatasetUri(mapping.pathOrUrl));
+    const name = uri.path.split('/').pop();
+    const where = mapping.source === 'File' ? uri.fsPath : mapping.pathOrUrl;
+    return {
+        label: `${mapping.elementType ? `${mapping.elementType} ` : ''}${name} -> ${where}`,
+        description: `Source: ${mapping.source ?? 'Link'}`,
+        mapping,
+    };
+}
+
+/**
+ * Saves the chosen entries in a Bundle, each as it is, and may put an entry without `elementType`
+ * for the Bundle in their place in the setting.
+ */
 export async function createBundleDataset() {
     getLogger().debug('createBundleDataset');
     const scope = await vscode.window.showQuickPick(validConfigurationTargets, {
@@ -174,45 +220,27 @@ export async function createBundleDataset() {
 
     const [config, existingMappings] = getCustomDatasetConfiguration(scope?.target);
 
-    const datasets = await vscode.window.showQuickPick(
-        existingMappings.map((mapping) => ({
-            label: `${mapping.elementType} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
-            description: `Source: ${mapping.source}`,
-            mapping,
-        })),
-        {
-            placeHolder: 'Select datasets to bundle',
-            canPickMany: true,
-        }
-    );
+    const datasets = await vscode.window.showQuickPick(existingMappings.map(pickerItem), {
+        placeHolder: 'Select datasets to bundle',
+        canPickMany: true,
+    });
 
     if (!datasets) {
         return;
     }
 
-    const bundlePath = await vscode.window.showSaveDialog({
-        filters: {
-            'JSON Files': ['json'],
-        },
+    const chosen = await vscode.window.showSaveDialog({
+        filters: { Bundle: [BUNDLE_ENDING.slice(1)] },
     });
 
-    if (!bundlePath) {
+    if (!chosen) {
         return;
     }
 
+    const bundlePath = withEnding(chosen, BUNDLE_ENDING);
     getLogger().debug('createBundleDataset bundlePath:', bundlePath.fsPath);
 
-    const bundleData = datasets.map((dataset) => {
-        if (dataset.mapping.source === 'File') {
-            const bundleDir = path.dirname(bundlePath.fsPath);
-            const relativePath = path.relative(
-                bundleDir,
-                vscode.Uri.parse(dataset.mapping.pathOrUrl).fsPath
-            );
-            return { ...dataset.mapping, pathOrUrl: relativePath };
-        }
-        return dataset.mapping;
-    });
+    const bundleData = datasets.map((dataset) => inBundleAt(bundlePath, dataset.mapping));
 
     const shoudReplaceSelectedCustomDatasetsWithBundle = await vscode.window.showQuickPick(
         [
@@ -251,56 +279,108 @@ export async function createBundleDataset() {
                 existingMappings.splice(index, 1);
             }
         }
-        existingMappings.push({
-            elementType: 'Bundle',
-            source: 'File',
-            pathOrUrl: bundlePath.toString(),
-        });
+        existingMappings.push({ source: 'File', pathOrUrl: bundlePath.toString() });
         await config.update('customDatasets', existingMappings, scope?.target);
         getLogger().info('Selected custom datasets replaced with the new bundle');
     }
 }
 
-async function addCustomDatasetFromLink(elementtype: string, scope: vscode.ConfigurationTarget) {
+/**
+ * The entry as the Bundle at `bundle` lists it: a file by its path from the Bundle's folder, which
+ * starts with `.` as the loader asks of a relative path, unless it is on another drive.
+ */
+function inBundleAt(bundle: vscode.Uri, entry: CustomDataset): CustomDataset {
+    if (entry.source !== 'File') {
+        return entry;
+    }
+    const relative = path.relative(
+        path.dirname(bundle.fsPath),
+        vscode.Uri.parse(customDatasetUri(entry.pathOrUrl)).fsPath
+    );
+    if (path.isAbsolute(relative)) {
+        return entry;
+    }
+    const posix = relative.split(path.sep).join('/');
+    return { ...entry, pathOrUrl: posix.startsWith('../') ? posix : `./${posix}` };
+}
+
+async function addCustomDatasetFromLink(scope: vscode.ConfigurationTarget) {
     const pathOrUrl = await vscode.window.showInputBox({
-        placeHolder: 'Enter a path or URL',
-        prompt: 'Enter a path or URL',
+        placeHolder: 'https://example.com/mine.mythicdatasets.json',
+        prompt: 'Enter the URL of a Custom dataset or a Bundle',
     });
 
     if (!pathOrUrl) {
-        getLogger().info('No path or URL provided.');
+        getLogger().info('No URL provided.');
         return;
     }
 
     try {
-        // Parse the input as a URI
         const uri = vscode.Uri.parse(pathOrUrl);
-
-        // Pass the URI as a string to the finalize function
-        await finalizeCustomDatasetAddition(
-            elementtype as CustomDatasetElementType,
-            'Link',
-            uri.toString(),
-            scope
-        );
-
+        await finalizeCustomDatasetAddition('Link', uri.toString(), scope);
         getLogger().info(`Successfully added dataset from: ${uri.toString()}`);
     } catch (err) {
         getLogger().error(err, `Error adding dataset from link: ${pathOrUrl}`);
     }
 }
 
+/**
+ * Downloads the Dataset catalog, only now, and adds the `url` of the entry the user picks, with
+ * the source `Link`. The catalog's entries are reviewed when they are added, not when their data changes, as
+ * the list says (docs/adr/0003-the-dataset-catalog-links-to-custom-datasets-its-publishers-host.md).
+ */
+async function addCustomDatasetFromCatalog(scope: vscode.ConfigurationTarget) {
+    let catalog: CatalogEntry[];
+    try {
+        catalog = await vscode.window.withProgress(
+            { location: vscode.ProgressLocation.Window, title: 'Downloading the Dataset catalog' },
+            // The global fetch of the moment of the call, called as the browser asks.
+            () => downloadDatasetCatalog((input, init) => fetch(input, init))
+        );
+    } catch (err) {
+        getLogger().error(err, "Couldn't download the Dataset catalog: nothing was added");
+        return;
+    }
+
+    if (catalog.length === 0) {
+        getLogger().info('The Dataset catalog lists no Custom datasets yet.');
+        return;
+    }
+
+    const picked = await vscode.window.showQuickPick(catalog.map(catalogPickerItem), {
+        title: 'The Dataset catalog: each entry is reviewed when it is added, and its data can change afterwards',
+        placeHolder: 'Select a Custom dataset or a Bundle to add',
+        matchOnDescription: true,
+        matchOnDetail: true,
+    });
+
+    if (!picked) {
+        return;
+    }
+
+    await finalizeCustomDatasetAddition('Link', picked.entry.url, scope);
+}
+
+/** An entry of the catalog as the picker shows it: its name, Plugins and license, and what it adds. */
+function catalogPickerItem(entry: CatalogEntry) {
+    return {
+        label: entry.name,
+        description: `${entry.plugins.join(', ')} · ${entry.license}`,
+        detail: entry.description,
+        entry,
+    };
+}
+
 async function finalizeCustomDatasetAddition(
-    elementType: CustomDatasetElementType,
     source: CustomDatasetSource,
     pathOrUrl: string,
     scope: vscode.ConfigurationTarget
 ) {
-    const [config, existingMappings] = getCustomDatasetConfiguration();
-    existingMappings.push({ elementType, source, pathOrUrl });
-    await config.update('customDatasets', existingMappings, scope);
+    // The scope's own entries: the merged value would copy those of another scope into this one.
+    const [config, existingMappings] = getCustomDatasetConfiguration(scope);
+    await config.update('customDatasets', [...existingMappings, { source, pathOrUrl }], scope);
 
-    getLogger().info(`Mapping added: ${elementType} -> ${pathOrUrl}`);
+    getLogger().info(`Mapping added: ${pathOrUrl}`);
 }
 
 function getCustomDatasetConfiguration(

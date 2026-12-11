@@ -6,15 +6,16 @@ import {
 } from 'vscode-languageserver-types';
 
 import { retriggerCompletionsCommand } from '../completionCommands';
+import { getSettings } from '../settings';
 import { generateNumbersInRange } from '../utils/schemautils';
 import { MythicAttribute } from './ScribeMechanic';
 import { getScribeEnumHandler } from './ScribeEnum';
 import {
     type BuiltInDatasets,
-    datasetName,
     META_DATASETS,
     META_KEYWORDS_DATASET,
     PLACEHOLDERS_FOLDER,
+    placeholdersPlugin,
 } from './publishedDatasets';
 import { MetaKeyword, PlaceholderDataset } from './types/Placeholder';
 
@@ -562,11 +563,16 @@ export function mergePlaceholderDatasets(
     return Object.assign({}, ...sorted.map(({ dataset }) => dataset));
 }
 
-/** The Placeholder Datasets and the Meta keyword Dataset, read. */
-export interface PlaceholderFiles {
+/** The Placeholder Datasets of Custom datasets and their Meta keywords, read. */
+export interface CustomPlaceholderFiles {
     metaKeywords: MetaKeyword[];
-    plugins: string[];
+    /** Each under its Plugin, the name of its file as written. */
     datasets: { plugin: string; dataset: PlaceholderDataset }[];
+}
+
+/** The Placeholder Datasets and the Meta keyword Dataset, read. */
+export interface PlaceholderFiles extends CustomPlaceholderFiles {
+    plugins: string[];
 }
 
 export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
@@ -577,7 +583,7 @@ export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
             .pathsIn(PLACEHOLDERS_FOLDER)
             .filter((path) => path !== META_KEYWORDS_DATASET)
             .map((path) => ({
-                plugin: datasetName(path),
+                plugin: placeholdersPlugin(path),
                 dataset: datasets.object<PlaceholderDataset>(path),
             })),
     };
@@ -585,10 +591,64 @@ export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
 
 /**
  * Puts the placeholders of a new set of Datasets in use, once its Enums are: their names are
- * segments of placeholders. The Placeholder Datasets, one per Plugin, are merged by
- * {@link mergePlaceholderDatasets}.
+ * segments of placeholders. Those of the Plugins that `MythicScribe.enabledPlugins` turns off are
+ * left out. The built-in Placeholder Datasets, one per Plugin, are merged by
+ * {@link mergePlaceholderDatasets}; then those of the Custom datasets, in the order they come, a
+ * later one's Placeholder winning whatever their Plugin. The Custom Placeholders win over the
+ * built-in ones, and the Custom Meta keywords over the built-in ones of their keyword, a later one
+ * winning.
  */
-export function setPlaceholders({ metaKeywords, plugins, datasets }: PlaceholderFiles): void {
-    initializePlaceholders(mergePlaceholderDatasets(datasets, plugins));
-    initializeMetaKeywords(metaKeywords);
+export function setPlaceholders(builtIn: PlaceholderFiles, custom: CustomPlaceholderFiles): void {
+    const enabled = ({ plugin }: { plugin: string }) => getSettings().isPluginEnabled(plugin);
+    const merged = mergePlaceholderDatasets(builtIn.datasets.filter(enabled), builtIn.plugins);
+    const customMerged: PlaceholderDataset = Object.assign(
+        {},
+        ...custom.datasets.filter(enabled).map(({ dataset }) => dataset)
+    );
+    initializePlaceholders(withCustomPlaceholders(merged, customMerged));
+    initializeMetaKeywords(withCustomMetaKeywords(builtIn.metaKeywords, custom.metaKeywords));
+}
+
+/**
+ * The built-in Placeholders with the Custom ones: a Custom Placeholder replaces the built-in one
+ * of its name, in its place, and its name is no longer an alias of a built-in one; the others
+ * follow. Placeholders are read without case, so names are compared without it.
+ */
+function withCustomPlaceholders(
+    builtIn: PlaceholderDataset,
+    custom: PlaceholderDataset
+): PlaceholderDataset {
+    const customNames = new Set(Object.keys(custom).map((name) => name.toLowerCase()));
+    const isCustom = (name: string) => customNames.has(name.toLowerCase());
+    const notPlaced = new Map(
+        Object.entries(custom).map((entry) => [entry[0].toLowerCase(), entry])
+    );
+    const merged: PlaceholderDataset = {};
+    for (const [name, placeholder] of Object.entries(builtIn)) {
+        if (!isCustom(name)) {
+            merged[name] = {
+                ...placeholder,
+                aliases: placeholder.aliases.filter((alias) => !isCustom(alias)),
+            };
+            continue;
+        }
+        const replacing = notPlaced.get(name.toLowerCase());
+        if (replacing) {
+            notPlaced.delete(name.toLowerCase());
+            merged[replacing[0]] = replacing[1];
+        }
+    }
+    for (const [name, placeholder] of notPlaced.values()) {
+        merged[name] = placeholder;
+    }
+    return merged;
+}
+
+/** The built-in Meta keywords with the Custom ones: one of a built-in keyword replaces it. */
+function withCustomMetaKeywords(builtIn: MetaKeyword[], custom: MetaKeyword[]): MetaKeyword[] {
+    const byKeyword = new Map<string, MetaKeyword>();
+    for (const metaKeyword of [...builtIn, ...custom]) {
+        byKeyword.set(metaKeyword.keyword.toLowerCase(), metaKeyword);
+    }
+    return [...byKeyword.values()];
 }

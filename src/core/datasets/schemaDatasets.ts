@@ -10,7 +10,7 @@ import {
     SchemaElementTypes,
 } from '../objectInfos';
 import { getLogger } from '../log';
-import { type BuiltInDatasets, SCHEMAS_FOLDER } from './publishedDatasets';
+import { type BuiltInDatasets, SCHEMAS_FOLDER, schemaName } from './publishedDatasets';
 import { convertSchema, SchemaSources } from './schemaConversion';
 import { getScribeEnumHandler } from './ScribeEnum';
 import { LineObjectType, lineObjectTypes, SchemaDataset } from './types/Schema';
@@ -142,11 +142,6 @@ function replaceArray<T>(array: T[], values: T[]): void {
     array.splice(0, array.length, ...values);
 }
 
-/** The name of a Schema: its path below the folder of the Schemas. */
-function getSchemaName(path: string): string {
-    return path.slice(SCHEMAS_FOLDER.length + 1).replace(/\.json$/, '');
-}
-
 /** A Schema file of the Datasets, read. */
 export interface SchemaFile {
     name: string;
@@ -155,9 +150,23 @@ export interface SchemaFile {
 
 export function readSchemaDatasets(datasets: BuiltInDatasets): SchemaFile[] {
     return datasets.pathsIn(SCHEMAS_FOLDER).map((path) => ({
-        name: getSchemaName(path),
+        name: schemaName(path),
         data: datasets.object<SchemaDataset>(path),
     }));
+}
+
+/**
+ * The Schemas with those of the Custom datasets merged in, by Option: a Custom option replaces
+ * the whole built-in one of its key, and adds itself beside the others; a Schema of a new name is
+ * added. A Custom option at the key of a built-in Alias is its own option, as a key of a section
+ * wins over an Alias (`withAliases` in `schemaConversion.ts`).
+ */
+export function withCustomSchemas(builtIn: SchemaFile[], custom: SchemaFile[]): SchemaFile[] {
+    const merged = new Map(builtIn.map(({ name, data }) => [name, data]));
+    for (const { name, data } of custom) {
+        merged.set(name, { ...merged.get(name), ...data });
+    }
+    return [...merged].map(([name, data]) => ({ name, data }));
 }
 
 /** The names of the Schemas that the Datasets in use have. */

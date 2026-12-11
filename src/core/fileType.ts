@@ -26,39 +26,54 @@ export interface FileTypeInfo {
     triggerTypes: Map<string, string[]>;
 }
 
-/** The file types of the Datasets in use, in the order of their list. */
+/**
+ * The file types of the Datasets in use, in the order of their list: those whose Plugin
+ * `MythicScribe.enabledPlugins` turns off too, as they still take the files they match.
+ */
 let fileTypes: Record<string, FileType> = {};
-/** Each file type, in the order of the list of file types. */
-let fileTypeInfos: Record<string, FileTypeInfo> = {};
+/** Each file type whose Plugin is on, in the order of the list of file types. */
+let enabledFileTypeInfos: Record<string, FileTypeInfo> = {};
 
 /** The file type of each document asked about, or `null` for a MythicMobs file with none. */
 const known = new Map<string, FileTypeInfo | null | undefined>();
 
-/** Puts the file types of a new set of Datasets in use. Its Schemas are in use already. */
+/**
+ * Puts the file types of a new set of Datasets in use. Its Schemas are in use already. A file
+ * type whose Plugin is off gives the files it matches no file type, and is no kind of Node; the
+ * Datasets are loaded again when the setting changes.
+ */
 export function setFileTypes(types: Record<string, FileType>): void {
     fileTypes = types;
-    fileTypeInfos = Object.fromEntries(
-        Object.entries(types).map(([key, fileType]) => {
-            const name = fileType.schema ?? key;
-            return [
-                key,
-                {
+    const settings = getSettings();
+    enabledFileTypeInfos = Object.fromEntries(
+        Object.entries(types)
+            .filter(([, fileType]) => settings.isPluginEnabled(fileType.plugin))
+            .map(([key, fileType]) => {
+                const name = fileType.schema ?? key;
+                return [
                     key,
-                    schema: getFileSchema(key, fileType),
-                    kind: fileType.nodes ? key : undefined,
-                    lineKeys: (lines: LineObjectType) => getLineKeys(name, lines),
-                    triggerTypes: getTriggerTypes(name),
-                },
-            ];
-        })
+                    {
+                        key,
+                        schema: getFileSchema(key, fileType),
+                        kind: fileType.nodes ? key : undefined,
+                        lineKeys: (lines: LineObjectType) => getLineKeys(name, lines),
+                        triggerTypes: getTriggerTypes(name),
+                    },
+                ];
+            })
     );
     known.clear();
 }
 onSettingsChange(() => known.clear());
 
-/** Whether a name is a kind of Node in the Datasets in use: a File type with `nodes`. */
+/**
+ * Whether a name is a kind of Node in the Datasets in use: a File type with `nodes`, whose Plugin
+ * is on.
+ */
 export function isNodeKind(name: string): boolean {
-    return Object.hasOwn(fileTypes, name) && fileTypes[name].nodes === true;
+    return (
+        Object.hasOwn(enabledFileTypeInfos, name) && enabledFileTypeInfos[name].kind !== undefined
+    );
 }
 
 /** The Enum of a kind's Built-in names: its File type's `builtInNames`, if it has one. */
@@ -88,9 +103,16 @@ function lookUp(uri: string): FileTypeInfo | null | undefined {
             ])
         ),
     });
-    const info = found && (found.type ? fileTypeInfos[found.type] : null);
+    const info = found && infoOf(found.type);
     known.set(uri, info);
     return info;
+}
+
+/** The file type of this key, or `null` for none: no key, or a file type whose Plugin is off. */
+function infoOf(key: string | undefined): FileTypeInfo | null {
+    return key !== undefined && Object.hasOwn(enabledFileTypeInfos, key)
+        ? enabledFileTypeInfos[key]
+        : null;
 }
 
 /** Whether a document is a MythicMobs file, with a file type or not. */
