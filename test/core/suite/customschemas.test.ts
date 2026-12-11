@@ -14,6 +14,7 @@ import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { type ComposedEnum } from '../../../src/core/datasets/types/Enum';
 import { type SchemaDataset } from '../../../src/core/datasets/types/Schema';
+import { VERSIONLESS_ENUMS_FOLDER } from '../../../src/core/datasets/publishedDatasets';
 import { getSchema } from '../../../src/core/datasets/schemaDatasets';
 import { getFileType, getNodeFileType } from '../../../src/core/fileType';
 import { findLinks } from '../../../src/core/links';
@@ -243,7 +244,7 @@ suite('Custom Schemas, File types and Composed Enums', () => {
 
         test('one at the name of an Enum that is not composed is left out and logged', async function () {
             this.timeout(60000);
-            const [enumPath] = shippedDatasets().pathsIn('mythic');
+            const [enumPath] = shippedDatasets().pathsIn(VERSIONLESS_ENUMS_FOLDER);
             const name = path.basename(enumPath, '.json');
             const before = valuesOf(name);
             await load({

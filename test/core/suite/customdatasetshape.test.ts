@@ -10,9 +10,11 @@ import { isConditionAction } from '../../../src/core/datasets/conditionActions';
 import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import {
     CONDITION_ACTIONS_DATASET,
+    MECHANIC_FOLDERS,
     META_DATASETS,
     META_KEYWORDS_DATASET,
     PLACEHOLDERS_FOLDER,
+    VERSIONLESS_ENUMS_FOLDER,
 } from '../../../src/core/datasets/publishedDatasets';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
@@ -210,7 +212,7 @@ suite('Custom datasets in the Dataset shape', () => {
 
     test('a Mechanic at a built-in path with a built-in name replaces it, and one at a new path is added', async function () {
         this.timeout(60000);
-        const [builtInPath] = shippedDatasets().pathsIn('mechanics');
+        const [builtInPath] = shippedDatasets().pathsIn(MECHANIC_FOLDERS.mechanic);
         const [builtIn] = shippedDatasets().list<{ name: string[] }>(builtInPath);
         const [name] = builtIn.name;
         await load(
@@ -234,7 +236,7 @@ suite('Custom datasets in the Dataset shape', () => {
 
     test('an Enum value of a built-in Enum is replaced, and the others stay', async function () {
         this.timeout(60000);
-        const [builtInPath] = shippedDatasets().pathsIn('mythic');
+        const [builtInPath] = shippedDatasets().pathsIn(VERSIONLESS_ENUMS_FOLDER);
         const builtIn = Object.keys(shippedDatasets().object(builtInPath));
         const identifier = path.basename(builtInPath, '.json');
         const [replaced] = builtIn;
