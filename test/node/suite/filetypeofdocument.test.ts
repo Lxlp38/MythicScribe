@@ -3,7 +3,7 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
-import { waitForMythicScript } from '..';
+import { waitFor, waitForMythicScript } from '..';
 
 // The extension itself runs here: each provider asks the file type of the document it is given.
 suite('The file type of a document', () => {
@@ -68,19 +68,6 @@ suite('The file type of a document', () => {
         );
     }
 
-    /** Asks until `ok` holds, as settings and data change in the background. */
-    async function eventually(ask: () => Promise<string[]>, ok: (found: string[]) => boolean) {
-        let found: string[] = [];
-        for (let i = 0; i < 50; i++) {
-            found = await ask();
-            if (ok(found)) {
-                break;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-        return found;
-    }
-
     suiteSetup(async function () {
         this.timeout(60000);
         await vscode.extensions.getExtension('Lxlp.mythicscribe')!.activate();
@@ -90,11 +77,12 @@ suite('The file type of a document', () => {
             .update('wordBasedSuggestions', 'off', global);
         // The data loads in the background.
         const mob = await open(MOB, 'a:\n  ');
-        const found = await eventually(
+        await waitFor(
+            'the data to load: `BossBar` among the completions of a mob',
             () => completions(mob, NEW_LINE),
-            (labels) => labels.includes('BossBar')
+            (labels) => labels.includes('BossBar'),
+            30000
         );
-        assert.ok(found.includes('BossBar'), `the data did not load: ${found.slice(0, 40)}`);
     });
 
     suiteTeardown(() =>
@@ -106,17 +94,28 @@ suite('The file type of a document', () => {
     test('two documents side by side each get the Schema of their own file type', async () => {
         const mob = await open(MOB, 'a:\n  Health: 1\n  ');
         const item = await open(ITEM, 'a:\n  Id: STONE\n  ', vscode.ViewColumn.Two);
-        // The item is in focus; the mob is asked first.
-        const below = new vscode.Position(2, 2);
-        const ofMob = await completions(mob, below);
-        assert.ok(ofMob.includes('BossBar'), ofMob.slice(0, 40).join());
-        assert.ok(!ofMob.includes('Lore'), ofMob.slice(0, 40).join());
-        const ofItem = await completions(item, below);
-        assert.ok(ofItem.includes('Lore'), ofItem.slice(0, 40).join());
-        assert.ok(!ofItem.includes('BossBar'), ofItem.slice(0, 40).join());
+        try {
+            // The item is in focus; the mob is asked first.
+            const below = new vscode.Position(2, 2);
+            const ofMob = await completions(mob, below);
+            assert.ok(ofMob.includes('BossBar'), ofMob.slice(0, 40).join());
+            assert.ok(!ofMob.includes('Lore'), ofMob.slice(0, 40).join());
+            const ofItem = await completions(item, below);
+            assert.ok(ofItem.includes('Lore'), ofItem.slice(0, 40).join());
+            assert.ok(!ofItem.includes('BossBar'), ofItem.slice(0, 40).join());
 
-        assert.match(await hover(mob, new vscode.Position(1, 4)), /Health/);
-        assert.match(await hover(item, new vscode.Position(1, 3)), /\bId\b/);
+            assert.match(await hover(mob, new vscode.Position(1, 4)), /Health/);
+            assert.match(await hover(item, new vscode.Position(1, 3)), /\bId\b/);
+        } finally {
+            // While the test window is not in the foreground, VS Code can keep the editor of
+            // the second column as the active editor, whatever the tests show after it in the
+            // first: the extension would then switch, and document, the wrong document.
+            await vscode.window.tabGroups.close(
+                vscode.window.tabGroups.all.filter(
+                    ({ viewColumn }) => viewColumn !== vscode.ViewColumn.One
+                )
+            );
+        }
     });
 
     test('a YAML file outside MythicMobs gets no suggestions or hovers', async () => {
@@ -148,7 +147,8 @@ suite('The file type of a document', () => {
             const text = 'a:\n  Skills:\n  - skill:LinkTarget\n';
             const at = new vscode.Position(2, 12);
             const inside = await open(MOB, text);
-            const found = await eventually(
+            const found = await waitFor(
+                'the Link to `LinkTarget` in a file of MythicMobs',
                 async () => (await links(inside, at)).map(String),
                 (targets) => targets.length > 0
             );
@@ -179,12 +179,14 @@ suite('The file type of a document', () => {
             global
         );
         try {
-            const found = await eventually(() => completions(spawn, NEW_LINE), isMob);
-            assert.ok(isMob(found), found.slice(0, 40).join());
+            await waitFor('the completions of a mob', () => completions(spawn, NEW_LINE), isMob);
         } finally {
             await config.update('fileRegex', undefined, global);
         }
-        const found = await eventually(() => completions(spawn, NEW_LINE), isSpawn);
-        assert.ok(isSpawn(found), found.slice(0, 40).join());
+        await waitFor(
+            'the completions of a random spawn again',
+            () => completions(spawn, NEW_LINE),
+            isSpawn
+        );
     });
 });

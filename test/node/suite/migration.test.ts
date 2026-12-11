@@ -8,6 +8,7 @@ import {
     changeCustomDatasetsSource,
     migrateDiagnosticsPolicy,
 } from '../../../src/common/migration/migration';
+import { waitFor } from '..';
 
 suite('Config Migration', () => {
     let getConfigurationStub: sinon.SinonStub;
@@ -331,13 +332,18 @@ suite('The migration of diagnosticsPolicy in a real settings file', () => {
 
     /** Waits until the settings give `diagnosticsPolicy` a value in the user's scope, or not. */
     async function untilPolicyIs(set: boolean): Promise<void> {
-        for (let i = 0; i < 50; i++) {
-            if ((settings().inspect('diagnosticsPolicy')?.globalValue !== undefined) === set) {
-                return;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-        assert.fail(`diagnosticsPolicy is ${set ? 'still not' : 'still'} in the user's settings`);
+        await waitFor(
+            `diagnosticsPolicy ${set ? 'to be' : 'to leave'} the user's settings`,
+            () => settings().inspect('diagnosticsPolicy')?.globalValue !== undefined,
+            (isSet) => isSet === set
+        );
+    }
+
+    /** The user's settings.json, once it is open: `<user data>/User/settings.json`. */
+    function userSettings(): vscode.TextDocument | undefined {
+        return vscode.workspace.textDocuments.find(({ uri }) =>
+            uri.path.endsWith('/User/settings.json')
+        );
     }
 
     teardown(async () => {
@@ -348,8 +354,12 @@ suite('The migration of diagnosticsPolicy in a real settings file', () => {
     test('removes the key from the user settings.json, and turns the Checks it turned on to "warning"', async function () {
         this.timeout(20000);
         await vscode.commands.executeCommand('workbench.action.openSettingsJson');
-        const document = vscode.window.activeTextEditor?.document;
-        assert.ok(document, 'the user settings.json did not open');
+        // Found by its path, not as the active editor: that can still be another test's document.
+        const document = await waitFor(
+            'the user settings.json to open',
+            userSettings,
+            (found) => found !== undefined
+        );
         const before = document.getText();
         const parsed = before.trim() === '' ? {} : (JSON.parse(before) as Record<string, unknown>);
         const edit = new vscode.WorkspaceEdit();

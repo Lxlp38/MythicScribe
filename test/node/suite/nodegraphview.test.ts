@@ -5,7 +5,7 @@ import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 
 import type { MythicScribeApi } from '../../../src/MythicScribe';
-import { waitForMythicScript } from '..';
+import { waitFor, waitForMythicScript } from '..';
 
 /** What the extension sends the webview of the graph. */
 interface GraphData {
@@ -41,18 +41,16 @@ suite('The graph view', () => {
         const document = await vscode.workspace.openTextDocument(uri);
         await vscode.window.showTextDocument(document);
         await waitForMythicScript(document);
-        for (let i = 0; i < 50; i++) {
-            const found = await vscode.commands.executeCommand<unknown[]>(
-                'vscode.executeDefinitionProvider',
-                uri,
-                at
-            );
-            if (found.length > 0) {
-                return;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-        assert.fail(`the scan did not find the Node at ${uri.path}:${at.line}`);
+        await waitFor(
+            `the scan to find the Node at ${uri.path}:${at.line}`,
+            () =>
+                vscode.commands.executeCommand<unknown[]>(
+                    'vscode.executeDefinitionProvider',
+                    uri,
+                    at
+                ),
+            (found) => found.length > 0
+        );
     }
 
     /** A webview panel that keeps what the extension posts. */

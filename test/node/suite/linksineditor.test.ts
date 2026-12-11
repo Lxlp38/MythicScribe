@@ -3,7 +3,7 @@ import * as path from 'path';
 
 import * as vscode from 'vscode';
 
-import { waitForMythicScript } from '..';
+import { waitFor, waitForMythicScript } from '..';
 
 // The extension itself runs here, on the data it ships with: Go to Definition, hover and the
 // warnings all find Links with one module.
@@ -20,6 +20,12 @@ suite('Links in the editor', () => {
             vscode.Uri.file(path.join(root, file))
         );
         const editor = await vscode.window.showTextDocument(document);
+        // The extension's commands, such as the CodeLens's, edit the active editor.
+        await waitFor(
+            `${file} to be the active editor`,
+            () => vscode.window.activeTextEditor?.document.uri.toString(),
+            (active) => active === document.uri.toString()
+        );
         await waitForMythicScript(document);
         await editor.edit((edit) =>
             edit.replace(new vscode.Range(0, 0, document.lineCount, 0), text)
@@ -67,23 +73,11 @@ suite('Links in the editor', () => {
         return vscode.languages.getDiagnostics(document.uri).map(({ message }) => message);
     }
 
-    /** Asks until `ok` holds, as the scan runs in the background. */
-    async function eventually<T = string>(ask: () => Promise<T[]>, ok: (found: T[]) => boolean) {
-        let found: T[] = [];
-        for (let i = 0; i < 50; i++) {
-            found = await ask();
-            if (ok(found)) {
-                break;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 100));
-        }
-        return found;
-    }
-
     /** Opens the text, and waits until the scan found the Link at the `at`th `word`. */
     async function scanned(file: string, text: string, word: string, at = 0) {
         const document = await open(file, text);
-        const found = await eventually(
+        const found = await waitFor(
+            `the scan to find the Link at ${word}`,
             () => targets(document, find(document, word, at)),
             (lines) => lines.length > 0
         );
@@ -158,7 +152,8 @@ suite('Links in the editor', () => {
         test('a droptable named in `Drops`', async () => {
             const text = 'MyTable:\n  Drops:\n  - STONE 1\nOther:\n  Drops:\n  - MyTable 1\n';
             const document = await open(DROPS, text);
-            const found = await eventually(
+            const found = await waitFor(
+                'the Link at the second `MyTable`',
                 () => targets(document, find(document, 'MyTable', 1)),
                 (lines) => lines.length > 0
             );
@@ -174,7 +169,8 @@ suite('Links in the editor', () => {
                     'vscode.executeCodeLensProvider',
                     document.uri
                 );
-            const found = await eventually(
+            const found = await waitFor(
+                'the CodeLens of the metaskill',
                 async () =>
                     (await lenses()).map(
                         ({ range, command }) => `${range.start.line} ${command?.title}`
@@ -185,18 +181,20 @@ suite('Links in the editor', () => {
 
             const [{ command }] = await lenses();
             await vscode.commands.executeCommand(command!.command, ...command!.arguments!);
-            const written = await eventually(
-                async () => [document.lineAt(3).text],
-                ([line]) => line !== 'Ask:'
+            const written = await waitFor(
+                'the documentation to be written above `Ask:`',
+                () => document.lineAt(3).text,
+                (line) => line !== 'Ask:'
             );
-            assert.deepStrictEqual(written, ['# @mechanic  ']);
+            assert.strictEqual(written, '# @mechanic  ');
         });
 
         test('Go to Definition lists each file that defines the name', async () => {
             const second = await createFile('mobs/secondmob.yml', 'Zed:\n  Health: 2\n');
             try {
                 const document = await open(MOB, 'Zed:\n  Health: 1\nRider:\n  Mount: Zed\n');
-                const found = await eventually(
+                const found = await waitFor(
+                    'the Links to both files that define `Zed`',
                     () => targets(document, find(document, 'Zed', 1)),
                     (lines) => lines.length > 1
                 );
@@ -236,22 +234,25 @@ suite('Links in the editor', () => {
         test('a change of the level of a Check shows at once, with the Check as code', async () => {
             const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n');
             const missing = 'missing-node: Unresolved mob at a -> NoSuchNode';
-            const shown = await eventually(
-                async () => entries(document),
+            const shown = await waitFor(
+                'the Finding of `NoSuchNode`',
+                () => entries(document),
                 (found) => found.length > 0
             );
             assert.deepStrictEqual(shown, [`Warning ${missing}`]);
 
             await settings().update('checks', { ...atWarning, 'missing-node': 'error' }, global);
-            const errors = await eventually(
-                async () => entries(document),
+            const errors = await waitFor(
+                'the Finding to be an error',
+                () => entries(document),
                 (found) => found.some((entry) => entry.startsWith('Error'))
             );
             assert.deepStrictEqual(errors, [`Error ${missing}`]);
 
             await settings().update('checks', { ...atWarning, 'missing-node': 'off' }, global);
-            const none = await eventually(
-                async () => entries(document),
+            const none = await waitFor(
+                'the Finding to go, its Check off',
+                () => entries(document),
                 (found) => found.length === 0
             );
             assert.deepStrictEqual(none, []);
@@ -264,26 +265,29 @@ suite('Links in the editor', () => {
             const plugins = settings().inspect('enabledPlugins')?.globalValue;
             const document = await open(SKILL, 'a:\n  Skills:\n  - model{m=x} @self\n');
             /** Waits until the entries satisfy `ok`: a load of the Datasets takes seconds. */
-            const shown = async (ok: (found: string[]) => boolean) => {
-                for (let i = 0; i < 300 && !ok(entries(document)); i++) {
-                    await new Promise((resolve) => setTimeout(resolve, 100));
-                }
-                return entries(document);
-            };
+            const shown = (what: string, ok: (found: string[]) => boolean) =>
+                waitFor(what, () => entries(document), ok, 30000);
             try {
-                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+                assert.deepStrictEqual(
+                    await shown('no Finding', (found) => found.length === 0),
+                    []
+                );
 
                 await settings().update(
                     'enabledPlugins',
                     { ...(plugins as object), ModelEngine: false },
                     global
                 );
-                assert.deepStrictEqual(await shown((found) => found.length > 0), [
+                const disabled = 'the Finding of `model`, its plugin off';
+                assert.deepStrictEqual(await shown(disabled, (found) => found.length > 0), [
                     'Warning disabled-plugin-name: `model` is a mechanic of ModelEngine, which is disabled in `MythicScribe.enabledPlugins`.',
                 ]);
 
                 await settings().update('enabledPlugins', plugins, global);
-                assert.deepStrictEqual(await shown((found) => found.length === 0), []);
+                assert.deepStrictEqual(
+                    await shown('the Finding to go, its plugin on', (found) => found.length === 0),
+                    []
+                );
             } finally {
                 await settings().update('enabledPlugins', plugins, global);
             }
@@ -291,8 +295,9 @@ suite('Links in the editor', () => {
 
         test('the quick fix of a Finding writes the line comment, which silences it', async () => {
             const document = await open(MOB, 'a:\n  Mount: NoSuchNode\n  Health: 1\n');
-            const [diagnostic] = await eventually(
-                async () => vscode.languages.getDiagnostics(document.uri),
+            const [diagnostic] = await waitFor(
+                'the Finding of `NoSuchNode`',
+                () => vscode.languages.getDiagnostics(document.uri),
                 (found) => found.length > 0
             );
             const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
@@ -308,8 +313,9 @@ suite('Links in the editor', () => {
                 document.getText(),
                 'a:\n  # mythicscribe-disable-next-line missing-node\n  Mount: NoSuchNode\n  Health: 1\n'
             );
-            const left = await eventually(
-                async () => entries(document),
+            const left = await waitFor(
+                'the Finding to go, silenced by the line comment',
+                () => entries(document),
                 (found) => found.length === 0
             );
             assert.deepStrictEqual(left, []);
@@ -318,25 +324,26 @@ suite('Links in the editor', () => {
         /** The warnings of the text, once the one about `NoSuchNode` is there. */
         async function warningsOf(file: string, text: string): Promise<string[]> {
             const document = await open(file, text);
-            const found = await eventually(
-                async () => warnings(document),
+            return waitFor(
+                'the warning of `NoSuchNode`',
+                () => warnings(document),
                 (messages) => messages.some((message) => message.includes('NoSuchNode'))
             );
-            assert.ok(found.length > 0, 'the scan gave no warnings');
-            return found;
         }
 
         test('deleting a file takes its warnings away (B10)', async () => {
             const uri = await createFile('mobs/deletedmob.yml', 'a:\n  Mount: NoSuchNode\n');
-            const shown = await eventually(
+            const shown = await waitFor(
+                'the warning of the new file',
                 async () => warnings(await vscode.workspace.openTextDocument(uri)),
                 (messages) => messages.length > 0
             );
             assert.deepStrictEqual(shown, ['Unresolved mob at a -> NoSuchNode']);
 
             await deleteFile(uri);
-            const left = await eventually(
-                async () => vscode.languages.getDiagnostics(uri).map(({ message }) => message),
+            const left = await waitFor(
+                'the warnings of the deleted file to go',
+                () => vscode.languages.getDiagnostics(uri).map(({ message }) => message),
                 (messages) => messages.length === 0
             );
             assert.deepStrictEqual(left, []);

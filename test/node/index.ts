@@ -1,5 +1,7 @@
 /* eslint-disable no-console */
+import * as assert from 'assert';
 import * as path from 'path';
+import { inspect } from 'util';
 
 import { globSync } from 'glob'; // Use globSync for synchronous file matching
 import Mocha from 'mocha';
@@ -59,13 +61,54 @@ export async function run(): Promise<void> {
     });
 }
 
-export async function waitForMythicScript(document: vscode.TextDocument) {
-    for (let i = 0; i < 100; i++) {
-        if (document.languageId === 'mythicscript') {
-            break;
+/**
+ * Asks until `ok` holds, and returns that answer: the extension scans, loads its Datasets and
+ * runs its commands in the background, so a test waits for what it checks. When `ok` does not hold
+ * within `ms`, fails with `what` it waited for and the last answer, rather than handing that answer
+ * on to an assertion that would fail without saying why.
+ */
+export async function waitFor<T, Found extends T>(
+    what: string,
+    ask: () => T | PromiseLike<T>,
+    ok: (found: T) => found is Found,
+    ms?: number
+): Promise<Found>;
+export async function waitFor<T>(
+    what: string,
+    ask: () => T | PromiseLike<T>,
+    ok: (found: T) => boolean,
+    ms?: number
+): Promise<T>;
+export async function waitFor<T>(
+    what: string,
+    ask: () => T | PromiseLike<T>,
+    ok: (found: T) => boolean,
+    ms = 5000
+): Promise<T> {
+    const deadline = Date.now() + ms;
+    for (;;) {
+        const found = await ask();
+        if (ok(found)) {
+            return found;
         }
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        if (Date.now() >= deadline) {
+            const last = inspect(found, { depth: 3, breakLength: Infinity }).slice(0, 500);
+            assert.fail(`waited ${ms} ms for ${what}; the last answer was ${last}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
     }
+}
+
+/**
+ * Waits until the extension has switched the document to MythicScript, which it does when the
+ * document becomes the active editor.
+ */
+export async function waitForMythicScript(document: vscode.TextDocument) {
+    await waitFor(
+        `${path.basename(document.uri.path)} to be in MythicScript`,
+        () => document.languageId,
+        (language) => language === 'mythicscript'
+    );
 }
 
 export function getDocumentLastPosition(document: vscode.TextDocument) {
