@@ -1,6 +1,8 @@
 import { LegacyEnum, LegacyMechanic, readLegacyEnum, readLegacyMechanics } from './legacyDatasets';
-import { Enum } from './types/Enum';
+import { type FileType } from '../fileTypes';
+import { ComposedEnum, Enum } from './types/Enum';
 import { Mechanic } from './types/Mechanic';
+import { type SchemaDataset } from './types/Schema';
 import { extendsKnownRegistry } from './ScribeMechanic';
 
 const VERSION = 2;
@@ -80,10 +82,51 @@ function isVersioned(content: unknown): content is { version: unknown; data?: un
     );
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** The values of an Enum Dataset in the shape of today. It throws when it is no set of values. */
 export function readEnumDataset(data: unknown): Enum {
-    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    if (!isObject(data)) {
         throw new Error('It is not a set of values');
     }
     return data as Enum;
+}
+
+/** An object of objects by key, such as the options of a Schema. It throws for anything else. */
+function readObjectsByKey(data: unknown, what: string): Record<string, Record<string, unknown>> {
+    if (!isObject(data)) {
+        throw new Error(`It is not a set of ${what}`);
+    }
+    for (const [key, value] of Object.entries(data)) {
+        if (!isObject(value)) {
+            throw new Error(`Its ${key} is not one of ${what}`);
+        }
+    }
+    return data as Record<string, Record<string, unknown>>;
+}
+
+/** The options of a Schema Dataset. It throws when it is no set of options. */
+export function readSchemaDataset(data: unknown): SchemaDataset {
+    return readObjectsByKey(data, 'options') as unknown as SchemaDataset;
+}
+
+/** The File types of a Dataset of File types. It throws when one of them has no title. */
+export function readFileTypeDataset(data: unknown): Record<string, FileType> {
+    const fileTypes = readObjectsByKey(data, 'File types');
+    for (const [key, { title }] of Object.entries(fileTypes)) {
+        if (typeof title !== 'string') {
+            throw new Error(`The File type ${key} has no title`);
+        }
+    }
+    return fileTypes as unknown as Record<string, FileType>;
+}
+
+/** A Composed Enum Dataset. It throws when it has no list of parts. */
+export function readComposedEnumDataset(data: unknown): ComposedEnum {
+    if (!isObject(data) || !Array.isArray(data.parts)) {
+        throw new Error('It is not a Composed Enum: it has no list of parts');
+    }
+    return data as unknown as ComposedEnum;
 }

@@ -250,13 +250,7 @@ suite('Custom datasets in the Dataset shape', () => {
 
     test('a Dataset of a kind not read yet is logged as such, and the rest of the file loads', async function () {
         this.timeout(60000);
-        const notReadYet = [
-            META_DATASETS.fileTypes,
-            'schemas/zzz.json',
-            'composed/zzz.json',
-            'placeholders/ZzzPlugin.json',
-            'placeholders/metakeywords.json',
-        ];
+        const notReadYet = ['placeholders/ZzzPlugin.json', 'placeholders/metakeywords.json'];
         await load(
             entryOf(
                 'notyet.json',

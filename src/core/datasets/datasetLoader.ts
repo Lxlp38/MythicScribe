@@ -6,10 +6,13 @@ import { timeCounter } from '../utils/timeUtils';
 import { addComposedEnums, type ComposedEnumFile, readComposedEnums } from './composedEnums';
 import { readConditionActions, setConditionActions } from './conditionActions';
 import {
+    addCustomComposedEnums,
     addCustomEnums,
     addCustomMechanics,
     customConditionActions,
     type CustomDatasetFile,
+    customFileTypes,
+    customSchemas,
     readCustomDatasets,
 } from './customDatasets';
 import { versionEnumPaths, versionlessEnumPaths } from './enumSources';
@@ -24,7 +27,12 @@ import {
 import { ScribeEnumHandlerImpl, setScribeEnumHandler } from './ScribeEnum';
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type PlaceholderFiles, readPlaceholders, setPlaceholders } from './ScribePlaceholder';
-import { readSchemaDatasets, type SchemaFile, setSchemaDatasets } from './schemaDatasets';
+import {
+    readSchemaDatasets,
+    type SchemaFile,
+    setSchemaDatasets,
+    withCustomSchemas,
+} from './schemaDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -195,6 +203,8 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     }
     enums.initializeFormatEnums();
     addComposedEnums(enums, builtIn.composedEnums);
+    // Before the Custom Enums: one at the name of a new Composed Enum joins it as a part.
+    addCustomComposedEnums(enums, custom);
     const customEnums = addCustomEnums(enums, custom, builtIn.minecraftVersion);
     setScribeEnumHandler(enums);
 
@@ -209,12 +219,12 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     addCustomMechanics(custom);
     ScribeMechanicHandler.finalize();
 
-    setSchemaDatasets(builtIn.schemas);
+    setSchemaDatasets(withCustomSchemas(builtIn.schemas, customSchemas(custom)));
     setConditionActions({ ...builtIn.conditionActions, ...customConditionActions(customEnums) });
     try {
         setPlaceholders(builtIn.placeholders);
     } catch (error) {
         getLogger().error(error, 'Error while loading placeholders');
     }
-    setFileTypes(builtIn.fileTypes);
+    setFileTypes({ ...builtIn.fileTypes, ...customFileTypes(custom) });
 }

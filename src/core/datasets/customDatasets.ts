@@ -2,11 +2,15 @@ import { URI, Utils } from 'vscode-uri';
 
 import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
+import { addComposedEnums } from './composedEnums';
 import {
     parseCustomEnum,
     parseCustomMechanics,
+    readComposedEnumDataset,
     readEnumDataset,
+    readFileTypeDataset,
     readMechanicDataset,
+    readSchemaDataset,
 } from './customDatasetParser';
 import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
@@ -20,8 +24,11 @@ import {
     type MechanicFolderRegistry,
     parseCustomDatasets,
 } from './publishedDatasets';
-import { type Enum } from './types/Enum';
+import { type SchemaFile } from './schemaDatasets';
+import { type FileType } from '../fileTypes';
+import { type ComposedEnum, type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
+import { type SchemaDataset } from './types/Schema';
 
 /**
  * The host's `files` read the Custom datasets of paths, and its `fetch` those of links, whose
@@ -52,9 +59,15 @@ export type CustomDatasetFile =
           values: Enum;
           /** The Minecraft version it is used with alone: none for every version. */
           minecraftVersion?: string;
-      };
+      }
+    | { kind: 'schema'; source: string; path: string; name: string; data: SchemaDataset }
+    | { kind: 'file types'; source: string; path: string; fileTypes: Record<string, FileType> }
+    | { kind: 'composed enum'; source: string; path: string; name: string; recipe: ComposedEnum };
 type EnumFile = Extract<CustomDatasetFile, { kind: 'enum' }>;
 type MechanicFile = Extract<CustomDatasetFile, { kind: 'mechanics' }>;
+type SchemaFileOfCustom = Extract<CustomDatasetFile, { kind: 'schema' }>;
+type FileTypesFile = Extract<CustomDatasetFile, { kind: 'file types' }>;
+type ComposedEnumFileOfCustom = Extract<CustomDatasetFile, { kind: 'composed enum' }>;
 
 /** The registry of the Mechanics of an old-format entry, by its `elementType`. */
 const registryOfElementType: Record<MechanicElementType, MechanicFolderRegistry> = {
@@ -185,6 +198,19 @@ function datasetsOfFile(source: string, datasets: Record<string, unknown>): Cust
                     const identifier = datasetName(path);
                     return [{ kind: 'enum', source, path, identifier, values, minecraftVersion }];
                 }
+                case 'schema': {
+                    const data = readSchemaDataset(dataset);
+                    return [{ kind: 'schema', source, path, name: kind.name, data }];
+                }
+                case 'file types': {
+                    const fileTypes = readFileTypeDataset(dataset);
+                    return [{ kind: 'file types', source, path, fileTypes }];
+                }
+                case 'composed enum': {
+                    const recipe = readComposedEnumDataset(dataset);
+                    const name = datasetName(path);
+                    return [{ kind: 'composed enum', source, path, name, recipe }];
+                }
                 case 'left out':
                     getLogger().warn(
                         `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`
@@ -256,6 +282,40 @@ export function addCustomMechanics(files: CustomDatasetFile[]) {
     addEach(
         files.filter((file): file is MechanicFile => file.kind === 'mechanics'),
         (file) => ScribeMechanicHandler.registry[file.registry].addCustomMechanic(...file.mechanics)
+    );
+}
+
+/** The Schemas of the Custom datasets, in their order. */
+export function customSchemas(files: CustomDatasetFile[]): SchemaFile[] {
+    return files
+        .filter((file): file is SchemaFileOfCustom => file.kind === 'schema')
+        .map(({ name, data }) => ({ name, data }));
+}
+
+/**
+ * The File types of the Custom datasets, by key: of two at the same key, the later one, whole.
+ */
+export function customFileTypes(files: CustomDatasetFile[]): Record<string, FileType> {
+    return Object.assign(
+        {},
+        ...files
+            .filter((file): file is FileTypesFile => file.kind === 'file types')
+            .map(({ fileTypes }) => fileTypes)
+    ) as Record<string, FileType>;
+}
+
+/**
+ * Adds the Composed Enums of the Custom datasets to the Enums, after the built-in ones: one at the
+ * name of a Composed Enum adds its parts after those it has. One that cannot be added is left
+ * out, and its error goes to the log.
+ */
+export function addCustomComposedEnums(
+    handler: ScribeEnumHandlerImpl,
+    files: CustomDatasetFile[]
+): void {
+    addEach(
+        files.filter((file): file is ComposedEnumFileOfCustom => file.kind === 'composed enum'),
+        ({ name, recipe }) => addComposedEnums(handler, [{ name, recipe }])
     );
 }
 

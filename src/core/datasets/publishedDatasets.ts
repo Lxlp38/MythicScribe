@@ -49,6 +49,11 @@ export const MECHANIC_FOLDERS = {
 /** The folder of the Schemas: the name of a Schema is its path below it. */
 export const SCHEMAS_FOLDER = 'schemas';
 
+/** The name of the Schema at a path below the folder of the Schemas: the path below it. */
+export function schemaName(path: string): string {
+    return path.slice(SCHEMAS_FOLDER.length + 1).replace(/\.json$/, '');
+}
+
 /** The folder of the Placeholder Datasets, one per Plugin, and of the meta keywords. */
 export const PLACEHOLDERS_FOLDER = 'placeholders';
 export const META_KEYWORDS_DATASET = `${PLACEHOLDERS_FOLDER}/metakeywords.json`;
@@ -81,6 +86,9 @@ export type MechanicFolderRegistry = keyof typeof MECHANIC_FOLDERS;
  */
 export type CustomDatasetKind =
     | { kind: 'mechanics'; registry: MechanicFolderRegistry }
+    | { kind: 'schema'; name: string }
+    | { kind: 'file types' }
+    | { kind: 'composed enum' }
     | { kind: 'enum'; minecraftVersion?: string }
     | { kind: 'left out'; why: string };
 
@@ -115,6 +123,18 @@ const versionEnumRule: KindRule = (path) => {
         : undefined;
 };
 
+/** A Schema is below the folder of the Schemas. */
+const schemaRule: KindRule = (path) =>
+    path.startsWith(`${SCHEMAS_FOLDER}/`) ? { kind: 'schema', name: schemaName(path) } : undefined;
+
+/** A Composed Enum is in its folder, with no folder below. */
+const composedEnumRule: KindRule = (path) => {
+    const [folder, file, ...below] = path.split('/');
+    return folder === COMPOSED_ENUMS_FOLDER && file && below.length === 0
+        ? { kind: 'composed enum' }
+        : undefined;
+};
+
 /**
  * The kinds of the paths of a Custom dataset, the first that knows a path deciding. A kind that
  * the loader does not read yet is left out, and the log says so: reading one is changing its
@@ -125,9 +145,17 @@ const CUSTOM_DATASET_KINDS: KindRule[] = [
     at(VERSIONLESS_ENUMS_FOLDER, { kind: 'enum' }),
     versionEnumRule,
 
-    at(META_DATASETS.fileTypes, NOT_READ_YET),
-    at(SCHEMAS_FOLDER, NOT_READ_YET),
-    at(COMPOSED_ENUMS_FOLDER, NOT_READ_YET),
+    at(META_DATASETS.fileTypes, { kind: 'file types' }),
+    schemaRule,
+    composedEnumRule,
+    at(`${META_FOLDER}/keyaliases.json`, {
+        kind: 'left out',
+        why: 'nothing reads it: each option of a Schema lists its own aliases',
+    }),
+    at(`${META_FOLDER}/triggertypes.json`, {
+        kind: 'left out',
+        why: "nothing reads it: the trigger types are the triggers of the Schemas' options, which a Trigger implements",
+    }),
 
     at(META_FOLDER, {
         kind: 'left out',
