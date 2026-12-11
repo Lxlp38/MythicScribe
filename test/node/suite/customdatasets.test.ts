@@ -22,7 +22,7 @@ import {
 import { extensionFiles } from '../../../src/common/datasets/extensionDatasetHost';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import { MythicAttribute, ScribeMechanicHandler } from '../../../src/core/datasets/ScribeMechanic';
-import { getLogger } from '../../../src/core/log';
+import { getLogger, type LogOptions } from '../../../src/core/log';
 import { extensionSettings } from '../../../src/common/providers/configProvider';
 import { setSettings } from '../../../src/core/settings';
 import { useShippedComposedEnums } from '../../core/shippedDatasets';
@@ -437,6 +437,173 @@ suite('Custom Datasets', () => {
             sinon.assert.notCalled(errors);
         });
     }
+
+    test('"Add Custom Dataset" adds to the entries of the chosen scope, not to those it inherits', async () => {
+        const entry = (name: string) => ({ source: 'File', pathOrUrl: pathOrUrl('File', name) });
+        write('added.json', inDatasetShape('added'));
+        const saved: unknown[][] = [];
+        // The Workspace's own list hides the Global one, so the merged value is the Workspace's.
+        sinon.stub(vscode.workspace, 'getConfiguration').returns({
+            get: () => [entry('workspace.json')],
+            inspect: () => ({
+                globalValue: [entry('global.json')],
+                workspaceValue: [entry('workspace.json')],
+            }),
+            update: (_key: string, value: unknown[]) => {
+                saved.push(structuredClone(value));
+                return Promise.resolve();
+            },
+        } as unknown as vscode.WorkspaceConfiguration);
+        pick(['File']);
+        sinon
+            .stub(vscode.window, 'showOpenDialog')
+            .resolves([vscode.Uri.file(path.join(folder, 'added.json'))]);
+
+        await addCustomDataset();
+
+        assert.deepStrictEqual(saved.at(-1), [entry('global.json'), entry('added.json')]);
+    });
+
+    suite('from the Dataset catalog', () => {
+        const catalogued = 'https://example.com/catalogued.mythicdatasets.json';
+        const catalog = [
+            {
+                id: 'someone/catalogued',
+                name: 'Catalogued mobs',
+                description: 'The mechanics of MyPlugin.',
+                plugins: ['MyPlugin'],
+                license: 'MIT',
+                maintainers: ['someone'],
+                url: catalogued,
+            },
+        ];
+        /** The URL of each request, in order. */
+        let asked: string[];
+        /** How raw and jsDelivr answer a request for the catalog. */
+        let raw: () => Promise<Response>;
+        let jsdelivr: () => Promise<Response>;
+
+        setup(() => {
+            asked = [];
+            raw = () => sent(catalog);
+            jsdelivr = () => Promise.reject(new Error('jsDelivr was not expected to be asked'));
+            // The publisher hosts the Custom dataset; the catalog is on raw and jsDelivr.
+            sinon.stub(globalThis, 'fetch').callsFake((input) => {
+                const url = String(input);
+                asked.push(url);
+                if (url === catalogued) {
+                    return sent(inDatasetShape('catalogued'));
+                }
+                return new URL(url).host === 'raw.githubusercontent.com' ? raw() : jsdelivr();
+            });
+        });
+
+        function sent(content: unknown): Promise<Response> {
+            return Promise.resolve(new Response(JSON.stringify(content), { status: 200 }));
+        }
+
+        function answered(status: number): Promise<Response> {
+            return Promise.resolve(new Response(null, { status }));
+        }
+
+        test('picking an entry adds its url as a Link without elementType, which loads', async () => {
+            const saved = globalSetting([]);
+            pick(['From the Dataset catalog'], ['Catalogued mobs']);
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved.at(-1), [{ source: 'Link', pathOrUrl: catalogued }]);
+            await loadSaved(saved);
+            assert.deepStrictEqual(loaded('catalogued'), expected);
+            sinon.assert.notCalled(errors);
+        });
+
+        test('the list shows each entry with its description, Plugins and license, and says that entries are reviewed when added and their data can change afterwards', async () => {
+            globalSetting([]);
+            // It picks no entry.
+            const quickPick = pick(['From the Dataset catalog'], []);
+
+            await addCustomDataset();
+
+            const [items, options] = quickPick.thirdCall.args as [
+                vscode.QuickPickItem[],
+                vscode.QuickPickOptions,
+            ];
+            const [item] = items;
+            assert.strictEqual(item.label, 'Catalogued mobs');
+            const shown = `${item.description} ${item.detail}`;
+            for (const part of ['The mechanics of MyPlugin.', 'MyPlugin', 'MIT']) {
+                assert.ok(shown.includes(part), `${part} is not in ${shown}`);
+            }
+            assert.match(
+                `${options.title} ${options.placeHolder}`,
+                /reviewed when (it is |they are )?added.*can change afterwards/
+            );
+        });
+
+        test('raw failing reads the catalog from jsDelivr', async () => {
+            raw = () => answered(503);
+            jsdelivr = () => sent(catalog);
+            const saved = globalSetting([]);
+            pick(['From the Dataset catalog'], ['Catalogued mobs']);
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved.at(-1), [{ source: 'Link', pathOrUrl: catalogued }]);
+            assert.ok(asked.some((url) => new URL(url).host === 'cdn.jsdelivr.net'));
+        });
+
+        test('raw and jsDelivr both failing shows an error and adds nothing', async () => {
+            raw = () => answered(503);
+            jsdelivr = () => Promise.reject(new TypeError('fetch failed'));
+            const saved = globalSetting([]);
+            const quickPick = pick(['From the Dataset catalog']);
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved, []);
+            sinon.assert.calledTwice(quickPick);
+            // The error is shown, not only logged.
+            const shown = errors
+                .getCalls()
+                .filter((call) => !(call.args[2] as LogOptions | undefined)?.silent)
+                .map((call) => String(call.args[1]));
+            assert.strictEqual(shown.length, 1, `shown: ${shown.join(', ')}`);
+            assert.match(shown[0], /Dataset catalog/);
+        });
+
+        test('an empty catalog says so, and adds nothing', async () => {
+            raw = () => sent([]);
+            const saved = globalSetting([]);
+            const quickPick = pick(['From the Dataset catalog']);
+            const said = sinon.stub(getLogger(), 'info');
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved, []);
+            sinon.assert.calledTwice(quickPick);
+            // Shown, not only logged.
+            const shown = said
+                .getCalls()
+                .filter((call) => !call.args[1]?.silent)
+                .map((call) => call.args[0]);
+            assert.ok(
+                shown.some((message) => /Dataset catalog lists no/.test(message)),
+                `shown: ${shown.join(', ')}`
+            );
+        });
+
+        test('nothing is asked of the catalog until "From the Dataset catalog" is picked', async () => {
+            const saved = globalSetting([]);
+            pick(['URL']);
+            sinon.stub(vscode.window, 'showInputBox').resolves(catalogued);
+
+            await addCustomDataset();
+
+            assert.deepStrictEqual(saved.at(-1), [{ source: 'Link', pathOrUrl: catalogued }]);
+            assert.deepStrictEqual(asked, []);
+        });
+    });
 
     test('"Add Custom Dataset" can start a new Custom dataset, which it adds and opens', async () => {
         const saved = globalSetting([]);

@@ -6,6 +6,7 @@ import path from 'path';
 
 import * as vscode from 'vscode';
 
+import { type CatalogEntry, downloadDatasetCatalog } from '../../core/datasets/datasetCatalog';
 import { startedCustomDataset } from '../../core/datasets/publishedDatasets';
 import { getLogger } from '../../core/log';
 import { changeCustomDatasetsSource } from '../migration/migration';
@@ -22,13 +23,29 @@ const validConfigurationTargets = [
     { label: 'Workspace', target: vscode.ConfigurationTarget.Workspace },
 ];
 
-/** What "Add Custom Dataset" can add: a file, a link, or a new Custom dataset that it starts. */
-const sourceChoices: (vscode.QuickPickItem & { source?: CustomDatasetSource })[] = [
-    { label: 'File', description: 'A Custom dataset or a Bundle on this computer', source: 'File' },
-    { label: 'URL', description: 'A Custom dataset or a Bundle online', source: 'Link' },
+/** What "Add Custom Dataset" can add, and how it adds each to the setting at that scope. */
+const sourceChoices: (vscode.QuickPickItem & {
+    add: (scope: vscode.ConfigurationTarget) => Promise<void>;
+})[] = [
+    {
+        label: 'File',
+        description: 'A Custom dataset or a Bundle on this computer',
+        add: addCustomDatasetFromFile,
+    },
+    {
+        label: 'URL',
+        description: 'A Custom dataset or a Bundle online',
+        add: addCustomDatasetFromLink,
+    },
+    {
+        label: 'From the Dataset catalog',
+        description: 'A Custom dataset or a Bundle that others publish',
+        add: addCustomDatasetFromCatalog,
+    },
     {
         label: 'New Custom Dataset',
         description: `Start a ${CUSTOM_DATASET_ENDING} file with an example Mechanic, and add it`,
+        add: startCustomDataset,
     },
 ];
 
@@ -58,13 +75,10 @@ export async function addCustomDataset() {
     }
     getLogger().debug('addCustomDataset source:', choice.label);
 
-    if (choice.source === undefined) {
-        return startCustomDataset(scope);
-    }
-    if (choice.source === 'Link') {
-        return addCustomDatasetFromLink(scope);
-    }
+    await choice.add(scope);
+}
 
+async function addCustomDatasetFromFile(scope: vscode.ConfigurationTarget) {
     const fileUri = await vscode.window.showOpenDialog({
         canSelectMany: false,
         openLabel: 'Select a file',
@@ -310,14 +324,61 @@ async function addCustomDatasetFromLink(scope: vscode.ConfigurationTarget) {
     }
 }
 
+/**
+ * Downloads the Dataset catalog, only now, and adds the `url` of the entry the user picks as a
+ * Link. The catalog's entries are reviewed when they are added, not when their data changes, as
+ * the list says (docs/adr/0003-the-dataset-catalog-links-to-custom-datasets-its-publishers-host.md).
+ */
+async function addCustomDatasetFromCatalog(scope: vscode.ConfigurationTarget) {
+    let catalog: CatalogEntry[];
+    try {
+        catalog = await vscode.window.withProgress(
+            { location: vscode.ProgressLocation.Window, title: 'Downloading the Dataset catalog' },
+            // The global fetch of the moment of the call, called as the browser asks.
+            () => downloadDatasetCatalog((input, init) => fetch(input, init))
+        );
+    } catch (err) {
+        getLogger().error(err, "Couldn't download the Dataset catalog: nothing was added");
+        return;
+    }
+
+    if (catalog.length === 0) {
+        getLogger().info('The Dataset catalog lists no Custom datasets yet.');
+        return;
+    }
+
+    const picked = await vscode.window.showQuickPick(catalog.map(catalogPickerItem), {
+        title: 'The Dataset catalog: each entry is reviewed when it is added, and its data can change afterwards',
+        placeHolder: 'Select a Custom dataset or a Bundle to add',
+        matchOnDescription: true,
+        matchOnDetail: true,
+    });
+
+    if (!picked) {
+        return;
+    }
+
+    await finalizeCustomDatasetAddition('Link', picked.entry.url, scope);
+}
+
+/** An entry of the catalog as the picker shows it: its name, Plugins and license, and what it adds. */
+function catalogPickerItem(entry: CatalogEntry) {
+    return {
+        label: entry.name,
+        description: `${entry.plugins.join(', ')} · ${entry.license}`,
+        detail: entry.description,
+        entry,
+    };
+}
+
 async function finalizeCustomDatasetAddition(
     source: CustomDatasetSource,
     pathOrUrl: string,
     scope: vscode.ConfigurationTarget
 ) {
-    const [config, existingMappings] = getCustomDatasetConfiguration();
-    existingMappings.push({ source, pathOrUrl });
-    await config.update('customDatasets', existingMappings, scope);
+    // The scope's own entries: the merged value would copy those of another scope into this one.
+    const [config, existingMappings] = getCustomDatasetConfiguration(scope);
+    await config.update('customDatasets', [...existingMappings, { source, pathOrUrl }], scope);
 
     getLogger().info(`Mapping added: ${pathOrUrl}`);
 }

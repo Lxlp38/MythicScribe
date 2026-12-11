@@ -111,7 +111,9 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, consume effects, aura components, enums, schemas, file types, composed enums, placeholders and meta keywords. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
 
-The `Add Custom Dataset` command adds a file, a URL, or a new custom dataset that it starts for you: a `.mythicdatasets.json` file with one example mechanic, which it opens. You can also list the files in the `MythicScribe.customDatasets` configuration.
+The `Add Custom Dataset` command adds a file, a URL, an entry of the Dataset catalog, or a new custom dataset that it starts for you: a `.mythicdatasets.json` file with one example mechanic, which it opens. You can also list the files in the `MythicScribe.customDatasets` configuration.
+
+The Dataset catalog, [MythicScribe/Dataset-Catalog](https://github.com/MythicScribe/Dataset-Catalog), lists custom datasets and bundles that others publish and host. `Add Custom Dataset` downloads it when you pick "From the Dataset catalog", never at startup, and shows each entry with its plugins, license and description; the one you pick is added as a link, which `Remove Custom Dataset` removes. Each entry is reviewed when it is added to the catalog, and its data can change afterwards. To list your own, open a pull request there.
 
 ```json
 {
