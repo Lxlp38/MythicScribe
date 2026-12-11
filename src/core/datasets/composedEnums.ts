@@ -69,6 +69,27 @@ export function readComposedEnums(datasets: BuiltInDatasets): ComposedEnumFile[]
     }));
 }
 
+/**
+ * What `read` gives, with the item on the path while it reads; `onLoop` if the item is already
+ * on it. The guard of the walks through the `enum` parts, so that Enums that name each other end.
+ */
+function unlessOnPath<Item, Result>(
+    path: Set<Item>,
+    item: Item,
+    onLoop: Result,
+    read: () => Result
+): Result {
+    if (path.has(item)) {
+        return onLoop;
+    }
+    path.add(item);
+    try {
+        return read();
+    } finally {
+        path.delete(item);
+    }
+}
+
 /** The Composed Enums whose values are being gathered: one that names itself gives no more. */
 const gathering = new Set<ComposedScribeEnum>();
 
@@ -83,11 +104,7 @@ class ComposedScribeEnum extends AbstractScribeEnum {
 
     /** Its values now: the Nodes change as the files do. A later part wins over an earlier one. */
     override getDataset(): Map<string, EnumDatasetValue> {
-        if (gathering.has(this)) {
-            return new Map();
-        }
-        gathering.add(this);
-        try {
+        return unlessOnPath(gathering, this, new Map<string, EnumDatasetValue>(), () => {
             const values = new Map<string, EnumDatasetValue>();
             for (const part of this.parts) {
                 for (const [value, about] of valuesOf(part, this.handler)) {
@@ -95,9 +112,7 @@ class ComposedScribeEnum extends AbstractScribeEnum {
                 }
             }
             return values;
-        } finally {
-            gathering.delete(this);
-        }
+        });
     }
 }
 
@@ -208,29 +223,34 @@ interface DrawnKind extends NodeSource {
 /**
  * The kinds of Node that an Enum of the Enums in use draws from, in the order of its parts: those
  * of its `nodes` parts, and those of the Enums its `enum` parts name, each after the prefixes on
- * the way. An Enum that is not composed, and a name that no Enum has, draw from nothing. Each
- * path through the `enum` parts is read, so an Enum named twice draws after both prefixes; a path
- * stops at an Enum that is already on it, so Enums that name each other end.
+ * the way. An Enum that is not composed, and a name that no Enum has, draw from nothing. An Enum
+ * is read after each prefix that a path brings it, so one named twice draws after both; but once
+ * only after the same prefix, which would draw the same again, so that Enums that each name the
+ * next twice cost one reading each. A path stops at an Enum that is already on it, so Enums that
+ * name each other end.
  */
 function drawnKindsOf(identifier: string): DrawnKind[] {
     const drawn: DrawnKind[] = [];
+    const read = new Set<string>();
     const onPath = new Set<string>();
     const visit = (name: string, prefix: string) => {
         const key = name.toLowerCase();
         const found = getScribeEnumHandler().getEnum(key);
-        if (!(found instanceof ComposedScribeEnum) || onPath.has(key)) {
+        const afterPrefix = `${key}\n${prefix}`;
+        if (!(found instanceof ComposedScribeEnum) || read.has(afterPrefix)) {
             return;
         }
-        onPath.add(key);
-        for (const part of found.parts) {
-            const before = prefix + (part.prefix ?? '');
-            if (part.source === 'nodes' && isNodeKind(part.fileType)) {
-                drawn.push({ kind: part.fileType, prefix: before, every: !part.where });
-            } else if (part.source === 'enum') {
-                visit(part.enum, before);
+        unlessOnPath(onPath, key, undefined, () => {
+            read.add(afterPrefix);
+            for (const part of found.parts) {
+                const before = prefix + (part.prefix ?? '');
+                if (part.source === 'nodes' && isNodeKind(part.fileType)) {
+                    drawn.push({ kind: part.fileType, prefix: before, every: !part.where });
+                } else if (part.source === 'enum') {
+                    visit(part.enum, before);
+                }
             }
-        }
-        onPath.delete(key);
+        });
     };
     visit(identifier, '');
     return drawn;
@@ -311,41 +331,47 @@ export function composedEnumHoldsWord(
     nodes: NodeLookup
 ): boolean | undefined {
     const found = getScribeEnumHandler().getEnum(identifier);
-    return found instanceof ComposedScribeEnum ? holdsWord(found, word, nodes) : undefined;
+    return found instanceof ComposedScribeEnum
+        ? holdsWord(found, word, nodes, new Set())
+        : undefined;
 }
 
-/** The Composed Enums whose words are being looked for: one that names itself holds no more. */
-const looking = new Set<ComposedScribeEnum>();
-
-function holdsWord(composed: ComposedScribeEnum, word: string, nodes: NodeLookup): boolean {
-    if (looking.has(composed)) {
+/**
+ * Whether the Composed Enum holds the word. Each Composed Enum is asked of each word once
+ * (`asked` keeps the pairs): asked again, it says no, as it is either still being asked, as an
+ * Enum that names itself is, or has said no. As a prefix shortens the word, the asking ends.
+ */
+function holdsWord(
+    composed: ComposedScribeEnum,
+    word: string,
+    nodes: NodeLookup,
+    asked: Set<string>
+): boolean {
+    const pair = `${composed.identifier}\n${word}`;
+    if (asked.has(pair)) {
         return false;
     }
-    looking.add(composed);
-    try {
-        return composed.parts.some((part) => {
-            const prefix = part.prefix ?? '';
-            if (!word.startsWith(prefix)) {
-                return false;
-            }
-            const value = word.substring(prefix.length);
-            if (part.source === 'nodes') {
-                const node = isNodeKind(part.fileType)
-                    ? nodes.getNode(part.fileType, value)
-                    : undefined;
-                return !!node && partHoldsNode(part, node, nodes);
-            }
-            if (part.source === 'enum') {
-                const other = composed.handler.getEnum(part.enum);
-                return other instanceof ComposedScribeEnum
-                    ? holdsWord(other, value, nodes)
-                    : !!other?.has(value, true);
-            }
-            return holdsInAnyCase(valuesOf(part, composed.handler), value);
-        });
-    } finally {
-        looking.delete(composed);
-    }
+    asked.add(pair);
+    return composed.parts.some((part) => {
+        const prefix = part.prefix ?? '';
+        if (!word.startsWith(prefix)) {
+            return false;
+        }
+        const value = word.substring(prefix.length);
+        if (part.source === 'nodes') {
+            const node = isNodeKind(part.fileType)
+                ? nodes.getNode(part.fileType, value)
+                : undefined;
+            return !!node && partHoldsNode(part, node, nodes);
+        }
+        if (part.source === 'enum') {
+            const other = composed.handler.getEnum(part.enum);
+            return other instanceof ComposedScribeEnum
+                ? holdsWord(other, value, nodes, asked)
+                : !!other?.has(value, true);
+        }
+        return holdsInAnyCase(valuesOf(part, composed.handler), value);
+    });
 }
 
 /** Whether the values hold the word, whatever its capital letters. */

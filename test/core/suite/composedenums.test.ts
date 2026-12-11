@@ -3,7 +3,11 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { addComposedEnums, setNodesInFiles } from '../../../src/core/datasets/composedEnums';
+import {
+    addComposedEnums,
+    type ComposedEnumFile,
+    setNodesInFiles,
+} from '../../../src/core/datasets/composedEnums';
 import { readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { getScribeEnumHandler } from '../../../src/core/datasets/ScribeEnum';
 import type { SchemaDataset } from '../../../src/core/datasets/types/Schema';
@@ -296,6 +300,31 @@ suite('Composed Enums', () => {
             'Fire metaskill Fire named',
             'x:p:Zed mob Zed named',
             'x:p:Nope mob Nope missing',
+        ]);
+    });
+
+    test('Enums that each name the next twice give their Links without reading each path', function () {
+        // Read path by path, the 25 Enums would take 2^25 paths to the Nodes.
+        this.timeout(1000);
+        const depth = 25;
+        const chain = Array.from({ length: depth }, (_, index): ComposedEnumFile => ({
+            name: `Chain${index}`,
+            recipe: {
+                parts: [
+                    { source: 'enum', enum: `chain${index + 1}` },
+                    { source: 'enum', enum: `chain${index + 1}` },
+                ],
+            },
+        }));
+        addComposedEnums(getScribeEnumHandler(), [
+            ...chain,
+            { name: `Chain${depth}`, recipe: { parts: [{ source: 'nodes', fileType: 'mob' }] } },
+        ]);
+        write('MythicMobs/Mobs/a.yml', 'Zed:\n  Health: 1\n');
+
+        assert.deepStrictEqual(linksOfEnum('chain0', 'Zed', 'Nope'), [
+            'Zed mob Zed named',
+            'Nope mob Nope missing',
         ]);
     });
 
