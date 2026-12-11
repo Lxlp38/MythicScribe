@@ -1,14 +1,25 @@
 import { URI, Utils } from 'vscode-uri';
 
-import { type AbstractScribeMechanicRegistry, ScribeMechanicHandler } from './ScribeMechanic';
+import { ScribeMechanicHandler } from './ScribeMechanic';
 import { type ScribeEnumHandlerImpl } from './ScribeEnum';
-import { parseCustomEnum, parseCustomMechanics } from './customDatasetParser';
+import {
+    parseCustomEnum,
+    parseCustomMechanics,
+    readEnumDataset,
+    readMechanicDataset,
+} from './customDatasetParser';
 import { deleteUnusedCopies, readUrlDataset, type UrlDatasetReading } from './customDatasetCopies';
 import { type DatasetHost } from './datasetHost';
 import { getLogger } from '../log';
 import { type CustomDatasetElementType, type CustomDatasetSource } from '../packageData';
 import { type CustomDataset, getSettings } from '../settings';
-import { datasetName } from './publishedDatasets';
+import {
+    CONDITION_ACTIONS_DATASET,
+    customDatasetKindOf,
+    datasetName,
+    type MechanicFolderRegistry,
+    parseCustomDatasets,
+} from './publishedDatasets';
 import { type Enum } from './types/Enum';
 import { type Mechanic } from './types/Mechanic';
 
@@ -20,15 +31,44 @@ type CustomDatasetReading = Pick<DatasetHost, 'files'> & UrlDatasetReading;
 
 type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
 
-/** A file of a Custom dataset, read. `source` is its path or link. */
+/**
+ * A Dataset of a Custom dataset, read. `source` is the path or link of its file; `path` is its
+ * path in a file of the Dataset shape, and none in a file of the old format, which holds one
+ * Dataset.
+ */
 export type CustomDatasetFile =
-    | { elementType: 'Enum'; source: string; identifier: string; values: Enum }
-    | { elementType: MechanicElementType; source: string; mechanics: Mechanic[] };
-type EnumFile = Extract<CustomDatasetFile, { elementType: 'Enum' }>;
-type MechanicFile = Exclude<CustomDatasetFile, EnumFile>;
+    | {
+          kind: 'mechanics';
+          source: string;
+          path?: string;
+          registry: MechanicFolderRegistry;
+          mechanics: Mechanic[];
+      }
+    | {
+          kind: 'enum';
+          source: string;
+          path?: string;
+          identifier: string;
+          values: Enum;
+          /** The Minecraft version it is used with alone: none for every version. */
+          minecraftVersion?: string;
+      };
+type EnumFile = Extract<CustomDatasetFile, { kind: 'enum' }>;
+type MechanicFile = Extract<CustomDatasetFile, { kind: 'mechanics' }>;
+
+/** The registry of the Mechanics of an old-format entry, by its `elementType`. */
+const registryOfElementType: Record<MechanicElementType, MechanicFolderRegistry> = {
+    Mechanic: 'mechanic',
+    Targeter: 'targeter',
+    Condition: 'condition',
+    Trigger: 'trigger',
+    AIGoal: 'aigoal',
+    AITarget: 'aitarget',
+    ConsumeEffect: 'consumeeffect',
+};
 
 /**
- * The files of the Custom datasets of the settings, in their order, those of a Bundle in its
+ * The Datasets of the Custom datasets of the settings, in their order, those of a Bundle in its
  * place. A file that cannot be read is left out, and its error goes to the log. Then it deletes
  * the stored copies of links that no load has used for 30 days.
  */
@@ -43,28 +83,119 @@ export async function readCustomDatasets(
     return files.flat();
 }
 
+/**
+ * The Datasets of an entry of the settings or of a Bundle. One with an `elementType` but `Bundle`
+ * is a file of the old format; one without is read by its content. `stack`: the Bundles that led
+ * to it, from the settings.
+ */
 async function readCustomDatasetEntry(
     reading: CustomDatasetReading,
     entry: CustomDataset,
-    stack?: string[]
+    stack: string[] = ['MythicScribe']
 ): Promise<CustomDatasetFile[]> {
     getLogger().debug('Reading custom dataset entry:', entry.pathOrUrl);
-    if (entry.elementType === 'Bundle') {
-        return readBundleDataset(reading, entry, stack);
-    }
     const { elementType, pathOrUrl: source } = entry;
+    if (elementType === undefined || elementType === 'Bundle') {
+        return readEntryByContent(reading, entry, stack);
+    }
     try {
         if (elementType === 'Enum') {
             const identifier = datasetName(source);
             const values = await readCustomDatasetJson(reading, entry, parseCustomEnum);
-            return [{ elementType, source, identifier, values }];
+            return [{ kind: 'enum', source, identifier, values }];
         }
         const mechanics = await readCustomDatasetJson(reading, entry, parseCustomMechanics);
-        return [{ elementType, source, mechanics }];
+        const registry = registryOfElementType[elementType];
+        return [{ kind: 'mechanics', source, registry, mechanics }];
     } catch (error) {
         getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
         return [];
     }
+}
+
+/** What a file without `elementType` holds: a Bundle, or the Datasets of a Custom dataset. */
+type EntryContent = { bundle: CustomDataset[] } | { datasets: Record<string, unknown> };
+
+/**
+ * A Bundle, or a file of the Dataset shape, which an entry without `elementType` can be: a list
+ * is a Bundle, an object with `shape` a Custom dataset. It throws for anything else.
+ */
+function readContent(content: unknown): EntryContent {
+    if (Array.isArray(content)) {
+        return { bundle: content as CustomDataset[] };
+    }
+    if (typeof content === 'object' && content !== null && 'shape' in content) {
+        return { datasets: parseCustomDatasets(content) };
+    }
+    throw new Error(
+        'It is neither a Bundle (a list) nor a Custom dataset (an object with a shape): a file of the old format needs its elementType'
+    );
+}
+
+/** The Datasets of a Bundle, or of a file of the Dataset shape. */
+async function readEntryByContent(
+    reading: CustomDatasetReading,
+    entry: CustomDataset,
+    stack: string[]
+): Promise<CustomDatasetFile[]> {
+    if (stack.includes(entry.pathOrUrl)) {
+        const cycle = [...stack, entry.pathOrUrl];
+        getLogger().trace('Circular reference detected in Bundle:\n', cycle.join(' -> '));
+        getLogger().error(
+            cycle.map((value) => value.split(/[\\/]/).pop()).join(' -> '),
+            'Circular reference detected in Bundle:\n'
+        );
+        return [];
+    }
+    const read =
+        entry.elementType === 'Bundle'
+            ? (json: unknown): EntryContent => ({ bundle: bundleEntries(json) })
+            : readContent;
+    try {
+        const content = await readCustomDatasetJson(reading, entry, read);
+        if ('bundle' in content) {
+            const inside = [...stack, entry.pathOrUrl];
+            return await readBundleEntries(reading, entry, content.bundle, inside);
+        }
+        return datasetsOfFile(entry.pathOrUrl, content.datasets);
+    } catch (error) {
+        getLogger().error(error, `Couldn't load the custom dataset ${entry.pathOrUrl}`);
+        return [];
+    }
+}
+
+/**
+ * The Datasets of a file of the Dataset shape, by the kind of their paths. A Dataset that cannot
+ * be read, or that the loader leaves out, is not among them, and the log says why.
+ */
+function datasetsOfFile(source: string, datasets: Record<string, unknown>): CustomDatasetFile[] {
+    return Object.entries(datasets).flatMap(([path, dataset]): CustomDatasetFile[] => {
+        const kind = customDatasetKindOf(path);
+        try {
+            switch (kind.kind) {
+                case 'mechanics': {
+                    const mechanics = readMechanicDataset(dataset);
+                    return [
+                        { kind: 'mechanics', source, path, registry: kind.registry, mechanics },
+                    ];
+                }
+                case 'enum': {
+                    const values = readEnumDataset(dataset);
+                    const { minecraftVersion } = kind;
+                    const identifier = datasetName(path);
+                    return [{ kind: 'enum', source, path, identifier, values, minecraftVersion }];
+                }
+                case 'left out':
+                    getLogger().warn(
+                        `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`
+                    );
+                    return [];
+            }
+        } catch (error) {
+            getLogger().error(error, `Couldn't load ${path} of the custom dataset ${source}`);
+            return [];
+        }
+    });
 }
 
 /**
@@ -87,90 +218,86 @@ async function readCustomDatasetJson<T>(
 }
 
 /**
- * Adds the Enums of the Custom datasets. Added after the built-in ones, a value of theirs wins
- * over a built-in one. One that cannot be read is left out, and its error goes to the log.
+ * Adds the Enums of the Custom datasets, but those of another Minecraft version than
+ * `minecraftVersion` (of any version, without one), as for the built-in ones. Added after the
+ * built-in ones, a value of theirs wins over a built-in one. One that cannot be read is left out,
+ * and its error goes to the log. It gives those it added.
  */
-export function addCustomEnums(handler: ScribeEnumHandlerImpl, files: CustomDatasetFile[]) {
-    addEach(
-        files.filter((file): file is EnumFile => file.elementType === 'Enum'),
+export function addCustomEnums(
+    handler: ScribeEnumHandlerImpl,
+    files: CustomDatasetFile[],
+    minecraftVersion?: string
+): EnumFile[] {
+    return addEach(
+        files.filter(
+            (file): file is EnumFile =>
+                file.kind === 'enum' &&
+                (file.minecraftVersion === undefined || file.minecraftVersion === minecraftVersion)
+        ),
         (file) => handler.addEnum(file.identifier, file.source, file.values)
     );
 }
 
-const CustomDatasetElementTypeAssociationMap: Record<
-    MechanicElementType,
-    () => AbstractScribeMechanicRegistry
-> = {
-    Mechanic: () => ScribeMechanicHandler.registry.mechanic,
-    Targeter: () => ScribeMechanicHandler.registry.targeter,
-    Condition: () => ScribeMechanicHandler.registry.condition,
-    Trigger: () => ScribeMechanicHandler.registry.trigger,
-    AIGoal: () => ScribeMechanicHandler.registry.aigoal,
-    AITarget: () => ScribeMechanicHandler.registry.aitarget,
-    ConsumeEffect: () => ScribeMechanicHandler.registry.consumeeffect,
-};
+/**
+ * The condition actions of these Enums of Custom datasets: the values of those at the path of
+ * the built-in condition actions.
+ */
+export function customConditionActions(added: EnumFile[]): Enum {
+    const enums = added.filter(({ path }) => path === CONDITION_ACTIONS_DATASET);
+    return Object.assign({}, ...enums.map(({ values }) => values)) as Enum;
+}
 
 /**
  * Adds the Mechanics of the Custom datasets to the registries in use. Added after the built-in
- * ones, a name of theirs wins over a built-in one, a Shared name too. A file with a Mechanic that cannot be read is
- * left out, and its error goes to the log.
+ * ones, a name of theirs wins over a built-in one, a Shared name too. A file with a Mechanic that
+ * cannot be read is left out, and its error goes to the log.
  */
 export function addCustomMechanics(files: CustomDatasetFile[]) {
     addEach(
-        files.filter((file): file is MechanicFile => file.elementType !== 'Enum'),
-        (file) =>
-            CustomDatasetElementTypeAssociationMap[file.elementType]().addCustomMechanic(
-                ...file.mechanics
-            )
+        files.filter((file): file is MechanicFile => file.kind === 'mechanics'),
+        (file) => ScribeMechanicHandler.registry[file.registry].addCustomMechanic(...file.mechanics)
     );
 }
 
-/** Adds each of these files: one that cannot be added is left out, and its error goes to the log. */
-function addEach<T extends CustomDatasetFile>(files: T[], add: (file: T) => void): void {
-    for (const file of files) {
+/**
+ * Adds each of these files, and gives those it added: one that cannot be added is left out, and
+ * its error goes to the log.
+ */
+function addEach<T extends CustomDatasetFile>(files: T[], add: (file: T) => void): T[] {
+    return files.filter((file) => {
         try {
             add(file);
+            return true;
         } catch (error) {
-            getLogger().error(error, `Couldn't load the custom dataset ${file.source}`);
+            const where = file.path ? `${file.path} of ` : '';
+            getLogger().error(error, `Couldn't load ${where}the custom dataset ${file.source}`);
+            return false;
         }
-    }
+    });
 }
 
-async function readBundleDataset(
+/**
+ * The Datasets of the entries of a Bundle, in their order. A relative path is relative to the
+ * Bundle, and takes its source.
+ */
+async function readBundleEntries(
     reading: CustomDatasetReading,
-    dataset: CustomDataset,
-    stack: string[] = ['MythicScribe']
+    bundle: CustomDataset,
+    entries: CustomDataset[],
+    stack: string[]
 ): Promise<CustomDatasetFile[]> {
-    getLogger().debug('Loading bundle dataset:', dataset.pathOrUrl);
-
-    if (stack.includes(dataset.pathOrUrl)) {
-        stack.push(dataset.pathOrUrl);
-        getLogger().trace('Circular reference detected in Bundle:\n', stack.join(' -> '));
-        getLogger().error(
-            stack.map((value) => value.split(/[\\/]/).pop()).join(' -> '),
-            'Circular reference detected in Bundle:\n'
-        );
-        return [];
-    }
-    stack.push(dataset.pathOrUrl);
-
-    try {
-        const bundleFolder = Utils.dirname(URI.parse(dataset.pathOrUrl));
-        const entries = await readCustomDatasetJson(reading, dataset, bundleEntries);
-        const files: CustomDatasetFile[] = [];
-        for (const entry of entries) {
-            if (isRelativePath(entry.pathOrUrl)) {
-                entry.pathOrUrl = Utils.joinPath(bundleFolder, entry.pathOrUrl).toString();
-                entry.source = dataset.source;
-                getLogger().debug('Resolved relative path:', entry.pathOrUrl);
-            }
-            files.push(...(await readCustomDatasetEntry(reading, entry, stack)));
+    getLogger().debug('Loading bundle dataset:', bundle.pathOrUrl);
+    const bundleFolder = Utils.dirname(URI.parse(bundle.pathOrUrl));
+    const files: CustomDatasetFile[] = [];
+    for (const entry of entries) {
+        if (isRelativePath(entry.pathOrUrl)) {
+            entry.pathOrUrl = Utils.joinPath(bundleFolder, entry.pathOrUrl).toString();
+            entry.source = bundle.source;
+            getLogger().debug('Resolved relative path:', entry.pathOrUrl);
         }
-        return files;
-    } catch (error) {
-        getLogger().error(error, `Error loading bundle dataset: ${dataset.pathOrUrl}`);
-        return [];
+        files.push(...(await readCustomDatasetEntry(reading, entry, stack)));
     }
+    return files;
 }
 
 /** The entries of a Bundle: a list, or none for `null`. It throws for anything else. */

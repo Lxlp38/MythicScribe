@@ -13,17 +13,31 @@ type WrittenMechanic = Omit<Mechanic, 'attributes'> & Partial<Pick<Mechanic, 'at
  * one of them extends a Mechanic of a registry that is not known, as `nosuch:Foo`.
  */
 export function parseCustomMechanics(content: unknown): Mechanic[] {
-    const mechanics = parse(content, (data, isLegacy) => {
+    return parse(content, (data, isLegacy) => {
+        if (!isLegacy) {
+            return readMechanicDataset(data);
+        }
         if (!Array.isArray(data)) {
             throw new Error('It is not a list of mechanics');
         }
-        return isLegacy
-            ? readLegacyMechanics(data as LegacyMechanic[])
-            : (data as WrittenMechanic[]).map((mechanic) => ({
-                  ...mechanic,
-                  attributes: mechanic.attributes ?? [],
-              }));
+        const mechanics = readLegacyMechanics(data as LegacyMechanic[]);
+        mechanics.forEach(checkRegistryOfExtends);
+        return mechanics;
     });
+}
+
+/**
+ * The Mechanics of a Dataset of Mechanics in the shape of today. It throws when it cannot, or
+ * when one of them extends a Mechanic of a registry that is not known.
+ */
+export function readMechanicDataset(data: unknown): Mechanic[] {
+    if (!Array.isArray(data)) {
+        throw new Error('It is not a list of mechanics');
+    }
+    const mechanics = (data as WrittenMechanic[]).map((mechanic) => ({
+        ...mechanic,
+        attributes: mechanic.attributes ?? [],
+    }));
     mechanics.forEach(checkRegistryOfExtends);
     return mechanics;
 }
@@ -64,4 +78,12 @@ function isVersioned(content: unknown): content is { version: unknown; data?: un
         'version' in content &&
         (typeof content.version === 'number' || typeof content.version === 'string')
     );
+}
+
+/** The values of an Enum Dataset in the shape of today. It throws when it is no set of values. */
+export function readEnumDataset(data: unknown): Enum {
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+        throw new Error('It is not a set of values');
+    }
+    return data as Enum;
 }

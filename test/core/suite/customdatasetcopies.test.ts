@@ -179,6 +179,29 @@ suite('The stored copies of Custom datasets at a URL', () => {
         });
     }
 
+    for (const [title, text] of [
+        ['another shape', JSON.stringify({ shape: 4, datasets: {} })],
+        ['neither a Bundle nor a Custom dataset', JSON.stringify({ datasets: {} })],
+    ] as const) {
+        test(`a Custom dataset of the Dataset shape whose new answer is of ${title} keeps the stored copy`, async () => {
+            const datasetsOf = (name: string) =>
+                JSON.stringify({
+                    shape: 3,
+                    datasets: { 'mechanics/Custom.json': JSON.parse(mechanicFile(name)) },
+                });
+            customDatasets = [{ source: 'Link', pathOrUrl: url }];
+            answer(url, datasetsOf('first'), 200, '"first"');
+            await readCustomDatasets(host());
+            answer(url, text, 200, '"broken"');
+
+            const files = await readCustomDatasets(host());
+
+            assert.deepStrictEqual(mechanicNames(files), ['first']);
+            assert.ok(warnings[0].includes(url), warnings[0]);
+            assert.deepStrictEqual(errors, []);
+        });
+    }
+
     test('with no stored copy, a Custom dataset that cannot be downloaded is left out, and its error names it', async () => {
         const files = await readCustomDatasets(host());
 

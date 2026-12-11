@@ -163,7 +163,8 @@ suite('Shared names', () => {
     test('a Custom dataset that uses the name makes it its own', () => {
         addCustomMechanics([
             {
-                elementType: 'Mechanic',
+                kind: 'mechanics',
+                registry: 'mechanic',
                 source: 'custom.json',
                 mechanics: [mechanic('Custom', ['share'], ['custom'])],
             },

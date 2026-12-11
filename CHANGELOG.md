@@ -38,6 +38,8 @@ ExampleMetaskill:
 - Placeholder and meta keyword completions show their description and the type they return
 - An option's aliases, such as `Model` for an item's `CustomModelData`, get the hover, completions and suggestions of the option, and the hover says which option they stand for. Completions offer only the option, and its hover lists its aliases
 - Augment, dialog, font, spawner, graveyard and waystone files now hold Nodes, as mob and item files do: a comment such as `# @dialog: Name` links to one, Go to Definition goes to it, the `missing-node` Check warns of a name that no file defines, and the node graph shows them, each kind with a "Hide" filter. Fonts show in the graph with nothing linking to them yet: no option names a font. Which files hold Nodes now comes with the datasets, so a new MythicMobs file type holds them with no extension update. A kind with no look of its own is drawn in the graph as a grey octagon
+- Custom Datasets in the format of MythicScribe's own data: `{ "shape": 3, "datasets": { "<path>": ... } }`, described in the README. The path says what each dataset is: mechanics, targeters, conditions, triggers, AI targets, AI goals, consume effects and aura components (which no Custom Dataset could add before), and enums, of every Minecraft version or of one, sounds included. At a built-in path, a mechanic replaces the built-in one of its name and an enum value the one of its key; at a new path, a dataset is added. A custom `mythic/conditionaction.json` adds condition actions. A file of another shape, and the `meta/` lists of Minecraft versions and plugins, are left out, and the logs say so. Schemas, file types, composed enums and placeholders are not read yet
+- An entry of `MythicScribe.customDatasets` without `elementType` is read by its content: a list is a bundle, an object with `shape` a Custom Dataset. A bundle can list such entries too. Entries with `elementType` are read as before
 
 ### Changed
 - An entry of the Problems panel has the severity of its Check's level, and the name of the Check as its code. Before, every one was a warning
@@ -130,6 +132,7 @@ ExampleMetaskill:
 - Renaming a file by changing only the case of its name counting its Nodes twice on Windows and macOS
 - A `fileParsingPolicy.parallelParsingLimit` that is no whole number, such as `1.5`, stopping the scan of the workspace. It is now rounded down, and the setting takes whole numbers
 - Adding or removing a Custom dataset losing the mechanics that metaskills define with `@mechanic`, even with `fileParsingPolicy.parseOnStartup` turned off. The files are no longer scanned again: what is known of them is read again with the new datasets
+- The schema of `MythicScribe.customDatasets` asking for `path`, where MythicScribe reads `pathOrUrl`: the entries that the commands write got a "Missing property" warning, and one written from the schema was left out. The schema now names `pathOrUrl`, and `elementType` is optional
 
 ## [1.7.8]
 

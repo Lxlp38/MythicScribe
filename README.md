@@ -109,7 +109,37 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 # Custom Datasets
 
-You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. Each dataset is a JSON file, on your system or online:
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
+
+```json
+{
+  "shape": 3,
+  "datasets": {
+    "mechanics/MyPlugin.json": [
+      {
+        "plugin": "MyPlugin",
+        "class": "MyMechanic",
+        "name": ["mymechanic", "mm"],
+        "description": "What it does",
+        "link": "https://example.com",
+        "attributes": [
+          { "name": ["amount", "a"], "type": "integer", "description": "How many", "default_value": "1" }
+        ]
+      }
+    ],
+    "mythic/mymode.json": { "FIRST": { "description": "The first mode" } },
+    "versions/26.4/minecraft/sound.json": { "my.custom.sound": { "description": "" } }
+  }
+}
+```
+
+- `shape` is 3, the shape of MythicScribe's data. A file of another shape is left out, and the logs name it and its shape.
+- The path says what a dataset is. Mechanics are in `mechanics/`, `targeters/`, `conditions/`, `triggers/`, `aitargets/`, `aigoals/`, `consumeeffects/` and `auracomponents/`, a list per plugin (`mechanics/MyPlugin.json`). Enums are in `mythic/`, for every Minecraft version, or in `versions/<version>/`, for that Minecraft version alone, as are the sounds of `versions/<version>/minecraft/sound.json`. An enum's name is that of its file.
+- `mythic/conditionaction.json` adds condition actions.
+- `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types, composed enums and placeholders are not read yet. The logs say so, and the rest of the file loads.
+- In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
+
+A file of the old format holds one dataset, and its entry names its `elementType`:
 
 ```json
 {
@@ -140,9 +170,9 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - For an enum, `data` is an object: `{ "VALUE": { "description": "What it is" } }`.
 - A bundle is a list of other datasets. It has no version of its own.
 
-Files without a `version` are read in the old format, so datasets you already have still work.
+Files of the old format without a `version` are read in the oldest format, so datasets you already have still work.
 
-A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
+A custom dataset wins over a built-in one: a mechanic with the name of a built-in one replaces it, and an enum with the name of a built-in one adds its values to it, replacing those they share. At a path of its own, a dataset is added. A dataset that cannot be read is left out, and its error goes to the logs. A dataset online, and each online file of a bundle, keeps the last copy that could be read: when the link cannot be reached, or answers with an error or a broken file, that copy is used, and the logs say so. A copy that no window has used for 30 days is deleted.
 
 Earlier versions of MythicScribe cannot read files with a `version`.
 

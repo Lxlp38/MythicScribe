@@ -1,6 +1,10 @@
 // Uses nothing of VS Code: the build scripts read the Published datasets with it too.
 
-/** The shape of the Published datasets that this version of the extension reads. */
+/**
+ * The shape of the Published datasets, and of the Custom datasets, that this version of the
+ * extension reads. A new shape comes with the converter of Custom datasets from the one before,
+ * in {@link CUSTOM_DATASET_CONVERTERS}.
+ */
 const DATASET_SHAPE = 3;
 
 /** The Published datasets file: the Bundled copy is at the root of the extension. */
@@ -56,9 +60,93 @@ export const CONDITION_ACTIONS_DATASET = `${VERSIONLESS_ENUMS_FOLDER}/conditiona
 /** The folder of the Composed Enums: what each is made of, under its name. */
 export const COMPOSED_ENUMS_FOLDER = 'composed';
 
+/** The folder of the folders of the Enums of each Minecraft version. */
+const VERSIONS_FOLDER = 'versions';
+
 /** The folder of the Enums of one Minecraft version. */
 export function versionEnumsFolder(minecraftVersion: string): string {
-    return `versions/${minecraftVersion}`;
+    return `${VERSIONS_FOLDER}/${minecraftVersion}`;
+}
+
+/** The folder of the lists that the other Datasets go by. */
+const META_FOLDER = 'meta';
+
+/** A registry that has its own folder of Mechanics. */
+export type MechanicFolderRegistry = keyof typeof MECHANIC_FOLDERS;
+
+/**
+ * What the Dataset at a path of a Custom dataset is, as `$defs.DatasetsByPath` of the Dataset
+ * shape maps it: the Mechanics of a registry, an Enum (of one Minecraft version, or of all), or a
+ * Dataset that the loader leaves out, saying why.
+ */
+export type CustomDatasetKind =
+    | { kind: 'mechanics'; registry: MechanicFolderRegistry }
+    | { kind: 'enum'; minecraftVersion?: string }
+    | { kind: 'left out'; why: string };
+
+const NOT_READ_YET: CustomDatasetKind = {
+    kind: 'left out',
+    why: 'this version of MythicScribe does not read it in a Custom dataset yet',
+};
+
+/** The kind of a path, when the path is one of those the rule knows. */
+type KindRule = (path: string) => CustomDatasetKind | undefined;
+
+/** The rule of a path or of the paths of a folder: that kind there, nothing elsewhere. */
+function at(pathOrFolder: string, kind: CustomDatasetKind): KindRule {
+    return (path) =>
+        path === pathOrFolder || path.startsWith(`${pathOrFolder}/`) ? kind : undefined;
+}
+
+/** The Mechanics of a registry are in its folder, one file per Plugin, with no folder below. */
+const mechanicsRule: KindRule = (path) => {
+    const [folder, file, ...below] = path.split('/');
+    const registry = (Object.keys(MECHANIC_FOLDERS) as MechanicFolderRegistry[]).find(
+        (key) => MECHANIC_FOLDERS[key] === folder
+    );
+    return registry && file && below.length === 0 ? { kind: 'mechanics', registry } : undefined;
+};
+
+/** The Enums of one Minecraft version are below its folder, Sounds included. */
+const versionEnumRule: KindRule = (path) => {
+    const [folder, minecraftVersion, ...below] = path.split('/');
+    return folder === VERSIONS_FOLDER && minecraftVersion && below.length > 0
+        ? { kind: 'enum', minecraftVersion }
+        : undefined;
+};
+
+/**
+ * The kinds of the paths of a Custom dataset, the first that knows a path deciding. A kind that
+ * the loader does not read yet is left out, and the log says so: reading one is changing its
+ * rule here, and reading what it gives in `customDatasets.ts`.
+ */
+const CUSTOM_DATASET_KINDS: KindRule[] = [
+    mechanicsRule,
+    at(VERSIONLESS_ENUMS_FOLDER, { kind: 'enum' }),
+    versionEnumRule,
+
+    at(META_DATASETS.fileTypes, NOT_READ_YET),
+    at(SCHEMAS_FOLDER, NOT_READ_YET),
+    at(COMPOSED_ENUMS_FOLDER, NOT_READ_YET),
+
+    at(META_FOLDER, {
+        kind: 'left out',
+        why: 'a Custom dataset cannot add to the lists of meta/',
+    }),
+
+    // The meta keywords too, which are in this folder.
+    at(PLACEHOLDERS_FOLDER, NOT_READ_YET),
+];
+
+/** What the Dataset at this path of a Custom dataset is: left out at a path of no kind. */
+export function customDatasetKindOf(path: string): CustomDatasetKind {
+    for (const rule of CUSTOM_DATASET_KINDS) {
+        const kind = rule(path);
+        if (kind) {
+            return kind;
+        }
+    }
+    return { kind: 'left out', why: 'no kind of Dataset is at this path' };
 }
 
 /** Each Dataset under its path below the Dataset root, `.json` included. */
@@ -93,6 +181,39 @@ export function parsePublishedDatasets(text: string): PublishedDatasets {
         throw new Error('it has no object of Datasets');
     }
     return file as unknown as PublishedDatasets;
+}
+
+/**
+ * The converters of Custom datasets of an older shape, by the shape each reads: it gives the
+ * Datasets in the next shape. A Custom dataset of the shape before {@link DATASET_SHAPE} is read
+ * through them; an older one is left out. None at shape 3: the change that takes shape 4 adds the
+ * converter from shape 3 here, as the note of 2026-12-10 under MythicChecker's ADR 0004 says.
+ */
+const CUSTOM_DATASET_CONVERTERS: Partial<
+    Record<number, (datasets: DatasetsByPath) => DatasetsByPath>
+> = {};
+
+/**
+ * The Datasets of a Custom dataset file, `{ "shape": 3, "datasets": { … } }`, in the shape this
+ * version reads: a file of the shape before is converted. It throws, saying why, for a file of
+ * another shape, or without an object of Datasets.
+ */
+export function parseCustomDatasets(file: unknown): DatasetsByPath {
+    if (!isObject(file)) {
+        throw new Error('it is not a JSON object');
+    }
+    if (!isObject(file.datasets)) {
+        throw new Error('it has no object of Datasets');
+    }
+    if (file.shape === DATASET_SHAPE) {
+        return file.datasets;
+    }
+    const convert =
+        file.shape === DATASET_SHAPE - 1 ? CUSTOM_DATASET_CONVERTERS[DATASET_SHAPE - 1] : undefined;
+    if (!convert) {
+        throw new Error(`its shape is ${JSON.stringify(file.shape)}, not ${DATASET_SHAPE}`);
+    }
+    return convert(file.datasets);
 }
 
 /**

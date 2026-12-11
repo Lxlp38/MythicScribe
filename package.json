@@ -300,7 +300,7 @@
                   "AITarget",
                   "ConsumeEffect"
                 ],
-                "description": "The type of element to associate."
+                "description": "The type of element of a file of the old format, or Bundle. Leave it out for a file in the Dataset shape, or a Bundle: such an entry is read by its content."
               },
               "source": {
                 "type": "string",
@@ -310,15 +310,14 @@
                 ],
                 "description": "The source of the dataset."
               },
-              "path": {
+              "pathOrUrl": {
                 "type": "string",
-                "description": "The local file path or URL to associate with the element type."
+                "description": "The local file path or URL of the Custom Dataset."
               }
             },
             "required": [
-              "elementType",
               "source",
-              "path"
+              "pathOrUrl"
             ]
           },
           "default": []

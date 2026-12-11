@@ -128,7 +128,7 @@ export async function removeCustomDataset() {
     const datasets = await vscode.window
         .showQuickPick(
             existingMappings.map((mapping) => ({
-                label: `${mapping.elementType} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
+                label: `${kindOf(mapping)} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
                 description: `Source: ${mapping.source}`,
                 mapping,
             })),
@@ -156,8 +156,13 @@ export async function removeCustomDataset() {
     await config.update('customDatasets', existingMappings, scope.target);
 
     for (const dataset of datasets) {
-        getLogger().info(`Mapping removed: ${dataset.elementType} -> ${dataset.pathOrUrl}`);
+        getLogger().info(`Mapping removed: ${kindOf(dataset)} -> ${dataset.pathOrUrl}`);
     }
+}
+
+/** What an entry is, as the pickers show it: an entry without `elementType` is read by its content. */
+function kindOf(mapping: CustomDataset): string {
+    return mapping.elementType ?? 'Custom Dataset';
 }
 
 export async function createBundleDataset() {
@@ -176,7 +181,7 @@ export async function createBundleDataset() {
 
     const datasets = await vscode.window.showQuickPick(
         existingMappings.map((mapping) => ({
-            label: `${mapping.elementType} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
+            label: `${kindOf(mapping)} ${vscode.Uri.parse(mapping.pathOrUrl).path.split('/').reverse()[0]} -> ${vscode.Uri.parse(mapping.pathOrUrl).path}`,
             description: `Source: ${mapping.source}`,
             mapping,
         })),

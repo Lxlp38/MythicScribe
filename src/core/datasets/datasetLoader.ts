@@ -8,6 +8,7 @@ import { readConditionActions, setConditionActions } from './conditionActions';
 import {
     addCustomEnums,
     addCustomMechanics,
+    customConditionActions,
     type CustomDatasetFile,
     readCustomDatasets,
 } from './customDatasets';
@@ -33,6 +34,8 @@ type RegistryKey = keyof typeof ScribeMechanicHandler.registry;
 interface BuiltInFiles {
     /** The build number of the Published datasets: none when they cannot be read. */
     build: number | undefined;
+    /** The Minecraft version whose Enums are in use, of those the Published datasets have. */
+    minecraftVersion: string | undefined;
     enums: { identifier: string; path: string; values: Enum }[];
     composedEnums: ComposedEnumFile[];
     mechanics: { registry: RegistryKey; path: string; mechanics: Mechanic[] }[];
@@ -122,9 +125,11 @@ async function readDatasetFiles(host: DatasetHost): Promise<DatasetFiles> {
 function readBuiltInFiles(published: PublishedDatasets | undefined): BuiltInFiles {
     const datasets = new BuiltInDatasets(published?.datasets);
     const versions = datasets.list<string>(META_DATASETS.minecraftVersions);
+    const minecraftVersion = getSettings().minecraftVersion(versions);
     return {
         build: published?.build,
-        enums: readEnums(datasets, getSettings().minecraftVersion(versions)),
+        minecraftVersion,
+        enums: readEnums(datasets, minecraftVersion),
         composedEnums: readComposedEnums(datasets),
         mechanics: readMechanics(datasets),
         schemas: readSchemaDatasets(datasets),
@@ -190,7 +195,7 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     }
     enums.initializeFormatEnums();
     addComposedEnums(enums, builtIn.composedEnums);
-    addCustomEnums(enums, custom);
+    const customEnums = addCustomEnums(enums, custom, builtIn.minecraftVersion);
     setScribeEnumHandler(enums);
 
     ScribeMechanicHandler.replaceRegistries();
@@ -205,7 +210,7 @@ function putInUse({ builtIn, custom }: DatasetFiles): void {
     ScribeMechanicHandler.finalize();
 
     setSchemaDatasets(builtIn.schemas);
-    setConditionActions(builtIn.conditionActions);
+    setConditionActions({ ...builtIn.conditionActions, ...customConditionActions(customEnums) });
     try {
         setPlaceholders(builtIn.placeholders);
     } catch (error) {
