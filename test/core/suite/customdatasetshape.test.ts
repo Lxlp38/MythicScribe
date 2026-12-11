@@ -115,6 +115,8 @@ suite('Custom datasets in the Dataset shape', () => {
     /** The Plugins that the loader asked `isPluginEnabled` about. */
     let asked: Set<string>;
     let warnings: string[];
+    /** The warnings that show a message, as those that are not `silent` do. */
+    let shownWarnings: string[];
     let errors: string[];
     /** The Minecraft versions that the shipped Datasets have, the one in use first. */
     let versions: string[];
@@ -148,10 +150,16 @@ suite('Custom datasets in the Dataset shape', () => {
         disabled = new Set();
         asked = new Set();
         warnings = [];
+        shownWarnings = [];
         errors = [];
         setLogger({
             ...quiet,
-            warn: (message) => warnings.push(message),
+            warn: (message, options) => {
+                warnings.push(message);
+                if (!options?.silent) {
+                    shownWarnings.push(message);
+                }
+            },
             error: (error, message) => errors.push(`${message}: ${String(error)}`),
         });
     });
@@ -316,6 +324,27 @@ suite('Custom datasets in the Dataset shape', () => {
             );
         }
         assert.deepStrictEqual(errors, []);
+    });
+
+    test('a path that is left out, a meta/ list or one of no kind, is logged without a message', async function () {
+        this.timeout(60000);
+        await load(
+            entryOf(
+                'leftout.json',
+                inShape({
+                    [META_DATASETS.plugins]: ['ZzzPlugin'],
+                    'nowhere/Custom.json': {},
+                })
+            )
+        );
+
+        for (const leftOut of [META_DATASETS.plugins, 'nowhere/Custom.json']) {
+            assert.ok(
+                warnings.some((warning) => warning.includes(leftOut)),
+                `${leftOut} in ${warnings.join('\n')}`
+            );
+        }
+        assert.deepStrictEqual(shownWarnings, []);
     });
 
     test('a Custom mythic/conditionaction.json adds a condition action', async function () {

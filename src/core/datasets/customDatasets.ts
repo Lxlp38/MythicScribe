@@ -269,7 +269,8 @@ function datasetsOfFile(
                 }
                 case 'left out':
                     getLogger().warn(
-                        `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`
+                        `The custom dataset ${source} has ${path}, which is left out: ${kind.why}`,
+                        { silent: true }
                     );
                     return [];
             }
