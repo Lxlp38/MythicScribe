@@ -729,6 +729,46 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(nodesOfKind(), ['Gear']);
         });
 
+        test('a File type with nodes that a set takes out while the search for its files is pending has the set that adds it again read its closed files', async function () {
+            this.timeout(60000);
+            const widgets = 'file:///w/MythicMobs/ZzzWidgets/w.yml';
+            workspace.save(widgets, 'Gear:\n  Size: 1\n');
+            await sync.scan();
+            const file = path.join(storage, 'takenout.json');
+            fs.writeFileSync(
+                file,
+                JSON.stringify({
+                    shape: 3,
+                    datasets: {
+                        'meta/filetypes.json': {
+                            zzzwidget: {
+                                title: 'ZzzWidget',
+                                plugin: 'MythicMobs',
+                                folder: 'ZzzWidgets',
+                                nodes: true,
+                            },
+                        },
+                    },
+                })
+            );
+            const entry: CustomDataset = { source: 'File', pathOrUrl: URI.file(file).toString() };
+            const releaseSearch = workspace.holdNextSearch();
+            customDatasets = [entry];
+            setSettings(defaultSettings({ customDatasets: () => Promise.resolve(customDatasets) }));
+            assert.ok(await readAndUseDatasets(nodeDatasetHost(storage)));
+            const searching = readingAgain!;
+
+            await load();
+            releaseSearch();
+            await searching;
+            await load(entry);
+
+            assert.deepStrictEqual(
+                store.nodesOf('zzzwidget').map(({ name, uri }) => `${name.text} ${uri}`),
+                [`Gear ${widgets}`]
+            );
+        });
+
         test('a set that adds a File type with nodes reads no disk when no scan ran', async function () {
             this.timeout(60000);
             workspace.save('file:///w/MythicMobs/ZzzWidgets/w.yml', 'Gear:\n  Size: 1\n');
