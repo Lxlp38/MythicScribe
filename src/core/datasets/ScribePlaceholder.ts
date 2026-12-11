@@ -591,16 +591,21 @@ export function readPlaceholders(datasets: BuiltInDatasets): PlaceholderFiles {
 
 /**
  * Puts the placeholders of a new set of Datasets in use, once its Enums are: their names are
- * segments of placeholders. The Placeholder Datasets, one per Plugin, are merged by
- * {@link mergePlaceholderDatasets}, but those of the Plugins that `MythicScribe.enabledPlugins`
- * turns off; then those of the Custom datasets, whose Placeholders win over the built-in ones
- * whatever their Plugin, and whose Meta keywords win over the built-in ones of their keyword.
+ * segments of placeholders. Those of the Plugins that `MythicScribe.enabledPlugins` turns off are
+ * left out. The built-in Placeholder Datasets, one per Plugin, are merged by
+ * {@link mergePlaceholderDatasets}; then those of the Custom datasets, in the order they come, a
+ * later one's Placeholder winning whatever their Plugin. The Custom Placeholders win over the
+ * built-in ones, and the Custom Meta keywords over the built-in ones of their keyword, a later one
+ * winning.
  */
 export function setPlaceholders(builtIn: PlaceholderFiles, custom: CustomPlaceholderFiles): void {
     const enabled = ({ plugin }: { plugin: string }) => getSettings().isPluginEnabled(plugin);
-    const merge = (datasets: CustomPlaceholderFiles['datasets']) =>
-        mergePlaceholderDatasets(datasets.filter(enabled), builtIn.plugins);
-    initializePlaceholders(withCustomPlaceholders(merge(builtIn.datasets), merge(custom.datasets)));
+    const merged = mergePlaceholderDatasets(builtIn.datasets.filter(enabled), builtIn.plugins);
+    const customMerged: PlaceholderDataset = Object.assign(
+        {},
+        ...custom.datasets.filter(enabled).map(({ dataset }) => dataset)
+    );
+    initializePlaceholders(withCustomPlaceholders(merged, customMerged));
     initializeMetaKeywords(withCustomMetaKeywords(builtIn.metaKeywords, custom.metaKeywords));
 }
 

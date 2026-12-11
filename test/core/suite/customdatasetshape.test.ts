@@ -430,6 +430,35 @@ suite('Custom datasets in the Dataset shape', () => {
         assert.deepStrictEqual(errors, []);
     });
 
+    test("a later Custom dataset's Placeholder under a listed Plugin wins over an earlier one's of the same name under an unlisted Plugin", async function () {
+        this.timeout(60000);
+        const [listed] = shippedDatasets().list<string>(META_DATASETS.plugins);
+        await load(
+            entryOf(
+                'earlierplaceholder.json',
+                inShape({
+                    'placeholders/ZzzPlugin.json': {
+                        'zzzscope.zzzname': placeholder('the earlier one'),
+                    },
+                })
+            ),
+            entryOf(
+                'laterplaceholder.json',
+                inShape({
+                    [`${PLACEHOLDERS_FOLDER}/${listed}.json`]: {
+                        'zzzscope.zzzname': placeholder('the later one'),
+                    },
+                })
+            )
+        );
+
+        assert.deepStrictEqual(shownWith(completionOf('zzzscope.', 'zzzname')), {
+            text: 'the later one',
+            type: 'ZZZTYPE',
+        });
+        assert.deepStrictEqual(errors, []);
+    });
+
     test("turning a Placeholder Dataset's Plugin off hides its Placeholders, a Custom one's", async function () {
         this.timeout(60000);
         const entry = entryOf(
@@ -543,6 +572,35 @@ suite('Custom datasets in the Dataset shape', () => {
 
         const completion = completionOf('zzzscope.zzzname.', keyword.toLowerCase());
         assert.deepStrictEqual(shownWith(completion), { text: 'the custom one', type: 'STRING' });
+        assert.deepStrictEqual(errors, []);
+    });
+
+    test("a later Custom dataset's Meta keyword wins over an earlier one's of the same keyword", async function () {
+        this.timeout(60000);
+        await load(
+            entryOf(
+                'earlierkeyword.json',
+                inShape({
+                    'placeholders/ZzzPlugin.json': { 'zzzscope.zzzname': placeholder('') },
+                    'placeholders/metakeywords.json': [
+                        metaKeyword('zzzkeyword', 'ZZZTYPE', 'the earlier one'),
+                    ],
+                })
+            ),
+            entryOf(
+                'laterkeyword.json',
+                inShape({
+                    'placeholders/metakeywords.json': [
+                        metaKeyword('zzzkeyword', 'ZZZTYPE', 'the later one'),
+                    ],
+                })
+            )
+        );
+
+        assert.deepStrictEqual(shownWith(completionOf('zzzscope.zzzname.', 'zzzkeyword')), {
+            text: 'the later one',
+            type: 'STRING',
+        });
         assert.deepStrictEqual(errors, []);
     });
 
