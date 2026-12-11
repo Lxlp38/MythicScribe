@@ -6,9 +6,11 @@ import { type CoreFileSystem, type DatasetHost } from './datasetHost';
 import {
     parsePublishedDatasets,
     type PublishedDatasets,
+    PUBLISHED_DATASETS_FALLBACK_URL,
     PUBLISHED_DATASETS_FILE,
     PUBLISHED_DATASETS_URL,
 } from './publishedDatasets';
+import { fetchWithFallback } from './fetchWithFallback';
 
 /** The ETag and the build number of the Published datasets that GitHub sent last. */
 const LAST_SENT = 'publishedDatasetsLastSent';
@@ -72,9 +74,9 @@ async function readCopy(
 }
 
 /**
- * Asks GitHub for Published datasets newer than those of this build, and makes them the
- * Downloaded copy. It is true when it got some. When anything fails, the earlier copy stays,
- * and the logs say why.
+ * Asks GitHub for Published datasets newer than those of this build, or jsDelivr when GitHub
+ * fails, and makes them the Downloaded copy. It is true when it got some. When anything fails, the
+ * earlier copy stays, and the logs say why.
  */
 export async function downloadNewerDatasets(
     host: DatasetHost,
@@ -84,15 +86,17 @@ export async function downloadNewerDatasets(
         return false;
     }
     try {
-        const response = await host.fetch(PUBLISHED_DATASETS_URL, {
-            headers: conditionalHeaders(host, buildInUse),
-        });
+        const { response, url } = await fetchWithFallback(
+            host.fetch,
+            { url: PUBLISHED_DATASETS_URL, fallbackUrl: PUBLISHED_DATASETS_FALLBACK_URL },
+            { headers: conditionalHeaders(host, buildInUse) }
+        );
         if (response.status === 304) {
             getLogger().debug('The Published datasets on GitHub have not changed');
             return false;
         }
         if (!response.ok) {
-            throw new Error(`GitHub answered ${response.status} ${response.statusText}`);
+            throw new Error(`${url} answered ${response.status} ${response.statusText}`);
         }
         const text = await response.text();
         const { build } = parsePublishedDatasets(text);
@@ -100,8 +104,9 @@ export async function downloadNewerDatasets(
         if (newer) {
             await writeDownloadedCopy(host, text);
         }
+        // The ETag of the fallback means nothing to raw: only raw's is kept.
         const etag = response.headers.get('ETag');
-        if (etag) {
+        if (etag && url === PUBLISHED_DATASETS_URL) {
             await host.kept.update(LAST_SENT, { etag, build } satisfies LastSent);
         }
         return newer;
