@@ -21,3 +21,11 @@ A change to what a user sees (a suggestion, a hover, a warning, a Link, a settin
 ## A fixed bug has a test that failed before
 
 A bug fix comes with a test that fails without the fix, committed before or with the fix and named after the behaviour it checks.
+
+## Tests ask the shipped data for its names
+
+A test that runs on the shipped Datasets (`useShippedFileTypes`, `useShippedComposedEnums`, `shippedDatasets()`, in `test/core/shippedDatasets.ts`) gets each name the data could rename from the data, as the code does: a File type's `builtInNames` through `builtInNamesOf(kind)`, an Option's `of` from its Schema, a Composed Enum's parts. Flag a test that writes such a name by hand. A test Dataset written inside the test may name anything.
+
+## A node test waits for what it checks
+
+A wait in `test/node/` goes through `waitFor` in `test/node/index.ts`: it ends when its condition holds, and fails, naming what it waited for, when the time runs out; it hands on no stale answer. A test reads the document it opened, not `vscode.window.activeTextEditor`. Where only a command opens the document (`openSettingsJson`), the test waits for it by its path among `vscode.workspace.textDocuments`; where a command of the extension edits the active editor, the test first waits until its own document is the active one. Flag a poll that returns its last answer when the time runs out, and a read of the active editor right after a command that opens one.
