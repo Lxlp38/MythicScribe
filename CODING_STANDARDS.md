@@ -24,7 +24,7 @@ A bug fix comes with a test that fails without the fix, committed before or with
 
 ## Tests ask the shipped data for its names
 
-A test that runs on the shipped Datasets (`useShippedFileTypes`, `useShippedComposedEnums`, `shippedDatasets()`, in `test/core/shippedDatasets.ts`) gets each name the data could rename from the data, as the code does: a File type's `builtInNames` through `builtInNamesOf(kind)`, an Option's `of` from its Schema, a Composed Enum's parts. Flag a test that writes such a name by hand. A test Dataset written inside the test may name anything.
+A test that runs on the shipped Datasets (`useShippedFileTypes`, `useShippedComposedEnums`, `shippedDatasets()`, in `test/core/shippedDatasets.ts`) gets each name the data could rename from the data, as the code does: a File type's `builtInNames` through `shippedBuiltInNames(kind)`, which asks `builtInNamesOf`, an Option's `of` from its Schema, a Composed Enum's parts. Flag a test that writes such a name by hand. A test Dataset written inside the test may name anything.
 
 ## A node test waits for what it checks
 
