@@ -10,7 +10,7 @@ import {
     addCustomEnums,
     addCustomMechanics,
     customConditionActions,
-    type CustomDatasetFile,
+    type DatasetOfCustom,
     customFileTypes,
     customSchemas,
     customPlaceholders,
@@ -57,7 +57,7 @@ interface BuiltInFiles {
 /** The files of a whole set of Datasets, read: nothing of them is in use yet. */
 interface DatasetFiles {
     builtIn: BuiltInFiles;
-    custom: CustomDatasetFile[];
+    custom: DatasetOfCustom[];
 }
 
 let latestLoad = 0;

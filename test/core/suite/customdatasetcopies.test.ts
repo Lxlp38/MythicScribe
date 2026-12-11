@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 
 import {
-    type CustomDatasetFile,
+    type DatasetOfCustom,
     readCustomDatasets,
 } from '../../../src/core/datasets/customDatasets';
 import { type DatasetHost } from '../../../src/core/datasets/datasetHost';
@@ -40,7 +40,7 @@ function datasetsOf(name: string): string {
 }
 
 /** The names of the Mechanics that the files hold, in order. */
-function mechanicNames(files: CustomDatasetFile[]): string[] {
+function mechanicNames(files: DatasetOfCustom[]): string[] {
     return files.flatMap((file) =>
         'mechanics' in file ? file.mechanics.map((m) => m.name[0]) : []
     );

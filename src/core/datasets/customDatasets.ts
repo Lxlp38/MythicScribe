@@ -53,7 +53,7 @@ type MechanicElementType = Exclude<CustomDatasetElementType, 'Bundle' | 'Enum'>;
  * path in a file of the Dataset shape, and none in a file of the old format, which holds one
  * Dataset.
  */
-export type CustomDatasetFile =
+export type DatasetOfCustom =
     | {
           kind: 'mechanics';
           source: string;
@@ -81,11 +81,11 @@ export type CustomDatasetFile =
           plugin: string;
           placeholders: PlaceholderDataset;
       };
-type EnumFile = Extract<CustomDatasetFile, { kind: 'enum' }>;
-type MechanicFile = Extract<CustomDatasetFile, { kind: 'mechanics' }>;
-type SchemaFileOfCustom = Extract<CustomDatasetFile, { kind: 'schema' }>;
-type FileTypesFile = Extract<CustomDatasetFile, { kind: 'file types' }>;
-type ComposedEnumFileOfCustom = Extract<CustomDatasetFile, { kind: 'composed enum' }>;
+type EnumOfCustom = Extract<DatasetOfCustom, { kind: 'enum' }>;
+type MechanicsOfCustom = Extract<DatasetOfCustom, { kind: 'mechanics' }>;
+type SchemaOfCustom = Extract<DatasetOfCustom, { kind: 'schema' }>;
+type FileTypesOfCustom = Extract<DatasetOfCustom, { kind: 'file types' }>;
+type ComposedEnumOfCustom = Extract<DatasetOfCustom, { kind: 'composed enum' }>;
 
 /** The registry of the Mechanics of an old-format entry, by its `elementType`. */
 const registryOfElementType: Record<MechanicElementType, MechanicFolderRegistry> = {
@@ -105,7 +105,7 @@ const registryOfElementType: Record<MechanicElementType, MechanicFolderRegistry>
  */
 export async function readCustomDatasets(
     reading: CustomDatasetReading
-): Promise<CustomDatasetFile[]> {
+): Promise<DatasetOfCustom[]> {
     const customDatasets = await getSettings().customDatasets();
     const files = await Promise.all(
         customDatasets.map((entry) => readCustomDatasetEntry(reading, entry))
@@ -123,7 +123,7 @@ async function readCustomDatasetEntry(
     reading: CustomDatasetReading,
     entry: CustomDataset,
     stack: string[] = ['MythicScribe']
-): Promise<CustomDatasetFile[]> {
+): Promise<DatasetOfCustom[]> {
     getLogger().debug('Reading custom dataset entry:', entry.pathOrUrl);
     const { elementType, pathOrUrl: source } = entry;
     if (elementType === undefined || elementType === 'Bundle') {
@@ -150,8 +150,8 @@ async function loadEntry<T>(
     reading: CustomDatasetReading,
     entry: CustomDataset,
     read: (content: unknown) => ReadText<T>,
-    datasetsOf: (content: T) => CustomDatasetFile[] | Promise<CustomDatasetFile[]>
-): Promise<CustomDatasetFile[]> {
+    datasetsOf: (content: T) => DatasetOfCustom[] | Promise<DatasetOfCustom[]>
+): Promise<DatasetOfCustom[]> {
     const source = entry.pathOrUrl;
     try {
         const { content, unread } = await readCustomDatasetJson(reading, entry, read);
@@ -171,7 +171,7 @@ function readWhole<T>(read: (content: unknown) => T): (content: unknown) => Read
 }
 
 /** What a file without `elementType` holds: a Bundle, or the Datasets of a Custom dataset. */
-type EntryContent = { bundle: CustomDataset[] } | { datasets: CustomDatasetFile[] };
+type EntryContent = { bundle: CustomDataset[] } | { datasets: DatasetOfCustom[] };
 
 /**
  * A Bundle, or a file of the Dataset shape, which an entry without `elementType` can be: a list
@@ -196,7 +196,7 @@ async function readEntryByContent(
     reading: CustomDatasetReading,
     entry: CustomDataset,
     stack: string[]
-): Promise<CustomDatasetFile[]> {
+): Promise<DatasetOfCustom[]> {
     if (stack.includes(entry.pathOrUrl)) {
         const cycle = [...stack, entry.pathOrUrl];
         getLogger().trace('Circular reference detected in Bundle:\n', cycle.join(' -> '));
@@ -227,9 +227,9 @@ async function readEntryByContent(
 function datasetsOfFile(
     source: string,
     datasets: Record<string, unknown>
-): ReadText<CustomDatasetFile[]> {
+): ReadText<DatasetOfCustom[]> {
     const unread: UnreadPart[] = [];
-    const content = Object.entries(datasets).flatMap(([path, dataset]): CustomDatasetFile[] => {
+    const content = Object.entries(datasets).flatMap(([path, dataset]): DatasetOfCustom[] => {
         const kind = customDatasetKindOf(path);
         try {
             switch (kind.kind) {
@@ -309,12 +309,12 @@ async function readCustomDatasetJson<T>(
  */
 export function addCustomEnums(
     handler: ScribeEnumHandlerImpl,
-    files: CustomDatasetFile[],
+    files: DatasetOfCustom[],
     minecraftVersion?: string
-): EnumFile[] {
+): EnumOfCustom[] {
     return addEach(
         files.filter(
-            (file): file is EnumFile =>
+            (file): file is EnumOfCustom =>
                 file.kind === 'enum' &&
                 (file.minecraftVersion === undefined || file.minecraftVersion === minecraftVersion)
         ),
@@ -326,7 +326,7 @@ export function addCustomEnums(
  * The condition actions of these Enums of Custom datasets: the values of those at the path of
  * the built-in condition actions.
  */
-export function customConditionActions(added: EnumFile[]): Enum {
+export function customConditionActions(added: EnumOfCustom[]): Enum {
     const enums = added.filter(({ path }) => path === CONDITION_ACTIONS_DATASET);
     return Object.assign({}, ...enums.map(({ values }) => values)) as Enum;
 }
@@ -336,28 +336,28 @@ export function customConditionActions(added: EnumFile[]): Enum {
  * ones, a name of theirs wins over a built-in one, a Shared name too. A file with a Mechanic that
  * cannot be read is left out, and its error goes to the log.
  */
-export function addCustomMechanics(files: CustomDatasetFile[]) {
+export function addCustomMechanics(files: DatasetOfCustom[]) {
     addEach(
-        files.filter((file): file is MechanicFile => file.kind === 'mechanics'),
+        files.filter((file): file is MechanicsOfCustom => file.kind === 'mechanics'),
         (file) => ScribeMechanicHandler.registry[file.registry].addCustomMechanic(...file.mechanics)
     );
 }
 
 /** The Schemas of the Custom datasets, in their order. */
-export function customSchemas(files: CustomDatasetFile[]): SchemaFile[] {
+export function customSchemas(files: DatasetOfCustom[]): SchemaFile[] {
     return files
-        .filter((file): file is SchemaFileOfCustom => file.kind === 'schema')
+        .filter((file): file is SchemaOfCustom => file.kind === 'schema')
         .map(({ name, data }) => ({ name, data }));
 }
 
 /**
  * The File types of the Custom datasets, by key: of two at the same key, the later one, whole.
  */
-export function customFileTypes(files: CustomDatasetFile[]): Record<string, FileType> {
+export function customFileTypes(files: DatasetOfCustom[]): Record<string, FileType> {
     return Object.assign(
         {},
         ...files
-            .filter((file): file is FileTypesFile => file.kind === 'file types')
+            .filter((file): file is FileTypesOfCustom => file.kind === 'file types')
             .map(({ fileTypes }) => fileTypes)
     ) as Record<string, FileType>;
 }
@@ -369,10 +369,10 @@ export function customFileTypes(files: CustomDatasetFile[]): Record<string, File
  */
 export function addCustomComposedEnums(
     handler: ScribeEnumHandlerImpl,
-    files: CustomDatasetFile[]
+    files: DatasetOfCustom[]
 ): void {
     addEach(
-        files.filter((file): file is ComposedEnumFileOfCustom => file.kind === 'composed enum'),
+        files.filter((file): file is ComposedEnumOfCustom => file.kind === 'composed enum'),
         ({ name, recipe }) => addComposedEnums(handler, [{ name, recipe }])
     );
 }
@@ -381,7 +381,7 @@ export function addCustomComposedEnums(
  * The Placeholder Datasets and the Meta keywords of the Custom datasets, in their order: the
  * placeholders use them after the built-in ones, so that theirs win.
  */
-export function customPlaceholders(files: CustomDatasetFile[]): CustomPlaceholderFiles {
+export function customPlaceholders(files: DatasetOfCustom[]): CustomPlaceholderFiles {
     return {
         datasets: files.flatMap((file) =>
             file.kind === 'placeholders'
@@ -398,7 +398,7 @@ export function customPlaceholders(files: CustomDatasetFile[]): CustomPlaceholde
  * Adds each of these files, and gives those it added: one that cannot be added is left out, and
  * its error goes to the log.
  */
-function addEach<T extends CustomDatasetFile>(files: T[], add: (file: T) => void): T[] {
+function addEach<T extends DatasetOfCustom>(files: T[], add: (file: T) => void): T[] {
     return files.filter((file) => {
         try {
             add(file);
@@ -420,10 +420,10 @@ async function readBundleEntries(
     bundle: CustomDataset,
     entries: CustomDataset[],
     stack: string[]
-): Promise<CustomDatasetFile[]> {
+): Promise<DatasetOfCustom[]> {
     getLogger().debug('Loading bundle dataset:', bundle.pathOrUrl);
     const bundleFolder = Utils.dirname(URI.parse(bundle.pathOrUrl));
-    const files: CustomDatasetFile[] = [];
+    const files: DatasetOfCustom[] = [];
     for (const entry of entries) {
         if (isRelativePath(entry.pathOrUrl)) {
             entry.pathOrUrl = Utils.joinPath(bundleFolder, entry.pathOrUrl).toString();
