@@ -109,7 +109,7 @@ After `# mythicscribe-disable-next-line `, completions offer the names of the Ch
 
 # Custom Datasets
 
-You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components and enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
+You can add your own mechanics, conditions, targeters, triggers, AI goals, AI targets, aura components, enums, schemas, file types and composed enums with the `Add Custom Dataset` command or the `MythicScribe.customDatasets` configuration. A custom dataset is a JSON file, on your system or online, in the format of MythicScribe's own data: each dataset under its path.
 
 ```json
 {
@@ -136,7 +136,10 @@ You can add your own mechanics, conditions, targeters, triggers, AI goals, AI ta
 - `shape` is 3, the shape of MythicScribe's data. A file of another shape is left out, and the logs name it and its shape.
 - The path says what a dataset is. Mechanics are in `mechanics/`, `targeters/`, `conditions/`, `triggers/`, `aitargets/`, `aigoals/`, `consumeeffects/` and `auracomponents/`, a list per plugin (`mechanics/MyPlugin.json`). Enums are in `mythic/`, for every Minecraft version, or in `versions/<version>/`, for that Minecraft version alone, as are the sounds of `versions/<version>/minecraft/sound.json`. An enum's name is that of its file.
 - `mythic/conditionaction.json` adds condition actions.
-- `meta/minecraftversions.json` and `meta/plugins.json` are left out. Schemas, file types, composed enums and placeholders are not read yet. The logs say so, and the rest of the file loads.
+- A schema, at `schemas/<name>.json`, holds the options of a file type, or of a section, as MythicScribe's own schemas do. At the path of a built-in schema, such as `schemas/mob.json`, it merges into it by option: its options are offered beside the built-in ones, and one at the key of a built-in option replaces the whole option, so copy the built-in option's fields and change what you need. An option at the key of a built-in option's alias is an option of its own, and the built-in option loses that alias. `"template": true` makes an option name the templates of the Node, and `"triggers"` the trigger types its mechanic lines run on, which the triggers that `implements` them offer.
+- `meta/filetypes.json` holds file types by key, each replacing the whole built-in one of its key: `folder`, `file` or `identifiers` say where its files are, `schema` the path of its schema below `schemas/`. With `"nodes": true` the top-level keys of its files are Nodes, which Links, Go to Definition, the Checks and the node graph know, and `builtInNames` names the enum of the names that no file has to define. The files of a new kind of Node are read when the datasets load, without a restart.
+- A composed enum, at `composed/<name>.json`, is made of parts, such as `{ "source": "nodes", "fileType": "mywidget" }` for the Nodes of a file type, or `{ "source": "values", "values": ["A", "B"] }`. At the path of a built-in one, such as `composed/item.json`, its parts come after the built-in ones; at the name of an enum that is not composed, it is left out.
+- `meta/minecraftversions.json` and `meta/plugins.json` are left out, and so are `meta/keyaliases.json` and `meta/triggertypes.json`, which nothing reads. Placeholders are not read yet. The logs say so, and the rest of the file loads.
 - In `MythicScribe.customDatasets`, the entry of such a file, or of a bundle, needs no `elementType`: `{ "source": "File", "pathOrUrl": "C:/datasets/mine.json" }`. A list is read as a bundle, an object with `shape` as a custom dataset.
 
 A file of the old format holds one dataset, and its entry names its `elementType`:
