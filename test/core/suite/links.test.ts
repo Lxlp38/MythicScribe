@@ -385,6 +385,20 @@ suite('Links', () => {
             ]);
         });
 
+        test('`skill:` in an inline skill list', () => {
+            assert.deepStrictEqual(
+                links(skills, 'a:', '  Skills:', '  - skill{s=[ - skill:Fire ]} @Self'),
+                ['skill metaskill Fire']
+            );
+        });
+
+        test('`skill:` outside a mechanic line is no Link, as in a file with no File type', () => {
+            const noFileType: LinkFileType = { key: '', lineKeys: () => [] };
+            assert.deepStrictEqual(links(noFileType, 'a:', '  Skills:', '  - skill:Fire'), []);
+            assert.strictEqual(linkAt(noFileType, 'a:\n  Skills:\n  - skill:Fi|re'), undefined);
+            assert.deepStrictEqual(links(skills, 'a:', '  Other:', '  - skill:Fire'), []);
+        });
+
         test('what a condition action casts', () => {
             assert.deepStrictEqual(
                 links(

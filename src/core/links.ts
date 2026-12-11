@@ -184,7 +184,7 @@ export function findLinks(text: string, fileType: LinkFileType): Link[] {
     return [
         ...findOptionLinks(code, fileType),
         ...findAttributeLinks(code, linesOf),
-        ...findSkillLinks(code),
+        ...findSkillLinks(code, linesOf),
         ...findConditionActionLinks(code, linesOf),
         ...findPlaceholderLinks(code),
         ...findCommentLinks(text),
@@ -401,11 +401,23 @@ function findAttributeLinks(text: string, linesOf: LinesOfKey): Link[] {
     });
 }
 
-/** `- skill:Name` */
-function findSkillLinks(text: string): Link[] {
-    return [...text.matchAll(/(?<=-\sskill:)[\w-]+/g)].map((match) =>
-        newLink('skill', ['metaskill'], match[0], match.index)
+/**
+ * `- skill:Name`, where a mechanic line names a mechanic: under a key of mechanic lines, or in an
+ * inline skill list.
+ */
+function findSkillLinks(text: string, linesOf: LinesOfKey): Link[] {
+    const matches = [...text.matchAll(/(?<=-\s)skill:([\w-]+)/g)];
+    const places = readMechanicLines(
+        text,
+        matches.map((match) => match.index),
+        linesOf
     );
+    return matches.flatMap((match, index) => {
+        const here = places[index];
+        return here?.on === 'object' && here.object?.metaskill !== undefined
+            ? [newLink('skill', ['metaskill'], match[1], match.index + 'skill:'.length)]
+            : [];
+    });
 }
 
 /** `- incombat true cast Name`, on the lines of a key of conditions. The action is a whole word. */
