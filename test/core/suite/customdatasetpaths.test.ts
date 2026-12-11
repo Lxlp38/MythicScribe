@@ -118,4 +118,28 @@ suite('The paths of Custom datasets', () => {
         assert.deepStrictEqual(errors, []);
         assert.deepStrictEqual(mechanicNames(datasets), ['zzzuri', 'zzzposix']);
     });
+
+    for (const [title, self] of [
+        ['as a relative path', './b.json'],
+        ['as a Windows drive path', 'D:\\x\\b.json'],
+    ]) {
+        test(`a Bundle at a file:// URI that lists itself ${title} is caught at the first level`, async () => {
+            files.set(
+                'file:///d%3A/x/b.json',
+                JSON.stringify([
+                    { source: 'File', pathOrUrl: self },
+                    { elementType: 'Mechanic', source: 'File', pathOrUrl: './beside.json' },
+                ])
+            );
+            files.set('file:///d%3A/x/beside.json', mechanicFile('zzzbesideself'));
+
+            const datasets = await read({ source: 'File', pathOrUrl: 'file:///D:/x/b.json' });
+
+            assert.deepStrictEqual(mechanicNames(datasets), ['zzzbesideself']);
+            assert.strictEqual(errors.length, 1, errors.join('\n'));
+            assert.match(errors[0], /Circular reference detected in Bundle/);
+            assert.ok(errors[0].includes('b.json -> b.json'), errors[0]);
+            assert.ok(!errors[0].includes('b.json -> b.json -> b.json'), errors[0]);
+        });
+    }
 });

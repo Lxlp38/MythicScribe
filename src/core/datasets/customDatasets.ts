@@ -118,7 +118,8 @@ export async function readCustomDatasets(
 /**
  * The Datasets of an entry of the settings or of a Bundle. One with an `elementType` but `Bundle`
  * is a file of the old format; one without is read by its content. `stack`: the Bundles that led
- * to it, from the settings.
+ * to it, from the settings: the label `MythicScribe`, then the URI of each Bundle (never equal to the
+ * label, which has no scheme).
  */
 async function readCustomDatasetEntry(
     reading: CustomDatasetReading,
@@ -198,8 +199,9 @@ async function readEntryByContent(
     entry: CustomDataset,
     stack: string[]
 ): Promise<DatasetOfCustom[]> {
-    if (stack.includes(entry.pathOrUrl)) {
-        const cycle = [...stack, entry.pathOrUrl];
+    const uri = customDatasetUri(entry.pathOrUrl);
+    if (stack.includes(uri)) {
+        const cycle = [...stack, uri];
         getLogger().trace('Circular reference detected in Bundle:\n', cycle.join(' -> '));
         getLogger().error(
             cycle.map((value) => value.split(/[\\/]/).pop()).join(' -> '),
@@ -213,7 +215,7 @@ async function readEntryByContent(
             : (json: unknown) => readContent(entry.pathOrUrl, json);
     return loadEntry(reading, entry, read, (content) => {
         if ('bundle' in content) {
-            const inside = [...stack, entry.pathOrUrl];
+            const inside = [...stack, uri];
             return readBundleEntries(reading, entry, content.bundle, inside);
         }
         return content.datasets;
