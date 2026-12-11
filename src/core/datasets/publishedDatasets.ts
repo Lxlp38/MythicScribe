@@ -202,7 +202,8 @@ export interface PublishedDatasets {
     datasets: DatasetsByPath;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+/** Whether a value of JSON is an object, and not `null` or a list. */
+export function isObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 

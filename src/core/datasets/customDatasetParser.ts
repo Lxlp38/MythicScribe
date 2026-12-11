@@ -5,6 +5,7 @@ import { Mechanic } from './types/Mechanic';
 import { type SchemaDataset } from './types/Schema';
 import { type MetaKeyword, type Placeholder, type PlaceholderDataset } from './types/Placeholder';
 import { extendsKnownRegistry } from './ScribeMechanic';
+import { isObject } from './publishedDatasets';
 
 const VERSION = 2;
 
@@ -81,10 +82,6 @@ function isVersioned(content: unknown): content is { version: unknown; data?: un
         'version' in content &&
         (typeof content.version === 'number' || typeof content.version === 'string')
     );
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** The values of an Enum Dataset in the shape of today. It throws when it is no set of values. */
