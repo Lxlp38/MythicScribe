@@ -26,6 +26,7 @@ function segmentsOf(written: string): string[] {
 
 suite('A written placeholder', () => {
     suiteSetup(() => {
+        getScribeEnumHandler().emptyDatasets();
         getScribeEnumHandler().addLambdaEnum('stat', ['STR']);
         initializePlaceholders({
             'caster.stat.[Stat]': placeholder(),
