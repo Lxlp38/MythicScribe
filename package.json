@@ -560,7 +560,7 @@
             "parseOnStartup": {
               "title": "Parse on Startup",
               "type": "boolean",
-              "description": "Whether to parse all files on startup. Reloading the datasets does not parse the files again: the files already parsed are read again with the new datasets."
+              "description": "Whether to parse all files on startup, and to parse again from then on the files that other programs create, change or delete, such as a git pull. Reloading the datasets does not parse the files again: the files already parsed are read again with the new datasets."
             },
             "parseOnSave": {
               "title": "Parse on Save",

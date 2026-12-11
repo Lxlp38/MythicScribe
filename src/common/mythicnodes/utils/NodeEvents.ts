@@ -3,12 +3,19 @@
  * (`src/core/mythicnodes/workspaceSync.ts`): it wires VS Code's events to the sync, reads the
  * workspace for it, logs the steps of its scan, and draws the marks again when they changed, or when
  * the setting that turns them on does. Each new set of Datasets has the sync read the store again,
- * and the files of a kind of Node it adds.
+ * and the files of a kind of Node it adds. The disk is watched from the scan on, and never with no
+ * scan, as with `parseOnStartup` off.
  */
 import * as vscode from 'vscode';
 import { onDidPutInUse } from '@core/datasets/datasetLoader';
 import { logRejection } from '@core/log';
-import { type ScanStep, type WorkspacePort, WorkspaceSync } from '@core/mythicnodes/workspaceSync';
+import {
+    type DiskEvent,
+    type PathType,
+    type ScanStep,
+    type WorkspacePort,
+    WorkspaceSync,
+} from '@core/mythicnodes/workspaceSync';
 import { getLogger } from '@common/providers/loggerProvider';
 import { fromVsRange, fromVsUri, toVsUri } from '@common/utils/vscodeValues';
 import { ConfigProvider } from '@common/providers/configProvider';
@@ -56,12 +63,13 @@ function logStep(step: ScanStep, ms: number, count: number): void {
     }
 }
 
-/** Whether a URI names a folder. */
-async function isFolder(uri: vscode.Uri): Promise<boolean> {
+/** What is at a URI: `undefined` for nothing, or what VS Code cannot look at. */
+async function typeAt(uri: vscode.Uri): Promise<PathType | undefined> {
     try {
-        return ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) !== 0;
+        const { type } = await vscode.workspace.fs.stat(uri);
+        return (type & vscode.FileType.Directory) !== 0 ? 'folder' : 'file';
     } catch {
-        return false;
+        return undefined;
     }
 }
 
@@ -72,7 +80,7 @@ const workspacePort: WorkspacePort = {
             return (await vscode.workspace.findFiles(include, exclude)).map(fromVsUri);
         }
         const base = toVsUri(folder);
-        if (!(await isFolder(base))) {
+        if ((await typeAt(base)) !== 'folder') {
             return [];
         }
         // The patterns are relative to the workspace folder, as in the scan: the search starts
@@ -84,6 +92,7 @@ const workspacePort: WorkspacePort = {
             .map(fromVsUri)
             .filter((uri) => uri.startsWith(under));
     },
+    typeAt: (uri) => typeAt(toVsUri(uri)),
     readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(toVsUri(uri))),
     openDocuments: () =>
         vscode.workspace.textDocuments
@@ -136,6 +145,23 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
         disposables
     );
 
+    vscode.workspace.onDidOpenTextDocument(
+        (document) =>
+            drawIfChanged(sync.documentOpened(fromVsUri(document.uri), () => document.getText())),
+        undefined,
+        disposables
+    );
+
+    vscode.workspace.onDidCloseTextDocument(
+        ({ uri }) =>
+            logRejection(
+                sync.documentClosed(fromVsUri(uri)).then(drawIfChanged),
+                'Error while looking for the file of a document closed'
+            ),
+        undefined,
+        disposables
+    );
+
     vscode.workspace.onDidChangeTextDocument(
         ({ document, contentChanges }) => {
             if (!isEditableFile(document)) {
@@ -182,11 +208,43 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
     ConfigProvider.registry.decorationOptions.registerCallback('configChange', drawMarks);
 
-    context.subscriptions.push(...disposables);
+    // All of them when the extension ends: the scan adds the watcher of the disk after this.
+    context.subscriptions.push({
+        dispose: () => disposables.splice(0).forEach((disposable) => disposable.dispose()),
+    });
 }
 
-/** Reads every file of the workspace into the store, in place of what it had. */
+let diskWatched = false;
+
+/**
+ * Watches the files and folders of the workspace for what any program does to them, VS Code
+ * included. The patterns of the settings do not narrow the watcher: they are for files, and a folder
+ * deleted or moved in can be told as one path, with none of its files.
+ */
+function watchDisk(): void {
+    if (diskWatched) {
+        return;
+    }
+    diskWatched = true;
+    const hear = (event: DiskEvent) => (uri: vscode.Uri) =>
+        logRejection(
+            sync.changedOnDisk(event, fromVsUri(uri)).then(drawIfChanged),
+            'Error while reading the files changed on disk'
+        );
+    const watcher = vscode.workspace.createFileSystemWatcher('**/*');
+    watcher.onDidCreate(hear('created'), undefined, disposables);
+    watcher.onDidChange(hear('changed'), undefined, disposables);
+    watcher.onDidDelete(hear('deleted'), undefined, disposables);
+    disposables.push(watcher, sync);
+}
+
+/**
+ * Reads every file of the workspace into the store, in place of what it had, and watches the disk
+ * for what changes from then on.
+ */
 export async function scanAllDocuments(): Promise<void> {
+    // Before the scan: the sync reads what changes while it runs once it ends.
+    watchDisk();
     getLogger().debug('Scanning all documents');
     drawIfChanged(await sync.scan());
 }

@@ -1,0 +1,151 @@
+import * as assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+
+import * as vscode from 'vscode';
+import * as sinon from 'sinon';
+
+import { loadDatasetsAndScan } from '../../../src/common/datasets/datasets';
+import { loadNodeEvents, scanAllDocuments } from '../../../src/common/mythicnodes/utils/NodeEvents';
+import { scribeCodeLensProvider } from '../../../src/common/providers/codeLensProvider';
+import { ConfigProvider, extensionSettings } from '../../../src/common/providers/configProvider';
+import { nodeStore } from '../../../src/common/providers/nodeStoreProvider';
+import { setSettings } from '../../../src/core/settings';
+import { useShippedFileTypes } from '../../core/shippedDatasets';
+import { waitFor } from '..';
+import { removeTestFolder } from '../removeTestFolder';
+
+// The rules of the changes on disk are tested in test/core/suite/workspacesync.test.ts. This
+// checks that the extension watches the disk and hands what it hears to its store. The test run has
+// no workspace folder: the searches and the watcher are pointed at a temporary one, as VS Code
+// points them at a workspace folder.
+suite('Files changed on disk by another program', () => {
+    let folder: string;
+    let mobs: string;
+    let context: vscode.ExtensionContext;
+    let watch: sinon.SinonSpy;
+
+    suiteSetup(() => {
+        useShippedFileTypes();
+        setSettings(extensionSettings);
+        folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
+        mobs = path.join(folder, 'MythicMobs', 'Mobs');
+        context = {
+            subscriptions: [],
+            extensionUri: vscode.extensions.getExtension('Lxlp.mythicscribe')!.extensionUri,
+            globalStorageUri: vscode.Uri.file(path.join(folder, 'storage')),
+        } as unknown as vscode.ExtensionContext;
+        ConfigProvider.addContextSubscriptions(context);
+        loadNodeEvents(context);
+    });
+
+    suiteTeardown(() => {
+        context.subscriptions.forEach((subscription) => subscription.dispose());
+        removeTestFolder(folder);
+    });
+
+    setup(() => {
+        fs.rmSync(mobs, { recursive: true, force: true, maxRetries: 10 });
+        fs.mkdirSync(mobs, { recursive: true });
+        const { createFileSystemWatcher, findFiles } = vscode.workspace;
+        const inFolder = (pattern: vscode.GlobPattern) =>
+            typeof pattern === 'string'
+                ? new vscode.RelativePattern(vscode.Uri.file(folder), pattern)
+                : pattern;
+        watch = sinon
+            .stub(vscode.workspace, 'createFileSystemWatcher')
+            .callsFake((pattern) => createFileSystemWatcher(inFolder(pattern)));
+        sinon
+            .stub(vscode.workspace, 'findFiles')
+            .callsFake((include, exclude) => findFiles(inFolder(include), exclude));
+    });
+
+    teardown(() => sinon.restore());
+
+    /** A file that defines one Mob. */
+    function mob(name: string): string {
+        return `${name}:\n  Type: ZOMBIE\n`;
+    }
+
+    /** Waits until the store holds the Mobs of these names, and no other. */
+    async function waitForMobs(...names: string[]): Promise<void> {
+        await waitFor(
+            `the store to hold the Mobs ${names.join(', ') || '(none)'}`,
+            () =>
+                nodeStore
+                    .nodesOf('mob')
+                    .map(({ name }) => name.text)
+                    .sort(),
+            (found) => found.join() === names.join()
+        );
+    }
+
+    test('with parseOnStartup off, nothing is watched', async () => {
+        const global = vscode.ConfigurationTarget.Global;
+        const settings = () => vscode.workspace.getConfiguration('MythicScribe');
+        await settings().update('fileParsingPolicy', { parseOnStartup: false }, global);
+        try {
+            await loadDatasetsAndScan(context);
+        } finally {
+            await settings().update('fileParsingPolicy', undefined, global);
+        }
+
+        assert.ok(watch.notCalled);
+    });
+
+    test('files written, changed and deleted outside VS Code reach the store', async () => {
+        fs.writeFileSync(path.join(mobs, 'scanned.yml'), mob('ScannedMob'));
+        await scanAllDocuments();
+        await waitForMobs('ScannedMob');
+        let drawn = 0;
+        const counting = scribeCodeLensProvider.onDidChangeCodeLenses(() => drawn++);
+        context.subscriptions.push(counting);
+
+        fs.writeFileSync(path.join(mobs, 'written.yml'), mob('WrittenMob'));
+        await waitForMobs('ScannedMob', 'WrittenMob');
+        assert.strictEqual(drawn, 1);
+
+        fs.writeFileSync(path.join(mobs, 'written.yml'), mob('ChangedMob'));
+        await waitForMobs('ChangedMob', 'ScannedMob');
+
+        fs.rmSync(path.join(mobs, 'scanned.yml'));
+        await waitForMobs('ChangedMob');
+
+        // A folder moved in or out can be told as one path, with none of its files.
+        const outside = path.join(folder, 'outside');
+        fs.mkdirSync(outside);
+        fs.writeFileSync(path.join(outside, 'boss.yml'), mob('BossMob'));
+        fs.renameSync(outside, path.join(mobs, 'Bosses'));
+        await waitForMobs('BossMob', 'ChangedMob');
+
+        fs.rmSync(path.join(mobs, 'Bosses'), { recursive: true, maxRetries: 10 });
+        await waitForMobs('ChangedMob');
+    });
+
+    test('a document deleted on disk while it is open is forgotten once it closes', async () => {
+        const file = path.join(mobs, 'open.yml');
+        const other = path.join(mobs, 'other.yml');
+        fs.writeFileSync(file, mob('OpenMob'));
+        fs.writeFileSync(other, mob('OtherMob'));
+        await scanAllDocuments();
+        // As a user opens it: VS Code keeps a document that `openTextDocument` opened for minutes
+        // after its editor closes.
+        await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
+        await waitFor(
+            'the document to be open',
+            () => vscode.workspace.textDocuments.map(({ uri }) => path.basename(uri.path)),
+            (names) => names.includes('open.yml')
+        );
+
+        fs.rmSync(file);
+        // Deleted after it, so that the store has heard of both once this one is forgotten.
+        fs.rmSync(other);
+        await waitForMobs('OpenMob');
+
+        await vscode.window.tabGroups.close(
+            vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs)
+        );
+        await waitForMobs();
+    });
+});

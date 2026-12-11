@@ -1,8 +1,8 @@
 /**
  * Which text of which file the store holds, and when it is read again: the scan of the workspace,
- * the files created, deleted, renamed, saved and edited after it, and each new set of Datasets. It
- * reads the workspace through a `WorkspacePort`, which the extension makes over VS Code in
- * `src/common/mythicnodes/utils/NodeEvents.ts`.
+ * the files created, deleted, renamed, saved and edited after it, those that another program changes
+ * on disk, and each new set of Datasets. It reads the workspace through a `WorkspacePort`, which the
+ * extension makes over VS Code in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
 import { getNodeFileType, type NodeKind, nodeKinds } from '@core/fileType';
@@ -11,8 +11,9 @@ import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 
+import { type BatchWait, DiskBatches } from './diskBatches';
 import type { HeldFindings } from './heldFindings';
-import type { NodeFile, NodeStore, TextChange } from './nodeStore';
+import { atOrUnder, type NodeFile, type NodeStore, type TextChange } from './nodeStore';
 
 /** A document open in the editor. */
 export interface OpenDocument {
@@ -24,6 +25,12 @@ export interface OpenDocument {
 /** A step of the scan: `find`, `filter` and `read` the files, `store` them, and the `total`. */
 export type ScanStep = 'find' | 'filter' | 'read' | 'store' | 'total';
 
+/** What is at a path of the disk. */
+export type PathType = 'file' | 'folder';
+
+/** What the watcher of the disk says of a path. */
+export type DiskEvent = 'created' | 'changed' | 'deleted';
+
 /** What the sync asks of the workspace. */
 export interface WorkspacePort {
     /**
@@ -34,6 +41,8 @@ export interface WorkspacePort {
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]>;
     /** The bytes of a file. It rejects for a file that cannot be read. */
     readFile(uri: string): Promise<Uint8Array>;
+    /** What is at a URI now: `undefined` when nothing is, or nothing that can be read. */
+    typeAt(uri: string): Promise<PathType | undefined>;
     /** The documents open in the editor now. */
     openDocuments(): OpenDocument[];
     /**
@@ -93,16 +102,50 @@ function parallelParsingLimit(unset: number): number {
 export class WorkspaceSync {
     /** The kinds of Node whose files the scan read, and the sets of Datasets after it: none before. */
     private kindsRead: Set<NodeKind> | undefined;
+    /** Ends with the last work that reads files into the store. */
+    private turn: Promise<unknown> = Promise.resolve();
+    /** The open documents whose file is gone from the disk, by their key. */
+    private readonly goneWhileOpen = new Set<string>();
+    /** The paths that changed on disk whose search failed: the next batch searches them again. */
+    private notSearched: readonly string[] = [];
+    /** The changes on disk that wait to be read together. */
+    private readonly batches: DiskBatches;
 
     constructor(
         private readonly port: WorkspacePort,
         private readonly store: NodeStore,
         /** The Findings of the store, if they wait for a pause in the edits. */
-        private readonly findings?: Pick<HeldFindings, 'hold' | 'release'>
-    ) {}
+        private readonly findings?: Pick<HeldFindings, 'hold' | 'release'>,
+        /** How long the changes on disk wait to be read together. */
+        wait?: BatchWait
+    ) {
+        this.batches = new DiskBatches((uris) => this.inTurn(() => this.readBatch(uris)), wait);
+    }
 
-    /** Reads every file of the workspace into the store, in place of what it had. */
-    async scan(): Promise<boolean> {
+    /** Reads no change on disk from now on. */
+    dispose(): void {
+        this.batches.dispose();
+    }
+
+    /**
+     * Runs `work`, which reads files into the store, once the work before it is over: two reads of
+     * one file never overlap, so the newest text is the one stored last.
+     */
+    private inTurn<T>(work: () => Promise<T>): Promise<T> {
+        const done = this.turn.then(work);
+        this.turn = done.catch(() => undefined);
+        return done;
+    }
+
+    /**
+     * Reads every file of the workspace into the store, in place of what it had. From then on, the
+     * changes on disk are read too, those heard during the scan included.
+     */
+    scan(): Promise<boolean> {
+        return this.inTurn(() => this.readWorkspace());
+    }
+
+    private async readWorkspace(): Promise<boolean> {
         const time = timeCounter();
         const { include, exclude } = filePatterns();
         getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
@@ -137,12 +180,12 @@ export class WorkspaceSync {
      * it that the scan would read.
      */
     filesCreated(uris: readonly string[]): Promise<boolean> {
-        return this.readCreated(uris);
+        return this.inTurn(() => this.readCreated(uris));
     }
 
     /** Forgets the files deleted, and every document under a folder deleted. */
     filesDeleted(uris: readonly string[]): boolean {
-        const held = uris.flatMap((uri) => this.store.urisUnder(uri));
+        const held = this.store.urisUnder(uris);
         for (const uri of held) {
             this.store.forgetDocument(uri);
         }
@@ -155,7 +198,7 @@ export class WorkspaceSync {
      */
     async filesRenamed(renames: readonly Rename[]): Promise<boolean> {
         const forgot = this.filesDeleted(renames.map(({ oldUri }) => oldUri));
-        const read = await this.readCreated(renames.map(({ newUri }) => newUri));
+        const read = await this.filesCreated(renames.map(({ newUri }) => newUri));
         return forgot || read;
     }
 
@@ -187,6 +230,39 @@ export class WorkspaceSync {
     }
 
     /**
+     * Hears of a path that changed on disk, whichever program changed it, VS Code included. It is
+     * read with those that change about the same time, and what is there then counts, not `event`:
+     * a file deleted and created again is one change. With no scan, it reads nothing.
+     */
+    changedOnDisk(event: DiskEvent, uri: string): Promise<boolean> {
+        // Such as the log of a server, written all the time. A path that came or went can be a folder.
+        if (event === 'changed' && !nodeFileTypeNow(uri)) {
+            return Promise.resolve(false);
+        }
+        return this.batches.add(uri);
+    }
+
+    /**
+     * Reads a document opened with another text than the store holds: its file changed on disk just
+     * before, and the batch leaves an open document alone. Its text is asked only if the store
+     * holds it.
+     */
+    documentOpened(uri: string, text: () => string): boolean {
+        const held = this.kindsRead && this.store.documentAt(uri);
+        return !!held && held.text !== text() && this.readText(uri, text);
+    }
+
+    /**
+     * Forgets a document closed whose file was deleted on disk while it was open, unless the file
+     * is back: the store kept the editor's text until now.
+     */
+    documentClosed(uri: string): Promise<boolean> {
+        return this.goneWhileOpen.has(this.store.keyOf(uri))
+            ? this.batches.add(uri)
+            : Promise.resolve(false);
+    }
+
+    /**
      * Reads every document of the store again at once, as a new set of Datasets asks: an open
      * document's text, else the text the store keeps. Then, when the set adds a kind of Node since
      * the scan, and since the set before, it reads the files of the new kinds that the scan would
@@ -210,7 +286,7 @@ export class WorkspaceSync {
                     this.kindsRead?.add(kind);
                 }
             }
-            await this.readIntoStore(nodeFilesOf(files, added));
+            await this.inTurn(() => this.readIntoStore(nodeFilesOf(files, added)));
         }
         return true;
     }
@@ -245,6 +321,102 @@ export class WorkspaceSync {
     }
 
     /**
+     * Brings the store in step with the disk at the paths of a batch: the files there are read
+     * again, and the documents of what is gone are forgotten. A document open in the editor that
+     * the store holds keeps the editor's text, which its own events bring to the store: if its file
+     * is gone, it is forgotten once it closes.
+     */
+    private async readBatch(uris: readonly string[]): Promise<boolean> {
+        const limitAmount = parallelParsingLimit(0);
+        if (!this.kindsRead || limitAmount <= 0) {
+            return false;
+        }
+        const openBefore = this.openDocumentsNow();
+        const heard = [...new Set([...this.notSearched, ...uris])];
+        const at = await this.typesAt(heard, limitAmount);
+        const heldUnder = await this.typesAt(this.store.urisUnder(at.folder), limitAmount);
+        const held = [...this.store.urisUnder(at.file), ...heldUnder.file];
+        const found = await this.searchFor(at.folder, at.file, held);
+        // Where paths ignore case, a file renamed in case takes the URI that the search gives.
+        const there = new Map([...held, ...found].map((uri) => [this.store.keyOf(uri), uri]));
+        const heldKeys = new Set(held.map((uri) => this.store.keyOf(uri)));
+        const read = await this.readIntoStore(
+            nodeFilesOf(
+                [...there]
+                    .filter(([key]) => !(openBefore.has(key) && heldKeys.has(key)))
+                    .map(([, uri]) => uri)
+            )
+        );
+        for (const uri of heard) {
+            this.goneWhileOpen.delete(this.store.keyOf(uri));
+        }
+        return this.forgetGone([...at.gone, ...heldUnder.gone], there) || read;
+    }
+
+    /**
+     * The files of the patterns under the `folders`, and those among the `files` that are files of
+     * Nodes and that the store does not hold: the others are known already. One search of the
+     * workspace finds them all, and none runs when there is nothing to find. When it fails, the
+     * next batch searches for them again.
+     */
+    private async searchFor(
+        folders: readonly string[],
+        files: readonly string[],
+        held: readonly string[]
+    ): Promise<string[]> {
+        const known = new Set(held);
+        const wanted = [
+            ...folders,
+            ...files.filter((uri) => !known.has(uri) && nodeFileTypeNow(uri)),
+        ];
+        this.notSearched = [];
+        if (wanted.length === 0) {
+            return [];
+        }
+        const { include, exclude } = filePatterns();
+        try {
+            const keys = new Set(wanted.map((uri) => this.store.keyOf(uri)));
+            const found = await this.port.findFiles(include, exclude);
+            return found.filter((uri) => atOrUnder(this.store.keyOf(uri), keys));
+        } catch (error) {
+            this.notSearched = wanted;
+            logFailures([error]);
+            return [];
+        }
+    }
+
+    /**
+     * Forgets the closed documents at the paths that are gone, and under them, and notes the open
+     * ones. A document whose key is in `there` is not gone.
+     */
+    private forgetGone(uris: readonly string[], there: ReadonlyMap<string, string>): boolean {
+        const gone = new Set(uris.map((uri) => this.store.keyOf(uri)));
+        const open = this.openDocumentsNow();
+        for (const key of open.keys()) {
+            if (atOrUnder(key, gone) && !there.has(key)) {
+                this.goneWhileOpen.add(key);
+            }
+        }
+        return this.filesDeleted(
+            this.store.urisUnder(uris).filter((uri) => {
+                const key = this.store.keyOf(uri);
+                return !open.has(key) && !there.has(key);
+            })
+        );
+    }
+
+    /** The URIs by what is there on disk now. */
+    private async typesAt(
+        uris: readonly string[],
+        limitAmount: number
+    ): Promise<Record<PathType | 'gone', string[]>> {
+        const limit = pLimit(limitAmount);
+        const types = await Promise.all(uris.map((uri) => limit(() => this.port.typeAt(uri))));
+        const at = (type?: PathType) => uris.filter((_, index) => types[index] === type);
+        return { file: at('file'), folder: at('folder'), gone: at() };
+    }
+
+    /**
      * Reads into the store the files of Nodes that were created, and those under the folders
      * created: the open document's text, else the file's bytes. A URI whose search fails is left
      * out, and why goes to the log with the files that could not be read.
@@ -269,7 +441,8 @@ export class WorkspaceSync {
 
     /**
      * Reads the files of Nodes into the store, each in place of what it had, and logs why some
-     * could not be read, with the `failures` of finding them. It says whether it read any.
+     * could not be read, with the `failures` of finding them. It says whether any has another text
+     * than the store had: one with the same text is left as it is.
      */
     private async readIntoStore({ nodeFiles, failures }: NodeFilesFound): Promise<boolean> {
         const { documents } = await this.readFiles(
@@ -277,10 +450,14 @@ export class WorkspaceSync {
             failures,
             Math.max(1, parallelParsingLimit(1))
         );
-        for (const { uri, fileType, text } of documents) {
+        const changed = documents.filter(({ uri, text }) => {
+            const held = this.store.documentAt(uri);
+            return held?.uri !== uri || held.text !== text;
+        });
+        for (const { uri, fileType, text } of changed) {
             this.store.replaceDocument(uri, fileType, text);
         }
-        return documents.length > 0;
+        return changed.length > 0;
     }
 
     /**

@@ -4,6 +4,7 @@ import { URI } from 'vscode-uri';
 
 import type {
     OpenDocument,
+    PathType,
     ScanStep,
     WorkspacePort,
 } from '../../src/core/mythicnodes/workspaceSync';
@@ -36,10 +37,15 @@ export class MemoryWorkspace implements WorkspacePort {
     private nextSearchWaitsFor: Promise<void> | undefined;
     /** What runs while a file is read, before its bytes come. */
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
+    /** What runs while a file is read, once its bytes are taken. */
+    private readonly afterReads = new Map<string, () => Promise<void>>();
     /** Each step that the sync reported, with its count. */
     readonly steps: [ScanStep, number][] = [];
-    /** How many times the sync searched the disk and read a file: a held search counts twice. */
-    readonly diskUse = { searches: 0, reads: 0 };
+    /**
+     * How many times the sync searched the disk, read a file and asked what a path is: a held
+     * search counts twice.
+     */
+    readonly diskUse = { searches: 0, reads: 0, types: 0 };
 
     /** Saves a file: its text as UTF-8, or its bytes. */
     save(uri: string, content: string | Uint8Array): void {
@@ -109,6 +115,11 @@ export class MemoryWorkspace implements WorkspacePort {
         this.duringReads.set(uri, during);
     }
 
+    /** Runs `after` once the bytes of the file are taken, before the sync has them. */
+    afterReading(uri: string, after: () => Promise<void>): void {
+        this.afterReads.set(uri, after);
+    }
+
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
         this.diskUse.searches++;
         if (folder !== undefined && this.unsearchable.has(folder)) {
@@ -136,6 +147,14 @@ export class MemoryWorkspace implements WorkspacePort {
         return Promise.resolve(found);
     }
 
+    async typeAt(uri: string): Promise<PathType | undefined> {
+        this.diskUse.types++;
+        if (this.files.has(uri)) {
+            return 'file';
+        }
+        return [...this.files.keys()].some((file) => isUnder(file, uri)) ? 'folder' : undefined;
+    }
+
     async readFile(uri: string): Promise<Uint8Array> {
         this.diskUse.reads++;
         await this.duringReads.get(uri)?.();
@@ -143,6 +162,7 @@ export class MemoryWorkspace implements WorkspacePort {
         if (!bytes || this.unreadable.has(uri)) {
             throw new Error(`Cannot read ${uri}`);
         }
+        await this.afterReads.get(uri)?.();
         return bytes;
     }
 
