@@ -12,7 +12,7 @@
             "description": "The number of the Dataset shape."
         },
         "datasets": {
-            "description": "Each Dataset, by its path under the Dataset root. The loader leaves out the lists of meta/.",
+            "description": "Each Dataset, by its path under the Dataset root. The loader leaves out the lists of meta/ but meta/filetypes.json.",
             "$comment": "The $ref stands alone in allOf: beside other keywords, VS Code resolves the shape's own $refs against this file.",
             "allOf": [{ "$ref": "datasets-v3.shape.json#/$defs/DatasetsByPath" }],
             "type": "object",

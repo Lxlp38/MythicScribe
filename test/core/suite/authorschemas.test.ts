@@ -44,7 +44,7 @@ suite('The schema of a Custom dataset', () => {
         ]);
     });
 
-    // The loader leaves out every list of meta/ in a Custom dataset; the file types are not read yet.
+    // The loader leaves out every list of meta/ in a Custom dataset but the File types.
     for (const path of [
         'meta/plugins.json',
         'meta/minecraftversions.json',
