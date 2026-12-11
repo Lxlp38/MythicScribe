@@ -264,8 +264,8 @@ function readBody(reader: NodeReader): void {
 }
 
 /**
- * The value of the first `Key: value` of the body, as YAML reads it: `"FURNITURE"`,
- * `'FURNITURE'` and `FURNITURE` all give `FURNITURE`.
+ * The value of the first `Key: value` of the body, without the quotes around it (see
+ * `unquoted`): `"FURNITURE"`, `'FURNITURE'` and `FURNITURE` all give `FURNITURE`.
  */
 function firstEntry(body: string, key: string): string | undefined {
     const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
