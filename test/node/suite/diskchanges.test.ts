@@ -68,9 +68,9 @@ suite('Files changed on disk by another program', () => {
         return `${name}:\n  Type: ZOMBIE\n`;
     }
 
-    /** Waits until the store holds the Mobs of these names, and no other. */
-    async function waitForMobs(...names: string[]): Promise<void> {
-        await waitFor(
+    /** Asserts that the store comes to hold the Mobs of these names, and no other. */
+    async function assertMobs(...names: string[]): Promise<void> {
+        const held = await waitFor(
             `the store to hold the Mobs ${names.join(', ') || '(none)'}`,
             () =>
                 nodeStore
@@ -79,6 +79,7 @@ suite('Files changed on disk by another program', () => {
                     .sort(),
             (found) => found.join() === names.join()
         );
+        assert.deepStrictEqual(held, names);
     }
 
     test('with parseOnStartup off, nothing is watched', async () => {
@@ -97,35 +98,35 @@ suite('Files changed on disk by another program', () => {
     test('files written, changed and deleted outside VS Code reach the store', async () => {
         fs.writeFileSync(path.join(mobs, 'scanned.yml'), mob('ScannedMob'));
         await scanAllDocuments();
-        await waitForMobs('ScannedMob');
+        await assertMobs('ScannedMob');
         let drawn = 0;
         const counting = scribeCodeLensProvider.onDidChangeCodeLenses(() => drawn++);
         context.subscriptions.push(counting);
 
         fs.writeFileSync(path.join(mobs, 'written.yml'), mob('WrittenMob'));
-        await waitForMobs('ScannedMob', 'WrittenMob');
+        await assertMobs('ScannedMob', 'WrittenMob');
         assert.strictEqual(drawn, 1);
 
         fs.writeFileSync(path.join(mobs, 'written.yml'), mob('ChangedMob'));
-        await waitForMobs('ChangedMob', 'ScannedMob');
+        await assertMobs('ChangedMob', 'ScannedMob');
 
         fs.rmSync(path.join(mobs, 'scanned.yml'));
-        await waitForMobs('ChangedMob');
+        await assertMobs('ChangedMob');
 
         // A folder moved in or out can be told as one path, with none of its files.
         const outside = path.join(folder, 'outside');
         fs.mkdirSync(outside);
         fs.writeFileSync(path.join(outside, 'boss.yml'), mob('BossMob'));
         fs.renameSync(outside, path.join(mobs, 'Bosses'));
-        await waitForMobs('BossMob', 'ChangedMob');
+        await assertMobs('BossMob', 'ChangedMob');
 
         fs.rmSync(path.join(mobs, 'Bosses'), { recursive: true, maxRetries: 10 });
-        await waitForMobs('ChangedMob');
+        await assertMobs('ChangedMob');
     });
 
     test('a server folder moved into a workspace with no file of Nodes is read', async () => {
         await scanAllDocuments();
-        await waitForMobs();
+        await assertMobs();
         // Filled out of sight of the watcher, which then tells of the folder alone.
         const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
         const server = path.join(folder, 'Server');
@@ -134,7 +135,7 @@ suite('Files changed on disk by another program', () => {
         fs.writeFileSync(path.join(moved, 'a.yml'), mob('MovedMob'));
         try {
             fs.renameSync(outside, server);
-            await waitForMobs('MovedMob');
+            await assertMobs('MovedMob');
         } finally {
             fs.rmSync(server, { recursive: true, force: true, maxRetries: 10 });
         }
@@ -145,7 +146,7 @@ suite('Files changed on disk by another program', () => {
         await scanAllDocuments();
         // Heard of before it is deleted: VS Code drops a file created and deleted at once.
         fs.writeFileSync(locked, mob('LockedMob'));
-        await waitForMobs('LockedMob');
+        await assertMobs('LockedMob');
         const real = vscode.workspace.fs;
         sinon.stub(vscode.workspace, 'fs').get(() => ({
             ...real,
@@ -157,12 +158,12 @@ suite('Files changed on disk by another program', () => {
 
         fs.rmSync(locked);
         fs.writeFileSync(path.join(mobs, 'other.yml'), mob('OtherMob'));
-        await waitForMobs('LockedMob', 'OtherMob');
+        await assertMobs('LockedMob', 'OtherMob');
 
         // Looked at again with the next batch.
         sinon.restore();
         fs.writeFileSync(path.join(mobs, 'other.yml'), mob('NextMob'));
-        await waitForMobs('NextMob');
+        await assertMobs('NextMob');
     });
 
     test('a document deleted on disk while it is open is forgotten once it closes', async () => {
@@ -172,7 +173,7 @@ suite('Files changed on disk by another program', () => {
         // Heard of before they are deleted: VS Code drops a file created and deleted at once.
         fs.writeFileSync(file, mob('OpenMob'));
         fs.writeFileSync(other, mob('OtherMob'));
-        await waitForMobs('OpenMob', 'OtherMob');
+        await assertMobs('OpenMob', 'OtherMob');
         // As a user opens it: VS Code keeps a document that `openTextDocument` opened for minutes
         // after its editor closes.
         await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
@@ -185,12 +186,12 @@ suite('Files changed on disk by another program', () => {
         fs.rmSync(file);
         // Deleted after it, so that the store has heard of both once this one is forgotten.
         fs.rmSync(other);
-        await waitForMobs('OpenMob');
+        await assertMobs('OpenMob');
 
         await vscode.window.tabGroups.close(
             vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs)
         );
-        await waitForMobs();
+        await assertMobs();
     });
 
     test('a file that excludeGlobPattern leaves out is read once saved, and forgotten once it closes', async () => {
@@ -209,7 +210,7 @@ suite('Files changed on disk by another program', () => {
         await settings().update('fileParsingPolicy', { excludeGlobPattern: '**/old/**' }, global);
         try {
             await scanAllDocuments();
-            await waitForMobs('AMob');
+            await assertMobs('AMob');
             await vscode.commands.executeCommand('vscode.open', copy);
             const document = await waitFor(
                 'the document to be open',
@@ -223,12 +224,12 @@ suite('Files changed on disk by another program', () => {
             edit.insert(copy, new vscode.Position(0, 0), 'My');
             await vscode.workspace.applyEdit(edit);
             await document!.save();
-            await waitForMobs('AMob', 'MyCopyMob');
+            await assertMobs('AMob', 'MyCopyMob');
 
             await vscode.window.tabGroups.close(
                 vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs)
             );
-            await waitForMobs('AMob');
+            await assertMobs('AMob');
         } finally {
             await settings().update('fileParsingPolicy', undefined, global);
         }

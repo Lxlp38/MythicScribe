@@ -64,13 +64,19 @@ function logStep(step: ScanStep, ms: number, count: number): void {
     }
 }
 
+/** The types of a folder and of a link to one: VS Code adds `SymbolicLink` to the type of its target. */
+const FOLDER_TYPES: ReadonlySet<vscode.FileType> = new Set([
+    vscode.FileType.Directory,
+    vscode.FileType.Directory + vscode.FileType.SymbolicLink,
+]);
+
 /**
  * What is at a URI: `undefined` for nothing. It rejects when VS Code cannot look at it, as for a
  * locked file: that is no deleted one.
  */
 async function typeAt(uri: vscode.Uri): Promise<PathType | undefined> {
     const stat = await orNotThere(vscode.workspace.fs.stat(uri));
-    return stat && ((stat.type & vscode.FileType.Directory) !== 0 ? 'folder' : 'file');
+    return stat && (FOLDER_TYPES.has(stat.type) ? 'folder' : 'file');
 }
 
 /** The workspace of VS Code, as the sync reads it. */

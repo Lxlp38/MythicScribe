@@ -130,11 +130,13 @@ suite('Colours in the editors', () => {
         // VS Code asks for the colours of every file it shows, as when the extension starts.
         disposables.push(vscode.languages.registerColorProvider('yaml', scribeColorProvider));
 
-        await waitFor(
+        const expected = { left: ['1 #ff0000'], right: ['2 #00ff00'] };
+        const drawn = await waitFor(
             'each editor to have the colours of its file',
             () => ({ left: coloursOn(left), right: coloursOn(right) }),
-            (found) => isDeepStrictEqual(found, { left: ['1 #ff0000'], right: ['2 #00ff00'] })
+            (found) => isDeepStrictEqual(found, expected)
         );
+        assert.deepStrictEqual(drawn, expected);
     });
 
     test('a file in two editors has its colours in both, and loses the old ones in both', async () => {
