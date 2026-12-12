@@ -123,6 +123,23 @@ suite('Files changed on disk by another program', () => {
         await waitForMobs('ChangedMob');
     });
 
+    test('a server folder moved into a workspace with no file of Nodes is read', async () => {
+        await scanAllDocuments();
+        await waitForMobs();
+        // Filled out of sight of the watcher, which then tells of the folder alone.
+        const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'mythicscribe-'));
+        const server = path.join(folder, 'Server');
+        const moved = path.join(outside, 'plugins', 'MythicMobs', 'Mobs');
+        fs.mkdirSync(moved, { recursive: true });
+        fs.writeFileSync(path.join(moved, 'a.yml'), mob('MovedMob'));
+        try {
+            fs.renameSync(outside, server);
+            await waitForMobs('MovedMob');
+        } finally {
+            fs.rmSync(server, { recursive: true, force: true, maxRetries: 10 });
+        }
+    });
+
     test('a file that VS Code cannot look at is not taken for a deleted one', async () => {
         const locked = path.join(mobs, 'locked.yml');
         await scanAllDocuments();
@@ -151,9 +168,11 @@ suite('Files changed on disk by another program', () => {
     test('a document deleted on disk while it is open is forgotten once it closes', async () => {
         const file = path.join(mobs, 'open.yml');
         const other = path.join(mobs, 'other.yml');
+        await scanAllDocuments();
+        // Heard of before they are deleted: VS Code drops a file created and deleted at once.
         fs.writeFileSync(file, mob('OpenMob'));
         fs.writeFileSync(other, mob('OtherMob'));
-        await scanAllDocuments();
+        await waitForMobs('OpenMob', 'OtherMob');
         // As a user opens it: VS Code keeps a document that `openTextDocument` opened for minutes
         // after its editor closes.
         await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(file));
