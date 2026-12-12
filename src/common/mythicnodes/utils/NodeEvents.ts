@@ -9,14 +9,15 @@
 import * as vscode from 'vscode';
 import { onDidPutInUse } from '@core/datasets/datasetLoader';
 import { logRejection } from '@core/log';
+import type { DiskEvent } from '@core/mythicnodes/diskBatches';
 import {
-    type DiskEvent,
     type PathType,
     type ScanStep,
     type WorkspacePort,
     WorkspaceSync,
 } from '@core/mythicnodes/workspaceSync';
 import { getLogger } from '@common/providers/loggerProvider';
+import { orNotThere } from '@common/utils/orNotThere';
 import { fromVsRange, fromVsUri, toVsUri } from '@common/utils/vscodeValues';
 import { ConfigProvider } from '@common/providers/configProvider';
 import { heldFindings, nodeStore } from '@common/providers/nodeStoreProvider';
@@ -63,14 +64,13 @@ function logStep(step: ScanStep, ms: number, count: number): void {
     }
 }
 
-/** What is at a URI: `undefined` for nothing, or what VS Code cannot look at. */
+/**
+ * What is at a URI: `undefined` for nothing. It rejects when VS Code cannot look at it, as for a
+ * locked file: that is no deleted one.
+ */
 async function typeAt(uri: vscode.Uri): Promise<PathType | undefined> {
-    try {
-        const { type } = await vscode.workspace.fs.stat(uri);
-        return (type & vscode.FileType.Directory) !== 0 ? 'folder' : 'file';
-    } catch {
-        return undefined;
-    }
+    const stat = await orNotThere(vscode.workspace.fs.stat(uri));
+    return stat && ((stat.type & vscode.FileType.Directory) !== 0 ? 'folder' : 'file');
 }
 
 /** The workspace of VS Code, as the sync reads it. */
@@ -206,7 +206,11 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     );
 
     vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
-    ConfigProvider.registry.decorationOptions.registerCallback('configChange', drawMarks);
+    const { decorationOptions } = ConfigProvider.registry;
+    const drawingOnChange = decorationOptions.registerCallback('configChange', drawMarks);
+    disposables.push({
+        dispose: () => decorationOptions.unregisterCallback('configChange', drawingOnChange),
+    });
 
     // All of them when the extension ends: the scan adds the watcher of the disk after this.
     context.subscriptions.push({

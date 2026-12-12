@@ -116,15 +116,68 @@ suite('Files update as you type', () => {
         );
     });
 
+    test('a document of a read-only file system, at the path of a file of Nodes, is not read', async () => {
+        const rider = await open('Mobs/old-rider.yml', 'OldRider:\n  Mount: OldTextMob\n');
+        // As the `git:` document of a diff: the path is the file's, and the text is another one.
+        let text = 'FirstMob:\n  Type: ZOMBIE\n';
+        let version = 0;
+        const written = new vscode.EventEmitter<vscode.FileChangeEvent[]>();
+        const refuse = () => {
+            throw vscode.FileSystemError.NoPermissions();
+        };
+        const provider = vscode.workspace.registerFileSystemProvider(
+            'mythicscribe-readonly',
+            {
+                onDidChangeFile: written.event,
+                watch: () => new vscode.Disposable(() => undefined),
+                stat: () => ({
+                    type: vscode.FileType.File,
+                    ctime: 0,
+                    mtime: version,
+                    size: text.length,
+                }),
+                readFile: () => new TextEncoder().encode(text),
+                readDirectory: () => [],
+                createDirectory: refuse,
+                writeFile: refuse,
+                delete: refuse,
+                rename: refuse,
+            },
+            { isReadonly: true }
+        );
+        try {
+            const uri = vscode.Uri.from({
+                scheme: 'mythicscribe-readonly',
+                path: '/MythicMobs/Mobs/old.yml',
+            });
+            const document = await vscode.workspace.openTextDocument(uri);
+            await vscode.window.showTextDocument(document, { preview: false });
+
+            text = 'OldTextMob:\n  Type: ZOMBIE\n';
+            version++;
+            written.fire([{ type: vscode.FileChangeType.Changed, uri }]);
+            await waitFor(
+                'the document to have the new text',
+                () => document.getText(),
+                (found) => found === text
+            );
+
+            assert.strictEqual(await definitions(rider, 'OldTextMob'), 0);
+        } finally {
+            provider.dispose();
+            written.dispose();
+        }
+    });
+
     // This one wires the events of the test's own copy of the extension.
     test('a decoration option turned off draws the Marks again at once', async () => {
         const subscriptions: vscode.Disposable[] = [];
         const context = { subscriptions } as unknown as vscode.ExtensionContext;
         let drawn = 0;
+        const counting = scribeCodeLensProvider.onDidChangeCodeLenses(() => drawn++);
         try {
             ConfigProvider.addContextSubscriptions(context);
             loadNodeEvents(context);
-            subscriptions.push(scribeCodeLensProvider.onDidChangeCodeLenses(() => drawn++));
 
             await settings().update('decorationOptions', { delayTracking: false }, global);
 
@@ -137,5 +190,11 @@ suite('Files update as you type', () => {
             await settings().update('decorationOptions', undefined, global);
             subscriptions.forEach((subscription) => subscription.dispose());
         }
+
+        // Once the extension has ended, the option draws nothing.
+        drawn = 0;
+        ConfigProvider.registry.decorationOptions.reset();
+        counting.dispose();
+        assert.strictEqual(drawn, 0);
     });
 });

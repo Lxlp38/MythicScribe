@@ -123,6 +123,31 @@ suite('Files changed on disk by another program', () => {
         await waitForMobs('ChangedMob');
     });
 
+    test('a file that VS Code cannot look at is not taken for a deleted one', async () => {
+        const locked = path.join(mobs, 'locked.yml');
+        await scanAllDocuments();
+        // Heard of before it is deleted: VS Code drops a file created and deleted at once.
+        fs.writeFileSync(locked, mob('LockedMob'));
+        await waitForMobs('LockedMob');
+        const real = vscode.workspace.fs;
+        sinon.stub(vscode.workspace, 'fs').get(() => ({
+            ...real,
+            stat: (uri: vscode.Uri) =>
+                path.basename(uri.path) === 'locked.yml'
+                    ? Promise.reject(vscode.FileSystemError.NoPermissions(uri))
+                    : real.stat(uri),
+        }));
+
+        fs.rmSync(locked);
+        fs.writeFileSync(path.join(mobs, 'other.yml'), mob('OtherMob'));
+        await waitForMobs('LockedMob', 'OtherMob');
+
+        // Looked at again with the next batch.
+        sinon.restore();
+        fs.writeFileSync(path.join(mobs, 'other.yml'), mob('NextMob'));
+        await waitForMobs('NextMob');
+    });
+
     test('a document deleted on disk while it is open is forgotten once it closes', async () => {
         const file = path.join(mobs, 'open.yml');
         const other = path.join(mobs, 'other.yml');

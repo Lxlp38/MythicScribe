@@ -7,8 +7,9 @@ import { URI } from 'vscode-uri';
 
 import { onDidPutInUse, readAndUseDatasets } from '../../../src/core/datasets/datasetLoader';
 import { getFileType, setFileTypes } from '../../../src/core/fileType';
+import type { DiskEvent } from '../../../src/core/mythicnodes/diskBatches';
 import { NodeStore } from '../../../src/core/mythicnodes/nodeStore';
-import { type DiskEvent, WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
+import { WorkspaceSync } from '../../../src/core/mythicnodes/workspaceSync';
 import { type CustomDataset, setSettings } from '../../../src/core/settings';
 import { defaultSettings } from '../defaultSettings';
 import { MemoryWorkspace } from '../memoryWorkspace';
@@ -644,6 +645,7 @@ suite('The sync of the store with the workspace', () => {
         });
 
         test('a file that is no file of Nodes has nothing searched or read', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
             await sync.scan();
             const { searches, reads, types } = workspace.diskUse;
             workspace.save('file:///w/logs/latest.log', 'a row');
@@ -652,21 +654,109 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(workspace.diskUse, { searches, reads, types });
 
             assert.strictEqual(await changed('created', 'file:///w/logs/latest.log'), 0);
+            // Looked at, as it could be a folder that holds files of Nodes.
             assert.deepStrictEqual(workspace.diskUse, { searches, reads, types: types + 1 });
+
+            workspace.delete('file:///w/logs/latest.log');
+            assert.strictEqual(await changed('deleted', 'file:///w/logs/latest.log'), 0);
+            assert.deepStrictEqual(workspace.diskUse, { searches, reads, types: types + 1 });
+        });
+
+        test('in a workspace with no file of Nodes, the folders created are neither looked at nor searched', async () => {
+            workspace.save('file:///w/package.json', '{}');
+            await sync.scan();
+            const diskUse = { ...workspace.diskUse };
+            workspace.save('file:///w/node_modules/yaml/ci.yml', 'on: push\n');
+
+            await changed(
+                'created',
+                'file:///w/node_modules',
+                'file:///w/node_modules/yaml',
+                'file:///w/node_modules/yaml/ci.yml'
+            );
+
+            assert.deepStrictEqual(workspace.diskUse, diskUse);
+        });
+
+        test('in a workspace with no file of Nodes, a MythicMobs folder created is read', async () => {
+            await sync.scan();
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+
+            await changed('created', 'file:///w/MythicMobs');
+
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('a path that cannot be looked at keeps its Nodes, and is looked at again with the next batch', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('Bosses/b.yml'), mob('BMob'));
+            await sync.scan();
+            workspace.delete(mobFile('a.yml'));
+            workspace.delete(mobFile('Bosses'));
+            workspace.makeUnreachable(mobFile('a.yml'));
+            workspace.makeUnreachable(mobFile('Bosses'));
+
+            assert.strictEqual(await changed('deleted', mobFile('a.yml'), mobFile('Bosses')), 0);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+
+            workspace.makeUnreachable(mobFile('a.yml'), false);
+            workspace.makeUnreachable(mobFile('Bosses'), false);
+            workspace.save(mobFile('c.yml'), mob('CMob'));
+            await changed('created', mobFile('c.yml'));
+            assert.deepStrictEqual(mobNames(), ['CMob']);
+        });
+
+        suite('Without parseOnModification, an open document', () => {
+            /** Opens a file scanned as `OldMob`, then writes it on disk with the settings given. */
+            async function openThenWrite(
+                onDisk: string,
+                inEditor: string,
+                parseOnSave: boolean
+            ): Promise<number> {
+                workspace.save(mobFile('a.yml'), mob('OldMob'));
+                workspace.open(mobFile('a.yml'), mob('OldMob'));
+                await sync.scan();
+                setSettings(
+                    defaultSettings({
+                        parseOnModification: () => false,
+                        parseOnSave: () => parseOnSave,
+                    })
+                );
+                workspace.save(mobFile('a.yml'), mob(onDisk));
+                // VS Code takes the disk's text into a document with no unsaved changes.
+                workspace.open(mobFile('a.yml'), mob(inEditor));
+                return changed('changed', mobFile('a.yml'));
+            }
+
+            test('that has the new text of its file is read', async () => {
+                assert.strictEqual(await openThenWrite('NewMob', 'NewMob', true), 1);
+                assert.deepStrictEqual(mobNames(), ['NewMob']);
+            });
+
+            test('with unsaved changes is left alone', async () => {
+                assert.strictEqual(await openThenWrite('NewMob', 'TypedMob', true), 0);
+                assert.deepStrictEqual(mobNames(), ['OldMob']);
+            });
+
+            test('is left alone without parseOnSave', async () => {
+                assert.strictEqual(await openThenWrite('NewMob', 'NewMob', false), 0);
+                assert.deepStrictEqual(mobNames(), ['OldMob']);
+            });
         });
 
         test('a folder moved in, told as one path, has its files read, and one moved out its files forgotten', async () => {
             workspace.save(mobFile('Bosses/a.yml'), mob('AMob'));
             workspace.save(mobFile('Bosses/Deep/b.yml'), mob('BMob'));
             workspace.save(mobFile('Bosses/notes.txt'), mob('NotesMob'));
+            workspace.save('file:///w/Other/MythicMobs/Mobs/c.yml', mob('CMob'));
             await sync.scan();
             workspace.move('file:///w/MythicMobs', 'file:///w/Server/MythicMobs');
 
             await changed('deleted', 'file:///w/MythicMobs');
-            assert.deepStrictEqual(mobNames(), []);
+            assert.deepStrictEqual(mobNames(), ['CMob']);
 
             await changed('created', 'file:///w/Server');
-            assert.deepStrictEqual(mobsAt(), [
+            assert.deepStrictEqual(mobsAt().slice(0, 2), [
                 'AMob file:///w/Server/MythicMobs/Mobs/Bosses/a.yml',
                 'BMob file:///w/Server/MythicMobs/Mobs/Bosses/Deep/b.yml',
             ]);
@@ -746,6 +836,11 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['AMob']);
         });
 
+        /** Time enough for a batch to be read before the work that started first, if it could. */
+        function timeToOvertake(): Promise<void> {
+            return new Promise((resolve) => setTimeout(resolve, 20));
+        }
+
         /**
          * Runs `during` while the file is read for the first time, whose bytes are already taken:
          * the read gives the text that the file had before it.
@@ -767,8 +862,7 @@ suite('The sync of the store with the workspace', () => {
             afterBytesOf(mobFile('a.yml'), async () => {
                 workspace.save(mobFile('a.yml'), mob('NewestMob'));
                 second = changed('changed', mobFile('a.yml'));
-                // Time enough for the second batch to overtake the first one.
-                await new Promise((resolve) => setTimeout(resolve, 20));
+                await timeToOvertake();
             });
             workspace.save(mobFile('a.yml'), mob('NewMob'));
 
@@ -789,7 +883,7 @@ suite('The sync of the store with the workspace', () => {
                     changed('changed', mobFile('a.yml')),
                     changed('deleted', mobFile('gone.yml')),
                 ]);
-                await new Promise((resolve) => setTimeout(resolve, 20));
+                await timeToOvertake();
             });
 
             await sync.scan();
@@ -805,7 +899,7 @@ suite('The sync of the store with the workspace', () => {
             afterBytesOf(mobFile('a.yml'), async () => {
                 workspace.save(mobFile('a.yml'), mob('NewMob'));
                 heard = changed('created', mobFile('a.yml'));
-                await new Promise((resolve) => setTimeout(resolve, 20));
+                await timeToOvertake();
             });
 
             await sync.filesCreated([mobFile('a.yml')]);

@@ -3,6 +3,12 @@
  * files and the watcher tells of them in several goes.
  */
 
+/** What the watcher of the disk says of a path. */
+export type DiskEvent = 'created' | 'changed' | 'deleted';
+
+/** The paths of a batch, as URIs, with what happened to each. */
+export type DiskChanges = ReadonlyMap<string, DiskEvent>;
+
 /** How long the changes of a batch are waited for, in milliseconds. */
 export interface BatchWait {
     /** From the last change. */
@@ -13,38 +19,52 @@ export interface BatchWait {
 
 const WAIT: BatchWait = { pause: 300, longest: 2000 };
 
-/** Gathers the URIs that changed on disk into batches, and has `read` read each batch. */
+/**
+ * Gathers the changes on disk into batches, and has `read` read each batch. While one is read, the
+ * next gathers what changes, however long that takes: at most one batch waits.
+ */
 export class DiskBatches {
-    /** The batch that waits: none while nothing changed since the last one. */
-    private waiting: { uris: Set<string>; due: number; start: () => void } | undefined;
+    /** The batch that gathers changes: none while nothing changed since the last one started. */
+    private waiting:
+        { changes: Map<string, DiskEvent>; due: number; start: () => Promise<boolean> } | undefined;
     private timer: ReturnType<typeof setTimeout> | undefined;
+    /** Whether the wait of the batch that gathers changes is over. */
+    private waited = false;
+    private reading = false;
     private disposed = false;
 
     constructor(
         /** Reads a batch, and says whether the marks changed. */
-        private readonly read: (uris: string[]) => Promise<boolean>,
+        private readonly read: (changes: DiskChanges) => Promise<boolean>,
         private readonly wait = WAIT
     ) {}
 
     /**
-     * Adds a URI to the batch that waits, and starts its pause again. The call that starts a batch
-     * gives what `read` says of it, and the others `false`, so that the marks are drawn once.
+     * Adds a change to the batch that waits, and starts its pause again. A path created in the
+     * batch stays `created`, whatever follows: it can be a folder, whose files are to be read. The
+     * call that starts a batch gives what `read` says of it, and the others `false`, so that the
+     * marks are drawn once.
      */
-    add(uri: string): Promise<boolean> {
+    add(uri: string, event: DiskEvent): Promise<boolean> {
         if (this.disposed) {
             return Promise.resolve(false);
         }
         if (this.waiting) {
-            this.waiting.uris.add(uri);
+            const { changes } = this.waiting;
+            changes.set(uri, changes.get(uri) === 'created' ? 'created' : event);
             this.startTimer();
             return Promise.resolve(false);
         }
         return new Promise((resolve) => {
-            const uris = new Set([uri]);
+            const changes = new Map([[uri, event]]);
             this.waiting = {
-                uris,
+                changes,
                 due: Date.now() + this.wait.longest,
-                start: () => resolve(this.read([...uris])),
+                start: () => {
+                    const read = this.read(changes);
+                    resolve(read);
+                    return read;
+                },
             };
             this.startTimer();
         });
@@ -59,14 +79,29 @@ export class DiskBatches {
 
     private startTimer(): void {
         clearTimeout(this.timer);
+        this.waited = false;
         const left = this.waiting!.due - Date.now();
         this.timer = setTimeout(
             () => {
-                const { start } = this.waiting!;
-                this.waiting = undefined;
-                start();
+                this.waited = true;
+                this.startIfReady();
             },
             Math.max(0, Math.min(this.wait.pause, left))
         );
+    }
+
+    /** Has the batch that waits read, once its wait is over and no other is read. */
+    private startIfReady(): void {
+        if (!this.waiting || !this.waited || this.reading) {
+            return;
+        }
+        const { start } = this.waiting;
+        this.waiting = undefined;
+        this.reading = true;
+        const over = () => {
+            this.reading = false;
+            this.startIfReady();
+        };
+        start().then(over, over);
     }
 }

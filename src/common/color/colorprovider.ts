@@ -174,7 +174,7 @@ class ScribeColorProvider
                 }
             }
         }
-        this.setDecorations(document, decorations);
+        this.drawInEditorsOf(document, decorations);
 
         return colors;
     }

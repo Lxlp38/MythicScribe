@@ -99,4 +99,12 @@ suite('The Findings held while the user types', () => {
         clock.tick(300);
         assert.deepStrictEqual([...shown], []);
     });
+
+    test('once every document is forgotten, as for a new set of Datasets, the Findings read again show at once', () => {
+        held.hold();
+        held.forgetAll();
+        held.report(FILE, [finding('read again')]);
+
+        assert.deepStrictEqual([...shown], [[FILE, ['read again']]]);
+    });
 });

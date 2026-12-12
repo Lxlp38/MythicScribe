@@ -5,15 +5,21 @@
  * extension makes over VS Code in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
-import { getNodeFileType, type NodeKind, nodeKinds } from '@core/fileType';
+import { getNodeFileType, isMythicFile, type NodeKind, nodeKinds } from '@core/fileType';
 import { getLogger } from '@core/log';
 import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 
-import { type BatchWait, DiskBatches } from './diskBatches';
+import { type BatchWait, DiskBatches, type DiskChanges, type DiskEvent } from './diskBatches';
 import type { HeldFindings } from './heldFindings';
-import { atOrUnder, type NodeFile, type NodeStore, type TextChange } from './nodeStore';
+import {
+    atOrUnder,
+    type NodeFile,
+    type NodeStore,
+    type TextChange,
+    withFolders,
+} from './nodeStore';
 
 /** A document open in the editor. */
 export interface OpenDocument {
@@ -28,9 +34,6 @@ export type ScanStep = 'find' | 'filter' | 'read' | 'store' | 'total';
 /** What is at a path of the disk. */
 export type PathType = 'file' | 'folder';
 
-/** What the watcher of the disk says of a path. */
-export type DiskEvent = 'created' | 'changed' | 'deleted';
-
 /** What the sync asks of the workspace. */
 export interface WorkspacePort {
     /**
@@ -41,7 +44,10 @@ export interface WorkspacePort {
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]>;
     /** The bytes of a file. It rejects for a file that cannot be read. */
     readFile(uri: string): Promise<Uint8Array>;
-    /** What is at a URI now: `undefined` when nothing is, or nothing that can be read. */
+    /**
+     * What is at a URI now: `undefined` when nothing is. It rejects when that cannot be told, as
+     * for a locked file or a drive that does not answer.
+     */
     typeAt(uri: string): Promise<PathType | undefined>;
     /** The documents open in the editor now. */
     openDocuments(): OpenDocument[];
@@ -106,8 +112,8 @@ export class WorkspaceSync {
     private turn: Promise<unknown> = Promise.resolve();
     /** The open documents whose file is gone from the disk, by their key. */
     private readonly goneWhileOpen = new Set<string>();
-    /** The paths that changed on disk whose search failed: the next batch searches them again. */
-    private notSearched: readonly string[] = [];
+    /** The paths that changed on disk and could not be looked at, or searched: the next batch tries again. */
+    private readAgain: string[] = [];
     /** The changes on disk that wait to be read together. */
     private readonly batches: DiskBatches;
 
@@ -119,7 +125,10 @@ export class WorkspaceSync {
         /** How long the changes on disk wait to be read together. */
         wait?: BatchWait
     ) {
-        this.batches = new DiskBatches((uris) => this.inTurn(() => this.readBatch(uris)), wait);
+        this.batches = new DiskBatches(
+            (changes) => this.inTurn(() => this.readBatch(changes)),
+            wait
+        );
     }
 
     /** Reads no change on disk from now on. */
@@ -239,7 +248,7 @@ export class WorkspaceSync {
         if (event === 'changed' && !nodeFileTypeNow(uri)) {
             return Promise.resolve(false);
         }
-        return this.batches.add(uri);
+        return this.batches.add(uri, event);
     }
 
     /**
@@ -258,7 +267,7 @@ export class WorkspaceSync {
      */
     documentClosed(uri: string): Promise<boolean> {
         return this.goneWhileOpen.has(this.store.keyOf(uri))
-            ? this.batches.add(uri)
+            ? this.batches.add(uri, 'deleted')
             : Promise.resolve(false);
     }
 
@@ -323,34 +332,98 @@ export class WorkspaceSync {
     /**
      * Brings the store in step with the disk at the paths of a batch: the files there are read
      * again, and the documents of what is gone are forgotten. A document open in the editor that
-     * the store holds keeps the editor's text, which its own events bring to the store: if its file
-     * is gone, it is forgotten once it closes.
+     * the store holds keeps the editor's text, which its own events bring to the store
+     * ({@link readOpenAsSaved} says when a batch does): if its file is gone, it is forgotten once it
+     * closes.
      */
-    private async readBatch(uris: readonly string[]): Promise<boolean> {
+    private async readBatch(changes: DiskChanges): Promise<boolean> {
         const limitAmount = parallelParsingLimit(0);
         if (!this.kindsRead || limitAmount <= 0) {
             return false;
         }
         const openBefore = this.openDocumentsNow();
-        const heard = [...new Set([...this.notSearched, ...uris])];
-        const at = await this.typesAt(heard, limitAmount);
-        const heldUnder = await this.typesAt(this.store.urisUnder(at.folder), limitAmount);
-        const held = [...this.store.urisUnder(at.file), ...heldUnder.file];
-        const found = await this.searchFor(at.folder, at.file, held);
-        // Where paths ignore case, a file renamed in case takes the URI that the search gives.
-        const there = new Map([...held, ...found].map((uri) => [this.store.keyOf(uri), uri]));
-        const heldKeys = new Set(held.map((uri) => this.store.keyOf(uri)));
-        const read = await this.readIntoStore(
-            nodeFilesOf(
-                [...there]
-                    .filter(([key]) => !(openBefore.has(key) && heldKeys.has(key)))
-                    .map(([, uri]) => uri)
-            )
+        // As if created: whatever became of them since is looked at.
+        const again = this.readAgain.map((uri) => [uri, 'created'] as const);
+        this.readAgain = [];
+        const heard = await this.typesAt(
+            this.pathsThatMatter(new Map([...changes, ...again]), openBefore),
+            limitAmount
         );
-        for (const uri of heard) {
+        const heldUnderFolders = await this.typesAt(
+            this.store.urisUnder(heard.folder),
+            limitAmount
+        );
+        const held = [...this.store.urisUnder(heard.file), ...heldUnderFolders.file];
+        const found = await this.searchFor(heard.folder, heard.file, held);
+        // The files that are there, by their key. Where paths ignore case, a file renamed in case
+        // takes the URI that the search gives.
+        const filesThere = new Map([...held, ...found].map((uri) => [this.store.keyOf(uri), uri]));
+        const heldAndOpen = new Set(
+            held.map((uri) => this.store.keyOf(uri)).filter((key) => openBefore.has(key))
+        );
+        const toRead = [...filesThere].filter(([key]) => !heldAndOpen.has(key));
+        const read = await this.readIntoStore(nodeFilesOf(toRead.map(([, uri]) => uri)));
+        const readOpen = await this.readOpenAsSaved([...heldAndOpen]);
+        for (const uri of [...heard.file, ...heard.folder, ...heard.gone]) {
             this.goneWhileOpen.delete(this.store.keyOf(uri));
         }
-        return this.forgetGone([...at.gone, ...heldUnder.gone], there) || read;
+        const forgot = this.forgetGone([...heard.gone, ...heldUnderFolders.gone], filesThere);
+        return read || readOpen || forgot;
+    }
+
+    /**
+     * The paths of a batch where what is there matters: those of the documents that the store holds
+     * or the editor has open, at the path or under it, and, unless only deleted, the files of Nodes
+     * and the folders created that may hold some. A folder may hold some where the store holds
+     * documents, or where the folder is one of MythicMobs: a build in a workspace that has nothing
+     * to do with it costs no look at the disk.
+     */
+    private pathsThatMatter(
+        changes: DiskChanges,
+        openDocuments: ReadonlyMap<string, OpenDocument>
+    ): string[] {
+        const uris = [...changes.keys()];
+        const keys = new Set(uris.map((uri) => this.store.keyOf(uri)));
+        const documents = [
+            ...this.store.urisUnder(uris).map((uri) => this.store.keyOf(uri)),
+            ...[...openDocuments.keys()].filter((key) => atOrUnder(key, keys)),
+        ];
+        const known = new Set(documents.flatMap(withFolders));
+        const storeIsEmpty = this.store.isEmpty();
+        return uris.filter((uri) => {
+            const event = changes.get(uri);
+            if (event !== 'deleted' && nodeFileTypeNow(uri)) {
+                return true;
+            }
+            if (event === 'created' && (!storeIsEmpty || isMythicFolderNow(uri))) {
+                return true;
+            }
+            return known.has(this.store.keyOf(uri));
+        });
+    }
+
+    /**
+     * Reads the documents open in the editor, of these keys, that have the new text of their file:
+     * VS Code took it there when another program wrote it, and with `parseOnModification` off no
+     * edit brought it to the store. One with unsaved changes is left alone, and so is every one
+     * without `parseOnSave`, as the file can be one that the editor saved.
+     */
+    private async readOpenAsSaved(keys: readonly string[]): Promise<boolean> {
+        if (!getSettings().parseOnSave()) {
+            return false;
+        }
+        let read = false;
+        for (const key of keys) {
+            const document = this.openDocumentsNow().get(key);
+            if (!document || this.store.documentAt(document.uri)?.text === document.text()) {
+                continue;
+            }
+            const saved = await this.readBytes(document.uri).catch(() => undefined);
+            if (this.openDocumentsNow().get(key)?.text() === saved) {
+                read = this.documentOpened(document.uri, () => saved!) || read;
+            }
+        }
+        return read;
     }
 
     /**
@@ -369,7 +442,6 @@ export class WorkspaceSync {
             ...folders,
             ...files.filter((uri) => !known.has(uri) && nodeFileTypeNow(uri)),
         ];
-        this.notSearched = [];
         if (wanted.length === 0) {
             return [];
         }
@@ -379,7 +451,7 @@ export class WorkspaceSync {
             const found = await this.port.findFiles(include, exclude);
             return found.filter((uri) => atOrUnder(this.store.keyOf(uri), keys));
         } catch (error) {
-            this.notSearched = wanted;
+            this.readAgain.push(...wanted);
             logFailures([error]);
             return [];
         }
@@ -387,33 +459,44 @@ export class WorkspaceSync {
 
     /**
      * Forgets the closed documents at the paths that are gone, and under them, and notes the open
-     * ones. A document whose key is in `there` is not gone.
+     * ones. A document whose key is in `filesThere` is not gone.
      */
-    private forgetGone(uris: readonly string[], there: ReadonlyMap<string, string>): boolean {
+    private forgetGone(uris: readonly string[], filesThere: ReadonlyMap<string, string>): boolean {
         const gone = new Set(uris.map((uri) => this.store.keyOf(uri)));
         const open = this.openDocumentsNow();
         for (const key of open.keys()) {
-            if (atOrUnder(key, gone) && !there.has(key)) {
+            if (atOrUnder(key, gone) && !filesThere.has(key)) {
                 this.goneWhileOpen.add(key);
             }
         }
         return this.filesDeleted(
             this.store.urisUnder(uris).filter((uri) => {
                 const key = this.store.keyOf(uri);
-                return !open.has(key) && !there.has(key);
+                return !open.has(key) && !filesThere.has(key);
             })
         );
     }
 
-    /** The URIs by what is there on disk now. */
+    /**
+     * The URIs by what is there on disk now. Those where that cannot be told are in none of the
+     * lists, so that the store keeps what it has of them, and the next batch looks again.
+     */
     private async typesAt(
         uris: readonly string[],
         limitAmount: number
     ): Promise<Record<PathType | 'gone', string[]>> {
         const limit = pLimit(limitAmount);
-        const types = await Promise.all(uris.map((uri) => limit(() => this.port.typeAt(uri))));
-        const at = (type?: PathType) => uris.filter((_, index) => types[index] === type);
-        return { file: at('file'), folder: at('folder'), gone: at() };
+        const types = await Promise.allSettled(
+            uris.map((uri) => limit(() => this.port.typeAt(uri)))
+        );
+        const withType = (type?: PathType) =>
+            uris.filter((_, index) => {
+                const told = types[index];
+                return told.status === 'fulfilled' && told.value === type;
+            });
+        this.readAgain.push(...uris.filter((_, index) => types[index].status === 'rejected'));
+        logFailures(rejectionsOf(types));
+        return { file: withType('file'), folder: withType('folder'), gone: withType() };
     }
 
     /**
@@ -556,6 +639,18 @@ function nodeFileTypeNow(uri: string): NodeFile['fileType'] | undefined {
         return getNodeFileType(uri);
     } catch {
         return undefined;
+    }
+}
+
+/**
+ * Whether a folder is one of MythicMobs, or under one, by its path. One that cannot be told now
+ * counts as none. The pattern of the MythicMobs folder wants what is after it, hence the slash.
+ */
+function isMythicFolderNow(uri: string): boolean {
+    try {
+        return isMythicFile(`${uri}/`);
+    } catch {
+        return false;
     }
 }
 

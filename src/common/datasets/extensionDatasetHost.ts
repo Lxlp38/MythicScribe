@@ -3,25 +3,9 @@
  * `workspace.fs`, which the web build must use too, and its `globalState`.
  */
 import * as vscode from 'vscode';
+import { orNotThere } from '@common/utils/orNotThere';
 
 import { type CoreFileSystem, type DatasetHost } from '../../core/datasets/datasetHost';
-
-function isFileNotFound(error: unknown): boolean {
-    return error instanceof vscode.FileSystemError && error.code === 'FileNotFound';
-}
-
-/** Rethrows the error, unless it says that the file is not there. */
-function unlessFileNotFound(error: unknown): undefined {
-    if (!isFileNotFound(error)) {
-        throw error;
-    }
-    return undefined;
-}
-
-/** `workspace.fs`, which can return a Thenable, as a promise that is undefined when the file is not there. */
-function orNotThere<T>(result: Thenable<T>): Promise<T | undefined> {
-    return Promise.resolve(result).catch(unlessFileNotFound);
-}
 
 const uri = (text: string) => vscode.Uri.parse(text);
 

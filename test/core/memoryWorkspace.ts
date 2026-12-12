@@ -29,6 +29,8 @@ export class MemoryWorkspace implements WorkspacePort {
     private readonly documents = new Map<string, string>();
     /** The files whose reads fail. */
     private readonly unreadable = new Set<string>();
+    /** The paths that cannot be looked at, such as a locked one. */
+    private readonly unreachable = new Set<string>();
     /** The folders whose searches fail. */
     private readonly unsearchable = new Set<string>();
     /** Whether the next search of the whole workspace fails. */
@@ -86,6 +88,15 @@ export class MemoryWorkspace implements WorkspacePort {
     /** Makes the reads of a file fail. */
     makeUnreadable(uri: string): void {
         this.unreadable.add(uri);
+    }
+
+    /** Makes it fail to ask what is at a path, or not any more. */
+    makeUnreachable(uri: string, unreachable = true): void {
+        if (unreachable) {
+            this.unreachable.add(uri);
+        } else {
+            this.unreachable.delete(uri);
+        }
     }
 
     /** Makes the searches under a folder fail. */
@@ -149,6 +160,9 @@ export class MemoryWorkspace implements WorkspacePort {
 
     async typeAt(uri: string): Promise<PathType | undefined> {
         this.diskUse.types++;
+        if (this.unreachable.has(uri)) {
+            throw new Error(`Cannot look at ${uri}`);
+        }
         if (this.files.has(uri)) {
             return 'file';
         }

@@ -120,14 +120,18 @@ function sameValues(
     return before.length === after.length && before.every((value, i) => value === after[i]);
 }
 
+/** A key of {@link NodeStore.keyOf}, and that of each folder it is under. */
+export function withFolders(key: string): string[] {
+    const keys: string[] = [];
+    for (let at = key; at; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) {
+        keys.push(at);
+    }
+    return keys;
+}
+
 /** Whether a key of {@link NodeStore.keyOf} is one of `folders`, or under one, as a folder. */
 export function atOrUnder(key: string, folders: ReadonlySet<string>): boolean {
-    for (let at = key; at; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) {
-        if (folders.has(at)) {
-            return true;
-        }
-    }
-    return false;
+    return withFolders(key).some((at) => folders.has(at));
 }
 
 export class NodeStore implements NodeLookup, LambdaMechanicLookup {
@@ -178,6 +182,11 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return [...this.documents, ...this.kept]
             .filter(([key]) => atOrUnder(key, folders))
             .map(([, { uri }]) => uri);
+    }
+
+    /** Whether the store holds no document at all, nor the text of one whose file type is out of use. */
+    isEmpty(): boolean {
+        return this.documents.size === 0 && this.kept.size === 0;
     }
 
     /**

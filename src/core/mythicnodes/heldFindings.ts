@@ -51,8 +51,13 @@ export class HeldFindings implements FindingsReport {
         this.target.forget(uri);
     }
 
+    /**
+     * Takes away every Finding, and ends the hold: what a new set of Datasets reads again shows at
+     * once, or the Problems panel would stay empty until the pause.
+     */
     forgetAll(): void {
         this.held.clear();
+        this.release();
         this.target.forgetAll();
     }
 }

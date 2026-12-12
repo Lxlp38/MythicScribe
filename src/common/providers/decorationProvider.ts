@@ -35,7 +35,7 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         for (const editor of vscode.window.visibleTextEditors) {
             const decorations = this.decorationCache.get(editor.document.uri.toString());
             if (decorations) {
-                this.updateDecorations(decorations, editor);
+                this.drawInEditor(decorations, editor);
             }
         }
     }
@@ -95,7 +95,7 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
     }
 
     /** Draws the decorations in every editor that shows the document, now or later. */
-    protected setDecorations(
+    protected drawInEditorsOf(
         document: vscode.TextDocument,
         decorations: Map<string, DecorationMap>
     ) {
@@ -103,13 +103,13 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         this.decorationCache.set(uri, decorations);
         for (const editor of vscode.window.visibleTextEditors) {
             if (editor.document.uri.toString() === uri) {
-                this.updateDecorations(decorations, editor);
+                this.drawInEditor(decorations, editor);
             }
         }
     }
 
     /** Draws the decorations in the editor, in place of those it shows. */
-    private updateDecorations(decorations: Map<string, DecorationMap>, editor: vscode.TextEditor) {
+    private drawInEditor(decorations: Map<string, DecorationMap>, editor: vscode.TextEditor) {
         const types = new Set([...decorations.values()].map((value) => value.decorationType));
         this.drawnTypes.get(editor)?.forEach((type) => {
             if (!types.has(type)) {
