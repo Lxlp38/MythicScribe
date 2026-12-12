@@ -668,10 +668,10 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(workspace.diskUse, { searches, reads, types: types + 1 });
         });
 
-        test('in a workspace with no file of Nodes, the folders created are neither looked at nor searched', async () => {
+        test('in a workspace with no file of Nodes, what is created costs one search, and no look at each path', async () => {
             workspace.save('file:///w/package.json', '{}');
             await sync.scan();
-            const diskUse = { ...workspace.diskUse };
+            const { searches, reads, types } = workspace.diskUse;
             workspace.save('file:///w/node_modules/yaml/ci.yml', 'on: push\n');
 
             await changed(
@@ -681,7 +681,29 @@ suite('The sync of the store with the workspace', () => {
                 'file:///w/node_modules/yaml/ci.yml'
             );
 
-            assert.deepStrictEqual(workspace.diskUse, diskUse);
+            assert.deepStrictEqual(workspace.diskUse, { searches: searches + 1, reads, types });
+        });
+
+        test('in a workspace with no file of Nodes, a folder created with a MythicMobs folder in it is read', async () => {
+            await sync.scan();
+            workspace.save('file:///w/Server/plugins/MythicMobs/Mobs/a.yml', mob('AMob'));
+
+            assert.strictEqual(await changed('created', 'file:///w/Server'), 1);
+
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('a folder created before the first file of Nodes came is read with it', async () => {
+            await sync.scan();
+            workspace.save('file:///w/Server/plugins/MythicMobs/Mobs/a.yml', mob('AMob'));
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+
+            await Promise.all([
+                changed('created', 'file:///w/Server'),
+                changed('created', mobFile('b.yml')),
+            ]);
+
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
         });
 
         test('in a workspace with no file of Nodes, a MythicMobs folder created is read', async () => {

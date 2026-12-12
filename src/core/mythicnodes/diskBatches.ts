@@ -20,6 +20,12 @@ export interface BatchWait {
 const WAIT: BatchWait = { pause: 300, longest: 2000 };
 
 /**
+ * The wait for what is created where no file of Nodes is known: a build or an install of packages,
+ * which writes for a while, ends in one batch or a few.
+ */
+export const LONG_WAIT: BatchWait = { pause: 2000, longest: 30000 };
+
+/**
  * Gathers the changes into batches, and has `read` read each batch. While one is read, the
  * next gathers what changes, however long that takes: at most one batch waits.
  */

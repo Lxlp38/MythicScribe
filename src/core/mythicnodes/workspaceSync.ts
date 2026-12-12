@@ -11,7 +11,13 @@ import { getSettings } from '@core/settings';
 import { withLineFeeds } from '@core/textPlaces';
 import { timeCounter } from '@core/utils/timeUtils';
 
-import { type BatchWait, DiskBatches, type DiskChanges, type DiskEvent } from './diskBatches';
+import {
+    type BatchWait,
+    DiskBatches,
+    type DiskChanges,
+    type DiskEvent,
+    LONG_WAIT,
+} from './diskBatches';
 import type { HeldFindings } from './heldFindings';
 import {
     atOrUnder,
@@ -142,6 +148,8 @@ export class WorkspaceSync {
     private foundFiles = { patterns: '', keys: new Set<string>() };
     /** The changes on disk, and the documents closed, that wait to be read and looked for together. */
     private readonly batches: DiskBatches;
+    /** The paths created while the store is empty that may be folders with the first files of Nodes. */
+    private readonly firstFolders: DiskBatches;
 
     constructor(
         private readonly port: WorkspacePort,
@@ -155,11 +163,16 @@ export class WorkspaceSync {
             (changes) => this.inTurn(() => this.readBatch(changes)),
             wait
         );
+        this.firstFolders = new DiskBatches(
+            (changes) => this.inTurn(() => this.readFirstFolders(changes)),
+            wait ?? LONG_WAIT
+        );
     }
 
     /** Reads no change on disk, and looks for no document closed, from now on. */
     dispose(): void {
         this.batches.dispose();
+        this.firstFolders.dispose();
     }
 
     /**
@@ -268,12 +281,19 @@ export class WorkspaceSync {
     /**
      * Hears of a path that changed on disk, whichever program changed it, VS Code included. It is
      * read with those that change about the same time, and what is there then counts, not `event`:
-     * a file deleted and created again is one change. With no scan, it reads nothing.
+     * a file deleted and created again is one change. With no scan, it reads nothing. While the
+     * store is empty, a path created that is neither a file of Nodes nor a MythicMobs folder waits
+     * longer: {@link readFirstFolders}.
      */
     changedOnDisk(event: DiskEvent, uri: string): Promise<boolean> {
-        // Such as the log of a server, written all the time. A path that came or went can be a folder.
-        if (event === 'changed' && !nodeFileTypeNow(uri)) {
-            return Promise.resolve(false);
+        if (!nodeFileTypeNow(uri)) {
+            // Such as the log of a server, written all the time. A path that came or went can be a folder.
+            if (event === 'changed') {
+                return Promise.resolve(false);
+            }
+            if (event === 'created' && this.store.isEmpty() && !isMythicFolderNow(uri)) {
+                return this.firstFolders.add(uri, event);
+            }
         }
         return this.batches.add(uri, event);
     }
@@ -406,6 +426,28 @@ export class WorkspaceSync {
     }
 
     /**
+     * Reads the files of Nodes under the paths created while the store was empty, such as a server
+     * folder moved in, which the watcher tells as one path. One search finds them, with no look at
+     * each path: in a workspace that has nothing to do with MythicMobs, that is all that a build or
+     * an install of packages costs. If the store has documents by now, it is a batch as any other.
+     */
+    private async readFirstFolders(changes: DiskChanges): Promise<boolean> {
+        if (!this.store.isEmpty()) {
+            return this.readBatch(changes);
+        }
+        if (!this.followsDisk()) {
+            return false;
+        }
+        const { found } = await this.searchFor([...changes.keys()]);
+        return this.readIntoStore(nodeFilesOf(found));
+    }
+
+    /** Whether the changes on disk are read: once a scan ran, and while files are parsed at all. */
+    private followsDisk(): boolean {
+        return this.kindsRead !== undefined && parallelParsingLimit() >= 1;
+    }
+
+    /**
      * The paths of a batch to look at, with those that wait to be looked at again, as if created:
      * whatever became of them since counts. None while the disk is not followed, as with no scan:
      * those that wait then go on waiting.
@@ -414,7 +456,7 @@ export class WorkspaceSync {
         changes: DiskChanges,
         openDocuments: ReadonlyMap<string, OpenDocument>
     ): string[] {
-        if (!this.kindsRead || parallelParsingLimit() < 1) {
+        if (!this.followsDisk()) {
             return [];
         }
         const again = this.readAgain.map((uri) => [uri, 'created'] as const);
@@ -426,8 +468,7 @@ export class WorkspaceSync {
      * The paths of a batch where what is there matters: those of the documents that the store holds
      * or the editor has open, at the path or under it, and, unless only deleted, the files of Nodes
      * and the folders created that may hold some. A folder may hold some where the store holds
-     * documents, or where the folder is one of MythicMobs: a build in a workspace that has nothing
-     * to do with it costs no look at the disk.
+     * documents, or where the folder is one of MythicMobs: {@link readFirstFolders} reads the others.
      */
     private pathsThatMatter(
         changes: DiskChanges,
