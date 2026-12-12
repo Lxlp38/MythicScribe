@@ -122,6 +122,7 @@ ExampleMetaskill:
 - With two editors side by side, the colours of one file being drawn on the rows of the other, and an editor not in focus keeping old colours or having none
 - A file whose path matches two file types getting the completions of both. Now the type whose folder or file name comes first after the MythicMobs folder counts, so `MythicMobs/Skills/Mobs/x.yml` is a metaskill file
 - Changes to the `fileRegex`, `fileParsingPolicy`, `colorProviderOptions`, `nodeGraph` and `decorationOptions` settings needing a restart
+- A change to the `colorProviderOptions` setting taking the colours off every open file until its next edit. They now come back at once, in their new look
 - Turning `enableShortcuts` or `enableEmptyBracketsAutomaticRemoval` on or off taking effect only after switching files
 - No hover on targeters (`@`), triggers (`~`) and inline conditions (`?`) on the lines of `Conditions`, `AIGoalSelectors`, `AITargetSelectors` and `ConsumeEffects`
 - No hover on an attribute written after a space after `;`, as `b` in `health{a=1; b=2}`, under `Conditions`

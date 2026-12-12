@@ -4,7 +4,10 @@ import { isDeepStrictEqual } from 'util';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
 
-import { scribeColorProvider } from '../../../src/common/color/colorprovider';
+import {
+    registerScribeColorProvider,
+    scribeColorProvider,
+} from '../../../src/common/color/colorprovider';
 import { ConfigProvider } from '../../../src/common/providers/configProvider';
 import { waitFor } from '..';
 
@@ -18,6 +21,7 @@ suite('Colours in the editors', () => {
     const drawnOn = new WeakMap<vscode.TextEditor, Drawn>();
     const watched = new WeakMap<vscode.TextEditor, vscode.TextEditor>();
     const disposed = new WeakSet<vscode.TextEditorDecorationType>();
+    const looks = new WeakMap<vscode.TextEditorDecorationType, vscode.DecorationRenderOptions>();
     const disposables: vscode.Disposable[] = [];
 
     /** The editor that the provider gets in place of `editor`: the same one each time. */
@@ -63,6 +67,7 @@ suite('Colours in the editors', () => {
                     },
                 },
             }) as vscode.TextEditorDecorationType;
+            looks.set(watching, options);
             return watching;
         });
     });
@@ -106,6 +111,13 @@ suite('Colours in the editors', () => {
             .flatMap(([type, options]) => (disposed.has(type) ? [] : options))
             .map(({ range }) => `${range.start.line} ${editor.document.getText(range)}`)
             .sort();
+    }
+
+    /** The colour of the characters of each colour drawn on the editor. */
+    function charactersOn(editor: vscode.TextEditor) {
+        return [...drawnOn.get(editor)!.keys()]
+            .filter((type) => !disposed.has(type))
+            .map((type) => looks.get(type)!.color);
     }
 
     test('with two files side by side, each editor has the colours of its own file', async () => {
@@ -185,5 +197,61 @@ suite('Colours in the editors', () => {
         scribeColorProvider.provideDocumentColors(one.document);
         scribeColorProvider.provideDocumentColors(three.document);
         assert.deepStrictEqual(all(), [['0 #ff0000'], ['0 #ff0000'], ['0 #00ff00']]);
+    });
+
+    test('a change of colorProviderOptions gives each editor its colours back, in the new look', async () => {
+        const left = await open(["Left: '<#ff0000>Left'"], vscode.ViewColumn.One);
+        const right = await open(['# a row', "Right: '<#00ff00>Right'"], vscode.ViewColumn.Two);
+        const both = () => ({ left: coloursOn(left), right: coloursOn(right) });
+        const own = { left: ['0 #ff0000'], right: ['1 #00ff00'] };
+        disposables.push(registerScribeColorProvider('yaml'));
+        await waitFor('each editor to have its colours', both, (found) =>
+            isDeepStrictEqual(found, own)
+        );
+        assert.deepStrictEqual(charactersOn(left), ['rgba(255, 255, 255, 0.8)']);
+
+        const settings = vscode.workspace.getConfiguration('MythicScribe');
+        await settings.update(
+            'colorProviderOptions',
+            { charColor: 'same' },
+            vscode.ConfigurationTarget.Global
+        );
+        try {
+            ConfigProvider.registry.colorProviderOptions.reset();
+            assert.deepStrictEqual(both(), { left: [], right: [] });
+
+            await waitFor('each editor to have its colours back', both, (found) =>
+                isDeepStrictEqual(found, own)
+            );
+            assert.deepStrictEqual(charactersOn(left), ['rgba(255, 0, 0, 0.8)']);
+            assert.deepStrictEqual(charactersOn(right), ['rgba(0, 255, 0, 0.8)']);
+        } finally {
+            await settings.update(
+                'colorProviderOptions',
+                undefined,
+                vscode.ConfigurationTarget.Global
+            );
+            ConfigProvider.registry.colorProviderOptions.reset();
+        }
+    });
+
+    test('the colour provider stays ended after a change of colorProviderOptions', async () => {
+        // Written as MythicMobs does: VS Code itself finds no colour in it.
+        const { document } = await open(['Color: 255,0,0'], vscode.ViewColumn.One);
+        const colours = () =>
+            vscode.commands.executeCommand<vscode.ColorInformation[]>(
+                'vscode.executeDocumentColorProvider',
+                document.uri
+            );
+        const registered = registerScribeColorProvider('yaml');
+        disposables.push(registered);
+        ConfigProvider.registry.colorProviderOptions.reset();
+        assert.strictEqual((await colours()).length, 1);
+
+        registered.dispose();
+        assert.strictEqual((await colours()).length, 0, 'the provider is still registered');
+
+        ConfigProvider.registry.colorProviderOptions.reset();
+        assert.strictEqual((await colours()).length, 0, 'the provider is registered again');
     });
 });
