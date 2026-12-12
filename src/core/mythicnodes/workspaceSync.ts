@@ -134,7 +134,7 @@ export class WorkspaceSync {
      * The paths that could not be looked at, or searched for. The next batch that follows the disk
      * tries again: with no scan, none does.
      */
-    private readAgain: string[] = [];
+    private readonly readAgain: string[] = [];
     /**
      * The documents closed that wait for a search, by their key: it tells whether the patterns
      * leave them out.
@@ -429,7 +429,8 @@ export class WorkspaceSync {
      * Reads the files of Nodes under the paths created while the store was empty, such as a server
      * folder moved in, which the watcher tells as one path. One search finds them, with no look at
      * each path: in a workspace that has nothing to do with MythicMobs, that is all that a build or
-     * an install of packages costs. If the store has documents by now, it is a batch as any other.
+     * an install of packages costs. Only the paths that wait to be looked at again are looked at
+     * too. If the store has documents by now, it is a batch as any other.
      */
     private async readFirstFolders(changes: DiskChanges): Promise<boolean> {
         if (!this.store.isEmpty()) {
@@ -438,8 +439,14 @@ export class WorkspaceSync {
         if (!this.followsDisk()) {
             return false;
         }
-        const { found } = await this.searchFor([...changes.keys()]);
+        const again = await this.typesAt(this.takeReadAgain());
+        const { found } = await this.searchFor([...changes.keys(), ...again.file, ...again.folder]);
         return this.readIntoStore(nodeFilesOf(found));
+    }
+
+    /** The paths that wait to be looked at again. None waits from then on. */
+    private takeReadAgain(): string[] {
+        return this.readAgain.splice(0);
     }
 
     /** Whether the changes on disk are read: once a scan ran, and while files are parsed at all. */
@@ -448,9 +455,9 @@ export class WorkspaceSync {
     }
 
     /**
-     * The paths of a batch to look at, with those that wait to be looked at again, as if created:
-     * whatever became of them since counts. None while the disk is not followed, as with no scan:
-     * those that wait then go on waiting.
+     * The paths of a batch to look at, with those that wait to be looked at again: they mattered
+     * when they changed, and whatever became of them since counts. None while the disk is not
+     * followed, as with no scan: those that wait then go on waiting.
      */
     private pathsToLookAt(
         changes: DiskChanges,
@@ -459,9 +466,8 @@ export class WorkspaceSync {
         if (!this.followsDisk()) {
             return [];
         }
-        const again = this.readAgain.map((uri) => [uri, 'created'] as const);
-        this.readAgain = [];
-        return this.pathsThatMatter(new Map([...changes, ...again]), openDocuments);
+        const again = this.takeReadAgain();
+        return [...new Set([...this.pathsThatMatter(changes, openDocuments), ...again])];
     }
 
     /**

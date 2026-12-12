@@ -706,6 +706,24 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
         });
 
+        for (const { next, uri } of [
+            { next: 'another folder created', uri: 'file:///w/build' },
+            { next: 'a MythicMobs folder created', uri: 'file:///w/Other/MythicMobs' },
+        ]) {
+            test(`in a workspace with no file of Nodes, a folder whose search fails is read with ${next}`, async () => {
+                await sync.scan();
+                workspace.save('file:///w/Server/plugins/MythicMobs/Mobs/a.yml', mob('AMob'));
+                workspace.failNextSearch();
+                await changed('created', 'file:///w/Server');
+                assert.deepStrictEqual(mobNames(), []);
+
+                workspace.save(`${uri}/notes.txt`, 'notes');
+                await changed('created', uri);
+
+                assert.deepStrictEqual(mobNames(), ['AMob']);
+            });
+        }
+
         test('in a workspace with no file of Nodes, a MythicMobs folder created is read', async () => {
             await sync.scan();
             workspace.save(mobFile('a.yml'), mob('AMob'));
