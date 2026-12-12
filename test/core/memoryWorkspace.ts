@@ -21,7 +21,7 @@ function isUnder(uri: string, folder: string): boolean {
  * under it, and matches the globs against their paths relative to it.
  */
 export class MemoryWorkspace implements WorkspacePort {
-    constructor(private readonly root = 'file:///w') {}
+    constructor(private root: string | undefined = 'file:///w') {}
 
     /** The bytes of each file, by URI. */
     private readonly files = new Map<string, Uint8Array>();
@@ -64,6 +64,11 @@ export class MemoryWorkspace implements WorkspacePort {
 
     close(uri: string): void {
         this.documents.delete(uri);
+    }
+
+    /** Takes the folder out of the workspace: its files stay, and no search finds them. */
+    removeWorkspaceFolder(): void {
+        this.root = undefined;
     }
 
     /** Deletes a file, or a folder with every file under it. */
@@ -145,11 +150,15 @@ export class MemoryWorkspace implements WorkspacePort {
             this.nextSearchWaitsFor = undefined;
             return waitsFor.then(() => this.findFiles(include, exclude));
         }
+        const { root } = this;
+        if (root === undefined) {
+            return Promise.resolve([]);
+        }
         const found = [...this.files.keys()].filter((file) => {
-            if (!isUnder(file, this.root) || (folder !== undefined && !isUnder(file, folder))) {
+            if (!isUnder(file, root) || (folder !== undefined && !isUnder(file, folder))) {
                 return false;
             }
-            const relative = path.posix.relative(URI.parse(this.root).path, URI.parse(file).path);
+            const relative = path.posix.relative(URI.parse(root).path, URI.parse(file).path);
             return (
                 path.posix.matchesGlob(relative, include) &&
                 !(exclude && path.posix.matchesGlob(relative, exclude))
@@ -159,7 +168,7 @@ export class MemoryWorkspace implements WorkspacePort {
     }
 
     isInWorkspace(uri: string): boolean {
-        return isUnder(uri, this.root);
+        return this.root !== undefined && isUnder(uri, this.root);
     }
 
     async typeAt(uri: string): Promise<PathType | undefined> {

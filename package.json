@@ -575,7 +575,7 @@
             "parsingGlobPattern": {
               "title": "Parsing Glob Pattern",
               "type": "string",
-              "description": "The glob pattern to use to identify files to parse."
+              "description": "The glob pattern to use to identify files to parse. A file that it does not match is parsed while it is open, if you edit or save it, and forgotten once you close it, as an excluded file is."
             },
             "excludeGlobPattern": {
               "title": "Exclude Glob Pattern",

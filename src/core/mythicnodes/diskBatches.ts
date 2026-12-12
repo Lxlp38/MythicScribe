@@ -1,9 +1,9 @@
 /**
- * When the changes on disk are read: together, once they pause, as a `git pull` changes hundreds of
- * files and the watcher tells of them in several goes.
+ * When the changes on disk are read, and the documents closed looked for: together, once they pause,
+ * as a `git pull` changes hundreds of files and the watcher tells of them in several goes.
  */
 
-/** What the watcher of the disk says of a path. */
+/** What happened to a path, as the watcher of the disk says. A document closed counts as `changed`. */
 export type DiskEvent = 'created' | 'changed' | 'deleted';
 
 /** The paths of a batch, as URIs, with what happened to each. */
@@ -20,7 +20,7 @@ export interface BatchWait {
 const WAIT: BatchWait = { pause: 300, longest: 2000 };
 
 /**
- * Gathers the changes on disk into batches, and has `read` read each batch. While one is read, the
+ * Gathers the changes into batches, and has `read` read each batch. While one is read, the
  * next gathers what changes, however long that takes: at most one batch waits.
  */
 export class DiskBatches {

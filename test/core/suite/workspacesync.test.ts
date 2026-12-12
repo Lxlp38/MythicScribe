@@ -32,6 +32,12 @@ function mob(name: string): string {
     return `${name}:\n  Type: ZOMBIE\n`;
 }
 
+/** An edit that adds no row. */
+const anEdit = {
+    range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+    text: 'x',
+};
+
 // The sync reads a workspace in memory: no VS Code, no disk.
 suite('The sync of the store with the workspace', () => {
     let workspace: MemoryWorkspace;
@@ -706,6 +712,24 @@ suite('The sync of the store with the workspace', () => {
             assert.deepStrictEqual(mobNames(), ['CMob']);
         });
 
+        test('a path that cannot be looked at waits for a batch that reads the disk, whatever batches come with a parallelParsingLimit below 1', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+            await sync.scan();
+            workspace.delete(mobFile('a.yml'));
+            workspace.makeUnreachable(mobFile('a.yml'));
+            await changed('deleted', mobFile('a.yml'));
+            workspace.makeUnreachable(mobFile('a.yml'), false);
+
+            setSettings(defaultSettings({ parallelParsingLimit: () => 0 }));
+            await changed('changed', mobFile('b.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+
+            setSettings(defaultSettings());
+            await changed('changed', mobFile('b.yml'));
+            assert.deepStrictEqual(mobNames(), ['BMob']);
+        });
+
         suite('Without parseOnModification, an open document', () => {
             /** Opens a file scanned as `OldMob`, then writes it on disk with the settings given. */
             async function openThenWrite(
@@ -989,11 +1013,6 @@ suite('The sync of the store with the workspace', () => {
     });
 
     suite('Documents saved and edited', () => {
-        const edit = {
-            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
-            text: 'x',
-        };
-
         test('a saved document is read again from its text', async () => {
             workspace.save(mobFile('a.yml'), mob('OldMob'));
             await sync.scan();
@@ -1024,7 +1043,7 @@ suite('The sync of the store with the workspace', () => {
             await sync.scan();
 
             assert.strictEqual(
-                sync.documentChanged(mobFile('a.yml'), () => mob('NewMob'), [edit]),
+                sync.documentChanged(mobFile('a.yml'), () => mob('NewMob'), [anEdit]),
                 true
             );
 
@@ -1048,7 +1067,7 @@ suite('The sync of the store with the workspace', () => {
                 true
             );
             assert.strictEqual(
-                sync.documentChanged(skills, () => text, [edit]),
+                sync.documentChanged(skills, () => text, [anEdit]),
                 false
             );
 
@@ -1062,10 +1081,6 @@ suite('The sync of the store with the workspace', () => {
 
     suite('Files that the patterns leave out', () => {
         const copy = mobFile('old/a.yml');
-        const anEdit = {
-            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
-            text: 'x',
-        };
 
         setup(() => setSettings(defaultSettings({ excludeGlobPattern: () => '**/old/**' })));
 
@@ -1086,6 +1101,19 @@ suite('The sync of the store with the workspace', () => {
         function close(uri: string): Promise<boolean> {
             workspace.close(uri);
             return sync.documentClosed(uri);
+        }
+
+        /** Closes a document, and runs `during` while the search for it runs. */
+        async function closeAndSearch(uri: string, during: () => void): Promise<boolean> {
+            const release = workspace.holdNextSearch();
+            const { searches } = workspace.diskUse;
+            const closing = close(uri);
+            while (workspace.diskUse.searches === searches) {
+                await new Promise((resolve) => setTimeout(resolve, 1));
+            }
+            during();
+            release();
+            return closing;
         }
 
         test('one that is edited is read while it is open, and forgotten once it closes unsaved', async () => {
@@ -1176,17 +1204,46 @@ suite('The sync of the store with the workspace', () => {
         test('a document opened again while the search for it runs stays', async () => {
             await sync.scan();
             edit(copy, mob('TypedMob'));
-            const release = workspace.holdNextSearch();
-            const { searches } = workspace.diskUse;
-            const closing = close(copy);
-            while (workspace.diskUse.searches === searches) {
-                await new Promise((resolve) => setTimeout(resolve, 1));
-            }
-            workspace.open(copy, mob('TypedMob'));
-            release();
 
-            assert.strictEqual(await closing, false);
+            const drawn = await closeAndSearch(copy, () => workspace.open(copy, mob('TypedMob')));
+
+            assert.strictEqual(drawn, false);
             assert.deepStrictEqual(mobNames(), ['TypedMob']);
+        });
+
+        test('with patterns changed while the search for it runs, it stays until a batch looks for it with the new ones', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            save(copy, mob('SavedMob'));
+            workspace.save(copy, mob('DiskMob'));
+
+            await closeAndSearch(copy, () => setSettings(defaultSettings()));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'DiskMob']);
+
+            await sync.changedOnDisk('changed', mobFile('a.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'DiskMob']);
+        });
+
+        test('with patterns changed while the search for it runs, the next batch forgets it if they leave it out too', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            save(copy, mob('SavedMob'));
+            const excludeGlobPattern = () => '**/old/*.yml';
+
+            await closeAndSearch(copy, () => setSettings(defaultSettings({ excludeGlobPattern })));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'SavedMob']);
+
+            await sync.changedOnDisk('changed', mobFile('a.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('a document whose workspace folder goes while the search for it runs stays', async () => {
+            await sync.scan();
+            save(mobFile('a.yml'), mob('SavedMob'));
+
+            await closeAndSearch(mobFile('a.yml'), () => workspace.removeWorkspaceFolder());
+
+            assert.deepStrictEqual(mobNames(), ['SavedMob']);
         });
 
         test('closing a file that the patterns take uses no disk, however it came to the store', async () => {
@@ -1399,10 +1456,6 @@ suite('The sync of the store with the workspace', () => {
     });
 
     suite('Documents edited, and the Findings held', () => {
-        const edit = {
-            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
-            text: 'N',
-        };
         /** What the sync asked of the Findings. */
         let asked: string[];
 
@@ -1415,7 +1468,7 @@ suite('The sync of the store with the workspace', () => {
         });
 
         test('an edit holds the Findings, and a save shows them', () => {
-            sync.documentChanged(mobFile('a.yml'), () => mob('A'), [edit]);
+            sync.documentChanged(mobFile('a.yml'), () => mob('A'), [anEdit]);
             assert.deepStrictEqual(asked, ['hold']);
 
             sync.documentSaved(mobFile('a.yml'), () => mob('A'));
@@ -1430,7 +1483,7 @@ suite('The sync of the store with the workspace', () => {
 
         test('an edit of a document that is no file of Nodes changes no mark and holds nothing', () => {
             assert.strictEqual(
-                sync.documentChanged('output:extension-output', () => mob('A'), [edit]),
+                sync.documentChanged('output:extension-output', () => mob('A'), [anEdit]),
                 false
             );
             assert.deepStrictEqual(asked, []);

@@ -1,8 +1,8 @@
 /**
  * Which text of which file the store holds, and when it is read again: the scan of the workspace,
  * the files created, deleted, renamed, saved, edited and closed after it, those that another program
- * changes on disk, and each new set of Datasets. It reads the workspace through a `WorkspacePort`, which the
- * extension makes over VS Code in `src/common/mythicnodes/utils/NodeEvents.ts`.
+ * changes on disk, and each new set of Datasets. It reads the workspace through a `WorkspacePort`,
+ * which the extension makes over VS Code in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
 import { getNodeFileType, isMythicFile, type NodeKind, nodeKinds } from '@core/fileType';
@@ -100,11 +100,16 @@ function patternsKey({ include, exclude }: ReturnType<typeof filePatterns>): str
 }
 
 /**
- * How many files are read at once, from the settings, rounded down, as `p-limit` takes a whole
- * number: `unset` when they give none.
+ * How many files the scan reads at once, from the settings, rounded down, as `p-limit` takes a whole
+ * number. Below 1, as when they give none, there is no scan and the disk is not followed.
  */
-function parallelParsingLimit(unset: number): number {
-    return Math.floor(getSettings().parallelParsingLimit() ?? unset);
+function parallelParsingLimit(): number {
+    return Math.floor(getSettings().parallelParsingLimit() ?? 0);
+}
+
+/** How many files are read or looked at once after the scan: one at least, whatever the settings. */
+function parallelReads(): number {
+    return Math.max(1, parallelParsingLimit());
 }
 
 /**
@@ -119,17 +124,23 @@ export class WorkspaceSync {
     private turn: Promise<unknown> = Promise.resolve();
     /** The open documents whose file is gone from the disk, by their key. */
     private readonly goneWhileOpen = new Set<string>();
-    /** The paths that changed on disk and could not be looked at, or searched: the next batch tries again. */
+    /**
+     * The paths that could not be looked at, or searched for. The next batch that follows the disk
+     * tries again: with no scan, none does.
+     */
     private readAgain: string[] = [];
-    /** The documents closed that no search has found yet, by their key: the next batch looks for them. */
-    private readonly closed = new Map<string, string>();
+    /**
+     * The documents closed that wait for a search, by their key: it tells whether the patterns
+     * leave them out.
+     */
+    private readonly closedToSearch = new Map<string, string>();
     /**
      * The files that the searches found, by their key, and the patterns that they were found with.
      * Patterns take a file for its path alone, so that one found once needs no search again until
      * the settings give others.
      */
-    private taken = { patterns: '', keys: new Set<string>() };
-    /** The changes on disk that wait to be read together. */
+    private foundFiles = { patterns: '', keys: new Set<string>() };
+    /** The changes on disk, and the documents closed, that wait to be read and looked for together. */
     private readonly batches: DiskBatches;
 
     constructor(
@@ -137,7 +148,7 @@ export class WorkspaceSync {
         private readonly store: NodeStore,
         /** The Findings of the store, if they wait for a pause in the edits. */
         private readonly findings?: Pick<HeldFindings, 'hold' | 'release'>,
-        /** How long the changes on disk wait to be read together. */
+        /** How long the changes of a batch wait. */
         wait?: BatchWait
     ) {
         this.batches = new DiskBatches(
@@ -146,7 +157,7 @@ export class WorkspaceSync {
         );
     }
 
-    /** Reads no change on disk from now on. */
+    /** Reads no change on disk, and looks for no document closed, from now on. */
     dispose(): void {
         this.batches.dispose();
     }
@@ -178,7 +189,7 @@ export class WorkspaceSync {
         const files = await this.search();
         this.port.timings?.('find', time.step(), files.length);
 
-        const limitAmount = parallelParsingLimit(0);
+        const limitAmount = parallelParsingLimit();
         if (limitAmount <= 0) {
             getLogger().warn('File Parsing disabled because parallelParsingLimit is below 1');
             this.store.forgetAll();
@@ -359,21 +370,10 @@ export class WorkspaceSync {
      * batch does that alone.
      */
     private async readBatch(changes: DiskChanges): Promise<boolean> {
-        const limitAmount = Math.max(1, parallelParsingLimit(1));
         const openBefore = this.openDocumentsNow();
-        const closed = this.takeClosed(openBefore);
-        // As if created: whatever became of them since is looked at.
-        const again = this.readAgain.map((uri) => [uri, 'created'] as const);
-        this.readAgain = [];
-        const followsDisk = this.kindsRead && parallelParsingLimit(0) > 0;
-        const heard = await this.typesAt(
-            followsDisk ? this.pathsThatMatter(new Map([...changes, ...again]), openBefore) : [],
-            limitAmount
-        );
-        const heldUnderFolders = await this.typesAt(
-            this.store.urisUnder(heard.folder),
-            limitAmount
-        );
+        const closed = this.drainClosed(openBefore);
+        const heard = await this.typesAt(this.pathsToLookAt(changes, openBefore));
+        const heldUnderFolders = await this.typesAt(this.store.urisUnder(heard.folder));
         const held = [...this.store.urisUnder(heard.file), ...heldUnderFolders.file];
         const known = new Set(held);
         const { found, leftOut } = await this.searchFor(
@@ -384,16 +384,17 @@ export class WorkspaceSync {
             ],
             closed
         );
-        const forgotLeftOut = await this.forgetLeftOut(leftOut, limitAmount);
+        const forgotten = new Set(
+            (await this.forgetLeftOut(leftOut)).map((uri) => this.store.keyOf(uri))
+        );
         // The files that are there, by their key. Where paths ignore case, a file renamed in case
         // takes the URI that the search gives.
         const filesThere = new Map([...held, ...found].map((uri) => [this.store.keyOf(uri), uri]));
         const heldAndOpen = new Set(
             held.map((uri) => this.store.keyOf(uri)).filter((key) => openBefore.has(key))
         );
-        const leftOutKeys = new Set(leftOut.map((uri) => this.store.keyOf(uri)));
         const toRead = [...filesThere].filter(
-            ([key]) => !heldAndOpen.has(key) && !leftOutKeys.has(key)
+            ([key]) => !heldAndOpen.has(key) && !forgotten.has(key)
         );
         const read = await this.readIntoStore(nodeFilesOf(toRead.map(([, uri]) => uri)));
         const readOpen = await this.readOpenAsSaved([...heldAndOpen]);
@@ -401,7 +402,24 @@ export class WorkspaceSync {
             this.goneWhileOpen.delete(this.store.keyOf(uri));
         }
         const forgot = this.forgetGone([...heard.gone, ...heldUnderFolders.gone], filesThere);
-        return read || readOpen || forgot || forgotLeftOut;
+        return read || readOpen || forgot || forgotten.size > 0;
+    }
+
+    /**
+     * The paths of a batch to look at, with those that wait to be looked at again, as if created:
+     * whatever became of them since counts. None while the disk is not followed, as with no scan:
+     * those that wait then go on waiting.
+     */
+    private pathsToLookAt(
+        changes: DiskChanges,
+        openDocuments: ReadonlyMap<string, OpenDocument>
+    ): string[] {
+        if (!this.kindsRead || parallelParsingLimit() < 1) {
+            return [];
+        }
+        const again = this.readAgain.map((uri) => [uri, 'created'] as const);
+        this.readAgain = [];
+        return this.pathsThatMatter(new Map([...changes, ...again]), openDocuments);
     }
 
     /**
@@ -467,30 +485,37 @@ export class WorkspaceSync {
         const { include, exclude } = filePatterns();
         const found = await this.port.findFiles(include, exclude, folder);
         const patterns = patternsKey({ include, exclude });
-        if (this.taken.patterns !== patterns) {
-            this.taken = { patterns, keys: new Set() };
+        if (this.foundFiles.patterns !== patterns) {
+            this.foundFiles = { patterns, keys: new Set() };
         }
         for (const uri of found) {
-            this.taken.keys.add(this.store.keyOf(uri));
+            this.foundFiles.keys.add(this.store.keyOf(uri));
         }
         return found;
     }
 
     /**
      * Whether the patterns of the settings may leave out a file: it is in the workspace, and no
-     * search with these patterns found it. One outside every workspace folder is never left out,
-     * as no search could find it.
+     * search with these patterns found it. They are not asked about one in no workspace
+     * folder, as a search of the workspace never finds it. Only a folder there, created or moved in
+     * VS Code, has its files searched for, from itself.
      */
     private mayBeLeftOut(uri: string): boolean {
-        const { patterns, keys } = this.taken;
-        const found = patterns === patternsKey(filePatterns()) && keys.has(this.store.keyOf(uri));
+        const found =
+            this.searchedWithPatterns() && this.foundFiles.keys.has(this.store.keyOf(uri));
         return !found && this.port.isInWorkspace(uri);
+    }
+
+    /** Whether the files found so far were found with the patterns that the settings give now. */
+    private searchedWithPatterns(): boolean {
+        return this.foundFiles.patterns === patternsKey(filePatterns());
     }
 
     /**
      * The files of the patterns at the `uris` and under them, and the documents among the `closed`
      * that the patterns leave out. One search of the workspace tells both, and none runs when there
-     * is nothing to find. When it fails, the next batch searches for them all again.
+     * is nothing to find. When it fails, the `closed` wait for the next batch, and the `uris` for the
+     * next one that follows the disk.
      */
     private async searchFor(
         uris: readonly string[],
@@ -514,10 +539,10 @@ export class WorkspaceSync {
         }
     }
 
-    /** Has the next batch look for documents closed. */
+    /** Has the next batch search for documents closed. */
     private lookForClosed(uris: readonly string[]): void {
         for (const uri of uris) {
-            this.closed.set(this.store.keyOf(uri), uri);
+            this.closedToSearch.set(this.store.keyOf(uri), uri);
         }
     }
 
@@ -525,11 +550,11 @@ export class WorkspaceSync {
      * The documents closed that wait for a search, and that still need one: those held, not open
      * again, that no search found meanwhile. None waits from then on.
      */
-    private takeClosed(openDocuments: ReadonlyMap<string, OpenDocument>): string[] {
-        const closed = [...this.closed]
+    private drainClosed(openDocuments: ReadonlyMap<string, OpenDocument>): string[] {
+        const closed = [...this.closedToSearch]
             .filter(([key, uri]) => !openDocuments.has(key) && this.needsSearch(uri))
             .map(([, uri]) => uri);
-        this.closed.clear();
+        this.closedToSearch.clear();
         return closed;
     }
 
@@ -539,16 +564,21 @@ export class WorkspaceSync {
     }
 
     /**
-     * Forgets the documents that a search did not find, unless one is open again. One whose path
-     * cannot be looked at is kept, as the search may have missed it for that: the next batch looks
-     * for it again.
+     * Forgets the documents that a search did not find, and gives them. One that is open again, or
+     * whose workspace folder is gone, is kept. So is one whose path cannot be looked at, as the
+     * search may have missed it for that, and every one when the patterns changed since the search:
+     * the next batch searches for those again.
      */
-    private async forgetLeftOut(uris: readonly string[], limitAmount: number): Promise<boolean> {
-        const { file, folder, gone } = await this.typesAt(uris, limitAmount);
-        const told = new Set([...file, ...folder, ...gone]);
+    private async forgetLeftOut(uris: readonly string[]): Promise<string[]> {
+        const { file, folder, gone } = await this.typesAt(uris);
+        const told = new Set(this.searchedWithPatterns() ? [...file, ...folder, ...gone] : []);
         this.lookForClosed(uris.filter((uri) => !told.has(uri)));
         const open = this.openDocumentsNow();
-        return this.filesDeleted([...told].filter((uri) => !open.has(this.store.keyOf(uri))));
+        const leftOut = [...told].filter(
+            (uri) => !open.has(this.store.keyOf(uri)) && this.needsSearch(uri)
+        );
+        this.filesDeleted(leftOut);
+        return leftOut;
     }
 
     /**
@@ -573,13 +603,11 @@ export class WorkspaceSync {
 
     /**
      * The URIs by what is there on disk now. Those where that cannot be told are in none of the
-     * lists, so that the store keeps what it has of them, and the next batch looks again.
+     * lists, so that the store keeps what it has of them, and the next batch that follows the disk
+     * looks again.
      */
-    private async typesAt(
-        uris: readonly string[],
-        limitAmount: number
-    ): Promise<Record<PathType | 'gone', string[]>> {
-        const limit = pLimit(limitAmount);
+    private async typesAt(uris: readonly string[]): Promise<Record<PathType | 'gone', string[]>> {
+        const limit = pLimit(parallelReads());
         const types = await Promise.allSettled(
             uris.map((uri) => limit(() => this.port.typeAt(uri)))
         );
@@ -626,11 +654,7 @@ export class WorkspaceSync {
      * than the store had: one with the same text is left as it is.
      */
     private async readIntoStore({ nodeFiles, failures }: NodeFilesFound): Promise<boolean> {
-        const { documents } = await this.readFiles(
-            nodeFiles,
-            failures,
-            Math.max(1, parallelParsingLimit(1))
-        );
+        const { documents } = await this.readFiles(nodeFiles, failures, parallelReads());
         const changed = documents.filter(({ uri, text }) => {
             const held = this.store.documentAt(uri);
             return held?.uri !== uri || held.text !== text;
