@@ -10,9 +10,6 @@ class ScribeColorProvider
         // eslint-disable-next-line no-restricted-syntax -- a `#RRGGBB` colour, not a comment
         /(?<=\S)#[A-Fa-f0-9]{6}(?![A-Fa-f0-9])|(?<=Color: )(\d{1,3}),(\d{1,3}),(\d{1,3})/g;
 
-    // protected onDidChangeActiveTextEditorRetCondition: () => boolean = () =>
-    //     ConfigProvider.registry.colorProviderOptions.get('alwaysEnabled') as boolean;
-
     private configChangeCallbackSymbol: symbol;
 
     registry = {
@@ -177,15 +174,7 @@ class ScribeColorProvider
                 }
             }
         }
-        const activeEditor = vscode.window.activeTextEditor;
-        if (activeEditor) {
-            this.updateDecorations(decorations, activeEditor);
-        }
-        if (decorations.size === 0) {
-            this.decorationCache.delete(document.uri.toString());
-        } else {
-            this.decorationCache.set(document.uri.toString(), decorations);
-        }
+        this.drawInEditorsOf(document, decorations);
 
         return colors;
     }
@@ -215,3 +204,25 @@ class ScribeColorProvider
 }
 
 export const scribeColorProvider = new ScribeColorProvider();
+
+/**
+ * Registers the colour provider, and registers it again at each change of its options. The provider
+ * clears its colours at that change, and cannot tell VS Code to ask for them again; VS Code does
+ * ask when a colour provider is registered.
+ */
+export function registerScribeColorProvider(selector: vscode.DocumentSelector): vscode.Disposable {
+    const register = () => vscode.languages.registerColorProvider(selector, scribeColorProvider);
+    let registration = register();
+
+    // The callback that clears the colours was registered first, so it has run before this one.
+    const { colorProviderOptions } = ConfigProvider.registry;
+    const registeringOnChange = colorProviderOptions.registerCallback('configChange', () => {
+        registration.dispose();
+        registration = register();
+    });
+
+    return new vscode.Disposable(() => {
+        colorProviderOptions.unregisterCallback('configChange', registeringOnChange);
+        registration.dispose();
+    });
+}

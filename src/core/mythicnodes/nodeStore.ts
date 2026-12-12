@@ -120,6 +120,20 @@ function sameValues(
     return before.length === after.length && before.every((value, i) => value === after[i]);
 }
 
+/** A key of {@link NodeStore.keyOf}, and that of each folder it is under. */
+export function withFolders(key: string): string[] {
+    const keys: string[] = [];
+    for (let at = key; at; at = at.slice(0, Math.max(0, at.lastIndexOf('/')))) {
+        keys.push(at);
+    }
+    return keys;
+}
+
+/** Whether a key of {@link NodeStore.keyOf} is one of `folders`, or under one, as a folder. */
+export function atOrUnder(key: string, folders: ReadonlySet<string>): boolean {
+    return withFolders(key).some((at) => folders.has(at));
+}
+
 export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     /** The documents, by {@link keyOf} their URI. */
     private documents = new Map<string, StoredDocument>();
@@ -160,14 +174,33 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
     }
 
     /**
-     * The URIs of the documents at a URI or under it, as a folder: those whose file type is out of
-     * use too.
+     * The URIs of the documents at one of the URIs or under it, as a folder: those whose file type
+     * is out of use too.
      */
-    urisUnder(folderUri: string): string[] {
-        const folder = this.keyOf(folderUri).replace(/\/$/, '');
+    urisUnder(folderUris: readonly string[]): string[] {
+        const folders = new Set(folderUris.map((uri) => this.keyOf(uri).replace(/\/$/, '')));
         return [...this.documents, ...this.kept]
-            .filter(([key]) => key === folder || key.startsWith(`${folder}/`))
+            .filter(([key]) => atOrUnder(key, folders))
             .map(([, { uri }]) => uri);
+    }
+
+    /** Whether the store holds no document at all, nor the text of one whose file type is out of use. */
+    isEmpty(): boolean {
+        return this.documents.size === 0 && this.kept.size === 0;
+    }
+
+    /** Whether the store holds a document, or the text of one whose file type is out of use. */
+    holds(uri: string): boolean {
+        const key = this.keyOf(uri);
+        return this.documents.has(key) || this.kept.has(key);
+    }
+
+    /**
+     * The URI and the text under which the store read a document, whose file type is in use:
+     * `undefined` for one it does not hold.
+     */
+    documentAt(uri: string): { uri: string; text: string } | undefined {
+        return this.documents.get(this.keyOf(uri));
     }
 
     /**

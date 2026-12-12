@@ -121,7 +121,7 @@ suite('Links in the editor', () => {
         test('an option that names a mob: `Mount: Zed`', async () => {
             const text = 'Zed:\n  Health: 1\nRider:\n  Template: Zed\n';
             const document = await scanned(MOB, text, 'Zed', 1);
-            await settings().update('fileParsingPolicy', undefined, global);
+            await settings().update('fileParsingPolicy', { parseOnModification: false }, global);
             await change(document, 'Template', 'Mount');
 
             const zed = find(document, 'Zed', 1);
@@ -132,7 +132,7 @@ suite('Links in the editor', () => {
         test('an option of spells names metaskills: `ChildSpells`', async () => {
             const text = 'Child:\n  Skills:\n  - delay 1\nParent:\n  Skills:\n  - skill:Child\n';
             const document = await scanned(SKILL, text, 'Child', 1);
-            await settings().update('fileParsingPolicy', undefined, global);
+            await settings().update('fileParsingPolicy', { parseOnModification: false }, global);
             await change(document, 'Skills:\n  - skill:Child', 'ChildSpells:\n  - Child');
 
             // The second `Child` is now in `ChildSpells`.

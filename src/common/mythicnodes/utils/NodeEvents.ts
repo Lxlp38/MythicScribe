@@ -1,16 +1,26 @@
 /**
  * The VS Code adapter of the sync of the store with the workspace
  * (`src/core/mythicnodes/workspaceSync.ts`): it wires VS Code's events to the sync, reads the
- * workspace for it, logs the steps of its scan, and draws the marks again when they changed. Each
- * new set of Datasets has the sync read the store again, and the files of a kind of Node it adds.
+ * workspace for it, logs the steps of its scan, and draws the marks again when they changed, or when
+ * the setting that turns them on does. Each new set of Datasets has the sync read the store again,
+ * and the files of a kind of Node it adds. The disk is watched from the scan on, and never with no
+ * scan, as with `parseOnStartup` off.
  */
 import * as vscode from 'vscode';
 import { onDidPutInUse } from '@core/datasets/datasetLoader';
 import { logRejection } from '@core/log';
-import { type ScanStep, type WorkspacePort, WorkspaceSync } from '@core/mythicnodes/workspaceSync';
+import type { DiskEvent } from '@core/mythicnodes/diskBatches';
+import {
+    type PathType,
+    type ScanStep,
+    type WorkspacePort,
+    WorkspaceSync,
+} from '@core/mythicnodes/workspaceSync';
 import { getLogger } from '@common/providers/loggerProvider';
+import { orNotThere } from '@common/utils/orNotThere';
 import { fromVsRange, fromVsUri, toVsUri } from '@common/utils/vscodeValues';
-import { nodeStore } from '@common/providers/nodeStoreProvider';
+import { ConfigProvider } from '@common/providers/configProvider';
+import { heldFindings, nodeStore } from '@common/providers/nodeStoreProvider';
 
 import { drawMarks } from './NodeDecorations';
 
@@ -54,13 +64,19 @@ function logStep(step: ScanStep, ms: number, count: number): void {
     }
 }
 
-/** Whether a URI names a folder. */
-async function isFolder(uri: vscode.Uri): Promise<boolean> {
-    try {
-        return ((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory) !== 0;
-    } catch {
-        return false;
-    }
+/** The types of a folder and of a link to one: VS Code adds `SymbolicLink` to the type of its target. */
+const FOLDER_TYPES: ReadonlySet<vscode.FileType> = new Set([
+    vscode.FileType.Directory,
+    vscode.FileType.Directory + vscode.FileType.SymbolicLink,
+]);
+
+/**
+ * What is at a URI: `undefined` for nothing. It rejects when VS Code cannot look at it, as for a
+ * locked file: that is no deleted one.
+ */
+async function typeAt(uri: vscode.Uri): Promise<PathType | undefined> {
+    const stat = await orNotThere(vscode.workspace.fs.stat(uri));
+    return stat && (FOLDER_TYPES.has(stat.type) ? 'folder' : 'file');
 }
 
 /** The workspace of VS Code, as the sync reads it. */
@@ -70,7 +86,7 @@ const workspacePort: WorkspacePort = {
             return (await vscode.workspace.findFiles(include, exclude)).map(fromVsUri);
         }
         const base = toVsUri(folder);
-        if (!(await isFolder(base))) {
+        if ((await typeAt(base)) !== 'folder') {
             return [];
         }
         // The patterns are relative to the workspace folder, as in the scan: the search starts
@@ -82,6 +98,8 @@ const workspacePort: WorkspacePort = {
             .map(fromVsUri)
             .filter((uri) => uri.startsWith(under));
     },
+    isInWorkspace: (uri) => vscode.workspace.getWorkspaceFolder(toVsUri(uri)) !== undefined,
+    typeAt: (uri) => typeAt(toVsUri(uri)),
     readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(toVsUri(uri))),
     openDocuments: () =>
         vscode.workspace.textDocuments
@@ -90,13 +108,21 @@ const workspacePort: WorkspacePort = {
     timings: logStep,
 };
 
-const sync = new WorkspaceSync(workspacePort, nodeStore);
+const sync = new WorkspaceSync(workspacePort, nodeStore, heldFindings);
 
 /** Draws the marks again, if an event changed them. */
 function drawIfChanged(changed: boolean): void {
     if (changed) {
         drawMarks();
     }
+}
+
+/**
+ * Whether a document is a file that can be edited: not the old text of one in a diff (`git:`),
+ * whose path is the file's, an output channel, or a document that has no file yet.
+ */
+function isEditableFile({ uri }: vscode.TextDocument): boolean {
+    return vscode.workspace.fs.isWritableFileSystem(uri.scheme) === true;
 }
 
 let eventsLoaded = false;
@@ -114,7 +140,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             'Error while reading the documents for a new set of Datasets'
         )
     );
-    disposables.push({ dispose: stopReadingAgain });
+    // With no scan too, the sync waits before it looks for a document closed.
+    disposables.push({ dispose: stopReadingAgain }, sync);
     vscode.workspace.onDidSaveTextDocument(
         (document) => {
             if (!document?.uri) {
@@ -126,15 +153,36 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
         disposables
     );
 
+    vscode.workspace.onDidOpenTextDocument(
+        (document) =>
+            drawIfChanged(sync.documentOpened(fromVsUri(document.uri), () => document.getText())),
+        undefined,
+        disposables
+    );
+
+    vscode.workspace.onDidCloseTextDocument(
+        ({ uri }) =>
+            logRejection(
+                sync.documentClosed(fromVsUri(uri)).then(drawIfChanged),
+                'Error while looking for the file of a document closed'
+            ),
+        undefined,
+        disposables
+    );
+
     vscode.workspace.onDidChangeTextDocument(
-        ({ document, contentChanges }) =>
+        ({ document, contentChanges }) => {
+            if (!isEditableFile(document)) {
+                return;
+            }
             drawIfChanged(
                 sync.documentChanged(
                     fromVsUri(document.uri),
                     () => document.getText(),
                     contentChanges.map(({ range, text }) => ({ range: fromVsRange(range), text }))
                 )
-            ),
+            );
+        },
         undefined,
         disposables
     );
@@ -166,12 +214,49 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
     );
 
     vscode.window.onDidChangeVisibleTextEditors(drawMarks, undefined, disposables);
+    const { decorationOptions } = ConfigProvider.registry;
+    const drawingOnChange = decorationOptions.registerCallback('configChange', drawMarks);
+    disposables.push({
+        dispose: () => decorationOptions.unregisterCallback('configChange', drawingOnChange),
+    });
 
-    context.subscriptions.push(...disposables);
+    // All of them when the extension ends: the scan adds the watcher of the disk after this.
+    context.subscriptions.push({
+        dispose: () => disposables.splice(0).forEach((disposable) => disposable.dispose()),
+    });
 }
 
-/** Reads every file of the workspace into the store, in place of what it had. */
+let diskWatched = false;
+
+/**
+ * Watches the files and folders of the workspace for what any program does to them, VS Code
+ * included. The patterns of the settings do not narrow the watcher: they are for files, and a folder
+ * deleted or moved in can be told as one path, with none of its files.
+ */
+function watchDisk(): void {
+    if (diskWatched) {
+        return;
+    }
+    diskWatched = true;
+    const hear = (event: DiskEvent) => (uri: vscode.Uri) =>
+        logRejection(
+            sync.changedOnDisk(event, fromVsUri(uri)).then(drawIfChanged),
+            'Error while reading the files changed on disk'
+        );
+    const watcher = vscode.workspace.createFileSystemWatcher('**/*');
+    watcher.onDidCreate(hear('created'), undefined, disposables);
+    watcher.onDidChange(hear('changed'), undefined, disposables);
+    watcher.onDidDelete(hear('deleted'), undefined, disposables);
+    disposables.push(watcher);
+}
+
+/**
+ * Reads every file of the workspace into the store, in place of what it had, and watches the disk
+ * for what changes from then on.
+ */
 export async function scanAllDocuments(): Promise<void> {
+    // Before the scan: the sync reads what changes while it runs once it ends.
+    watchDisk();
     getLogger().debug('Scanning all documents');
     drawIfChanged(await sync.scan());
 }

@@ -560,7 +560,7 @@
             "parseOnStartup": {
               "title": "Parse on Startup",
               "type": "boolean",
-              "description": "Whether to parse all files on startup. Reloading the datasets does not parse the files again: the files already parsed are read again with the new datasets."
+              "description": "Whether to parse all files on startup, and to parse again from then on the files that other programs create, change or delete, such as a git pull. Reloading the datasets does not parse the files again: the files already parsed are read again with the new datasets."
             },
             "parseOnSave": {
               "title": "Parse on Save",
@@ -570,17 +570,17 @@
             "parseOnModification": {
               "title": "Parse on Modification",
               "type": "boolean",
-              "description": "Whether to parse the current file on modification."
+              "description": "Whether to parse the current file at each edit, so that decorations, completions and the Problems panel follow what you type. When off, they follow when you save."
             },
             "parsingGlobPattern": {
               "title": "Parsing Glob Pattern",
               "type": "string",
-              "description": "The glob pattern to use to identify files to parse."
+              "description": "The glob pattern to use to identify files to parse. A file that it does not match is parsed while it is open, if you edit or save it, and forgotten once you close it, as an excluded file is."
             },
             "excludeGlobPattern": {
               "title": "Exclude Glob Pattern",
               "type": "string",
-              "description": "The glob pattern to use to exclude files from parsing."
+              "description": "The glob pattern to use to exclude files from parsing. An excluded file that you edit or save is parsed while it is open, and forgotten once you close it."
             },
             "parallelParsingLimit": {
               "title": "Parallel Parsing Limit",
@@ -592,7 +592,7 @@
           "default": {
             "parseOnStartup": true,
             "parseOnSave": true,
-            "parseOnModification": false,
+            "parseOnModification": true,
             "parsingGlobPattern": "**/*.{yaml,yml}",
             "excludeGlobPattern": "",
             "parallelParsingLimit": 10

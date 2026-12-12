@@ -375,16 +375,16 @@ suite('The document store', () => {
             ignoring.replaceDocument('file:///w/MythicMobs/Mobs/Deep/b.yml', mobType, '');
             ignoring.replaceDocument('file:///w/MythicMobs/Mobsters.yml', mobType, '');
 
-            assert.deepStrictEqual(ignoring.urisUnder('file:///w/mythicmobs/mobs'), [
+            assert.deepStrictEqual(ignoring.urisUnder(['file:///w/mythicmobs/mobs']), [
                 upper,
                 'file:///w/MythicMobs/Mobs/Deep/b.yml',
             ]);
-            assert.deepStrictEqual(ignoring.urisUnder('file:///w/MythicMobs/Mobs/'), [
+            assert.deepStrictEqual(ignoring.urisUnder(['file:///w/MythicMobs/Mobs/']), [
                 upper,
                 'file:///w/MythicMobs/Mobs/Deep/b.yml',
             ]);
-            assert.deepStrictEqual(ignoring.urisUnder(lower), [upper]);
-            assert.deepStrictEqual(store.urisUnder('file:///w/MythicMobs/mobs'), []);
+            assert.deepStrictEqual(ignoring.urisUnder([lower]), [upper]);
+            assert.deepStrictEqual(store.urisUnder(['file:///w/MythicMobs/mobs']), []);
         });
 
         test('the Nodes of the documents at some URIs, in any case where paths ignore it', () => {
@@ -601,7 +601,7 @@ suite('The document store', () => {
             store.replaceDocument(a, skill, text);
             store.readAllAgain(outOfUse);
 
-            assert.deepStrictEqual(store.urisUnder(a), [a]);
+            assert.deepStrictEqual(store.urisUnder([a]), [a]);
             store.forgetDocument(a);
             store.readAllAgain(inUse);
 

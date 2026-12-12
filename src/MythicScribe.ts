@@ -25,7 +25,7 @@ import {
 import { whenDatasetsLoaded } from './core/datasets/datasetLoader';
 import { deleteLeftoverStorage } from './core/datasets/datasetCopies';
 import { datasetHostOf } from './common/datasets/extensionDatasetHost';
-import { scribeColorProvider } from './common/color/colorprovider';
+import { registerScribeColorProvider } from './common/color/colorprovider';
 import { insertColor } from './common/color/insertColor';
 import { setColorInserter } from './core/datasets/ScribeEnum';
 import { showNodeGraph } from './common/mythicnodes/nodeView';
@@ -116,7 +116,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Mythic
         getFormatter(),
 
         // Color Provider
-        vscode.languages.registerColorProvider('mythicscript', scribeColorProvider),
+        registerScribeColorProvider('mythicscript'),
 
         // CodeLens Provider
         vscode.languages.registerCodeLensProvider(

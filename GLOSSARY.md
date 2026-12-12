@@ -32,6 +32,10 @@ _Avoid_: diagnostic, problem, warning
 A kind of **Finding** that MythicScribe looks for, such as a template defined twice. The user can turn each Check off as a whole.
 _Avoid_: rule, lint, diagnostic code
 
+**Mark**:
+Something that MythicScribe shows at a row of a config file that is not in its text, such as the accumulated delay or a prompt to play a sound. Colours and **Findings** are not Marks.
+_Avoid_: decoration, annotation, lens
+
 **Mechanic line**:
 One entry of a list such as `Skills` or `Conditions`, like `- damage{amount=1} @Self ~onTimer ?incombat`. It may span several rows. The key above it decides the **Object type** of its first word. Only the Schema of a **File type** says which keys hold Mechanic lines: a file with no File type has none.
 _Avoid_: skill line

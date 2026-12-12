@@ -1,6 +1,4 @@
-import { isMythicFile } from '@core/fileType';
 import * as vscode from 'vscode';
-import { fromVsUri } from '@common/utils/vscodeValues';
 
 export type DecorationMap = {
     decorationType: vscode.TextEditorDecorationType;
@@ -15,10 +13,9 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
     // Present status of the decorations for each document
     protected decorationCache = new Map<Uri, Map<string, DecorationMap>>();
 
-    // Decorations that will have to be removed
-    protected oldDecorations = new Map<Uri, Set<vscode.TextEditorDecorationType>>();
+    // What each editor shows: two editors can show one document
+    private drawnTypes = new WeakMap<vscode.TextEditor, Set<vscode.TextEditorDecorationType>>();
 
-    protected onDidChangeActiveTextEditorRetCondition: () => boolean = () => true;
     private disposables: vscode.Disposable[] = [];
 
     constructor() {
@@ -26,28 +23,20 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
             this.onDispose();
         });
         this.disposables.push(
-            vscode.window.onDidChangeActiveTextEditor(this.onDidChangeActiveTextEditor.bind(this)),
+            vscode.window.onDidChangeVisibleTextEditors(this.redraw.bind(this)),
             vscode.workspace.onDidCloseTextDocument((document) => {
                 this.resetCacheForDocument(document.uri);
-                this.oldDecorations.delete(document.uri.toString());
             })
         );
     }
 
-    private onDidChangeActiveTextEditor(editor: vscode.TextEditor | undefined) {
-        if (!editor) {
-            return;
-        }
-        if (
-            !this.onDidChangeActiveTextEditorRetCondition() &&
-            !isMythicFile(fromVsUri(editor.document.uri))
-        ) {
-            this.clearOldDecorations(editor);
-            return;
-        }
-        const doc = this.decorationCache.get(editor.document.uri.toString());
-        if (doc) {
-            this.updateDecorations(doc, editor);
+    /** Draws what is known of each document: an editor just shown has none of it. */
+    private redraw() {
+        for (const editor of vscode.window.visibleTextEditors) {
+            const decorations = this.decorationCache.get(editor.document.uri.toString());
+            if (decorations) {
+                this.drawInEditor(decorations, editor);
+            }
         }
     }
 
@@ -95,7 +84,8 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
             value.dispose();
         });
         this.typeRegistry.clear();
-        this.clearAllOldDecorations();
+        // Disposing a type took it off every editor.
+        this.drawnTypes = new WeakMap();
         this.decorationCache.forEach((map) => {
             map.forEach((value) => {
                 value.decorationType.dispose();
@@ -104,31 +94,32 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         this.decorationCache.clear();
     }
 
-    public updateDecorations(
-        decorations: Map<string, DecorationMap>,
-        editor: vscode.TextEditor | undefined
+    /** Draws the decorations in every editor that shows the document, now or later. */
+    protected drawInEditorsOf(
+        document: vscode.TextDocument,
+        decorations: Map<string, DecorationMap>
     ) {
-        if (!editor) {
-            return;
+        const uri = document.uri.toString();
+        this.decorationCache.set(uri, decorations);
+        for (const editor of vscode.window.visibleTextEditors) {
+            if (editor.document.uri.toString() === uri) {
+                this.drawInEditor(decorations, editor);
+            }
         }
-        this.clearOldDecorations(editor);
+    }
 
-        this.decorationCache.set(editor.document.uri.toString(), decorations);
-
+    /** Draws the decorations in the editor, in place of those it shows. */
+    private drawInEditor(decorations: Map<string, DecorationMap>, editor: vscode.TextEditor) {
+        const types = new Set([...decorations.values()].map((value) => value.decorationType));
+        this.drawnTypes.get(editor)?.forEach((type) => {
+            if (!types.has(type)) {
+                editor.setDecorations(type, []);
+            }
+        });
         decorations.forEach((value) => {
             editor.setDecorations(value.decorationType, value.options);
         });
-        this.updateOldDecorations(editor, decorations);
-    }
-
-    public reapplyDecorations(editor: vscode.TextEditor) {
-        const uri = editor.document.uri.toString();
-        if (this.decorationCache.has(uri)) {
-            const decorations = this.decorationCache.get(uri)!;
-            this.updateDecorations(decorations, editor);
-            return;
-        }
-        this.clearOldDecorations(editor);
+        this.drawnTypes.set(editor, types);
     }
 
     protected onDispose() {
@@ -136,93 +127,11 @@ export abstract class DecorationProvider<T, D extends string = string> extends v
         this.disposables.forEach((d) => d.dispose());
     }
 
-    public clearAllOldDecorations() {
-        this.oldDecorations.forEach((decorationTypes, uri) => {
-            const editor = vscode.window.visibleTextEditors.find(
-                (e) => e.document.uri.toString() === uri
-            );
-            if (editor) {
-                decorationTypes.forEach((decorationType) => {
-                    editor.setDecorations(decorationType, []);
-                });
-            }
-        });
-        this.oldDecorations.clear();
-    }
-
-    public clearOldDecorations(editor: vscode.TextEditor) {
-        const uri = editor.document.uri.toString();
-        const old = this.oldDecorations.get(uri);
-        if (!old) {
-            return;
-        }
-        old.forEach((decorationType) => {
-            editor.setDecorations(decorationType, []);
-        });
-
-        this.oldDecorations.delete(uri);
-    }
-    public updateOldDecorations(
-        editor: vscode.TextEditor,
-        decorations: Map<string, DecorationMap>
-    ) {
-        const uri = editor.document.uri.toString();
-        if (!this.oldDecorations.has(uri)) {
-            this.oldDecorations.set(uri, new Set());
-        }
-        decorations.forEach((value) => {
-            this.oldDecorations.get(uri)!.add(value.decorationType);
-        });
-    }
-
-    public getCache(): Map<Uri, Map<string, DecorationMap>> {
-        return this.decorationCache;
-    }
-
     public resetCacheForDocument(uri: vscode.Uri) {
         const uriString = uri.toString();
         if (this.decorationCache.has(uriString)) {
             this.decorationCache.get(uriString)!.clear();
             this.decorationCache.delete(uriString);
-        }
-    }
-
-    public removeDecorationsOnLine(
-        editor: vscode.TextEditor | undefined,
-        line: number,
-        type: Parameters<this['removeDecorationsConditionally']>[0]
-    ) {
-        return this.removeDecorationsConditionally(
-            type,
-            editor,
-            (option) => option.range.start.line === line
-        );
-    }
-
-    // Preserve decorations that do not match the condition
-    public removeDecorationsConditionally(
-        type: T | Array<T>,
-        editor: vscode.TextEditor | undefined,
-        condition: (option: vscode.DecorationOptions) => boolean
-    ) {
-        if (!editor) {
-            return;
-        }
-        if (Array.isArray(type)) {
-            type.forEach((t) => this.removeDecorationsConditionally(t, editor, condition));
-            return;
-        }
-        const [decorationType, key] = this.getDecoration(type);
-        const decorations = this.decorationCache.get(editor.document.uri.toString());
-        if (decorations && decorations.has(key)) {
-            const options = decorations.get(key)!.options.filter((option) => !condition(option));
-            if (options.length > 0) {
-                decorations.get(key)!.options = options;
-                editor.setDecorations(decorationType, options);
-            } else {
-                decorations.delete(key);
-                editor.setDecorations(decorationType, []);
-            }
         }
     }
 }

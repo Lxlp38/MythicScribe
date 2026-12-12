@@ -4,6 +4,7 @@ import { URI } from 'vscode-uri';
 
 import type {
     OpenDocument,
+    PathType,
     ScanStep,
     WorkspacePort,
 } from '../../src/core/mythicnodes/workspaceSync';
@@ -20,7 +21,7 @@ function isUnder(uri: string, folder: string): boolean {
  * under it, and matches the globs against their paths relative to it.
  */
 export class MemoryWorkspace implements WorkspacePort {
-    constructor(private readonly root = 'file:///w') {}
+    constructor(private root: string | undefined = 'file:///w') {}
 
     /** The bytes of each file, by URI. */
     private readonly files = new Map<string, Uint8Array>();
@@ -28,6 +29,8 @@ export class MemoryWorkspace implements WorkspacePort {
     private readonly documents = new Map<string, string>();
     /** The files whose reads fail. */
     private readonly unreadable = new Set<string>();
+    /** The paths that cannot be looked at, such as a locked one. */
+    private readonly unreachable = new Set<string>();
     /** The folders whose searches fail. */
     private readonly unsearchable = new Set<string>();
     /** Whether the next search of the whole workspace fails. */
@@ -36,10 +39,15 @@ export class MemoryWorkspace implements WorkspacePort {
     private nextSearchWaitsFor: Promise<void> | undefined;
     /** What runs while a file is read, before its bytes come. */
     private readonly duringReads = new Map<string, () => void | Promise<void>>();
+    /** What runs while a file is read, once its bytes are taken. */
+    private readonly afterReads = new Map<string, () => Promise<void>>();
     /** Each step that the sync reported, with its count. */
     readonly steps: [ScanStep, number][] = [];
-    /** How many times the sync searched the disk and read a file: a held search counts twice. */
-    readonly diskUse = { searches: 0, reads: 0 };
+    /**
+     * How many times the sync searched the disk, read a file and asked what a path is: a held
+     * search counts twice.
+     */
+    readonly diskUse = { searches: 0, reads: 0, types: 0 };
 
     /** Saves a file: its text as UTF-8, or its bytes. */
     save(uri: string, content: string | Uint8Array): void {
@@ -56,6 +64,11 @@ export class MemoryWorkspace implements WorkspacePort {
 
     close(uri: string): void {
         this.documents.delete(uri);
+    }
+
+    /** Takes the folder out of the workspace: its files stay, and no search finds them. */
+    removeWorkspaceFolder(): void {
+        this.root = undefined;
     }
 
     /** Deletes a file, or a folder with every file under it. */
@@ -80,6 +93,15 @@ export class MemoryWorkspace implements WorkspacePort {
     /** Makes the reads of a file fail. */
     makeUnreadable(uri: string): void {
         this.unreadable.add(uri);
+    }
+
+    /** Makes it fail to ask what is at a path, or not any more. */
+    makeUnreachable(uri: string, unreachable = true): void {
+        if (unreachable) {
+            this.unreachable.add(uri);
+        } else {
+            this.unreachable.delete(uri);
+        }
     }
 
     /** Makes the searches under a folder fail. */
@@ -109,6 +131,11 @@ export class MemoryWorkspace implements WorkspacePort {
         this.duringReads.set(uri, during);
     }
 
+    /** Runs `after` once the bytes of the file are taken, before the sync has them. */
+    afterReading(uri: string, after: () => Promise<void>): void {
+        this.afterReads.set(uri, after);
+    }
+
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]> {
         this.diskUse.searches++;
         if (folder !== undefined && this.unsearchable.has(folder)) {
@@ -123,17 +150,36 @@ export class MemoryWorkspace implements WorkspacePort {
             this.nextSearchWaitsFor = undefined;
             return waitsFor.then(() => this.findFiles(include, exclude));
         }
+        const { root } = this;
+        if (root === undefined) {
+            return Promise.resolve([]);
+        }
         const found = [...this.files.keys()].filter((file) => {
-            if (!isUnder(file, this.root) || (folder !== undefined && !isUnder(file, folder))) {
+            if (!isUnder(file, root) || (folder !== undefined && !isUnder(file, folder))) {
                 return false;
             }
-            const relative = path.posix.relative(URI.parse(this.root).path, URI.parse(file).path);
+            const relative = path.posix.relative(URI.parse(root).path, URI.parse(file).path);
             return (
                 path.posix.matchesGlob(relative, include) &&
                 !(exclude && path.posix.matchesGlob(relative, exclude))
             );
         });
         return Promise.resolve(found);
+    }
+
+    isInWorkspace(uri: string): boolean {
+        return this.root !== undefined && isUnder(uri, this.root);
+    }
+
+    async typeAt(uri: string): Promise<PathType | undefined> {
+        this.diskUse.types++;
+        if (this.unreachable.has(uri)) {
+            throw new Error(`Cannot look at ${uri}`);
+        }
+        if (this.files.has(uri)) {
+            return 'file';
+        }
+        return [...this.files.keys()].some((file) => isUnder(file, uri)) ? 'folder' : undefined;
     }
 
     async readFile(uri: string): Promise<Uint8Array> {
@@ -143,6 +189,7 @@ export class MemoryWorkspace implements WorkspacePort {
         if (!bytes || this.unreadable.has(uri)) {
             throw new Error(`Cannot read ${uri}`);
         }
+        await this.afterReads.get(uri)?.();
         return bytes;
     }
 
