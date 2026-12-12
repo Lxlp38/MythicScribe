@@ -173,4 +173,45 @@ suite('Files changed on disk by another program', () => {
         );
         await waitForMobs();
     });
+
+    test('a file that excludeGlobPattern leaves out is read once saved, and forgotten once it closes', async () => {
+        const global = vscode.ConfigurationTarget.Global;
+        const settings = () => vscode.workspace.getConfiguration('MythicScribe');
+        const inFolder = { uri: vscode.Uri.file(folder), name: 'mobs', index: 0 };
+        sinon
+            .stub(vscode.workspace, 'getWorkspaceFolder')
+            .callsFake((uri) =>
+                uri.toString().startsWith(`${inFolder.uri.toString()}/`) ? inFolder : undefined
+            );
+        const copy = vscode.Uri.file(path.join(mobs, 'old', 'copy.yml'));
+        fs.mkdirSync(path.join(mobs, 'old'));
+        fs.writeFileSync(copy.fsPath, mob('CopyMob'));
+        fs.writeFileSync(path.join(mobs, 'a.yml'), mob('AMob'));
+        await settings().update('fileParsingPolicy', { excludeGlobPattern: '**/old/**' }, global);
+        try {
+            await scanAllDocuments();
+            await waitForMobs('AMob');
+            await vscode.commands.executeCommand('vscode.open', copy);
+            const document = await waitFor(
+                'the document to be open',
+                () =>
+                    vscode.workspace.textDocuments.find(
+                        ({ uri }) => uri.toString() === copy.toString()
+                    ),
+                (found) => found !== undefined
+            );
+            const edit = new vscode.WorkspaceEdit();
+            edit.insert(copy, new vscode.Position(0, 0), 'My');
+            await vscode.workspace.applyEdit(edit);
+            await document!.save();
+            await waitForMobs('AMob', 'MyCopyMob');
+
+            await vscode.window.tabGroups.close(
+                vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs)
+            );
+            await waitForMobs('AMob');
+        } finally {
+            await settings().update('fileParsingPolicy', undefined, global);
+        }
+    });
 });

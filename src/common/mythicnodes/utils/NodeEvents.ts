@@ -92,6 +92,7 @@ const workspacePort: WorkspacePort = {
             .map(fromVsUri)
             .filter((uri) => uri.startsWith(under));
     },
+    isInWorkspace: (uri) => vscode.workspace.getWorkspaceFolder(toVsUri(uri)) !== undefined,
     typeAt: (uri) => typeAt(toVsUri(uri)),
     readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(toVsUri(uri))),
     openDocuments: () =>
@@ -133,7 +134,8 @@ export function loadNodeEvents(context: vscode.ExtensionContext) {
             'Error while reading the documents for a new set of Datasets'
         )
     );
-    disposables.push({ dispose: stopReadingAgain });
+    // With no scan too, the sync waits before it looks for a document closed.
+    disposables.push({ dispose: stopReadingAgain }, sync);
     vscode.workspace.onDidSaveTextDocument(
         (document) => {
             if (!document?.uri) {
@@ -239,7 +241,7 @@ function watchDisk(): void {
     watcher.onDidCreate(hear('created'), undefined, disposables);
     watcher.onDidChange(hear('changed'), undefined, disposables);
     watcher.onDidDelete(hear('deleted'), undefined, disposables);
-    disposables.push(watcher, sync);
+    disposables.push(watcher);
 }
 
 /**

@@ -939,7 +939,6 @@ suite('The sync of the store with the workspace', () => {
                 await other();
 
                 assert.deepStrictEqual(mobsAt(), [
-                    `LeftOutMob ${mobFile('old/out.yml')}`,
                     `MovedMob ${mobFile('to.yml')}`,
                     `NewMob ${mobFile('new.yml')}`,
                 ]);
@@ -1058,6 +1057,344 @@ suite('The sync of the store with the workspace', () => {
                 store.nodesOf('metaskill').map(({ name }) => name.text),
                 ['Skill']
             );
+        });
+    });
+
+    suite('Files that the patterns leave out', () => {
+        const copy = mobFile('old/a.yml');
+        const anEdit = {
+            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+            text: 'x',
+        };
+
+        setup(() => setSettings(defaultSettings({ excludeGlobPattern: () => '**/old/**' })));
+
+        /** Edits a document in the editor, which opens it, and leaves it unsaved. */
+        function edit(uri: string, text: string): void {
+            workspace.open(uri, text);
+            sync.documentChanged(uri, () => text, [anEdit]);
+        }
+
+        /** Saves a document in the editor, which opens it. */
+        function save(uri: string, text: string): void {
+            workspace.open(uri, text);
+            workspace.save(uri, text);
+            sync.documentSaved(uri, () => text);
+        }
+
+        /** Closes a document, and waits for what the sync does about it. */
+        function close(uri: string): Promise<boolean> {
+            workspace.close(uri);
+            return sync.documentClosed(uri);
+        }
+
+        test('one that is edited is read while it is open, and forgotten once it closes unsaved', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(copy, mob('AMob'));
+            await sync.scan();
+
+            edit(copy, mob('TypedMob'));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'TypedMob']);
+
+            assert.strictEqual(await close(copy), true);
+            assert.deepStrictEqual(mobsAt(), [`AMob ${mobFile('a.yml')}`]);
+        });
+
+        test('one that is saved is read while it is open, and forgotten once it closes', async () => {
+            await sync.scan();
+
+            save(copy, mob('SavedMob'));
+            assert.deepStrictEqual(mobNames(), ['SavedMob']);
+
+            assert.strictEqual(await close(copy), true);
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('its marks and Findings are there while it is open, and go with its Nodes', async () => {
+            setSettings(
+                defaultSettings({
+                    excludeGlobPattern: () => '**/old/**',
+                    checkLevel: () => 'warning',
+                })
+            );
+            const skills = 'file:///w/MythicMobs/Skills/old/s.yml';
+            await sync.scan();
+
+            edit(skills, 'Skill:\n  # @mob: Missing\n  Skills:\n  - delay 10\n');
+            assert.strictEqual(store.marksOf(skills).length, 1);
+            assert.strictEqual(store.findingsOf(skills).length, 1);
+
+            await close(skills);
+            assert.strictEqual(store.nodeCount(), 0);
+            assert.deepStrictEqual(store.marksOf(skills), []);
+            assert.deepStrictEqual(store.findingsOf(skills), []);
+        });
+
+        test('once it is forgotten, a change of it on disk is not read', async () => {
+            workspace.save(copy, mob('OldMob'));
+            await sync.scan();
+            edit(copy, mob('TypedMob'));
+            await close(copy);
+            workspace.save(copy, mob('DiskMob'));
+
+            assert.strictEqual(await sync.changedOnDisk('changed', copy), false);
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('one that changes on disk as it closes is forgotten all the same, with one search', async () => {
+            await sync.scan();
+            const { searches } = workspace.diskUse;
+            workspace.save(mobFile('new.yml'), mob('NewMob'));
+            save(copy, mob('SavedMob'));
+            workspace.save(copy, mob('DiskMob'));
+
+            await Promise.all([
+                sync.changedOnDisk('changed', copy),
+                sync.changedOnDisk('created', mobFile('new.yml')),
+                close(copy),
+            ]);
+
+            assert.deepStrictEqual(mobNames(), ['NewMob']);
+            assert.strictEqual(workspace.diskUse.searches, searches + 1);
+        });
+
+        test('a document closed and opened again at once, as by a change of language, stays until it closes', async () => {
+            await sync.scan();
+            edit(copy, mob('TypedMob'));
+            const changesLanguage = close(copy);
+            workspace.open(copy, mob('TypedMob'));
+            sync.documentOpened(copy, () => mob('TypedMob'));
+
+            assert.strictEqual(await changesLanguage, false);
+            assert.deepStrictEqual(mobNames(), ['TypedMob']);
+
+            await close(copy);
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('a document opened again while the search for it runs stays', async () => {
+            await sync.scan();
+            edit(copy, mob('TypedMob'));
+            const release = workspace.holdNextSearch();
+            const { searches } = workspace.diskUse;
+            const closing = close(copy);
+            while (workspace.diskUse.searches === searches) {
+                await new Promise((resolve) => setTimeout(resolve, 1));
+            }
+            workspace.open(copy, mob('TypedMob'));
+            release();
+
+            assert.strictEqual(await closing, false);
+            assert.deepStrictEqual(mobNames(), ['TypedMob']);
+        });
+
+        test('closing a file that the patterns take uses no disk, however it came to the store', async () => {
+            const [scanned, byWatcher, inVsCode] = ['a.yml', 'b.yml', 'c.yml'].map(mobFile);
+            workspace.save(scanned, mob('AMob'));
+            await sync.scan();
+            workspace.save(byWatcher, mob('BMob'));
+            await sync.changedOnDisk('created', byWatcher);
+            workspace.save(inVsCode, mob('CMob'));
+            await sync.filesCreated([inVsCode]);
+            const diskUse = { ...workspace.diskUse };
+
+            for (const uri of [scanned, byWatcher, inVsCode]) {
+                edit(uri, mob('TypedMob'));
+                save(uri, mob('TypedMob'));
+                assert.strictEqual(await close(uri), false);
+            }
+
+            assert.deepStrictEqual(workspace.diskUse, diskUse);
+            assert.deepStrictEqual(mobNames(), ['TypedMob', 'TypedMob', 'TypedMob']);
+        });
+
+        test('a file that only a save told of is searched for once, and stays if the patterns take it', async () => {
+            await sync.scan();
+            const { searches } = workspace.diskUse;
+
+            for (const name of ['FirstMob', 'SecondMob']) {
+                save(mobFile('new.yml'), mob(name));
+                await close(mobFile('new.yml'));
+                assert.deepStrictEqual(mobNames(), [name]);
+                assert.strictEqual(workspace.diskUse.searches, searches + 1);
+            }
+        });
+
+        test('with patterns changed after the scan, the new ones count', async () => {
+            setSettings(defaultSettings());
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(copy, mob('CopyMob'));
+            await sync.scan();
+            const { searches } = workspace.diskUse;
+            setSettings(defaultSettings({ excludeGlobPattern: () => '**/old/**' }));
+
+            edit(mobFile('a.yml'), mob('AMob'));
+            await close(mobFile('a.yml'));
+            edit(copy, mob('CopyMob'));
+            await close(copy);
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+
+            setSettings(defaultSettings());
+            edit(copy, mob('CopyMob'));
+            await close(copy);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'CopyMob']);
+
+            edit(mobFile('a.yml'), mob('AMob'));
+            await close(mobFile('a.yml'));
+            assert.strictEqual(workspace.diskUse.searches, searches + 3);
+        });
+
+        test('one whose search fails stays, and the next batch forgets it', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            save(copy, mob('TypedMob'));
+            workspace.failNextSearch();
+
+            assert.strictEqual(await close(copy), false);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'TypedMob']);
+
+            await sync.changedOnDisk('changed', mobFile('a.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('one whose path cannot be looked at stays, and the next batch forgets it', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            edit(copy, mob('TypedMob'));
+            workspace.makeUnreachable(copy);
+
+            assert.strictEqual(await close(copy), false);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'TypedMob']);
+
+            workspace.makeUnreachable(copy, false);
+            await sync.changedOnDisk('changed', mobFile('a.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('documents edited and closed while the scan runs end as the patterns have them', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(copy, mob('CopyMob'));
+            let closing: Promise<unknown> | undefined;
+            workspace.whileReading(mobFile('a.yml'), () => {
+                if (!closing) {
+                    edit(mobFile('a.yml'), mob('TypedMob'));
+                    edit(copy, mob('TypedMob'));
+                    closing = Promise.all([close(mobFile('a.yml')), close(copy)]);
+                }
+            });
+
+            await sync.scan();
+            await closing;
+
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+        });
+
+        test('with no scan, as with parseOnStartup off, one that is edited is forgotten once it closes', async () => {
+            workspace.save(copy, mob('CopyMob'));
+            edit(copy, mob('TypedMob'));
+            assert.deepStrictEqual(mobNames(), ['TypedMob']);
+
+            assert.strictEqual(await close(copy), true);
+
+            assert.deepStrictEqual(mobNames(), []);
+        });
+
+        test('with no scan, files that the patterns take stay once closed, with one search and no file read', async () => {
+            const uris = ['a.yml', 'b.yml'].map(mobFile);
+            for (const uri of uris) {
+                workspace.save(uri, mob('SavedMob'));
+                edit(uri, mob('TypedMob'));
+            }
+
+            for (const uri of uris) {
+                assert.strictEqual(await close(uri), false);
+            }
+
+            assert.deepStrictEqual(mobNames(), ['TypedMob', 'TypedMob']);
+            assert.deepStrictEqual(workspace.diskUse, { searches: 1, reads: 0, types: 0 });
+        });
+
+        test('one created in VS Code, or moved there into their folder, is not read, and its old path is forgotten', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+            await sync.scan();
+
+            workspace.save(copy, mob('CreatedMob'));
+            assert.strictEqual(await sync.filesCreated([copy]), false);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+
+            workspace.move(mobFile('b.yml'), mobFile('old/b.yml'));
+            assert.strictEqual(
+                await sync.filesRenamed([
+                    { oldUri: mobFile('b.yml'), newUri: mobFile('old/b.yml') },
+                ]),
+                true
+            );
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+
+            workspace.move(mobFile('old/b.yml'), mobFile('b.yml'));
+            await sync.filesRenamed([{ oldUri: mobFile('old/b.yml'), newUri: mobFile('b.yml') }]);
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+        });
+
+        test('files created together in VS Code are searched for once, with no scan too', async () => {
+            const created = ['a.yml', 'b.yml', 'old/c.yml', 'notes.txt'].map(mobFile);
+            for (const uri of created) {
+                workspace.save(uri, mob(`${uri.slice(mobs.length + 1, -4)}Mob`));
+            }
+            // The search under each, which says that it is no folder, is no search of the workspace.
+            const underEach = created.length;
+
+            assert.strictEqual(await sync.filesCreated(created), true);
+
+            assert.deepStrictEqual(mobNames(), ['aMob', 'bMob']);
+            assert.strictEqual(workspace.diskUse.searches, underEach + 1);
+        });
+
+        test('a file created in VS Code whose search fails is read with the next batch', async () => {
+            workspace.save(mobFile('a.yml'), mob('AMob'));
+            await sync.scan();
+            workspace.save(mobFile('b.yml'), mob('BMob'));
+            workspace.failNextSearch();
+
+            assert.strictEqual(await sync.filesCreated([mobFile('b.yml')]), false);
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+
+            await sync.changedOnDisk('changed', mobFile('a.yml'));
+            assert.deepStrictEqual(mobNames(), ['AMob', 'BMob']);
+        });
+
+        test('a file outside the workspace folder is read when edited, saved or created, and stays after it closes', async () => {
+            const outside = (name: string) => `file:///elsewhere/MythicMobs/Mobs/old/${name}`;
+            await sync.scan();
+            workspace.save(outside('edited.yml'), mob('EditedMob'));
+            edit(outside('edited.yml'), mob('EditedMob'));
+            save(outside('saved.yml'), mob('SavedMob'));
+            workspace.save(outside('created.yml'), mob('CreatedMob'));
+            await sync.filesCreated([outside('created.yml')]);
+            workspace.open(outside('created.yml'), mob('CreatedMob'));
+            const { searches } = workspace.diskUse;
+
+            for (const name of ['edited.yml', 'saved.yml', 'created.yml']) {
+                assert.strictEqual(await close(outside(name)), false);
+            }
+
+            assert.deepStrictEqual(mobNames(), ['CreatedMob', 'EditedMob', 'SavedMob']);
+            assert.strictEqual(workspace.diskUse.searches, searches);
+        });
+
+        test('where paths ignore case, a document cased otherwise than its file is one that the patterns take', async () => {
+            start(true);
+            workspace.save(mobFile('cased.yml'), mob('AMob'));
+            await sync.scan();
+            const diskUse = { ...workspace.diskUse };
+
+            edit(mobFile('CASED.yml'), mob('AMob'));
+            await close(mobFile('CASED.yml'));
+
+            assert.deepStrictEqual(mobNames(), ['AMob']);
+            assert.deepStrictEqual(workspace.diskUse, diskUse);
         });
     });
 
@@ -1442,6 +1779,35 @@ suite('The sync of the store with the workspace', () => {
                 assert.deepStrictEqual(
                     store.nodesOf(kind).map(({ name }) => name.text),
                     ['Cog']
+                );
+            });
+
+            test('a file that the patterns leave out, closed while its File type is out of use, is not read back when it returns', async function () {
+                this.timeout(60000);
+                const [kind, { plugin, folder }] = shippedNodeFileTypeOfOtherPlugin();
+                const under = `file:///w/MythicMobs/${folder}`;
+                const uris = [`${under}/kept.yml`, `${under}/old/copy.yml`];
+                for (const uri of uris) {
+                    workspace.save(uri, 'Gear:\n  Size: 1\n');
+                    workspace.open(uri, 'Gear:\n  Size: 1\n');
+                    sync.documentSaved(uri, () => 'Gear:\n  Size: 1\n');
+                }
+                await turnOff(plugin);
+                const excludeGlobPattern = () => '**/old/**';
+                setSettings(
+                    defaultSettings({
+                        excludeGlobPattern,
+                        isPluginEnabled: (name) => name !== plugin,
+                    })
+                );
+
+                uris.forEach((uri) => workspace.close(uri));
+                await Promise.all(uris.map((uri) => sync.documentClosed(uri)));
+                await load();
+
+                assert.deepStrictEqual(
+                    store.nodesOf(kind).map(({ uri }) => uri),
+                    [uris[0]]
                 );
             });
 

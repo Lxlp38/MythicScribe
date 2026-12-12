@@ -1,7 +1,7 @@
 /**
  * Which text of which file the store holds, and when it is read again: the scan of the workspace,
- * the files created, deleted, renamed, saved and edited after it, those that another program changes
- * on disk, and each new set of Datasets. It reads the workspace through a `WorkspacePort`, which the
+ * the files created, deleted, renamed, saved, edited and closed after it, those that another program
+ * changes on disk, and each new set of Datasets. It reads the workspace through a `WorkspacePort`, which the
  * extension makes over VS Code in `src/common/mythicnodes/utils/NodeEvents.ts`.
  */
 import pLimit from 'p-limit';
@@ -42,6 +42,8 @@ export interface WorkspacePort {
      * `folder` too. A URI that is no folder has none under it.
      */
     findFiles(include: string, exclude: string | undefined, folder?: string): Promise<string[]>;
+    /** Whether a URI is under a folder of the workspace, where a search can find its file. */
+    isInWorkspace(uri: string): boolean;
     /** The bytes of a file. It rejects for a file that cannot be read. */
     readFile(uri: string): Promise<Uint8Array>;
     /**
@@ -92,6 +94,11 @@ function filePatterns(): { include: string; exclude: string | undefined } {
     };
 }
 
+/** The patterns as one string, equal for the same patterns. */
+function patternsKey({ include, exclude }: ReturnType<typeof filePatterns>): string {
+    return JSON.stringify([include, exclude]);
+}
+
 /**
  * How many files are read at once, from the settings, rounded down, as `p-limit` takes a whole
  * number: `unset` when they give none.
@@ -114,6 +121,14 @@ export class WorkspaceSync {
     private readonly goneWhileOpen = new Set<string>();
     /** The paths that changed on disk and could not be looked at, or searched: the next batch tries again. */
     private readAgain: string[] = [];
+    /** The documents closed that no search has found yet, by their key: the next batch looks for them. */
+    private readonly closed = new Map<string, string>();
+    /**
+     * The files that the searches found, by their key, and the patterns that they were found with.
+     * Patterns take a file for its path alone, so that one found once needs no search again until
+     * the settings give others.
+     */
+    private taken = { patterns: '', keys: new Set<string>() };
     /** The changes on disk that wait to be read together. */
     private readonly batches: DiskBatches;
 
@@ -160,7 +175,7 @@ export class WorkspaceSync {
         getLogger().debug(`Parsing files with include: ${include} and exclude: ${exclude}`);
 
         time.step();
-        const files = await this.port.findFiles(include, exclude);
+        const files = await this.search();
         this.port.timings?.('find', time.step(), files.length);
 
         const limitAmount = parallelParsingLimit(0);
@@ -185,8 +200,9 @@ export class WorkspaceSync {
     }
 
     /**
-     * Reads the files created, if they are files of Nodes. A folder created reads the files under
-     * it that the scan would read.
+     * Reads the files created, if they are files of Nodes that the patterns of the settings take,
+     * or are in no workspace folder. A folder created reads the files under it that the scan would
+     * read.
      */
     filesCreated(uris: readonly string[]): Promise<boolean> {
         return this.inTurn(() => this.readCreated(uris));
@@ -263,12 +279,18 @@ export class WorkspaceSync {
 
     /**
      * Forgets a document closed whose file was deleted on disk while it was open, unless the file
-     * is back: the store kept the editor's text until now.
+     * is back, or whose file the patterns leave out: the store kept the editor's text until now.
+     * With no scan too, a search tells which files the patterns take, unless one found this file
+     * already. It waits as the changes on disk do: VS Code also says that a document closes when
+     * only its language changes, and opens it again at once.
      */
     documentClosed(uri: string): Promise<boolean> {
-        return this.goneWhileOpen.has(this.store.keyOf(uri))
-            ? this.batches.add(uri, 'deleted')
-            : Promise.resolve(false);
+        if (this.needsSearch(uri)) {
+            this.lookForClosed([uri]);
+        } else if (!this.goneWhileOpen.has(this.store.keyOf(uri))) {
+            return Promise.resolve(false);
+        }
+        return this.batches.add(uri, 'changed');
     }
 
     /**
@@ -287,8 +309,7 @@ export class WorkspaceSync {
         );
         const added = this.kindsAdded();
         if (added.size > 0) {
-            const { include, exclude } = filePatterns();
-            const files = await this.port.findFiles(include, exclude);
+            const files = await this.search();
             const inUse = new Set(nodeKinds());
             for (const kind of added) {
                 if (inUse.has(kind)) {
@@ -334,19 +355,19 @@ export class WorkspaceSync {
      * again, and the documents of what is gone are forgotten. A document open in the editor that
      * the store holds keeps the editor's text, which its own events bring to the store
      * ({@link readOpenAsSaved} says when a batch does): if its file is gone, it is forgotten once it
-     * closes.
+     * closes. The documents closed that the patterns leave out are forgotten too: with no scan, a
+     * batch does that alone.
      */
     private async readBatch(changes: DiskChanges): Promise<boolean> {
-        const limitAmount = parallelParsingLimit(0);
-        if (!this.kindsRead || limitAmount <= 0) {
-            return false;
-        }
+        const limitAmount = Math.max(1, parallelParsingLimit(1));
         const openBefore = this.openDocumentsNow();
+        const closed = this.takeClosed(openBefore);
         // As if created: whatever became of them since is looked at.
         const again = this.readAgain.map((uri) => [uri, 'created'] as const);
         this.readAgain = [];
+        const followsDisk = this.kindsRead && parallelParsingLimit(0) > 0;
         const heard = await this.typesAt(
-            this.pathsThatMatter(new Map([...changes, ...again]), openBefore),
+            followsDisk ? this.pathsThatMatter(new Map([...changes, ...again]), openBefore) : [],
             limitAmount
         );
         const heldUnderFolders = await this.typesAt(
@@ -354,21 +375,33 @@ export class WorkspaceSync {
             limitAmount
         );
         const held = [...this.store.urisUnder(heard.file), ...heldUnderFolders.file];
-        const found = await this.searchFor(heard.folder, heard.file, held);
+        const known = new Set(held);
+        const { found, leftOut } = await this.searchFor(
+            [
+                ...heard.folder,
+                // The others are known already, or are no files of Nodes.
+                ...heard.file.filter((uri) => !known.has(uri) && nodeFileTypeNow(uri)),
+            ],
+            closed
+        );
+        const forgotLeftOut = await this.forgetLeftOut(leftOut, limitAmount);
         // The files that are there, by their key. Where paths ignore case, a file renamed in case
         // takes the URI that the search gives.
         const filesThere = new Map([...held, ...found].map((uri) => [this.store.keyOf(uri), uri]));
         const heldAndOpen = new Set(
             held.map((uri) => this.store.keyOf(uri)).filter((key) => openBefore.has(key))
         );
-        const toRead = [...filesThere].filter(([key]) => !heldAndOpen.has(key));
+        const leftOutKeys = new Set(leftOut.map((uri) => this.store.keyOf(uri)));
+        const toRead = [...filesThere].filter(
+            ([key]) => !heldAndOpen.has(key) && !leftOutKeys.has(key)
+        );
         const read = await this.readIntoStore(nodeFilesOf(toRead.map(([, uri]) => uri)));
         const readOpen = await this.readOpenAsSaved([...heldAndOpen]);
         for (const uri of [...heard.file, ...heard.folder, ...heard.gone]) {
             this.goneWhileOpen.delete(this.store.keyOf(uri));
         }
         const forgot = this.forgetGone([...heard.gone, ...heldUnderFolders.gone], filesThere);
-        return read || readOpen || forgot;
+        return read || readOpen || forgot || forgotLeftOut;
     }
 
     /**
@@ -427,34 +460,95 @@ export class WorkspaceSync {
     }
 
     /**
-     * The files of the patterns under the `folders`, and those among the `files` that are files of
-     * Nodes and that the store does not hold: the others are known already. One search of the
-     * workspace finds them all, and none runs when there is nothing to find. When it fails, the
-     * next batch searches for them again.
+     * The files of the patterns that the workspace has, or those under a `folder`. They are noted,
+     * so that {@link mayBeLeftOut} can tell of them later.
+     */
+    private async search(folder?: string): Promise<string[]> {
+        const { include, exclude } = filePatterns();
+        const found = await this.port.findFiles(include, exclude, folder);
+        const patterns = patternsKey({ include, exclude });
+        if (this.taken.patterns !== patterns) {
+            this.taken = { patterns, keys: new Set() };
+        }
+        for (const uri of found) {
+            this.taken.keys.add(this.store.keyOf(uri));
+        }
+        return found;
+    }
+
+    /**
+     * Whether the patterns of the settings may leave out a file: it is in the workspace, and no
+     * search with these patterns found it. One outside every workspace folder is never left out,
+     * as no search could find it.
+     */
+    private mayBeLeftOut(uri: string): boolean {
+        const { patterns, keys } = this.taken;
+        const found = patterns === patternsKey(filePatterns()) && keys.has(this.store.keyOf(uri));
+        return !found && this.port.isInWorkspace(uri);
+    }
+
+    /**
+     * The files of the patterns at the `uris` and under them, and the documents among the `closed`
+     * that the patterns leave out. One search of the workspace tells both, and none runs when there
+     * is nothing to find. When it fails, the next batch searches for them all again.
      */
     private async searchFor(
-        folders: readonly string[],
-        files: readonly string[],
-        held: readonly string[]
-    ): Promise<string[]> {
-        const known = new Set(held);
-        const wanted = [
-            ...folders,
-            ...files.filter((uri) => !known.has(uri) && nodeFileTypeNow(uri)),
-        ];
-        if (wanted.length === 0) {
-            return [];
+        uris: readonly string[],
+        closed: readonly string[] = []
+    ): Promise<{ found: string[]; leftOut: string[] }> {
+        if (uris.length === 0 && closed.length === 0) {
+            return { found: [], leftOut: [] };
         }
-        const { include, exclude } = filePatterns();
         try {
-            const keys = new Set(wanted.map((uri) => this.store.keyOf(uri)));
-            const found = await this.port.findFiles(include, exclude);
-            return found.filter((uri) => atOrUnder(this.store.keyOf(uri), keys));
+            const keys = new Set(uris.map((uri) => this.store.keyOf(uri)));
+            const files = new Map((await this.search()).map((uri) => [this.store.keyOf(uri), uri]));
+            return {
+                found: [...files].filter(([key]) => atOrUnder(key, keys)).map(([, uri]) => uri),
+                leftOut: closed.filter((uri) => !files.has(this.store.keyOf(uri))),
+            };
         } catch (error) {
-            this.readAgain.push(...wanted);
+            this.readAgain.push(...uris);
+            this.lookForClosed(closed);
             logFailures([error]);
-            return [];
+            return { found: [], leftOut: [] };
         }
+    }
+
+    /** Has the next batch look for documents closed. */
+    private lookForClosed(uris: readonly string[]): void {
+        for (const uri of uris) {
+            this.closed.set(this.store.keyOf(uri), uri);
+        }
+    }
+
+    /**
+     * The documents closed that wait for a search, and that still need one: those held, not open
+     * again, that no search found meanwhile. None waits from then on.
+     */
+    private takeClosed(openDocuments: ReadonlyMap<string, OpenDocument>): string[] {
+        const closed = [...this.closed]
+            .filter(([key, uri]) => !openDocuments.has(key) && this.needsSearch(uri))
+            .map(([, uri]) => uri);
+        this.closed.clear();
+        return closed;
+    }
+
+    /** Whether the store holds a document that the patterns may leave out. */
+    private needsSearch(uri: string): boolean {
+        return this.store.holds(uri) && this.mayBeLeftOut(uri);
+    }
+
+    /**
+     * Forgets the documents that a search did not find, unless one is open again. One whose path
+     * cannot be looked at is kept, as the search may have missed it for that: the next batch looks
+     * for it again.
+     */
+    private async forgetLeftOut(uris: readonly string[], limitAmount: number): Promise<boolean> {
+        const { file, folder, gone } = await this.typesAt(uris, limitAmount);
+        const told = new Set([...file, ...folder, ...gone]);
+        this.lookForClosed(uris.filter((uri) => !told.has(uri)));
+        const open = this.openDocumentsNow();
+        return this.filesDeleted([...told].filter((uri) => !open.has(this.store.keyOf(uri))));
     }
 
     /**
@@ -501,24 +595,28 @@ export class WorkspaceSync {
 
     /**
      * Reads into the store the files of Nodes that were created, and those under the folders
-     * created: the open document's text, else the file's bytes. A URI whose search fails is left
-     * out, and why goes to the log with the files that could not be read.
+     * created: the open document's text, else the file's bytes. Those that the patterns leave out
+     * are not read. A folder whose search fails is left out, and why goes to the log with the
+     * files that could not be read.
      */
     private async readCreated(uris: readonly string[]): Promise<boolean> {
-        const { include, exclude } = filePatterns();
-        const searches = await Promise.allSettled(
-            uris.map(async (uri) => {
-                const under = await this.port.findFiles(include, exclude, uri);
-                return under.length > 0 ? under : [uri];
+        const searches = await Promise.allSettled(uris.map((uri) => this.search(uri)));
+        const under = nodeFilesOf(
+            searches.flatMap((search) => (search.status === 'fulfilled' ? search.value : []))
+        );
+        // Those with nothing under them: the files, and the folders with no file of the patterns.
+        const alone = nodeFilesOf(
+            uris.filter((_, index) => {
+                const search = searches[index];
+                return search.status === 'fulfilled' && search.value.length === 0;
             })
         );
-        const found = searches.flatMap((search) =>
-            search.status === 'fulfilled' ? search.value : []
-        );
-        const { nodeFiles, failures } = nodeFilesOf(found);
+        const toSearch = alone.nodeFiles.filter((uri) => this.mayBeLeftOut(uri));
+        const sure = alone.nodeFiles.filter((uri) => !toSearch.includes(uri));
+        const { found } = await this.searchFor(toSearch);
         return this.readIntoStore({
-            nodeFiles,
-            failures: [...rejectionsOf(searches), ...failures],
+            nodeFiles: [...under.nodeFiles, ...sure, ...found],
+            failures: [...rejectionsOf(searches), ...under.failures, ...alone.failures],
         });
     }
 

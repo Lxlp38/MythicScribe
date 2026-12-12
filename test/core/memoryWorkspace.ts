@@ -158,6 +158,10 @@ export class MemoryWorkspace implements WorkspacePort {
         return Promise.resolve(found);
     }
 
+    isInWorkspace(uri: string): boolean {
+        return isUnder(uri, this.root);
+    }
+
     async typeAt(uri: string): Promise<PathType | undefined> {
         this.diskUse.types++;
         if (this.unreachable.has(uri)) {

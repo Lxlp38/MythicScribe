@@ -580,7 +580,7 @@
             "excludeGlobPattern": {
               "title": "Exclude Glob Pattern",
               "type": "string",
-              "description": "The glob pattern to use to exclude files from parsing."
+              "description": "The glob pattern to use to exclude files from parsing. An excluded file that you edit or save is parsed while it is open, and forgotten once you close it."
             },
             "parallelParsingLimit": {
               "title": "Parallel Parsing Limit",

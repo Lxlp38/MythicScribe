@@ -189,6 +189,12 @@ export class NodeStore implements NodeLookup, LambdaMechanicLookup {
         return this.documents.size === 0 && this.kept.size === 0;
     }
 
+    /** Whether the store holds a document, or the text of one whose file type is out of use. */
+    holds(uri: string): boolean {
+        const key = this.keyOf(uri);
+        return this.documents.has(key) || this.kept.has(key);
+    }
+
     /**
      * The URI and the text under which the store read a document, whose file type is in use:
      * `undefined` for one it does not hold.
